@@ -114,6 +114,27 @@ ok(errors === 0, `${errors} battle errors`);
   console.log(`  catch shaggy_mane (rate 150): full HP paper ${trials(1, "paper_bag", "shaggy_mane")}, 10% HP paper ${trials(0.1, "paper_bag", "shaggy_mane")}, 10% HP wicker ${trials(0.1, "wicker", "shaggy_mane")}`);
   console.log(`  catch destroying_angel (rate 15): 10% HP paper ${trials(0.1, "paper_bag", "destroying_angel")}, wicker ${trials(0.1, "wicker", "destroying_angel")}`);
 }
+// Dad's HM Set + Mom's gift + Exp. Share
+{
+  const mk = () => { const p = [MR.makeMon("king_bolete", 30)], f = [MR.makeMon("turkey_tail", 30)]; p[0].moves = [{ id: "haunted_spores", pp: 10 }, { id: "hyphae_hammer", pp: 1 }, { id: "biosynthesis", pp: 10 }]; f[0].moves = [{ id: "harden_cap", pp: 30 }]; return MR.Battle.create({ kind: "wild", foeTeam: f, party: p }); };
+  let B = mk(), F = B.foeTeam[0], full = F.stats.hp;
+  MR.Battle.runTurn(B, { type: "move", idx: 1 }, { type: "none" });
+  ok(F.hp === 1, `Hyphae Hammer leaves foe at 1 HP (got ${F.hp}/${full})`);
+  B = mk(); F = B.foeTeam[0]; full = F.stats.hp;
+  MR.Battle.runTurn(B, { type: "move", idx: 0 }, { type: "none" });
+  ok(F.status === "SLP" && F.hp === full - Math.floor(full / 2), `Haunted Spores: asleep and halved (status ${F.status}, ${F.hp}/${full})`);
+  let acted = 0; for (let t = 0; t < 3; t++) { const ev = MR.Battle.runTurn(B, { type: "none" }, { type: "move", idx: 0 }); if (ev.some((e) => e.t === "use" && e.side === "f")) acted++; }
+  ok(acted === 0, `Haunted foe sleeps 3 more turns (acted ${acted})`);
+  const ev4 = MR.Battle.runTurn(B, { type: "none" }, { type: "move", idx: 0 });
+  ok(ev4.some((e) => e.t === "use" && e.side === "f"), "Haunted foe wakes on turn 4");
+  B = mk(); const P = B.party[0]; P.hp = 1; const miss = P.stats.hp - 1;
+  MR.Battle.runTurn(B, { type: "move", idx: 2 }, { type: "none" });
+  ok(P.hp === 1 + Math.floor(miss * 0.9), `Biosynthesis restores 90% of missing HP (${P.hp}/${P.stats.hp})`);
+  MR.G = MR.newGame("T"); MR.G.bag.paper_bag = 3; MR.addItem("paper_bag", -1); ok(MR.G.bag.paper_bag === 2, "bags normally run out");
+  MR.setFlag("mom_gift"); MR.addItem("paper_bag", -1); MR.addItem("trail_mix", -1); MR.G.bag.wax_bag = 1; MR.addItem("wax_bag", -1);
+  ok(MR.G.bag.paper_bag === 2 && MR.G.bag.trail_mix === 2 && !MR.G.bag.wax_bag, "Mom's gift: paper bags + trail mix unlimited, wax bags still run out");
+  ok(!MR.expShareOn(), "no Exp. Share before Prof gives it"); MR.addItem("exp_share"); ok(MR.expShareOn(), "Exp. Share on by default"); MR.G = null;
+}
 console.log(`  ${battles} battles, ${turns} turns, ${catches} catches`);
 console.log(`  ${MR.SPECIES.length} species, ${MR.SPECIES.reduce((s, x) => s + x.stages.length, 0)} stages, ${Object.keys(MR.MOVES).length} moves, ${Object.keys(MR.MAPS).length} maps`);
 console.log(fails ? `${fails} FAILURES` : "ALL LOGIC TESTS PASSED");

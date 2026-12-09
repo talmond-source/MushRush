@@ -1,6 +1,11 @@
 // Moves. cat: P = physical (Atk vs Def), S = special (SpA vs SpD), X = status.
 // acc: null never misses. eff: see MR.Battle.applyEffects for every supported key.
 MR.MOVES = {
+  // ---- Dad's HM Set (Mom's secret gift): any mushroom can learn these ----
+  haunted_spores:{ name: "Haunted Spores", type: "SPORE", cat: "X", acc: null, pp: 10, eff: { haunt: 3 }, desc: "A ghostly spore cloud puts the foe to sleep for 3 turns. It loses half its HP each turn." },
+  hyphae_hammer: { name: "Hyphae Hammer",  type: "ROOT",  cat: "P", pow: 1, acc: null, pp: 1, eff: { toOne: true }, desc: "Swings a giant hammer of woven hyphae. Knocks the foe down to 1 HP." },
+  biosynthesis:  { name: "Biosynthesis",   type: null,    cat: "X", acc: null, pp: 10, eff: { healMissing: 0.9 }, desc: "Builds new cells from stored sugars. Restores 90% of its missing HP." },
+
   // ---- typeless basics ----
   tumble:      { name: "Tumble",       type: null, cat: "P", pow: 40, acc: 100, pp: 35, desc: "Topples into the foe." },
   bristle:     { name: "Bristle",      type: null, cat: "X", acc: 100, pp: 40, eff: { stat: { target: "foe", atk: -1 } }, desc: "Bristles its surface to lower the foe's Attack." },

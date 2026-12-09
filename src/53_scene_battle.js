@@ -149,11 +149,18 @@ MR.BattleScene = class extends Phaser.Scene {
   async moveMenu(me) {
     const items = me.moves.map((s) => MR.MOVES[s.id].name);
     while (items.length < 4) items.push({ label: "-", disabled: true });
-    const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 56, 136, 52); info.add(g);
-    const pp = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty]);
+    // info box: PP / type / effectiveness against the current foe (NVE, E, SE) so players learn the type chart as they go
+    const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 74, 136, 70); info.add(g);
+    const pp = MR.UI.text(this, MR.W - 128, MR.BH - 66, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ef = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty, ef]);
     const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id]; pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
-      const eff = mv.cat !== "X" && mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
-      ty.setText((mv.type ? MR.TYPES[mv.type].name : "Normal") + (MR.G.dex[MR.Battle.mon(this.B, "f").sp] === 2 && mv.cat !== "X" ? (eff > 1 ? " ▲" : eff < 1 ? " ▼" : "") : "")); };
+      ty.setText(mv.type ? MR.TYPES[mv.type].name : "Normal");
+      if (mv.cat === "X") ef.setText("Status").setColor(0x707070);
+      else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
+      else { const e = mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
+        if (e === 0) ef.setText("No effect").setColor(0x808080);
+        else if (e > 1) ef.setText("SE  Super eff.").setColor(0x2a8a2a);
+        else if (e < 1) ef.setText("NVE  Not very").setColor(0xc03030);
+        else ef.setText("E  Effective").setColor(MR.UI.COL.text); } };
     const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: this.lastMove || 0 });
     info.destroy(); if (i >= 0) this.lastMove = i; return i;
   }
@@ -237,9 +244,11 @@ MR.BattleScene = class extends Phaser.Scene {
     return null;
   }
   async giveExp(foe) {
-    const B = this.B, gain = MR.Battle.xpGain(B, foe), who = [...B.participants].filter((i) => MR.G.party[i] && MR.G.party[i].hp > 0);
+    const B = this.B, gain = MR.Battle.xpGain(B, foe), share = MR.expShareOn();
+    // Exp. Share on: every healthy party member gets the FULL amount (not split). Off: split among the mushrooms that fought.
+    const who = share ? MR.G.party.map((m, i) => i).filter((i) => MR.G.party[i].hp > 0) : [...B.participants].filter((i) => MR.G.party[i] && MR.G.party[i].hp > 0);
     if (!who.length) return;
-    const each = Math.max(1, Math.floor(gain / who.length));
+    const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
     for (const i of who) {
       const m = MR.G.party[i]; if (m.lvl >= 100) continue;
       await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);

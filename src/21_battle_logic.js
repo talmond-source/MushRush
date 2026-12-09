@@ -6,7 +6,7 @@ MR.BAL = { xpMult: 2.5, foeAcc: 0.5 };
 MR.Battle = (() => {
   const STAGE = (s) => (s >= 0 ? (2 + s) / 2 : 2 / (2 - s));
   const ACCSTAGE = (s) => (s >= 0 ? (3 + s) / 3 : 3 / (3 - s));
-  const newVol = () => ({ st: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, confuse: 0, leech: false, flinch: false, protect: false, protectChain: 0, toxN: 1, lastMove: null });
+  const newVol = () => ({ st: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, confuse: 0, leech: false, flinch: false, protect: false, protectChain: 0, toxN: 1, haunt: 0, lastMove: null });
 
   function create(opts) {
     // opts: {kind:'wild'|'trainer', foeTeam:[mon], trainer, party (array ref)}
@@ -144,6 +144,10 @@ MR.Battle = (() => {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
     }
+    if (e.toOne) { // Hyphae Hammer: fixed outcome, ignores types
+      if (D.hp <= 1) { ev.push({ t: "msg", s: "But it failed!" }); return; }
+      damage(B, tside, D.hp - 1, ev, { eff: 1 }); ev.push({ t: "msg", s: `${Label(B, tside)} was hammered down to 1 HP!` }); return;
+    }
     if (mv.cat !== "X") {
       const hits = e.multi ? MR.rint(e.multi[0], e.multi[1]) : 1; let total = 0, n = 0, last = null;
       for (let h = 0; h < hits && D.hp > 0; h++) {
@@ -173,6 +177,12 @@ MR.Battle = (() => {
       return;
     }
     // status moves
+    if (e.haunt) { // Haunted Spores: overrides any status, 3 turns of sleep, halves HP each turn
+      if (D.hp <= 0) { ev.push({ t: "msg", s: "But it failed!" }); return; }
+      D.status = "SLP"; D.sleep = e.haunt + 1; B.vol[tside].haunt = e.haunt;
+      ev.push({ t: "status", side: tside }); ev.push({ t: "msg", s: `Ghostly spores swirl around ${label(B, tside)}!` }); ev.push({ t: "msg", s: `${Label(B, tside)} fell into a haunted sleep!` });
+    }
+    if (e.healMissing) { const miss = A.stats.hp - A.hp; if (miss <= 0) ev.push({ t: "msg", s: `${Label(B, side)}'s HP is full!` }); else heal(B, side, Math.floor(miss * e.healMissing), ev); }
     if (e.status) inflict(B, tside, e.status, ev);
     if (e.stat) { const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance; statChange(B, e.stat.target === "self" ? side : tside, ch, ev); }
     if (e.heal) heal(B, side, Math.floor(A.stats.hp * (e.healRain && B.weather && B.weather.w === "RAIN" ? e.healRain : e.heal)), ev);
@@ -249,6 +259,10 @@ MR.Battle = (() => {
       const m = mon(B, side), v = B.vol[side]; if (m.hp <= 0) continue;
       if (m.status === "PSN") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 8)), ev); }
       if (m.status === "TOX") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor((m.stats.hp * v.toxN) / 16)), ev); v.toxN = Math.min(15, v.toxN + 1); }
+      if (v.haunt > 0) {
+        if (m.status !== "SLP") v.haunt = 0;
+        else { v.haunt--; const amt = Math.floor(m.hp / 2); if (amt > 0) { ev.push({ t: "msg", s: `The haunting spores drain ${label(B, side)}!` }); damage(B, side, amt, ev); } }
+      }
       if (m.status === "DRY") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by drying out!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev); }
       if (m.hp > 0 && v.leech) {
         const o = mon(B, other(side)); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
