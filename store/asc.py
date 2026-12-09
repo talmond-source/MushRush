@@ -3,6 +3,9 @@ import json, os, time, urllib.request, urllib.error
 import jwt
 API = "https://api.appstoreconnect.apple.com/v1"
 KEY_ID, ISSUER, KEY, APP_ID = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_P8"], os.environ.get("APP_ID", "")
+KEY = KEY.strip().replace("\\n", "\n")
+if not KEY: raise SystemExit("ASC_KEY_P8 secret is empty: add it in the repo's Settings -> Secrets and variables -> Actions.")
+if "BEGIN PRIVATE KEY" not in KEY: raise SystemExit(f"ASC_KEY_P8 doesn't look like a .p8 key file ({len(KEY)} characters, no BEGIN PRIVATE KEY line). Paste the whole file, header and footer lines included.")
 def token():
     now = int(time.time())
     return jwt.encode({"iss": ISSUER, "iat": now, "exp": now + 1000, "aud": "appstoreconnect-v1"}, KEY, algorithm="ES256", headers={"kid": KEY_ID, "typ": "JWT"})
