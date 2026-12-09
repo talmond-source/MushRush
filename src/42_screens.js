@@ -1,0 +1,351 @@
+// Full-screen menus. Each is an async function drawing on a scene (usually the UI scene) and resolving with a result.
+MR.Screens = (() => {
+  const { text, windowG, COL } = MR.UI;
+  const D = 2000;
+  const panel = (scene, bg = 0x9fd0a8) => { const c = scene.add.container(0, 0).setDepth(D); const g = scene.add.graphics(); g.fillStyle(bg, 1).fillRect(0, 0, MR.W, MR.H); for (let y = 0; y < MR.H; y += 8) g.fillStyle(0xffffff, 0.08).fillRect(0, y, MR.W, 4); c.add(g); return c; };
+  const frame = () => MR.Wait.frame();
+  const nav = () => ({ up: MR.Input.repeat("up"), down: MR.Input.repeat("down"), left: MR.Input.repeat("left"), right: MR.Input.repeat("right"), a: MR.Input.pressed.a, b: MR.Input.pressed.b });
+
+  // ---------------- TEAM ----------------
+  // mode: view | switch (battle) | force (battle, must pick) | item (pick a target) | pick (generic)
+  async function team(scene, o = {}) {
+    const mode = o.mode || "view", party = MR.G.party;
+    const c = panel(scene, 0x6fa8c8);
+    const msg = new MR.UI.TextBox(scene, { y: MR.H - 34, h: 30, depth: D + 5 }); msg.set(o.prompt || (mode === "item" ? "Use on which mushroom?" : "Choose a mushroom."));
+    const slots = [], g = scene.add.graphics(); c.add(g);
+    const P = (i) => [8 + (i % 2) * 236, 6 + Math.floor(i / 2) * 76];
+    let sel = o.start || 0, swapFrom = -1, tapped = null;
+    if (mode === "force" || mode === "switch") { const k = party.findIndex((m, i) => m.hp > 0 && i !== o.active); if (k >= 0 && o.start === undefined) sel = k; }
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = P(i), m = party[i], s = { x, y };
+      const z = scene.add.zone(x, y, 228, 70).setOrigin(0).setInteractive(); z.on("pointerdown", () => (tapped = i)); c.add(z);
+      if (m) {
+        s.icon = scene.add.image(x + 22, y + 26, MR.Tex.species(scene, m, "icon")).setScale(1.25); c.add(s.icon);
+        s.name = text(scene, x + 46, y + 8, MR.monName(m)); s.lv = text(scene, x + 46, y + 28, "Lv" + m.lvl, { font: "small", color: 0x303030 });
+        s.hp = text(scene, x + 214, y + 50, `${m.hp}/${m.stats.hp}`, { align: "right" }); s.st = text(scene, x + 90, y + 28, m.status ? MR.STATUS[m.status].name : "", { font: "small", color: 0xc03030 });
+        c.add([s.name, s.lv, s.hp, s.st]);
+      }
+      slots.push(s);
+    }
+    const draw = () => {
+      g.clear();
+      for (let i = 0; i < 6; i++) {
+        const [x, y] = P(i), m = party[i];
+        const active = i === sel, fainted = m && m.hp <= 0;
+        g.fillStyle(!m ? 0x4f7f98 : fainted ? 0xc88a8a : active ? 0xfff2b0 : 0xe8f4f8, m ? 1 : 0.5).fillRoundedRect(x, y, 228, 70, 8);
+        g.lineStyle(2, i === swapFrom ? 0xe04040 : active ? 0xf08a20 : 0x2f5f78, 1).strokeRoundedRect(x, y, 228, 70, 8);
+        if (m) MR.UI.hpBar(g, x + 96, y + 40, 116, m.hp / m.stats.hp);
+      }
+    };
+    draw();
+    let result = null; await frame();
+    while (result === null) {
+      const n = nav(); let moved = false;
+      const N = party.length, ok = (i) => i >= 0 && i < N;
+      if ((n.right || n.left) && ok(sel ^ 1)) { sel ^= 1; moved = true; }
+      if (n.down) { sel = ok(sel + 2) ? sel + 2 : ok(sel % 2) ? sel % 2 : 0; moved = true; }
+      if (n.up) { if (ok(sel - 2)) sel -= 2; else { let k = sel % 2; while (ok(k + 2)) k += 2; sel = k; } moved = true; }
+      if (moved) { MR.Audio.sfx("move"); draw(); }
+      let pick = null; if (tapped !== null) { sel = tapped; tapped = null; draw(); pick = sel; } else if (n.a) pick = sel;
+      if (pick !== null && party[pick]) {
+        MR.Audio.sfx("select");
+        if (swapFrom >= 0) { [party[swapFrom], party[pick]] = [party[pick], party[swapFrom]]; swapFrom = -1; c.destroy(); msg.destroy(); return team(scene, Object.assign({}, o, { start: pick })); }
+        if (mode === "item" || mode === "pick") { result = pick; break; }
+        const opts = mode === "view" ? ["SUMMARY", "SWITCH", "CANCEL"] : ["SHIFT", "SUMMARY", "CANCEL"];
+        const ch = await MR.UI.menu(scene, { items: opts, x: MR.W - 110, y: MR.H - 34 - 74, w: 106, depth: D + 10 });
+        const what = opts[ch];
+        if (what === "SUMMARY") { await summary(scene, pick); c.destroy(); msg.destroy(); return team(scene, Object.assign({}, o, { start: pick })); }
+        if (what === "SWITCH") { swapFrom = pick; msg.set("Move to where?"); draw(); }
+        if (what === "SHIFT") {
+          if (party[pick].hp <= 0) { await msg.say(`${MR.monName(party[pick])} has wilted and can't battle!`); msg.set("Choose a mushroom."); }
+          else if (pick === o.active) { await msg.say(`${MR.monName(party[pick])} is already out!`); msg.set("Choose a mushroom."); }
+          else result = pick;
+        }
+      } else if (n.b && mode !== "force") { if (swapFrom >= 0) { swapFrom = -1; msg.set("Choose a mushroom."); draw(); } else { result = -1; MR.Audio.sfx("cancel"); } }
+      await frame();
+    }
+    c.destroy(); msg.destroy(); MR.Input.clear(); return result;
+  }
+
+  // ---------------- SUMMARY ----------------
+  async function summary(scene, idx, list = MR.G.party) {
+    let page = 0, i = idx; const PAGES = ["INFO", "STATS", "MOVES"];
+    while (true) {
+      const m = list[i], sp = MR.SP[m.sp], st = sp.stages[m.stage];
+      const c = panel(scene, 0xe9e2c8);
+      const g = scene.add.graphics(); c.add(g);
+      g.fillStyle(0x5a8f6a, 1).fillRect(0, 0, MR.W, 24); g.fillStyle(0xfbfbf6, 1).fillRoundedRect(6, 30, 168, 232, 8);
+      PAGES.forEach((p, k) => { g.fillStyle(k === page ? 0xfff2b0 : 0x88b898, 1).fillRoundedRect(190 + k * 96, 4, 90, 18, 5); c.add(text(scene, 235 + k * 96, 6, p, { align: "center" })); });
+      c.add(text(scene, 8, 4, MR.monName(m), { color: COL.white, shadow: COL.darkShadow }));
+      const img = scene.add.image(90, 150, MR.Tex.species(scene, m, "front")).setOrigin(0.5, 1).setScale(1.4); c.add(img);
+      c.add(text(scene, 16, 36, "Lv" + m.lvl, { font: "small" }));
+      c.add(text(scene, 16, 160, st.name)); c.add(text(scene, 16, 178, sp.sci, { font: "small", color: 0x506050 }));
+      st.types.forEach((t, k) => MR.UI.typeBadge(scene, 16 + k * 52, 196, t, c));
+      c.add(text(scene, 16, 214, `Stage ${m.stage + 1} of ${sp.stages.length}`, { font: "small" }));
+      if (st.evolve) c.add(text(scene, 16, 226, `Grows up at Lv${st.evolve}`, { font: "small", color: 0x2f7a3a }));
+      c.add(text(scene, 16, 244, `No.${String(sp.dexNo).padStart(3, "0")}`, { font: "small", color: 0x808080 }));
+      const R = 186;
+      g.fillStyle(0xfbfbf6, 1).fillRoundedRect(R, 30, 288, 232, 8);
+      if (page === 0) {
+        const nxt = MR.xpForLevel(m.lvl + 1) - m.xp;
+        const lines = [["Status", m.status ? MR.STATUS[m.status].long : "Healthy"], ["Exp. points", String(m.xp)], ["To next level", m.lvl >= 100 ? "-" : String(nxt)], ["Habitat", ""], ];
+        let y = 38; for (const [a, b] of lines.slice(0, 3)) { c.add(text(scene, R + 10, y, a)); c.add(text(scene, R + 278, y, b, { align: "right" })); y += 18; }
+        c.add(text(scene, R + 10, y + 4, "FIELD NOTES", { color: 0x2f7a3a })); y += 24;
+        for (const ln of MR.wrap(sp.dex, 266, (s) => MR.UI.measure(s))) { c.add(text(scene, R + 10, y, ln)); y += 17; }
+        y += 4; for (const ln of MR.wrap("Habitat: " + sp.habitat, 266, (s) => MR.UI.measure(s, "small") * 1)) { c.add(text(scene, R + 10, y, ln, { font: "small", color: 0x505050 })); y += 11; }
+      } else if (page === 1) {
+        const v = m.stats; let y = 40;
+        c.add(text(scene, R + 10, y, "HP")); c.add(text(scene, R + 278, y, `${m.hp}/${v.hp}`, { align: "right" })); MR.UI.hpBar(g, R + 60, y + 6, 120, m.hp / v.hp); y += 24;
+        for (const k of ["atk", "def", "spa", "spd", "spe"]) { c.add(text(scene, R + 10, y, MR.STAT_NAMES[k])); c.add(text(scene, R + 278, y, String(v[k]), { align: "right" })); g.fillStyle(0x88b898, 1).fillRect(R + 100, y + 7, Math.min(140, v[k] / 1.5), 4); y += 22; }
+        const tot = st.base.reduce((a, b) => a + b, 0); c.add(text(scene, R + 10, y + 6, `Base stat total: ${tot}`, { font: "small", color: 0x606060 }));
+      } else {
+        let y = 38; let mi = 0;
+        const det = text(scene, R + 10, 196, ""), det2 = text(scene, R + 10, 214, ""), det3 = text(scene, R + 10, 232, ""); c.add([det, det2, det3]);
+        const rows = m.moves.map((s, k) => { const mv = MR.MOVES[s.id]; const yy = y + k * 38;
+          if (mv.type) MR.UI.typeBadge(scene, R + 10, yy + 3, mv.type, c); else { c.add(text(scene, R + 14, yy + 4, "------", { font: "small" })); }
+          c.add(text(scene, R + 64, yy, mv.name)); c.add(text(scene, R + 278, yy + 18, `PP ${s.pp}/${mv.pp}`, { align: "right", font: "small" })); return yy; });
+        const cur = scene.add.graphics(); c.add(cur);
+        const showMv = () => { const mv = MR.MOVES[m.moves[mi].id]; cur.clear().lineStyle(2, 0xf08a20, 1).strokeRoundedRect(R + 4, rows[mi] - 3, 280, 34, 5);
+          det.setText(`${mv.cat === "P" ? "Physical" : mv.cat === "S" ? "Special" : "Status"}   Power ${mv.pow || "-"}   Acc ${mv.acc || "-"}`);
+          const w = MR.wrap(mv.desc, 268, (s) => MR.UI.measure(s)); det2.setText(w[0] || ""); det3.setText(w[1] || ""); };
+        showMv();
+        c.moveSel = (d) => { mi = (mi + d + m.moves.length) % m.moves.length; showMv(); };
+      }
+      c.add(text(scene, MR.W - 8, MR.H - 14, page === 2 ? "←→ page  ↑↓ move  B back" : "←→ page  ↑↓ mushroom  B back", { font: "small", align: "right", color: 0x707070 }));
+      await frame(); let act = null;
+      while (!act) {
+        const n = nav();
+        if (n.b) act = "back"; else if (n.left) act = "pl"; else if (n.right) act = "pr";
+        else if ((n.up || n.down) && c.moveSel) { c.moveSel(n.up ? -1 : 1); MR.Audio.sfx("move"); }
+        else if (n.up) act = "up"; else if (n.down) act = "down";
+        await frame();
+      }
+      c.destroy();
+      if (act === "back") { MR.Input.clear(); return; }
+      if (act === "pl") page = (page + 2) % 3; if (act === "pr") page = (page + 1) % 3;
+      if (act === "up") i = (i - 1 + list.length) % list.length; if (act === "down") i = (i + 1) % list.length;
+      MR.Audio.sfx("move");
+    }
+  }
+
+  // ---------------- BAG ----------------
+  const POCKETS = [{ name: "ITEMS", kinds: ["heal", "status", "revive", "key"] }, { name: "CATCH", kinds: ["catch"] }];
+  async function bag(scene, o = {}) {
+    let pocket = o.pocket ?? (bag.last || 0), sel = 0, result = null;
+    while (result === null) {
+      const c = panel(scene, 0xd8b878);
+      const g = scene.add.graphics(); c.add(g);
+      g.fillStyle(0x7a4e26, 1).fillRoundedRect(10, 10, 140, 150, 10); g.fillStyle(0xb07a44, 1).fillRoundedRect(18, 30, 124, 120, 8);
+      c.add(scene.add.image(80, 92, MR.Tex.ensure(scene, pocket ? "items/wicker" : "items/trail_mix")).setScale(4));
+      c.add(text(scene, 80, 12, "← " + POCKETS[pocket].name + " →", { align: "center", color: COL.white, shadow: COL.darkShadow }));
+      const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k] && POCKETS[pocket].kinds.includes(MR.ITEMS[k].kind));
+      const items = ids.map((k) => ({ label: MR.ITEMS[k].name, right: "×" + MR.G.bag[k] })).concat([{ label: "CLOSE BAG" }]);
+      sel = Math.min(sel, items.length - 1);
+      const desc = new MR.UI.TextBox(scene, { y: MR.H - 56, h: 52, depth: D + 5 });
+      const icon = scene.add.image(26, MR.H - 30, "__DEFAULT").setDepth(D + 6).setScale(2);
+      const showDesc = (i) => { if (i < ids.length) { desc.set(MR.ITEMS[ids[i]].desc); icon.setTexture(MR.Tex.ensure(scene, "items/" + ids[i])).setVisible(true); desc.l1.x = desc.x + 44; desc.l2.x = desc.x + 44; } else { desc.set("Close the bag."); icon.setVisible(false); } };
+      let switched = 0;
+      const ch = await MR.UI.menu(scene, { items, x: 160, y: 8, w: 314, h: 198, start: sel, depth: D + 4, onMove: showDesc,
+        abort: () => { if (MR.Input.pressed.left) switched = -1; if (MR.Input.pressed.right) switched = 1; return switched !== 0; } });
+      desc.destroy(); icon.destroy(); c.destroy();
+      if (ch === -2) { pocket = (pocket + switched + POCKETS.length) % POCKETS.length; bag.last = pocket; sel = 0; MR.Audio.sfx("move"); continue; }
+      if (ch === -1 || ch === items.length - 1) { result = -1; break; }
+      sel = ch; const id = ids[ch], it = MR.ITEMS[id];
+      if (o.battle) {
+        if (it.kind === "catch") { result = { item: id }; break; }
+        const tgt = await team(scene, { mode: "item" }); if (tgt < 0) continue;
+        const r = useItemOn(id, MR.G.party[tgt]); if (r.ok) { result = { item: id, target: tgt, msg: r.msg }; break; }
+        const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say(r.msg); tb.destroy(); continue;
+      }
+      const opts = it.kind === "catch" ? ["TOSS", "CANCEL"] : ["USE", "TOSS", "CANCEL"];
+      const tb = new MR.UI.TextBox(scene, { depth: D + 8 }); tb.set(`${it.name} is selected.`);
+      const a = await MR.UI.menu(scene, { items: opts, x: MR.W - 90, y: MR.H - 60 - opts.length * 18 - 16, w: 86, depth: D + 9 });
+      if (opts[a] === "USE") {
+        tb.hide(); const tgt = await team(scene, { mode: "item" });
+        if (tgt >= 0) { const r = useItemOn(id, MR.G.party[tgt]); if (r.ok) { MR.addItem(id, -1); MR.Audio.sfx("heal"); } await tb.say(r.msg); }
+      } else if (opts[a] === "TOSS") {
+        tb.set(`Toss how many ${it.name}?`); const n = await MR.UI.number(scene, { max: MR.G.bag[id] });
+        if (n > 0) { MR.addItem(id, -n); await tb.say(`Threw away ${n} ${it.name}.`); }
+      }
+      tb.destroy();
+    }
+    MR.Input.clear(); return result;
+  }
+  function useItemOn(id, m) {
+    const it = MR.ITEMS[id], nm = MR.monName(m);
+    if (it.kind === "revive") { if (m.hp > 0) return { ok: false, msg: "It won't have any effect." }; m.hp = Math.max(1, Math.floor(m.stats.hp * it.frac)); m.status = null; return { ok: true, msg: `${nm} soaked up the water and revived!` }; }
+    if (m.hp <= 0) return { ok: false, msg: `${nm} has wilted. Only a Rain Drop can help it.` };
+    if (it.kind === "heal") { if (m.hp >= m.stats.hp) return { ok: false, msg: "It won't have any effect." }; const before = m.hp; m.hp = Math.min(m.stats.hp, m.hp + it.amount); return { ok: true, msg: `${nm}'s HP was restored by ${m.hp - before} points.` }; }
+    if (it.kind === "status") { if (!m.status || !it.cures.includes(m.status)) return { ok: false, msg: "It won't have any effect." }; m.status = null; return { ok: true, msg: `${nm} is cured!` }; }
+    return { ok: false, msg: "You can't use that here." };
+  }
+
+  // ---------------- MUSHDEX ----------------
+  async function dex(scene) {
+    let sel = 0, top = 0; const N = MR.SPECIES.length, ROWS = 12;
+    const c = panel(scene, 0xc04a3a), g = scene.add.graphics(); c.add(g);
+    const seen = Object.keys(MR.G.dex).length, caught = Object.values(MR.G.dex).filter((v) => v === 2).length;
+    c.add(text(scene, 10, 6, "MUSHDEX", { color: COL.white, shadow: 0x602020 }));
+    c.add(text(scene, 470, 6, `Seen ${seen}   Caught ${caught}   of ${N}`, { align: "right", color: COL.white, shadow: 0x602020 }));
+    g.fillStyle(0xfbfbf6, 1).fillRoundedRect(8, 26, 200, 236, 8); g.fillStyle(0x2a2a30, 1).fillRoundedRect(216, 26, 256, 236, 8); g.fillStyle(0x9fd3a8, 1).fillRoundedRect(222, 32, 244, 176, 6);
+    const rows = []; for (let r = 0; r < ROWS; r++) { const t = text(scene, 28, 32 + r * 19, ""); rows.push(t); c.add(t); }
+    const cur = text(scene, 14, 0, "▶"), img = scene.add.image(344, 190, "__DEFAULT").setOrigin(0.5, 1).setScale(1.6), nm = text(scene, 228, 214, "", { color: COL.white, shadow: COL.darkShadow }), sci = text(scene, 228, 234, "", { font: "small", color: 0xc8e0c8 });
+    c.add([cur, img, nm, sci]);
+    const ball = []; for (let r = 0; r < ROWS; r++) { const b = scene.add.image(190, 40 + r * 19, MR.Tex.ensure(scene, "items/wicker")).setVisible(false); ball.push(b); c.add(b); }
+    const draw = () => {
+      if (sel < top) top = sel; if (sel >= top + ROWS) top = sel - ROWS + 1;
+      for (let r = 0; r < ROWS; r++) { const i = top + r, s = MR.SPECIES[i]; if (!s) { rows[r].setText(""); ball[r].setVisible(false); continue; }
+        const st = MR.G.dex[s.id] || 0; let nm = st ? s.name : "----------"; while (MR.UI.measure(nm) > 138) nm = nm.slice(0, -2) + "…"; rows[r].setText(`${String(s.dexNo).padStart(3, "0")} ${nm}`); ball[r].setVisible(st === 2); }
+      cur.y = 32 + (sel - top) * 19;
+      const s = MR.SPECIES[sel], st = MR.G.dex[s.id] || 0;
+      if (st) { img.setTexture(MR.Tex.ensure(scene, `species/${s.id}_${st === 2 ? s.stages.length - 1 : 0}_front`)).setVisible(true).setTintFill(0xffffff).clearTint(); if (st === 1) img.setTint(0x303030); nm.setText(s.name); sci.setText(s.sci); }
+      else { img.setVisible(false); nm.setText("???"); sci.setText(""); }
+    };
+    draw(); await frame();
+    while (true) {
+      const n = nav();
+      if (n.down) { sel = (sel + 1) % N; draw(); MR.Audio.sfx("move"); } if (n.up) { sel = (sel - 1 + N) % N; draw(); MR.Audio.sfx("move"); }
+      if (n.right) { sel = Math.min(N - 1, sel + ROWS); draw(); } if (n.left) { sel = Math.max(0, sel - ROWS); draw(); }
+      if (n.a && MR.G.dex[MR.SPECIES[sel].id]) { MR.Audio.sfx("select"); await dexEntry(scene, MR.SPECIES[sel]); }
+      if (n.b) break;
+      await frame();
+    }
+    c.destroy(); MR.Input.clear();
+  }
+  async function dexEntry(scene, s) {
+    const caught = MR.G.dex[s.id] === 2; let stage = caught ? 0 : 0;
+    while (true) {
+      const c = panel(scene, 0xc04a3a), g = scene.add.graphics(); c.add(g);
+      g.fillStyle(0xfbfbf6, 1).fillRoundedRect(8, 8, 464, 254, 8); g.fillStyle(0x9fd3a8, 1).fillRoundedRect(16, 16, 150, 136, 6);
+      const st = s.stages[stage];
+      const img = scene.add.image(91, 146, MR.Tex.ensure(scene, `species/${s.id}_${stage}_front`)).setOrigin(0.5, 1).setScale(1.3); if (!caught) img.setTint(0x303030); c.add(img);
+      c.add(text(scene, 176, 16, `No.${String(s.dexNo).padStart(3, "0")}  ${s.name}`)); c.add(text(scene, 176, 36, s.sci, { font: "small", color: 0x506050 }));
+      st.types.forEach((t, k) => MR.UI.typeBadge(scene, 176 + k * 52, 50, t, c));
+      c.add(text(scene, 176, 68, s.stages.length > 1 ? `Life stage ${stage + 1}/${s.stages.length}: ${st.name}` : st.name, { font: "small" }));
+      if (s.stages.length > 1 && caught) c.add(text(scene, 91, 156, "← stage →", { font: "small", align: "center" }));
+      let y = 84;
+      const put = (label, val, col) => { const lines = MR.wrap(val, 210, (q) => MR.UI.measure(q, "small")); c.add(text(scene, 176, y, label, { font: "small", color: 0x2f7a3a })); lines.forEach((ln, k) => c.add(text(scene, 250, y + k * 11, ln, { font: "small", color: col || 0x303030 }))); y += Math.max(1, lines.length) * 11 + 4; };
+      put("SEASON", s.season); put("EDIBILITY", MR.EDIBLE_LABEL[s.edible], s.edible === "deadly" || s.edible === "poison" ? 0xc02020 : null);
+      if (caught) { put("HABITAT", s.habitat); let yy = 172; for (const ln of MR.wrap(s.dex, 440, (q) => MR.UI.measure(q))) { c.add(text(scene, 18, yy, ln)); yy += 17; } }
+      else c.add(text(scene, 18, 180, "Catch this mushroom to complete its field notes."));
+      c.add(text(scene, 240, 248, "*" + MR.EDIBLE_WARNING, { font: "small", color: 0xa04040, align: "center" }));
+      await frame(); let act = null;
+      while (!act) { const n = nav(); if (n.b || n.a) act = "x"; else if (caught && n.left) act = -1; else if (caught && n.right) act = 1; await frame(); }
+      c.destroy();
+      if (act === "x") { MR.Input.clear(); return; }
+      stage = (stage + act + s.stages.length) % s.stages.length; MR.Audio.sfx("move");
+    }
+  }
+
+  // ---------------- CARD / OPTIONS ----------------
+  async function card(scene) {
+    const c = panel(scene, 0x5a8f6a), g = scene.add.graphics(); c.add(g);
+    g.fillStyle(0xf4e8c8, 1).fillRoundedRect(40, 30, 400, 210, 12); g.lineStyle(3, 0x7a4e26, 1).strokeRoundedRect(40, 30, 400, 210, 12);
+    c.add(text(scene, 60, 42, "FORAGER LICENSE", { color: 0x7a4e26 }));
+    c.add(scene.add.image(390, 110, MR.Tex.ensure(scene, "trainers/player")).setScale(0.9));
+    const t = Math.floor(MR.G.playTime / 60);
+    [["NAME", MR.G.name], ["MONEY", "$" + MR.G.money], ["MUSHDEX", String(Object.values(MR.G.dex).filter((v) => v === 2).length)], ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", String(MR.G.badges.length)]]
+      .forEach(([a, b], k) => { c.add(text(scene, 60, 72 + k * 26, a)); c.add(text(scene, 300, 72 + k * 26, b, { align: "right" })); });
+    await frame(); await MR.Wait.until(() => MR.Input.pressed.a || MR.Input.pressed.b || MR.UI.tapped); MR.UI.tapped = false; c.destroy(); MR.Input.clear();
+  }
+  async function options(scene) {
+    const SPEEDS = ["SLOW", "MID", "FAST", "INSTANT"]; let sel = 0;
+    while (true) {
+      const items = [{ label: "TEXT SPEED", right: SPEEDS[MR.G.opts.textSpeed] }, { label: "SOUND", right: MR.G.opts.sound ? "ON" : "OFF" }, { label: "BACK" }];
+      const i = await MR.UI.menu(scene, { items, x: 120, y: 60, w: 240, start: sel, depth: D + 2 });
+      if (i < 0 || i === 2) return; sel = i;
+      if (i === 0) MR.G.opts.textSpeed = (MR.G.opts.textSpeed + 1) % 4;
+      if (i === 1) { MR.G.opts.sound = !MR.G.opts.sound; MR.Audio.setOn(MR.G.opts.sound); }
+    }
+  }
+
+  // ---------------- STORAGE ----------------
+  async function box(scene) {
+    const tb = new MR.UI.TextBox(scene, { depth: D + 1 });
+    while (true) {
+      tb.set(`Specimen Cabinet: ${MR.G.box.length} stored.`);
+      const a = await MR.UI.menu(scene, { items: ["WITHDRAW", "DEPOSIT", "CLOSE"], x: 8, y: 8, w: 130, depth: D + 2 });
+      if (a === 0) {
+        if (!MR.G.box.length) { await tb.say("The cabinet is empty."); continue; }
+        if (MR.G.party.length >= 6) { await tb.say("Your team is full!"); continue; }
+        const i = await MR.UI.menu(scene, { items: MR.G.box.map((m) => ({ label: MR.monName(m), right: "Lv" + m.lvl })), x: 150, y: 8, w: 220, h: Math.min(200, MR.G.box.length * 18 + 16), depth: D + 3 });
+        if (i >= 0) { const m = MR.G.box.splice(i, 1)[0]; MR.G.party.push(m); await tb.say(`Withdrew ${MR.monName(m)}.`); }
+      } else if (a === 1) {
+        if (MR.G.party.length <= 1) { await tb.say("You can't deposit your last mushroom!"); continue; }
+        tb.hide(); const i = await team(scene, { mode: "pick", prompt: "Deposit which mushroom?" });
+        if (i >= 0) { const able = MR.G.party.filter((m, k) => k !== i && m.hp > 0).length; if (!able) { await tb.say("You need at least one mushroom that can battle!"); continue; } const m = MR.G.party.splice(i, 1)[0]; MR.G.box.push(m); await tb.say(`Stored ${MR.monName(m)} in the cabinet.`); }
+      } else break;
+    }
+    tb.destroy();
+  }
+
+  // ---------------- SHOP ----------------
+  async function shop(scene, stock) {
+    const tb = new MR.UI.TextBox(scene, { depth: D + 1 });
+    await tb.say("Welcome to Outfitters! How can I help?", { keep: true });
+    while (true) {
+      const money = scene.add.container(0, 0).setDepth(D + 2); money.add(windowG(scene, 4, 4, 120, 30)); const mt = text(scene, 116, 11, "$" + MR.G.money, { align: "right" }); money.add(mt);
+      const a = await MR.UI.menu(scene, { items: ["BUY", "SELL", "QUIT"], x: 4, y: 40, w: 90, depth: D + 2 });
+      if (a === 0) {
+        while (true) {
+          tb.set("What would you like?"); mt.setText("$" + MR.G.money);
+          const items = stock.map((k) => ({ label: MR.ITEMS[k].name, right: "$" + MR.ITEMS[k].price })).concat(["CANCEL"]);
+          const i = await MR.UI.menu(scene, { items, x: MR.W - 250, y: 4, w: 246, h: Math.min(206, items.length * 18 + 16), depth: D + 3, onMove: (j) => tb.set(j < stock.length ? MR.ITEMS[stock[j]].desc : "Done shopping?") });
+          if (i < 0 || i === stock.length) break;
+          const it = MR.ITEMS[stock[i]], max = Math.min(99, Math.floor(MR.G.money / it.price));
+          if (max < 1) { await tb.say("You don't have enough money."); continue; }
+          tb.set(`${it.name}? How many?`); const n = await MR.UI.number(scene, { max, price: it.price });
+          if (n > 0) { tb.set(`${n} ${it.name}, that's $${n * it.price}. OK?`); if (await MR.UI.yesNo(scene, { depth: D + 5 })) { MR.G.money -= n * it.price; MR.addItem(stock[i], n); MR.Audio.sfx("save"); mt.setText("$" + MR.G.money);
+            if (it.kind === "catch" && n >= 10) { MR.addItem("wax_bag", 1); await tb.say("Here you go! And have a Wax Bag on the house."); } else await tb.say("Here you go! Thank you!"); } }
+        }
+      } else if (a === 1) {
+        const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k].price > 0);
+        if (!ids.length) { await tb.say("You don't have anything to sell."); money.destroy(); continue; }
+        tb.set("What would you like to sell?");
+        const i = await MR.UI.menu(scene, { items: ids.map((k) => ({ label: MR.ITEMS[k].name, right: "×" + MR.G.bag[k] })), x: MR.W - 250, y: 4, w: 246, h: Math.min(206, ids.length * 18 + 16), depth: D + 3 });
+        if (i >= 0) { const it = MR.ITEMS[ids[i]], pr = Math.floor(it.price / 2); tb.set(`How many? I'll pay $${pr} each.`); const n = await MR.UI.number(scene, { max: MR.G.bag[ids[i]], price: pr }); if (n > 0) { MR.addItem(ids[i], -n); MR.G.money += n * pr; MR.Audio.sfx("save"); await tb.say(`Sold for $${n * pr}.`); } }
+      } else { money.destroy(); break; }
+      money.destroy();
+    }
+    await tb.say("Please come again!"); tb.destroy();
+  }
+
+  // ---------------- NAME ENTRY ----------------
+  async function nameEntry(scene, o = {}) {
+    const ROWS = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ .-'", "abcdefghij", "klmnopqrst", "uvwxyz!?&,"], MAX = o.max || 8;
+    let name = o.start || "", r = 0, col = 0;
+    const c = panel(scene, 0x6fa8c8), g = scene.add.graphics(); c.add(g);
+    c.add(text(scene, 240, 12, o.title || "Your name?", { align: "center", color: COL.white, shadow: COL.darkShadow }));
+    g.fillStyle(0xfbfbf6, 1).fillRoundedRect(140, 34, 200, 30, 6); g.fillStyle(0xfbfbf6, 1).fillRoundedRect(40, 72, 400, 180, 8);
+    const nt = text(scene, 150, 41, ""), cells = [];
+    c.add(nt);
+    ROWS.forEach((row, y) => [...row].forEach((ch, x) => { const t = text(scene, 70 + x * 34, 82 + y * 24, ch === " " ? "␣".replace("␣", "_") : ch); cells.push(t); c.add(t); const z = scene.add.zone(60 + x * 34, 78 + y * 24, 30, 22).setOrigin(0).setInteractive(); z.on("pointerdown", () => { r = y; col = x; tap = true; }); c.add(z); }));
+    const extra = [text(scene, 80, 230, "DEL"), text(scene, 360, 230, "OK")]; c.add(extra);
+    extra.forEach((t, k) => { const z = scene.add.zone(t.x - 6, 226, 50, 22).setOrigin(0).setInteractive(); z.on("pointerdown", () => { r = 6; col = k * 9; tap = true; }); c.add(z); });
+    const cur = scene.add.graphics(); c.add(cur); let tap = false;
+    const typed = (e) => { if (/^[a-zA-Z .\-'!?&,]$/.test(e.key) && name.length < MAX) { name += e.key; draw(); } else if (e.key === "Backspace") { name = name.slice(0, -1); draw(); } else if (e.key === "Enter" && name.trim()) { finish = true; } };
+    let finish = false; window.addEventListener("keydown", typed);
+    const draw = () => { nt.setText(name + (name.length < MAX ? "_" : "")); cur.clear().lineStyle(2, 0xf08a20, 1);
+      if (r < 6) cur.strokeRoundedRect(62 + col * 34, 78 + r * 24, 28, 22, 4); else cur.strokeRoundedRect(col < 5 ? 72 : 352, 226, 44, 22, 4); };
+    draw(); await frame();
+    while (!finish) {
+      // keyboard letters are typed directly; arrows/A only when using a gamepad or touch
+      const n = { up: MR.Input.repeat("up"), down: MR.Input.repeat("down"), left: MR.Input.repeat("left"), right: MR.Input.repeat("right") };
+      if (n.up) r = (r + 6) % 7; if (n.down) r = (r + 1) % 7; if (n.left) col = (col + 9) % 10; if (n.right) col = (col + 1) % 10;
+      if (n.up || n.down || n.left || n.right) { draw(); MR.Audio.sfx("move"); }
+      if (tap || (MR.Input.pressed.a && navigatorPadOrTouch())) {
+        tap = false; MR.Audio.sfx("select");
+        if (r < 6) { if (name.length < MAX) name += ROWS[r][col]; } else if (col < 5) name = name.slice(0, -1); else if (name.trim()) finish = true;
+        draw();
+      }
+      if (MR.Input.pressed.start && name.trim()) finish = true;
+      await frame();
+    }
+    window.removeEventListener("keydown", typed); c.destroy(); MR.Input.clear();
+    return name.trim().slice(0, MAX);
+  }
+  // On a keyboard, letter keys type directly, so Z/Space shouldn't also press a grid letter.
+  const navigatorPadOrTouch = () => { const pads = (navigator.getGamepads && [...navigator.getGamepads()].some((p) => p && p.buttons.some((b) => b.pressed))) || false; return pads || MR.Input._touchA; };
+
+  return { team, summary, bag, useItemOn, dex, dexEntry, card, options, box, shop, nameEntry };
+})();

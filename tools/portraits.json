@@ -1,0 +1,69 @@
+{
+ "prof": {
+  "src": "b58b4a61-image.png",
+  "single": true
+ },
+ "player_m": {
+  "src": "d5548d7f-image.png",
+  "back": "player_m_back"
+ },
+ "player_f": {
+  "src": "35d2c850-image.png",
+  "back": "player_f_back"
+ },
+ "rival": {
+  "src": "b6e11f03-image.png"
+ },
+ "greenthumb_f": {
+  "src": "cbead5bf-image.png"
+ },
+ "greenthumb_m": {
+  "src": "447ac86f-image.png"
+ },
+ "cavediver_f": {
+  "src": "92860213-image.png"
+ },
+ "cavediver_m": {
+  "src": "ca7684fc-image.png"
+ },
+ "mycomaniac_f": {
+  "src": "f74feaa5-image.png"
+ },
+ "mycomaniac_m": {
+  "src": "1326447b-image.png"
+ },
+ "moldmaster_m": {
+  "src": "87f0a7e5-image.png"
+ },
+ "moldmaster_f": {
+  "src": "6435bc62-image.png"
+ },
+ "lan_ying": {
+  "src": "91f81261-image.png",
+  "cut": 0.5
+ },
+ "apprentice_log": {
+  "src": "031f2ce6-image.png"
+ },
+ "apprentice_pharm": {
+  "src": "7b63a25b-image.png"
+ },
+ "last_scientist": {
+  "src": "4e4a512a-image.png"
+ },
+ "commander": {
+  "src": "4eaa1429-image.png"
+ },
+ "genetitech_pres": {
+  "src": "0331421a-image.png"
+ },
+ "otzi": {
+  "src": "8145cb66-image.png"
+ },
+ "chief_hunter": {
+  "src": "eda00e37-image.png"
+ },
+ "fruit_tech": {
+  "src": "6781882a-image.png"
+ }
+}

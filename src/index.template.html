@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>{{TITLE}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #game { position: fixed; inset: 0; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  /*TOUCH-CSS*/
+  #touchpad { position: fixed; inset: 0; pointer-events: none; z-index: 10; font-family: -apple-system, system-ui, sans-serif; }
+  #touchpad > * { pointer-events: auto; position: absolute; }
+  #dpad { width: 132px; height: 132px; left: max(14px, env(safe-area-inset-left)); bottom: 18px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.08) 0 30%, transparent 31%),
+      linear-gradient(rgba(30,30,36,.55), rgba(30,30,36,.55)) center/42px 100% no-repeat,
+      linear-gradient(rgba(30,30,36,.55), rgba(30,30,36,.55)) center/100% 42px no-repeat; }
+  #dpad .knob { position: absolute; inset: 0; border-radius: 50%; }
+  #dpad .knob[data-d="up"] { box-shadow: inset 0 26px 18px -16px rgba(255,255,255,.35); }
+  #dpad .knob[data-d="down"] { box-shadow: inset 0 -26px 18px -16px rgba(255,255,255,.35); }
+  #dpad .knob[data-d="left"] { box-shadow: inset 26px 0 18px -16px rgba(255,255,255,.35); }
+  #dpad .knob[data-d="right"] { box-shadow: inset -26px 0 18px -16px rgba(255,255,255,.35); }
+  #ab { right: max(14px, env(safe-area-inset-right)); bottom: 26px; width: 150px; height: 110px; }
+  #ab .round { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); background: rgba(196,60,60,.55); color: #fff; font-weight: 800; font-size: 20px; }
+  #ab [data-b="a"] { right: 0; top: 0; } #ab [data-b="b"] { left: 0; bottom: 0; }
+  #ss { left: 50%; transform: translateX(-50%); bottom: 6px; display: flex; gap: 14px; }
+  .pill { padding: 5px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.35); background: rgba(40,40,48,.6); color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+  #touchpad button.on { filter: brightness(1.6); transform: scale(.94); }
+  /* portrait phones: game on top, controller underneath (GBA style) */
+  @media (orientation: portrait) {
+    body.touch #game { bottom: 46%; top: env(safe-area-inset-top); }
+    body.touch { background: #2c2f38; }
+    #dpad { bottom: calc(14% + 20px); width: 150px; height: 150px; }
+    #ab { bottom: calc(14% + 30px); }
+    #ss { bottom: calc(4% + 8px); }
+  }
+  /*END-TOUCH-CSS*/
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script>/*PHASER*/</script>
+<script>/*GAME*/</script>
+</body>
+</html>

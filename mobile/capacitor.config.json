@@ -1,0 +1,12 @@
+{
+  "appId": "com.zanmannstudios.mushrush",
+  "appName": "MushRush",
+  "webDir": "www",
+  "backgroundColor": "#10200f",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#10200f"
+  }
+}

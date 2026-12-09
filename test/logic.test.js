@@ -1,0 +1,117 @@
+// node test/logic.test.js : validates all game data and simulates thousands of battles.
+const MR = require("./load")();
+let fails = 0;
+const ok = (cond, msg) => { if (!cond) { fails++; console.log("FAIL:", msg); } };
+
+// ---- data checks ----
+for (const [id, m] of Object.entries(MR.MOVES)) {
+  ok(m.type === null || MR.TYPES[m.type], `move ${id} bad type ${m.type}`);
+  ok(["P", "S", "X"].includes(m.cat), `move ${id} bad cat`);
+  if (m.cat !== "X") ok(m.pow > 0, `move ${id} needs power`);
+  if (m.eff.status) ok(MR.STATUS[m.eff.status], `move ${id} bad status`);
+  if (m.eff.weather) ok(MR.WEATHER[m.eff.weather], `move ${id} bad weather`);
+}
+for (const s of MR.SPECIES) {
+  ok(s.stages.length >= 1 && s.stages.length <= 3, `${s.id} stages`);
+  ok(s.xp.length === s.stages.length, `${s.id} xp array length ${s.xp.length} != ${s.stages.length}`);
+  ok(MR.EDIBLE_LABEL[s.edible], `${s.id} edible label ${s.edible}`);
+  s.stages.forEach((st, i) => {
+    ok(st.base.length === 6, `${s.id} stage ${i} base`);
+    st.types.forEach((t) => ok(MR.TYPES[t], `${s.id} type ${t}`));
+    if (i < s.stages.length - 1) ok(st.evolve > 1, `${s.id} stage ${i} needs evolve level`);
+    else ok(!st.evolve, `${s.id} last stage should not evolve`);
+    ok(st.art && st.art.shape, `${s.id} stage ${i} art`);
+  });
+  ok(s.learn.filter(([l]) => l === 1).length >= 1, `${s.id} needs level-1 moves`);
+  s.learn.forEach(([l, mv]) => ok(MR.MOVES[mv], `${s.id} learns unknown move ${mv}`));
+  ok(s.dex && s.habitat && s.season && s.sci, `${s.id} field-guide text`);
+}
+for (const t of MR.TYPE_ORDER) for (const d of Object.keys(MR.CHART[t] || {})) ok(MR.TYPES[d], `chart ${t}->${d}`);
+// every type should have at least one weakness and one super-effective target
+for (const t of MR.TYPE_ORDER) {
+  ok(Object.values(MR.CHART[t]).some((v) => v === 2), `type ${t} hits nothing super-effectively`);
+  ok(MR.TYPE_ORDER.some((a) => MR.CHART[a][t] === 2), `type ${t} has no weakness`);
+}
+// starter triangle
+const [b, c, h] = MR.STARTERS.map((id) => MR.SP[id].stages[0].types[0]);
+ok(MR.typeEff(b, [c]) === 2 && MR.typeEff(c, [h]) === 2 && MR.typeEff(h, [b]) === 2, `starter triangle ${b}>${c}>${h}>${b}`);
+
+// maps
+for (const [id, m] of Object.entries(MR.MAPS)) {
+  const w = m.rows[0].length;
+  m.rows.forEach((r, y) => ok(r.length === w, `map ${id} row ${y} length ${r.length} != ${w}`));
+  let grid; try { grid = MR.buildTileGrid(m.rows); } catch (e) { ok(false, `map ${id}: ${e.message}`); continue; }
+  const solid = (x, y) => y < 0 || y >= grid.length || x < 0 || x >= w || !!MR.TILES[grid[y][x]].solid;
+  // trees aligned in 2x2 blocks
+  m.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "T") { const bx = x & ~1, by = y & ~1; ok(m.rows[by][bx] === "T" && m.rows[by][bx + 1] === "T" && m.rows[by + 1] && m.rows[by + 1][bx] === "T" && m.rows[by + 1][bx + 1] === "T", `map ${id} tree at ${x},${y} not in an aligned 2x2 block`); } }));
+  for (const wp of m.warps) {
+    ok(MR.MAPS[wp.to], `map ${id} warp to unknown ${wp.to}`);
+    if (!MR.MAPS[wp.to]) continue;
+    const tg = MR.buildTileGrid(MR.MAPS[wp.to].rows);
+    ok(tg[wp.ty] && tg[wp.ty][wp.tx] !== undefined && !MR.TILES[tg[wp.ty][wp.tx]].solid, `map ${id} warp lands on solid ${wp.to} ${wp.tx},${wp.ty}`);
+    // landing on a doormat warp is fine: warps fire on stepping, and stepping down off the mat leaves
+  }
+  for (const n of m.npcs) {
+    ok(!solid(n.x, n.y), `map ${id} npc ${n.id} on solid tile`);
+    if (n.trainer) n.trainer.team.forEach(([sp]) => ok(MR.SP[sp], `trainer ${n.id} unknown species ${sp}`));
+  }
+  if (m.enc) for (const [k, z] of Object.entries(m.enc)) for (const e of [...z.day, ...(z.night || [])]) ok(MR.SP[e.sp], `map ${id} enc ${k} unknown ${e.sp}`);
+  if (m.enc) for (const k of Object.keys(m.enc)) ok(grid.some((r) => r.some((t) => MR.TILES[t].enc === k)), `map ${id} has table ${k} but no tiles`);
+  // every warp reachable from every other warp (flood fill on walkable tiles; ledges count as walkable)
+  const start = m.warps[0]; if (!start) continue;
+  const seen = new Set([start.x + "," + start.y]), q = [[start.x, start.y]];
+  const blocked = new Set(m.npcs.map((n) => n.x + "," + n.y));
+  while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + "," + ny; if (!seen.has(k) && !solid(nx, ny) && !blocked.has(k)) { seen.add(k); q.push([nx, ny]); } } }
+  for (const wp of m.warps) ok(seen.has(wp.x + "," + wp.y), `map ${id}: warp ${wp.x},${wp.y} unreachable from first warp`);
+}
+
+// ---- mon creation and stats ----
+const kb = MR.makeMon("king_bolete", 5);
+ok(kb.stage === 0 && kb.moves.length === 2 && kb.hp === kb.stats.hp, "starter mon");
+ok(MR.makeMon("king_bolete", 40).stage === 2, "auto stage at 40");
+ok(MR.makeMon("fly_agaric", 30).moves.length === 4, "4 moves at 30");
+
+// ---- simulated battles ----
+MR.G = MR.newGame("Test");
+let turns = 0, battles = 0, catches = 0, errors = 0;
+for (let i = 0; i < 3000; i++) {
+  try {
+    const a = MR.pick(MR.SPECIES), d = MR.pick(MR.SPECIES);
+    const party = [MR.makeMon(a.id, MR.rint(3, 50))];
+    const foe = [MR.makeMon(d.id, MR.rint(3, 50)), MR.makeMon(MR.pick(MR.SPECIES).id, MR.rint(3, 50))];
+    const B = MR.Battle.create({ kind: i % 2 ? "wild" : "trainer", foeTeam: foe, party });
+    for (let t = 0; t < 200; t++) {
+      const pm = party[B.meIdx], fm = foe[B.foeIdx];
+      const usable = pm.moves.map((s, k) => k).filter((k) => pm.moves[k].pp > 0);
+      const ev = MR.Battle.runTurn(B, { type: "move", idx: usable.length ? MR.pick(usable) : "struggle" }, MR.Battle.chooseFoeMove(B));
+      turns++;
+      for (const e of ev) { if (e.t === "msg") ok(!/undefined|NaN/.test(e.s), "bad msg " + e.s); if (e.t === "dmg") ok(Number.isFinite(e.hp) && e.hp >= 0, "bad hp"); }
+      ok(pm.hp >= 0 && pm.hp <= pm.stats.hp && fm.hp >= 0 && fm.hp <= fm.stats.hp, "hp in range");
+      if (pm.hp <= 0) break;
+      if (fm.hp <= 0) { const nx = foe.findIndex((m) => m.hp > 0); if (nx < 0) break; MR.Battle.switchIn(B, "f", nx); }
+      if (B.kind === "wild" && t === 2) { const r = MR.Battle.tryCatch(B, "paper_bag"); if (r.caught) { catches++; break; } }
+    }
+    battles++;
+  } catch (e) { errors++; if (errors < 5) console.log(e.stack); }
+}
+ok(errors === 0, `${errors} battle errors`);
+// damage sanity: lvl 5 starter tackle vs lvl 5 starter should be a few HP, super effective doubles
+{
+  const p = [MR.makeMon("king_bolete", 5)], f = [MR.makeMon("chicken_woods", 5)];
+  const B = MR.Battle.create({ kind: "wild", foeTeam: f, party: p });
+  const r1 = MR.Battle.calcDamage(B, "p", MR.MOVES.tumble, { noCrit: true, noRandom: true });
+  const r2 = MR.Battle.calcDamage(B, "p", MR.MOVES.hyphal_grip, { noCrit: true, noRandom: true });
+  ok(r1.dmg >= 3 && r1.dmg <= 9, "tumble dmg " + r1.dmg);
+  ok(r2.eff === 2 && r2.dmg > r1.dmg * 2, `hyphal grip STAB+SE ${r2.dmg} vs ${r1.dmg}`);
+  console.log(`  L5 Bolete vs L5 Chicken (HP ${f[0].stats.hp}): Tumble ${r1.dmg}, Hyphal Grip ${r2.dmg}`);
+}
+// catch rates: full-HP common with paper bag vs low HP
+{
+  const trials = (hpFrac, item, sp) => { let c = 0; for (let i = 0; i < 4000; i++) { const f = [MR.makeMon(sp, 5)]; f[0].hp = Math.max(1, Math.floor(f[0].stats.hp * hpFrac)); const B = MR.Battle.create({ kind: "wild", foeTeam: f, party: [MR.makeMon("king_bolete", 5)] }); if (MR.Battle.tryCatch(B, item).caught) c++; } return (c / 40).toFixed(0) + "%"; };
+  console.log(`  catch shaggy_mane (rate 150): full HP paper ${trials(1, "paper_bag", "shaggy_mane")}, 10% HP paper ${trials(0.1, "paper_bag", "shaggy_mane")}, 10% HP wicker ${trials(0.1, "wicker", "shaggy_mane")}`);
+  console.log(`  catch destroying_angel (rate 15): 10% HP paper ${trials(0.1, "paper_bag", "destroying_angel")}, wicker ${trials(0.1, "wicker", "destroying_angel")}`);
+}
+console.log(`  ${battles} battles, ${turns} turns, ${catches} catches`);
+console.log(`  ${MR.SPECIES.length} species, ${MR.SPECIES.reduce((s, x) => s + x.stages.length, 0)} stages, ${Object.keys(MR.MOVES).length} moves, ${Object.keys(MR.MAPS).length} maps`);
+console.log(fails ? `${fails} FAILURES` : "ALL LOGIC TESTS PASSED");
+process.exit(fails ? 1 : 0);

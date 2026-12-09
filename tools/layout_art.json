@@ -1,0 +1,42 @@
+{
+ "shells": {
+  "j_house": "shell_j_house.png",
+  "j_bedroom": "shell_j_bedroom.png",
+  "j_house2": "shell_j_house2.png",
+  "j_lab": "shell_j_lab.png",
+  "j_station": "shell_j_station.png",
+  "j_store": "shell_j_store.png",
+  "q_station": "shell_q_station.png",
+  "q_market": "shell_q_market.png",
+  "q_renewal": "shell_q_renewal.png",
+  "q_house": "shell_q_house.png",
+  "q_museum": "shell_q_museum.png",
+  "q_pharmacy": "shell_q_pharmacy.png",
+  "q_teahouse": "shell_q_teahouse.png",
+  "q_cellar": "shell_q_cellar.png"
+ },
+ "ground": {
+  "johnston": "ground_johnston.png",
+  "qingyuan": "ground_qingyuan.png"
+ },
+ "sheets": {
+  "j_home_a": "sheet_8.png",
+  "j_home_b": "sheet_9.png",
+  "j_lab": "sheet_10.png",
+  "j_store": "sheet_11.png",
+  "j_town": "sheet_12.png",
+  "j_bld1": "sheet_13.png",
+  "j_bld2": "sheet_14.png",
+  "j_bld3": "sheet_15.png",
+  "j_oak": "sheet_16.png",
+  "q_home": "sheet_26.png",
+  "q_shop": "sheet_27.png",
+  "q_work": "sheet_28.png",
+  "q_trees": "sheet_29.png",
+  "q_bld1": "sheet_30.png",
+  "q_bld2": "sheet_31.png",
+  "q_bld3": "sheet_32.png",
+  "q_bld4": "sheet_33.png",
+  "q_bld5": "sheet_34.png"
+ }
+}

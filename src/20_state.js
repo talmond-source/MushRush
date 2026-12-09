@@ -1,0 +1,75 @@
+// Game state, creature model, saving.
+MR.STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
+MR.STAT_NAMES = { hp: "HP", atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed" };
+
+let uidCounter = 1;
+// Stage a species is in at a given level (wild/trainer mushrooms are already grown up)
+MR.stageForLevel = (sp, lvl) => {
+  let st = 0;
+  while (sp.stages[st].evolve && lvl >= sp.stages[st].evolve && st < sp.stages.length - 1) st++;
+  return st;
+};
+MR.xpForLevel = (lvl) => lvl * lvl * lvl;   // medium-fast curve
+MR.calcStats = (m) => {
+  const sp = MR.SP[m.sp], b = sp.stages[m.stage].base, L = m.lvl, out = {};
+  out.hp = Math.floor((2 * b[0] * L) / 100) + L + 10;
+  ["atk", "def", "spa", "spd", "spe"].forEach((k, i) => (out[k] = Math.floor((2 * b[i + 1] * L) / 100) + 5));
+  return out;
+};
+MR.monTypes = (m) => MR.SP[m.sp].stages[m.stage].types;
+MR.monName = (m) => m.nick || MR.SP[m.sp].stages[m.stage].name;
+MR.makeMon = (spId, lvl, stage) => {
+  const sp = MR.SP[spId]; if (!sp) throw new Error("No species " + spId);
+  const m = { uid: uidCounter++ + "-" + Date.now().toString(36), sp: spId, stage: stage !== undefined ? stage : MR.stageForLevel(sp, lvl), lvl, xp: MR.xpForLevel(lvl), status: null, moves: [] };
+  // last 4 moves learned at or below level
+  const learned = sp.learn.filter(([l]) => l <= lvl).map(([, id]) => id);
+  const uniq = [...new Set(learned)].slice(-4);
+  m.moves = uniq.map((id) => ({ id, pp: MR.MOVES[id].pp }));
+  m.stats = MR.calcStats(m); m.hp = m.stats.hp;
+  return m;
+};
+MR.refreshStats = (m) => { const old = m.stats ? m.stats.hp : 0; m.stats = MR.calcStats(m); if (old) m.hp = Math.min(m.stats.hp, m.hp + (m.stats.hp - old)); };
+MR.healMon = (m) => { m.stats = MR.calcStats(m); m.hp = m.stats.hp; m.status = null; m.moves.forEach((mv) => (mv.pp = MR.MOVES[mv.id].pp)); };
+MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map(([, id]) => id);
+
+// ---------- the save ----------
+MR.newGame = (name) => ({
+  v: 1, name: name || "Forager", money: 500, map: "home2", x: 6, y: 4, face: "down", look: "m",
+  party: [], box: [], bag: { trail_mix: 2 }, dex: {}, flags: {}, defeated: {}, badges: [],
+  healPoint: { map: "home", x: 6, y: 5 }, steps: 0, playTime: 0, opts: { textSpeed: 2, sound: true },
+});
+MR.G = null;  // current game
+MR.seen = (spId) => { const d = MR.G.dex; d[spId] = Math.max(d[spId] || 0, 1); };
+MR.caught = (spId) => { MR.G.dex[spId] = 2; };
+MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.G.flags[f.slice(1)]; return !!MR.G.flags[f]; };
+MR.setFlag = (f, v = true) => { MR.G.flags[f] = v; };
+MR.addItem = (id, n = 1) => { MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
+MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.G.box.push(m); return "box"; };
+MR.firstAble = () => MR.G.party.findIndex((m) => m.hp > 0);
+MR.allWilted = () => MR.G.party.every((m) => m.hp <= 0);
+MR.healParty = () => MR.G.party.forEach(MR.healMon);
+
+const SAVE_KEY = "mushrush_save_v1";
+MR.save = () => {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(MR.G)); return true; } catch (e) { return false; }
+};
+MR.hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
+MR.load = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!g) return false;
+    // drop anything that no longer exists in the data (species/moves renamed during development)
+    const ok = (m) => MR.SP[m.sp] && m.stage < MR.SP[m.sp].stages.length;
+    g.party = g.party.filter(ok); g.box = (g.box || []).filter(ok);
+    for (const m of [...g.party, ...g.box]) { m.moves = m.moves.filter((mv) => MR.MOVES[mv.id]); if (!m.moves.length) m.moves = [{ id: "tumble", pp: 35 }]; MR.refreshStats(m); m.hp = Math.min(m.hp, m.stats.hp); }
+    for (const k of Object.keys(g.bag)) if (!MR.ITEMS[k]) delete g.bag[k];
+    if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
+    g.opts = Object.assign({ textSpeed: 2, sound: true }, g.opts || {});
+    MR.G = g; return true;
+  } catch (e) { console.warn(e); return false; }
+};
+MR.isNight = (d = new Date()) => { const h = d.getHours(); return h < 6 || h >= 19; };
+MR.timeTint = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60;
+  if (h >= 19.5 || h < 5.5) return { color: 0x1a2a6c, alpha: 0.38 };
+  if (h >= 17.5) return { color: 0xff7a2a, alpha: 0.16 };
+  if (h < 7) return { color: 0x6a5acd, alpha: 0.16 };
+  return null; };

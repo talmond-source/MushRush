@@ -1,0 +1,258 @@
+// Overworld: tile maps, grid movement, NPCs, trainers, encounters, warps.
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: "down", down: "up", left: "right", right: "left" };
+const ROW = { down: 0, up: 1, left: 2, right: 3 };
+MR.DIRS = DIRS; MR.OPP = OPP;
+
+MR.WorldScene = class extends Phaser.Scene {
+  constructor() { super("World"); }
+  create() {
+    MR.world = this; this.busy = false;
+    this.cameras.main.setBackgroundColor("#101018").setRoundPixels(true);
+    this.tint = this.add.rectangle(-MR.W, -MR.H, MR.W * 3, MR.H * 3, 0x000000, 0).setOrigin(0).setScrollFactor(0).setDepth(5000);
+    this.loadMap(MR.G.map, MR.G.x, MR.G.y, MR.G.face);
+    this.events.on("wake", () => { this.cameras.main.fadeIn(1); MR.Audio.play(this.map.music); this.updateTint(); });
+    this.run(this.onEnter(true));
+  }
+  // ---------- map ----------
+  loadMap(id, x, y, face) {
+    if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
+    (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
+    if (this.player) this.player.spr.destroy();
+    if (this.over) this.over.destroy();
+    const map = this.map = MR.MAPS[id];
+    this.grid = MR.buildTileGrid(map.rows); this.mw = this.grid[0].length; this.mh = this.grid.length;
+    this.tmap = this.make.tilemap({ data: this.grid, tileWidth: 16, tileHeight: 16 });
+    const ts = this.tmap.addTilesetImage("tiles", "tiles", 16, 16, 0, 0);
+    this.layer = this.tmap.createLayer(0, ts, 0, 0).setDepth(0);
+    if (this.bgImg) { this.bgImg.destroy(); this.bgImg = null; }
+    if (map.bg && this.textures.exists(map.bg)) { this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); }
+    Object.assign(MR.G, { map: id, x, y, face });
+    this.player = this.makeActor("player", x, y, face);
+    this.over = this.add.image(0, 0, "tiles", 3).setOrigin(0, 0).setCrop(0, 9, 16, 7).setVisible(false);
+    this.npcs = map.npcs.filter((n) => MR.flag(n.showIf) && !(n.hideIf && MR.flag(n.hideIf))).map((n) => Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
+    // Separately drawn furniture, buildings and trees: scaled to their footprint width, bottom edge on the footprint's
+    // bottom, depth = that bottom edge, so anything standing behind them is hidden by them.
+    this.props = (map.props || []).map((p) => {
+      const d = MR.PROPS[p.k], key = MR.Tex.ensure(this, "props/" + p.k), spr = this.add.image(p.x * 16, (p.y + d.d) * 16, key).setOrigin(0, 1);
+      spr.setScale((d.w * 16) / spr.width).setDepth((p.y + d.d) * 16);
+      return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, spr };
+    });
+    this.objs = map.objects.filter((o) => !(o.hideIf && MR.flag(o.hideIf))).map((o) => {
+      let spr = null;
+      if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
+      else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
+      return { def: o, x: o.x, y: o.y, spr };
+    });
+    const cam = this.cameras.main, pw = this.mw * 16, ph = this.mh * 16, Z = MR.ZOOM, vw = MR.W / Z, vh = MR.H / Z;
+    cam.stopFollow(); cam.removeBounds(); cam.setZoom(Z);
+    if (pw <= vw && ph <= vh) cam.centerOn(pw / 2, ph / 2);
+    else { cam.setBounds(Math.min(0, (pw - vw) / 2), Math.min(0, (ph - vh) / 2), Math.max(pw, vw), Math.max(ph, vh)); cam.startFollow(this.player.spr, true, 1, 1, 0, -8); }
+    this.updateTint(); this.updateOver();
+    MR.Audio.play(map.music);
+  }
+  updateTint() {
+    const t = this.map.outdoor ? MR.timeTint() : null;
+    const dark = this.map.dark || 0;
+    if (t) { this.tint.fillColor = t.color; this.tint.fillAlpha = Math.min(0.6, t.alpha + dark); }
+    else if (dark) { this.tint.fillColor = 0x0a2a14; this.tint.fillAlpha = dark; }
+    else this.tint.fillAlpha = 0;
+  }
+  makeActor(sprite, x, y, face) {
+    if (sprite === "player") sprite = MR.playerSprite();
+    const key = MR.Tex.ensure(this, "chars/" + sprite);
+    const spr = this.add.sprite(x * 16 + 8, y * 16 + 17, key, ROW[face] * 3).setOrigin(0.5, 1).setScale(MR.charScale(key));
+    const a = { sprite, x, y, face, spr, moving: null, stepAlt: 0 };
+    spr.setDepth(y * 16 + 16); return a;
+  }
+  setFrame(a, f = 0) { a.spr.setFrame(ROW[a.face] * 3 + f); }
+  tileAt(x, y) { if (x < 0 || y < 0 || x >= this.mw || y >= this.mh) return null; return MR.TILES[this.grid[y][x]]; }
+  npcAt(x, y) { return this.npcs.find((n) => (n.x === x && n.y === y) || (n.moving && n.moving.tx === x && n.moving.ty === y)); }
+  objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y); }
+  propAt(x, y) { return (this.props || []).find((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.d); }
+  blocked(x, y, self) {
+    const t = this.tileAt(x, y); if (!t || t.solid) return true;
+    if (this.npcAt(x, y) && this.npcAt(x, y) !== self) return true;
+    if (this.objAt(x, y)) return true;
+    if (this.propAt(x, y) && !(this.map.warps.some((w) => w.x === x && w.y === y))) return true;
+    if (self !== this.player && this.player.x === x && this.player.y === y) return true;
+    return false;
+  }
+  // ---------- main loop ----------
+  update(time, dt) {
+    MR.G.playTime += dt / 1000;
+    for (const n of this.npcs) this.stepActor(n, dt);
+    const p = this.player;
+    if (p.moving) { if (this.stepActor(p, dt)) { if (!this.busy) this.afterStep(); else Object.assign(MR.G, { x: p.x, y: p.y, face: p.face }); } return; }
+    if (this.busy) return;
+    this.wander(dt);
+    if (MR.Input.pressed.start) return this.run(this.startMenu());
+    if (MR.Input.pressed.a) return this.run(this.interact());
+    const d = MR.Input.dir();
+    if (!d) { p.cont = false; this.setFrame(p, 0); return; }
+    if (d !== p.face && !p.cont) { p.face = d; this.setFrame(p, 0); p.turnT = 5; return; }
+    if (p.turnT > 0) { p.turnT--; if (MR.Input.held[d]) return; }
+    p.face = d; this.tryMove(p, d, MR.Input.held.b);
+  }
+  tryMove(a, d, run) {
+    const [dx, dy] = DIRS[d], nx = a.x + dx, ny = a.y + dy, t = this.tileAt(nx, ny);
+    if (a === this.player && t && t.ledge === d && !this.blocked(nx + dx, ny + dy, a)) {
+      a.moving = { fx: a.x, fy: a.y, tx: nx + dx, ty: ny + dy, t: 0, dur: 0.38, jump: true }; MR.Audio.sfx("move"); return true;
+    }
+    if (t && t.ledge && a === this.player) { this.bump(a); return false; }
+    if (a === this.player && !t) { const w = this.map.warps.find((q) => q.x === a.x && q.y === a.y); if (w) { this.run(this.warp(w)); return false; } }
+    if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
+    a.moving = { fx: a.x, fy: a.y, tx: nx, ty: ny, t: 0, dur: a === this.player ? (run ? 0.11 : 0.2) : 0.26, run };
+    a.stepAlt ^= 1; return true;
+  }
+  bump(a) { const now = performance.now(); if (!this._bump || now - this._bump > 400) { MR.Audio.sfx("bump"); this._bump = now; } }
+  stepActor(a, dt) {
+    const m = a.moving; if (!m) return false;
+    m.t += dt / 1000; const k = Math.min(1, m.t / m.dur);
+    const px = (m.fx + (m.tx - m.fx) * k) * 16 + 8, py = (m.fy + (m.ty - m.fy) * k) * 16 + 17;
+    a.spr.setPosition(Math.round(px), Math.round(py - (m.jump ? Math.sin(k * Math.PI) * 10 : 0)));
+    a.spr.setDepth(py);
+    this.setFrame(a, k < 0.5 ? 1 + a.stepAlt : 0);
+    if (a === this.player && k > 0.5) this.updateOver(m.tx, m.ty);
+    if (k >= 1) { a.x = m.tx; a.y = m.ty; a.moving = null; if (a === this.player) a.cont = true; return true; }
+    return false;
+  }
+  updateOver(x = this.player.x, y = this.player.y) {
+    const t = this.tileAt(x, y);
+    if (t && t.over) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
+    else this.over.setVisible(false);
+  }
+  wander(dt) {
+    for (const n of this.npcs) {
+      if (n.def.move !== "wander" || n.moving) continue;
+      n.wanderT -= dt / 1000; if (n.wanderT > 0) continue;
+      n.wanderT = 1.5 + Math.random() * 2.5;
+      const d = MR.pick(Object.keys(DIRS)), [dx, dy] = DIRS[d];
+      n.face = d;
+      if (Math.abs(n.x + dx - n.home[0]) > 2 || Math.abs(n.y + dy - n.home[1]) > 2) { this.setFrame(n, 0); continue; }
+      this.tryMove(n, d);
+    }
+  }
+  async afterStep() {
+    const p = this.player, G = MR.G; Object.assign(G, { x: p.x, y: p.y, face: p.face }); G.steps++;
+    const w = this.map.warps.find((q) => q.x === p.x && q.y === p.y);
+    if (w) return this.run(this.warp(w));
+    const tr = this.map.triggers.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
+    if (tr) return this.run(MR.Scripts[tr.script](this, tr));
+    const spotter = this.checkSight(); if (spotter) return this.run(this.trainerSpot(spotter));
+    const t = this.tileAt(p.x, p.y);
+    if (t.enc && this.map.enc && this.map.enc[t.enc]) {
+      MR.Audio.sfx("rustle");
+      const z = this.map.enc[t.enc];
+      if (MR.G.party.length && !MR.DEBUG_NOENC && Math.random() < z.rate) {
+        const table = MR.isNight() && z.night ? z.night : z.day, e = MR.wpick(table);
+        return this.run(this.wildBattle(MR.makeMon(e.sp, MR.rint(e.min, e.max))));
+      }
+    }
+  }
+  run(promise) {
+    this.busy = true; this.player.cont = false;
+    return Promise.resolve(promise).catch((e) => console.error(e)).finally(() => { this.busy = false; MR.Input.clear(); if (this.player && !this.player.moving) this.setFrame(this.player, 0); });
+  }
+  async onEnter(first) { if (first) await MR.fade(0, 300); }
+  async warp(w) {
+    const t = this.tileAt(w.x, w.y);
+    if (t && (t.key === "door" || t.key === "mat")) MR.Audio.sfx("door");
+    await MR.fade(1, 200);
+    this.loadMap(w.to, w.tx, w.ty, w.face || this.player.face);
+    await MR.fade(0, 200);
+  }
+  // ---------- interaction ----------
+  async interact() {
+    const p = this.player, [dx, dy] = DIRS[p.face]; let fx = p.x + dx, fy = p.y + dy;
+    let obj = this.objAt(fx, fy), npc = this.npcAt(fx, fy);
+    const t = this.tileAt(fx, fy);
+    const pr = this.propAt(fx, fy);
+    if (!obj && !npc && ((t && t.counter) || (pr && pr.counter))) { obj = this.objAt(fx + dx, fy + dy); npc = this.npcAt(fx + dx, fy + dy); }
+    if (obj) return MR.Scripts[obj.def.script](this, obj.def, obj);
+    if (npc) {
+      if (!npc.moving) { npc.face = OPP[p.face]; this.setFrame(npc, 0); }
+      const d = npc.def;
+      if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) return MR.sayAll(d.trainer.defeated || d.trainer.after); return this.trainerBattle(npc); }
+      if (d.script) return MR.Scripts[d.script](this, d, npc);
+      if (d.talk) return MR.sayAll(d.talk);
+      return;
+    }
+    const sign = this.map.signs.find((s) => s.x === fx && s.y === fy);
+    if (sign) return MR.say(sign.text.replace("\n", " — ").replace(/\n/g, " "), { style: "sign" });
+    if (t && t.key === "bookshelf") return MR.say("It's packed with field guides to mushrooms of the Northeast.");
+    if (t && t.key === "pc") return MR.Scripts.pc(this);
+  }
+  // ---------- trainers ----------
+  checkSight() {
+    for (const n of this.npcs) {
+      const tr = n.def.trainer; if (!tr || !tr.sight || MR.G.defeated[this.map.id + ":" + n.def.id] || n.moving) continue;
+      const [dx, dy] = DIRS[n.face];
+      for (let k = 1; k <= tr.sight; k++) {
+        const x = n.x + dx * k, y = n.y + dy * k;
+        if (x === this.player.x && y === this.player.y) return n;
+        const t = this.tileAt(x, y); if (!t || t.solid || this.npcAt(x, y)) break;
+      }
+    }
+    return null;
+  }
+  async trainerSpot(n) {
+    MR.Audio.play("trainer"); MR.Audio.sfx("spot");
+    const e = this.add.image(n.spr.x, n.spr.y - n.spr.displayHeight - 6, MR.Tex.ensure(this, "ui/emote")).setDepth(9999);
+    await MR.tween(this, { targets: e, y: e.y - 4, duration: 120, yoyo: true }); await MR.Wait.ms(400); e.destroy();
+    while (Math.abs(n.x - this.player.x) + Math.abs(n.y - this.player.y) > 1) { if (!this.tryMove(n, n.face)) break; await MR.Wait.until(() => !n.moving); }
+    this.player.face = OPP[n.face]; this.setFrame(this.player, 0);
+    await this.trainerBattle(n);
+  }
+  async trainerBattle(n) {
+    const d = n.def, tr = d.trainer;
+    MR.Audio.play("trainer");
+    await MR.sayAll(tr.before.map((l) => l));
+    const team = tr.team.map(([sp, lv, st]) => MR.makeMon(sp, lv, st));
+    const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
+    if (res === "win") {
+      MR.G.defeated[this.map.id + ":" + d.id] = true;
+      if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${tr.leader === "badge_bark" ? "Bark" : tr.leader} Badge!`); }
+      if (tr.defeated) await MR.sayAll(tr.defeated);
+    }
+    MR.Audio.play(this.map.music);
+  }
+  async wildBattle(m) { return this.battle({ kind: "wild", foeTeam: [m] }); }
+  async battle(opts) {
+    // flashy transition, then hand off to the battle scene
+    MR.Audio.play(opts.kind === "trainer" ? "trainer" : "battle");
+    for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
+    await MR.fade(1, 250);
+    opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";
+    const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
+    if (res === "lose") await this.blackout();
+    return res;
+  }
+  async blackout() {
+    const G = MR.G; G.money = Math.floor(G.money / 2);
+    await MR.fade(1, 1);
+    const h = G.healPoint; this.loadMap(h.map, h.x, h.y, "up"); MR.healParty();
+    await MR.say(`${G.name} has no mushrooms left that can battle!`); await MR.say(`${G.name} hurried back to safety and patched up the team.`);
+    await MR.fade(0, 300);
+  }
+  // ---------- start menu ----------
+  async startMenu() {
+    MR.Audio.sfx("select"); let start = 0;
+    while (true) {
+      const items = [];
+      if (MR.flag("got_dex")) items.push("MUSHDEX"); if (MR.G.party.length) items.push("TEAM");
+      items.push("BAG", MR.G.name.toUpperCase(), "SAVE", "OPTIONS", "EXIT");
+      const i = await MR.UI.menu(MR.ui, { items, x: MR.W - 110, y: 4, w: 106, start });
+      if (i < 0 || items[i] === "EXIT") return;
+      start = i; const ch = items[i];
+      if (ch === "MUSHDEX") await MR.Screens.dex(MR.ui);
+      else if (ch === "TEAM") await MR.Screens.team(MR.ui, { mode: "view" });
+      else if (ch === "BAG") await MR.Screens.bag(MR.ui);
+      else if (ch === "SAVE") { if (await MR.ask("Would you like to save the game?")) { const ok = MR.save(); MR.Audio.sfx("save"); await MR.say(ok ? `${MR.G.name} saved the game.` : "Saving failed. Storage may be full or blocked."); } return; }
+      else if (ch === "OPTIONS") await MR.Screens.options(MR.ui);
+      else await MR.Screens.card(MR.ui);
+    }
+  }
+  // helper for scripts: walk an actor along directions
+  async walk(a, dirs) { for (const d of dirs) { a.face = d; if (!this.tryMove(a, d)) { this.setFrame(a, 0); continue; } await MR.Wait.until(() => !a.moving); } this.setFrame(a, 0); }
+};

@@ -1,0 +1,161 @@
+{
+ "walk": {
+  "prof": "31a408bb-image.png",
+  "player_m": "d43ac32e-image.png",
+  "player_f": "d929c19a-image.png",
+  "rival": "e023b9c0-image.png",
+  "greenthumb_f": "f4aeaaaa-image.png",
+  "greenthumb_m": "69262f31-image.png",
+  "cavediver_f": "4afddfd5-image.png",
+  "cavediver_m": "dcb8cf08-image.png",
+  "farmhand": "2e090c89-image.png",
+  "moldmaster_m": "a8fb2498-image.png",
+  "moldmaster_f": "f8f55e3b-image.png",
+  "mycomaniac_m": "8b6b9cd4-image.png",
+  "mycomaniac_f": "02a19e7b-image.png",
+  "ranger_johnston": "782e90eb-image.png",
+  "ranger_qingyuan": "3e8d855a-image.png",
+  "ranger_swamp": "8a203c20-image.png",
+  "ranger_boston": "9a2427c8-image.png",
+  "ranger_alpine": "6537add8-image.png",
+  "storekeeper": "e4ac1b1b-image.png",
+  "newsboy": "f9db0b27-image.png",
+  "alpine_cloak": "b8c17a65-image.png",
+  "hunter_beard": "1de4ab8f-image.png",
+  "chief_hunter": "82299ad4-image.png",
+  "otzi": "b06e3479-image.png",
+  "otzi_wife": "6a8da9ff-image.png",
+  "apprentice_log": "45feaed8-image.png",
+  "apprentice_pharm": "8d0e9271-image.png",
+  "lan_ying": "49fc5ad5-image.png",
+  "fruit_tech": "50623091-image.png",
+  "genetitech_pres": "f8b507d1-image.png",
+  "last_scientist": "d3965341-image.png",
+  "commander": "207a453b-image.png"
+ },
+ "stand": {
+  "ddb56775-image.png": [
+   "j_mom",
+   "j_oldman",
+   "j_kid",
+   "j_jogger"
+  ],
+  "69e9202b-image.png": [
+   "s_oldman",
+   "s_woman",
+   "s_kid",
+   "s_grandma"
+  ],
+  "fb4213f5-image.png": [
+   "q_elder",
+   "q_farmer",
+   "q_student",
+   "q_grandma"
+  ],
+  "37eb635e-image.png": [
+   "b_donut",
+   "b_nurse",
+   "b_student",
+   "b_fisherman"
+  ],
+  "f1db38c9-image.png": [
+   "astro_engineer",
+   "astro_bio",
+   "astro_rookie",
+   "astro_ghost"
+  ],
+  "4a01b762-image.png": [
+   "holo_director",
+   "holo_geneticist",
+   "holo_assistant",
+   "holo_botanist"
+  ]
+ },
+ "rooms": {
+  "j_home1": [
+   "4897aec6-image.png",
+   18,
+   12
+  ],
+  "j_home2": [
+   "3b28bcc1-image.png",
+   15,
+   12
+  ],
+  "j_lab": [
+   "2fa33b85-image.png",
+   18,
+   12
+  ],
+  "j_rival": [
+   "01bc6622-image.png",
+   18,
+   12
+  ],
+  "j_store": [
+   "d6d7c617-image.png",
+   18,
+   12
+  ],
+  "j_station": [
+   "5850878b-image.png",
+   18,
+   12
+  ],
+  "q_market": [
+   "034a6ad0-image.png",
+   18,
+   12
+  ],
+  "q_renewal": [
+   "74b4dfb1-image.png",
+   18,
+   12
+  ],
+  "q_station": [
+   "ead4f032-image.png",
+   18,
+   12
+  ],
+  "q_home": [
+   "9acc2f53-image.png",
+   16,
+   12
+  ],
+  "q_museum": [
+   "c28bbe5d-image.png",
+   20,
+   12
+  ],
+  "q_pharmacy": [
+   "072259d5-image.png",
+   16,
+   12
+  ],
+  "q_teahouse": [
+   "8103b0f6-image.png",
+   18,
+   12
+  ],
+  "q_cellar0": [
+   "7204f552-image.png",
+   18,
+   12
+  ],
+  "q_cellar1": [
+   "60fe1dbc-image.png",
+   16,
+   24
+  ],
+  "q_cellar2": [
+   "e76cc2ab-image.png",
+   16,
+   24
+  ],
+  "q_cellar3": [
+   "8ecedc67-image.png",
+   16,
+   24
+  ]
+ }
+}

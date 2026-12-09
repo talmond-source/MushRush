@@ -1,0 +1,7 @@
+node_modules/
+dist/
+art/_raw/
+mobile/www/
+mobile/node_modules/
+.DS_Store
+__pycache__/
