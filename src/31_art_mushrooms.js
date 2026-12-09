@@ -615,6 +615,491 @@ MR.ArtMush = (() => {
     }
     p.glow("#9a7aff", 3, 40);   // game licence: radiotrophic fungi don't actually glow
   };
+  // ======================= Build 3 roster =======================
+  // ---- Qingyuan ----
+  // a lying log with the diagonal axe notches shiitake farmers cut so spores can get in
+  const notchedLog = (p, x0, x1, yc, r) => { lyingLog(p, x0, x1, yc, r, "oak"); for (let x = x0 + 10; x < x1 - 14; x += 16) line(p, x, yc - r * 0.5, x + 5, yc + r * 0.3, "#2e2016", { w: 2, only: true }); };
+  // Shiitake (Lentinula edodes): brown cap with white cottony veil scales near the margin (often a pale crackled pattern in dry cold air),
+  // white gills, a short tough off-centre stem curving out of the log. Pin: a tight dark button edged with white veil.
+  D.shiitake = (p, st) => {
+    notchedLog(p, 2, 120, 104, 16);
+    const M = st ? [[38, 80, 24], [88, 76, 28], [62, 90, 16]] : [[40, 90, 13], [66, 86, 16], [92, 92, 11]];
+    M.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, r] of M) {
+      if (st) { stem(p, x + 3, y - 2, y + 12, 7, 8, "#f1e6d0", { lean: -3 }); gills(p, x, y - 3, r * 0.9, r * 0.26, "#f6efe0"); }
+      cap(p, x, y - 3 + (st ? 0 : 2), r, r * (st ? 0.5 : 0.95), "#7a4a2a", { depth: 0.8, col: (xx, yy, nx, ny) => { const d = Math.hypot(nx, ny);
+        if (st && d > 0.8 && hash(xx, yy) > 0.45) return "#f2e6d4";          // white cottony scales toward the margin
+        if (st && d < 0.7 && d > 0.2 && hash(Math.floor(Math.atan2(ny, nx) * 14), Math.floor(d * 10)) > 0.8) return "#a07250";   // crackle
+        return d < 0.4 ? "#5e3620" : "#7a4a2a"; } });
+      if (!st) for (let k = -r; k <= r; k += 2) px(p, x + k, y - 1 + Math.abs(k) * 0.1, "#efe4d2");
+    }
+  };
+  // Lingzhi (Ganoderma lingzhi): a kidney-shaped cap with a hard, lacquered red-brown crust, concentric furrows, a yellow-white growing
+  // margin, a long glossy stalk set to the side; cream pores below. Knob: glossy red stalks with pale growing tips.
+  D.lingzhi = (p, st) => {
+    soil(p, CX, 112, { leaves: ["#8a4a26", "#6a4a2a", "#b8662a"] }); log(p, 6, 104, 46, 118, "oak");
+    if (!st) { for (const [x, h, l] of [[54, 46, -6], [74, 60, 4], [90, 34, 8]]) { stem(p, x, G - h, G - 2, 8, 10, "#8a1e12", { lean: l }); blob(p, x + l, G - h, 6, 5, "#a52a16", { spec: 1, col: (xx, yy, nx, ny) => (nx * nx + ny * ny > 0.5 ? "#f2e2a8" : "#a52a16") }); sheen(p, x - 2, G - h + 6, x - 1, G - 8, 140); } return; }
+    stem(p, 80, 66, G - 2, 7, 9, "#6e1a10", { lean: -6, col: (x, y, nx) => (nx < -0.2 ? "#a83a22" : "#6e1a10") }); sheen(p, 77, 70, 75, 110, 150);
+    blob(p, 64, 64, 40, 6, "#f0e2c2", { bottom: true, depth: 0.2 });
+    cap(p, 64, 64, 44, 22, "#8a2014", { depth: 0.55, spec: 1.3, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny * 1.15); if (d > 0.9) return "#f0d070"; if (d > 0.84) return "#d0601c"; return Math.floor(d * 9) % 2 ? "#7a1c12" : "#94281a"; } });
+    sheen(p, 34, 54, 56, 47, 190); sheen(p, 66, 46, 78, 46, 120);
+  };
+  // Wood Ear (Auricularia heimuer): thin, rubbery, ear-shaped brown jelly; the upper (outer) side is finely velvety and greyer, the
+  // inner side smooth, glossy and darker with fine veins; translucent where thin. On a dead branch.
+  D.wood_ear = (p) => {
+    lyingLog(p, 0, 124, 100, 11, "oak");
+    const ears = [[30, 82, 24], [64, 74, 28], [96, 84, 22], [48, 96, 14], [80, 98, 13]];
+    ears.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, r] of ears) {
+      bracket(p, x, y, r, r * 0.9, "#6a3a24", { under: "#3a1c12", uh: 0.32, wave: 0.12, lobes: 5, seed: x, depth: 0.35, spec: 1.2,
+        zone: (f, ang, xx, yy) => (f > 0.9 ? "#9a6448" : f < 0.35 ? "#3e1e14" : Math.abs(Math.sin(ang * 7 + f * 3)) < 0.12 ? "#4a2618" : "#6a3a24") });   // thin margin lets light through; fine veins
+      blob(p, x, y - r * 0.35, r * 0.5, r * 0.28, "#2a120c", { depth: 0.3, alpha: 220, clip: (xx, yy) => p.filled(xx, yy) });   // the cupped inside of the ear
+      sheen(p, x - r * 0.6, y - r * 0.5, x - r * 0.2, y - r * 0.8, 170);
+    }
+  };
+  // Snow Fungus (Tremella fuciformis): a translucent white mass of thin, wavy, seaweed-like lobes, glistening when wet; on dead hardwood.
+  D.snow_fungus = (p) => {
+    lyingLog(p, 0, 124, 104, 12, "oak");
+    blob(p, CX, 74, 38, 24, "#cfcfd8", { depth: 0.8, alpha: 235 });
+    // a stack of thin, wavy, translucent lobes (like seaweed): each one a flat frill, bright on its upper face, with a grey-blue fold below
+    const L = []; for (let i = 0; i < 46; i++) { const a = hash(i, 1) * Math.PI, r = Math.sqrt(hash(i, 2)); L.push([CX + Math.cos(a * 2) * r * 32, 54 + (1 - Math.sin(a)) * 4 + hash(i, 3) * 36, 7 + hash(i, 4) * 7, i]); }
+    L.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, w, i] of L) { if (((x - CX) / 40) ** 2 + ((y - 74) / 26) ** 2 > 1) continue;
+      for (let k = -w; k <= w; k++) { const yy = y + Math.sin(k * 0.6 + i) * 1.6 - (1 - (k / w) ** 2) * 2.5;
+        px(p, x + k, yy + 1, [178, 182, 200]); px(p, x + k, yy, [244, 244, 248]); px(p, x + k, yy - 1, [252, 252, 255], 200); } }
+    sheen(p, CX - 24, 58, CX - 8, 52, 200);
+  };
+  // Fu Ling (Wolfiporia cocos): an underground sclerotium on a pine root: coconut-sized, lumpy, with rough cracked dark-brown rind and
+  // dense white flesh. Shown in a soil cut-away with one piece broken open.
+  D.fu_ling = (p) => {
+    for (let y = 56; y < 128; y++) for (let x = 0; x < S; x++) p.set(x, y, lit(hash(x >> 2, y >> 2) > 0.85 ? "#4a3624" : "#5e442c", 0, -0.2, 0.9, x, y), 255, 1);   // soil profile
+    for (let x = 0; x < S; x++) { const h = 54 + Math.sin(x * 0.2) * 2; for (let y = h; y < 58; y++) px(p, x, y, x % 3 ? "#7aa84a" : "#5f8f3a"); }
+    line(p, 0, 70, 128, 96, "#8a5a36", { w: 5 }); line(p, 0, 69, 128, 95, "#a8784a");   // pine root
+    blob(p, 58, 94, 34, 24, "#4a2e1c", { depth: 1, col: (x, y) => (hash(Math.floor(x / 5), Math.floor(y / 4)) > 0.7 ? "#2e1c12" : hash(x, y) > 0.9 ? "#6a4a30" : "#4a2e1c") });
+    for (let i = 0; i < 16; i++) { const x = 30 + hash(i, 5) * 56, y = 76 + hash(i, 6) * 36; line(p, x, y, x + (hash(i, 7) - 0.5) * 12, y + 4, "#1e120c", { only: true }); }
+    blob(p, 102, 108, 14, 11, "#4a2e1c", { depth: 1 }); blob(p, 98, 106, 9, 8, "#f6f2e8", { depth: 0.6, clip: (x, y) => p.filled(x, y), col: (x, y) => (hash(x, y) > 0.9 ? "#e6dcc8" : "#f6f2e8") });   // a broken piece: white inside
+  };
+  // Velvet Foot (Flammulina velutipes): clusters of small, sticky, shiny orange-brown caps (darker in the centre), pale gills, and stems
+  // that go dark brown and velvety toward the base; on stumps in winter. Snow on the stump.
+  D.velvet_foot = (p) => {
+    log(p, 26, 96, 102, 124, "oak"); blob(p, 64, 97, 38, 5, "#c9a06a", { depth: 0.3, col: (x, y, nx, ny) => (Math.floor(Math.hypot(nx * 2.2, ny * 6) * 5) % 2 ? "#b88c56" : "#d2ab74") });
+    const q = [[44, 30, 12], [58, 36, 14], [74, 32, 13], [88, 26, 11], [66, 22, 10], [50, 22, 9]];
+    q.sort((a, b) => a[1] - b[1]);
+    for (const [x, h, r] of q) { const top = 96 - h;
+      stem(p, x, top, 96, 5, 7, "#3a2418", { lean: (64 - x) * 0.3, col: (xx, yy, nx, t) => (t < 0.3 ? "#e6c88a" : t < 0.5 ? "#8a5a30" : "#3a2418") });
+      gills(p, x, top, r * 0.9, r * 0.25, "#f2e6c8");
+      cap(p, x, top, r, r * 0.45, "#c8641c", { depth: 0.7, spec: 1.4, col: (xx, yy, nx, ny) => (Math.hypot(nx, ny) < 0.4 ? "#8a3a12" : Math.hypot(nx, ny) > 0.85 ? "#e8a050" : "#c8641c") }); }
+    for (const [x, y, w] of [[30, 96, 14], [92, 95, 12], [62, 95, 8]]) blob(p, x, y, w, 3, "#f6f8fc", { top: true, depth: 0.4 });   // snow
+  };
+  // Bamboo Fungus (Phallus indusiatus): from a white egg, a white spongy hollow stalk with a conical, net-ridged cap coated in olive-brown
+  // spore slime (gleba), and a long lacy white net skirt (indusium) hanging from under the cap. In bamboo litter.
+  D.bamboo_fungus = (p, st) => {
+    soil(p, CX, 104, { leaves: ["#c8b060", "#a89048", "#d8c070"], n: 12 });
+    for (const x of [8, 116]) { stem(p, x, 0, G + 2, 9, 9, "#6a9a3a", { col: (xx, yy) => (yy % 26 < 2 ? "#4a7a2a" : "#7aaa44") }); }   // bamboo culms
+    if (!st) { blob(p, CX, G - 18, 18, 18, "#f2eadc", { depth: 1, col: (x, y) => (hash(x, y) > 0.94 ? "#e0d0bc" : "#f2eadc") }); line(p, CX - 4, G, CX - 10, G + 6, "#e8d8c8", { w: 2 }); return; }
+    poly(p, [[CX - 12, G - 1], [CX - 10, G - 14], [CX, G - 17], [CX + 10, G - 14], [CX + 12, G - 1]], "#efe6d8");   // volva
+    stem(p, CX, G - 82, G - 12, 12, 15, "#f6f0e4", { col: (x, y) => ((x * 7 + y * 3) % 9 < 2 ? "#ddd2c0" : "#f6f0e4") });
+    // indusium: a lacy net skirt from under the cap nearly to the ground
+    for (let y = G - 80; y < G - 20; y++) { const t = (y - (G - 80)) / 60, w = 12 + t * 26 + Math.sin(t * 9) * 2;
+      for (let x = CX - w; x <= CX + w; x++) { const u = (x - CX) / w; if (Math.abs(u) < 0.42 && t < 0.98) continue;
+        const cell = ((Math.round((x - CX) * 0.55 + y * 0.28) % 3) === 0) || ((Math.round((x - CX) * 0.55 - y * 0.28) % 3) === 0); if (cell) p.set(x, y, lit("#fbf8f2", u * 0.8, 0.1, 0.6, x, y), 235, 2); } }
+    poly(p, [[CX - 11, G - 78], [CX - 9, G - 100], [CX, G - 108], [CX + 9, G - 100], [CX + 11, G - 78]], "#4e4422", { curve: 0.8 });
+    for (let y = G - 104; y < G - 78; y += 4) for (let x = CX - 10; x < CX + 10; x += 4) if (p.filled(x, y)) blob(p, x + 1, y + 1, 1.4, 1.2, "#2e2814", { depth: 0.4 });
+    blob(p, CX, G - 107, 3, 2, "#f6f2e6", { depth: 0.6 });
+  };
+  // Straw Mushroom (Volvariella volvacea): grey-brown egg-shaped buttons wrapped in a cup-like volva, on rice straw; when it opens, a
+  // grey cap with dark radial streaks, free gills that turn pink, no ring.
+  D.straw_mushroom = (p) => {
+    for (let i = 0; i < 70; i++) { const x = 4 + hash(i, 1) * 120, y = G - 4 + hash(i, 2) * 10, a = (hash(i, 3) - 0.5) * 0.6; line(p, x - 12, y - a * 12, x + 12, y + a * 12, hash(i, 4) > 0.5 ? "#d8bc6a" : "#b89848"); }   // rice straw
+    for (const [x, h, r] of [[34, 30, 11], [56, 36, 13], [92, 26, 10]]) {
+      blob(p, x, G - h * 0.5, r, h * 0.55, "#7a7068", { depth: 1, col: (xx, yy, nx, ny) => (ny < -0.2 ? (Math.abs(Math.sin(nx * 8)) < 0.2 ? "#3e3630" : "#5a5048") : "#a49a8c") });
+      poly(p, [[x - r - 1, G + 1], [x - r, G - h * 0.35], [x - r * 0.3, G - h * 0.25], [x, G - h * 0.4], [x + r * 0.4, G - h * 0.25], [x + r, G - h * 0.36], [x + r + 1, G + 1]], "#eae2d2", { curve: 0.6 });   // volva cup
+    }
+    // one opened: grey streaked cap, pink gills
+    stem(p, 76, G - 50, G - 6, 6, 8, "#f2ece0"); poly(p, [[68, G], [69, G - 12], [76, G - 15], [83, G - 12], [84, G]], "#e6dcc8");
+    gills(p, 76, G - 50, 22, 5, "#e8a4a0");
+    cap(p, 76, G - 50, 24, 9, "#8a8278", { depth: 0.5, col: (x, y, nx, ny) => (Math.abs(Math.sin(Math.atan2(ny, nx) * 22)) < 0.25 ? "#4a443e" : Math.hypot(nx, ny) < 0.3 ? "#4a443e" : "#8a8278") });
+  };
+  // Matsutake (Tricholoma matsutake): a stout, firm mushroom with a brown cap streaked with fibrous scales over white, a cottony ring
+  // zone and brown-banded scales on a thick stem, in pine needle duff with a pine cone.
+  D.matsutake = (p) => {
+    soil(p, CX, 104, { leaves: ["#a8703a", "#8a5a30", "#c08a4a"], n: 6 });
+    for (let i = 0; i < 40; i++) { const x = 10 + hash(i, 8) * 108, y = G - 3 + hash(i, 9) * 8; line(p, x, y, x + (hash(i, 10) - 0.5) * 18, y + (hash(i, 11) - 0.5) * 3, "#9a6a3a"); }   // pine needles
+    blob(p, 104, G - 6, 9, 6, "#7a4a28", { depth: 1, col: (x, y) => ((x + y) % 4 < 2 ? "#5a3418" : "#8a5a30") });   // pine cone
+    const rimY = G - 46;
+    stem(p, CX, rimY, G - 2, 22, 24, "#f2ece0", { occTop: 0.2, col: (x, y, nx, t) => (t > 0.3 && hash(x >> 1, y) > 0.75 - t * 0.25 ? "#a87448" : "#f2ece0") });   // brown fibrous scales below the ring
+    blob(p, CX, rimY + 10, 13, 3, "#f6f2ea", { depth: 0.6, col: (x, y) => (hash(x, y) > 0.6 ? "#e6dccc" : "#fbf8f2") });   // cottony ring zone
+    gills(p, CX, rimY, 34, 5, "#f4efe4");
+    cap(p, CX, rimY, 38, 20, "#8a5a32", { depth: 0.85, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny); if (d < 0.35) return "#5e3820"; return hash(Math.floor(Math.atan2(ny, nx) * 40), Math.floor(d * 14)) > 0.86 - d * 0.3 ? "#efe2cc" : "#8a5a32"; } });   // fibrils torn over white flesh, paler at the edge
+  };
+  // Green Pepe (Mycena chlorophos): tiny pale grey-brown, sticky, striate caps on thin stems, on fallen twigs; the whole mushroom glows green.
+  D.green_pepe = (p) => {
+    lyingLog(p, 6, 122, 110, 7, "oak"); soil(p, CX, 112, { n: 6 });
+    const q = [[30, 26, 7], [44, 38, 9], [58, 30, 8], [72, 44, 10], [86, 32, 8], [98, 24, 6], [64, 18, 5]];
+    q.sort((a, b) => a[1] - b[1]);
+    for (const [x, h, r] of q) { const top = 104 - h;
+      stem(p, x, top, 104, 2.2, 2.6, "#c8f0b0", { lean: (hash(x, 1) - 0.5) * 6 });
+      cap(p, x, top + 1, r, r * 0.65, "#b8f08a", { depth: 0.8, bias: 0.6, col: (xx, yy, nx, ny) => (Math.abs(Math.sin(Math.atan2(ny, nx) * 9)) < 0.2 ? "#8ad86a" : "#c8fca0") }); }
+    p.glow("#9aff6a", 4, 80);
+  };
+
+  // a curved tube along a polyline (arms, stalks): round shading across the tube
+  // a curved tube along a polyline (arms, stalks): each pixel is shaded by its distance across the tube, so it reads as one smooth cylinder
+  const tube = (p, pts, w0, w1, col, o = {}) => { const n = pts.length - 1, segs = [];
+    for (let i = 0; i < n; i++) segs.push([pts[i], pts[i + 1], i]);
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), W = Math.max(w0, w1);
+    for (let y = Math.floor(Math.min(...ys) - W); y <= Math.max(...ys) + W; y++) for (let x = Math.floor(Math.min(...xs) - W); x <= Math.max(...xs) + W; x++) {
+      let best = 1e9, bt = 0, bs = 0, side = 0;
+      for (const [a, b, i] of segs) { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; const u = MR.clamp(((x - a[0]) * dx + (y - a[1]) * dy) / L2, 0, 1);
+        const qx = a[0] + dx * u, qy = a[1] + dy * u, d = Math.hypot(x - qx, y - qy); if (d < best) { best = d; bt = (i + u) / n; side = ((x - qx) * dy - (y - qy) * dx) / Math.sqrt(L2); } }
+      const r = (w0 + (w1 - w0) * bt) / 2; if (best > r) continue;
+      const nx = MR.clamp(side / r, -1, 1);
+      p.set(x, y, lit(o.col ? o.col(x, y, bt) : col, nx, -0.1, Math.sqrt(Math.max(0, 1 - nx * nx)), x, y), 255, o.tag || 1); } };
+  // ---- Cypress Landing, Florida ----
+  // Column Stinkhorn (Clathrus columnatus): 2-5 spongy orange-red arms joined at the top, rising from a white egg cup; dark olive-brown
+  // spore slime on the inner faces near the top. Egg: white, with white cords at its base, half sunk in mulch.
+  D.column_stinkhorn = (p, st) => {
+    soil(p, CX, 112, { col: "#5a3a22", leaves: ["#8a5a30", "#a8703a", "#6a4224"], n: 14 });
+    if (!st) { for (let i = 0; i < 4; i++) line(p, CX + (i - 1.5) * 6, G - 2, CX + (i - 1.5) * 13, G + 6, "#f4eee6", { w: 2 });
+      blob(p, CX, G - 20, 21, 20, "#f4eee4", { depth: 1, col: (x, y, nx, ny) => (Math.abs(Math.sin(nx * 7)) < 0.12 && ny < 0.3 ? "#e2d8c8" : "#f4eee4") }); return; }
+    poly(p, [[CX - 16, G - 1], [CX - 14, G - 14], [CX - 6, G - 10], [CX, G - 16], [CX + 6, G - 10], [CX + 14, G - 14], [CX + 16, G - 1]], "#efe6d8");
+    const top = [CX, G - 92];
+    for (const [bx, mx] of [[-13, -30], [13, 30], [-4, -10], [5, 11]]) {
+      const pts = [[CX + bx, G - 12], [CX + mx, G - 50], [CX + mx * 0.55, G - 80], [top[0] + bx * 0.25, top[1]]];
+      tube(p, pts, 11, 8, "#e8442a", { col: (x, y, t) => (t > 0.55 && hash(x, y) > 0.35 ? "#4e4a24" : (x + y) % 5 === 0 ? "#c8301e" : "#ee5232") });
+    }
+    blob(p, CX, top[1] + 1, 10, 6, "#e8442a", { depth: 1 });
+    for (const [x, y] of [[CX + 30, G - 94], [CX - 26, G - 70]]) { blob(p, x, y, 3, 2, "#20201e"); blob(p, x - 1, y - 2, 2, 1.4, "#c8e0f0", { alpha: 170 }); }   // flies
+  };
+  // American Caesar's (Amanita jacksonii): orange-red cap with a lined (striate) margin, yellow gills, yellow stem with a yellow skirt ring,
+  // all rising from a thick white cup-like volva. Egg: a white sac splitting at the top to show the red cap.
+  D.american_caesars = (p, st) => {
+    soil(p, CX, 104, { leaves: ["#8a4a26", "#b8662a", "#6a4a2a"] });
+    if (!st) { blob(p, CX, G - 22, 18, 22, "#f6f2ea", { depth: 1 }); blob(p, CX, G - 34, 13, 10, "#e0401c", { top: true, depth: 0.9, spec: 0.6, clip: (x, y) => p.filled(x, y) });
+      line(p, CX - 13, G - 34, CX - 8, G - 30, "#f6f2ea", { w: 2 }); line(p, CX + 13, G - 34, CX + 8, G - 30, "#f6f2ea", { w: 2 }); return; }
+    const rimY = G - 56;
+    stem(p, CX, rimY, G - 12, 9, 11, "#f4d23a", { occTop: 0.2, col: (x, y) => ((y + (x >> 1)) % 6 === 0 ? "#e8b820" : "#f4d23a") });   // yellow, with faint orange bands
+    poly(p, [[CX - 17, G - 1], [CX - 15, G - 24], [CX - 7, G - 18], [CX, G - 26], [CX + 7, G - 18], [CX + 15, G - 24], [CX + 17, G - 1]], "#f6f2ea");   // big white sac volva
+    ring(p, CX, rimY + 10, 10, "#f2c82a", { drop: 6 });
+    gills(p, CX, rimY, 36, 5, "#f6d64a");
+    cap(p, CX, rimY, 40, 17, "#e2481a", { depth: 0.7, spec: 0.8, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny); if (d > 0.82 && Math.abs(Math.sin(Math.atan2(ny, nx) * 30)) < 0.4) return "#f08a2a"; return d < 0.35 ? "#c8300e" : "#e2481a"; } });   // striate margin
+  };
+  // Zombie-Ant Fungus (Ophiocordyceps unilateralis complex): a dead carpenter ant locked onto a leaf vein by its jaws, with a thin dark stalk
+  // growing from behind its head, carrying a cushion-like fertile pad partway up; pale fungal threads sprout from its leg joints.
+  D.zombie_ant = (p) => {
+    poly(p, [[6, 26], [40, 6], [100, 4], [126, 20], [96, 36], [40, 38]], "#4f8a3a", { curve: 0.4, col: (x, y) => (Math.abs(y - (20 - (x - 6) * 0.02)) < 1.2 ? "#a8c87a" : hash(x >> 2, y >> 2) > 0.9 ? "#3e7030" : "#4f8a3a") });   // leaf, seen from below
+    const hx = 62, hy = 32;                         // ant head under the midrib, jaws clamped on it
+    line(p, hx - 3, hy - 4, hx - 1, hy - 10, "#2a1a14", { w: 2 }); line(p, hx + 3, hy - 4, hx + 1, hy - 10, "#2a1a14", { w: 2 });
+    blob(p, hx, hy, 7, 6, "#3a2218", { depth: 1, spec: 0.8 });
+    blob(p, hx + 2, hy + 12, 5, 7, "#4a2a1c", { depth: 1 });       // thorax
+    blob(p, hx + 8, hy + 30, 10, 14, "#3a2218", { depth: 1, spec: 0.6 });   // abdomen hanging below
+    for (const [ax, ay, bx, by] of [[hx, hy + 10, hx - 18, hy + 22], [hx + 3, hy + 13, hx + 22, hy + 20], [hx + 1, hy + 15, hx - 14, hy + 34], [hx + 4, hy + 16, hx + 24, hy + 36], [hx + 2, hy + 16, hx - 6, hy + 44], [hx + 4, hy + 16, hx + 14, hy + 48]]) {
+      line(p, ax, ay, bx, by, "#2a1a14", { w: 2 }); blob(p, (ax + bx) / 2, (ay + by) / 2, 2, 2, "#e8dcc0"); }   // legs, with mycelium bursting from the joints
+    line(p, hx - 6, hy - 1, hx - 18, hy - 12, "#3a2218"); line(p, hx + 6, hy - 1, hx + 18, hy - 12, "#3a2218");   // antennae
+    tube(p, [[hx + 4, hy + 4], [hx + 22, hy + 10], [hx + 38, hy + 26], [hx + 46, hy + 52], [hx + 48, hy + 76]], 4, 2.5, "#5a4030");   // stalk from behind the head
+    blob(p, hx + 40, hy + 34, 6, 7, "#8a6a42", { depth: 1, col: (x, y) => (hash(x, y) > 0.6 ? "#6a4e30" : "#9a7a4e") });   // fertile cushion (ascoma)
+    for (let i = 0; i < 8; i++) px(p, hx + 34 + hash(i, 1) * 14, hy + 42 + hash(i, 2) * 20, [230, 230, 220], 160);   // falling spores
+  };
+  // Green-Spored Parasol (Chlorophyllum molybdites): a big white cap with a smooth brown centre that breaks into scattered brown scales,
+  // gills that turn grey-green as spores ripen, a tall smooth stem with a thick double-edged ring; on a lawn.
+  D.green_parasol = (p) => {
+    for (let x = 4; x < 124; x++) for (let k = 0; k < 4; k++) if (hash(x, k) > 0.4) line(p, x, G + 6, x + (hash(x, k + 4) - 0.5) * 4, G - 2 - hash(x, k + 8) * 6, tone("#5f9a3a", 2 + (k & 1)));   // lawn
+    const rimY = G - 70;
+    stem(p, CX, rimY, G, 7, 10, "#f4efe6", { occTop: 0.2, bulge: (t) => t * 2 });
+    blob(p, CX, rimY + 18, 11, 3, "#f8f4ee", { depth: 0.6 }); line(p, CX - 10, rimY + 20, CX + 10, rimY + 20, tone("#a88a6a", 2));   // thick ring with a brown edge
+    gills(p, CX, rimY, 42, 6, "#9aa890");
+    cap(p, CX, rimY, 46, 18, "#f2ece2", { depth: 0.7, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny * 1.4); if (d < 0.3) return "#8a6a4a"; if (d < 0.85 && hash(x >> 1, y >> 1) > 0.55 + d * 0.3) return "#a88262"; return "#f2ece2"; } });
+  };
+  // Tropical Cinnabar Polypore (Trametes sanguinea): thin, flat, blazing red-orange brackets, the same colour on the pore surface below,
+  // on a sunny dead branch.
+  D.cinnabar_polypore = (p) => {
+    lyingLog(p, 0, 124, 98, 14, "oak");
+    for (const [x, y, r] of [[34, 82, 26], [72, 78, 30], [102, 86, 20], [54, 94, 16]]) bracket(p, x, y, r, r * 0.62, "#e04a1c", { under: "#e8602a", uh: 0.24, wave: 0.05, lobes: 6, seed: x, depth: 0.35, spec: 0.3,
+      zone: (f) => (f > 0.88 ? "#f08a3a" : f < 0.3 ? "#c8381a" : Math.floor(f * 6) % 2 ? "#e04a1c" : "#d8401a") });
+  };
+  // Common Earthball (Scleroderma citrinum): a tough, thick-skinned yellow-brown ball covered in coarse warty scales, attached by a root-like
+  // base; inside, firm purple-black spore mass. One broken open.
+  D.earthball = (p) => {
+    soil(p, CX, 112, { col: "#8a7a5a", leaves: ["#7aa84a", "#5f8f3a", "#8a4a26"], n: 8 });
+    const cellOf = (x, y, cx, cy, r) => { let b = 9e9, b2 = 9e9, id = 0; for (let i = 0; i < 40; i++) { const px_ = cx + (hash(i, 11) - 0.5) * r * 2.2, py = cy + (hash(i, 12) - 0.5) * r * 1.9, d = Math.hypot(x - px_, y - py); if (d < b) { b2 = b; b = d; id = i; } else if (d < b2) b2 = d; } return [id, b2 - b]; };
+    for (const [x, r, open] of [[50, 30, false], [94, 20, true]]) { const cy = G - r * 0.78;
+      blob(p, x, cy, r, r * 0.84, "#c8a860", { depth: 1, col: (xx, yy) => { const [id, edge] = cellOf(xx, yy, x, cy, r); return edge < 1.3 ? "#7a5a30" : hash(id, x) > 0.6 ? "#b89450" : "#ccac64"; } });   // coarse warty scales with dark cracks between
+      for (let k = -3; k <= 3; k++) line(p, x + k * 3, G - 2, x + k * 5, G + 4, "#d8c8a0");
+      if (open) { blob(p, x + 2, cy - 4, r * 0.62, r * 0.5, "#2a1e2a", { depth: 0.5, clip: (xx, yy) => p.filled(xx, yy), col: (xx, yy) => (hash(xx, yy) > 0.8 ? "#4a3a4a" : "#2a1e2a") }); line(p, x - r * 0.6, cy - 4, x + r * 0.7, cy - 6, "#f2ead6", { only: true }); }
+    }
+  };
+  // ---- Boston ----
+  // Black Mold (Stachybotrys chartarum): slimy, sooty black-green blotches on soaked drywall paper, ringed by brown water-stain tide marks.
+  D.stachybotrys = (p) => {
+    for (let y = 8; y < G; y++) for (let x = 14; x < 114; x++) p.set(x, y, lit(y > 96 ? "#d8d4cc" : "#e8e6e0", 0, 0, 1, x, y), 255, 1);   // a drywall panel
+    for (let x = 14; x < 114; x++) for (let y = G; y < G + 4; y++) px(p, x, y, "#8a7a6a");   // baseboard
+    for (const [cx, cy, r] of [[50, 92, 40], [84, 86, 30]]) for (let k = 0; k < 3; k++) { const rr = r + k * 6; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = cx + Math.cos(a) * rr * 1.1, y = cy + Math.sin(a) * rr * 0.7 + Math.sin(a * 5 + k) * 2; if (y < G && p.filled(x | 0, y | 0)) px(p, x, y, tone("#b89a6a", 2 + k)); } }   // tide marks
+    for (let i = 0; i < 38; i++) { const x = 30 + hash(i, 1) * 70, y = 60 + hash(i, 2) * 54, r = 3 + hash(i, 3) * 9;
+      blob(p, x, y, r, r * 0.8, "#1c241c", { depth: 0.12, alpha: 235, clip: (xx, yy, nx, ny) => p.filled(xx, yy) && yy < G && Math.hypot(nx, ny) < 0.75 + hash(xx >> 1, yy >> 1) * 0.3, col: (xx, yy, nx, ny) => (Math.hypot(nx, ny) > 0.7 ? "#3a4a30" : hash(xx, yy) > 0.85 ? "#2e3a2a" : "#1c241c") }); }   // flat, sooty, irregular
+  };
+  // Citric Mold (Aspergillus niger): black powdery patches on an onion (a common place to meet it), with a magnified view of its
+  // spore heads: round black balls of spores on long upright stalks.
+  D.citric_mold = (p) => {
+    blob(p, 42, G - 28, 30, 28, "#c8904a", { depth: 1, spec: 0.5, col: (x, y, nx) => (Math.abs(Math.sin(Math.asin(MR.clamp(nx, -1, 1)) * 7)) < 0.1 ? "#8a5a2a" : "#c8904a") });   // onion: papery skin with lines running pole to pole
+    for (let k = -2; k <= 2; k++) line(p, 42 + k * 3, G - 1, 42 + k * 5, G + 3, "#e8dcc0");   // roots
+    poly(p, [[36, G - 58], [42, G - 74], [48, G - 58]], "#a87a4a");
+    for (let i = 0; i < 260; i++) { const a = hash(i, 1) * Math.PI * 2, r = Math.sqrt(hash(i, 2)), x = 30 + Math.cos(a) * r * 16, y = G - 26 + Math.sin(a) * r * 12; if (p.filled(x | 0, y | 0)) px(p, x, y, hash(i, 3) > 0.3 ? [26, 26, 30] : [70, 70, 76]); }   // black spore powder in the onion's neck and layers
+    blob(p, 98, G - 44, 28, 40, "#e8eef2", { alpha: 90, depth: 0.2 });   // the lens view
+    for (const [x, h] of [[86, 54], [98, 68], [110, 48]]) { line(p, x, G - 6, x, G - h, "#d8d2c4", { w: 2 }); blob(p, x, G - h - 6, 8, 8, "#222226", { depth: 1, col: (xx, yy) => (hash(xx, yy) > 0.7 ? "#4a4a50" : "#222226") }); }   // conidiophores
+  };
+  // Plastic Eater (Pestalotiopsis microspora): white, cottony mycelium spreading over a yellow block of polyurethane foam, with
+  // pitted, eaten-away hollows where it has digested the plastic.
+  D.plastic_eater = (p) => {
+    for (let y = 70; y < G; y++) for (let x = 20; x < 108; x++) { const hole = ((x - 58) / 20) ** 2 + ((y - 76) / 10) ** 2 < 1; if (hole && y < 84) continue;
+      p.set(x, y, lit(hash(x >> 1, y >> 1) > 0.8 ? "#d8b030" : "#f0cc48", 0, y < 74 ? -1 : 0, 0.8, x, y), 255, 1); }   // foam block with an eaten hollow
+    for (let i = 0; i < 40; i++) { const x = 22 + hash(i, 1) * 84, y = 66 + hash(i, 2) * 18; blob(p, x, y, 4 + hash(i, 3) * 6, 3 + hash(i, 4) * 3, "#f6f4f0", { depth: 0.8, alpha: 220 }); }
+    for (let i = 0; i < 50; i++) { const x = 22 + hash(i, 5) * 84, y = 60 + hash(i, 6) * 14; line(p, x, y, x + (hash(i, 7) - 0.5) * 8, y - 4 - hash(i, 8) * 6, [250, 250, 250], { alpha: 170 }); }   // aerial hyphae
+    for (let i = 0; i < 6; i++) blob(p, 30 + i * 13, 80 + hash(i, 9) * 18, 2.5, 1.6, "#2a2a2a");   // black acervuli (spore pustules)
+  };
+  // Brewer's Yeast (Saccharomyces cerevisiae): a magnified cluster of oval cells, several with small daughter buds, a few vacuoles, and
+  // rising CO2 bubbles from fermentation.
+  D.brewers_yeast = (p) => {
+    blob(p, CX, G - 4, 56, 8, "#e8d8a8", { top: true, depth: 0.3 });
+    const C = [[40, 84, 16], [64, 74, 18], [88, 86, 15], [52, 54, 14], [80, 50, 15], [66, 98, 14], [30, 64, 11]];
+    for (const [x, y, r] of C) { blob(p, x, y, r, r * 0.82, "#f2e2b8", { depth: 1, spec: 0.5 }); blob(p, x - r * 0.2, y + r * 0.1, r * 0.34, r * 0.3, "#d8c8a8", { depth: 0.6, alpha: 200 });
+      if (hash(x, y) > 0.35) blob(p, x + r * 0.95, y - r * 0.55, r * 0.38, r * 0.32, "#f6e8c4", { depth: 1 }); }   // daughter buds
+    for (let i = 0; i < 9; i++) { const x = 20 + hash(i, 4) * 88, y = 14 + hash(i, 5) * 30, r = 2 + hash(i, 6) * 3; blob(p, x, y, r, r, "#e6f2fa", { alpha: 140, spec: 1.5 }); }
+  };
+  // Common Inky Cap (Coprinopsis atramentaria): clustered grey, bell-shaped, finely grooved caps (no shaggy scales), whitish stems;
+  // within a day the gills and cap edge dissolve into black ink. Coming up through a sidewalk crack.
+  D.inky_cap = (p) => {
+    for (let y = G - 4; y < G + 10; y++) for (let x = 0; x < S; x++) if (Math.abs(x - 64 - Math.sin(y) * 2) > 7) px(p, x, y, hash(x >> 2, y >> 1) > 0.85 ? "#a8a8a4" : "#c4c2bc");   // sidewalk
+    for (const [x, h, r, melt] of [[46, 60, 15, 0], [66, 74, 17, 1], [84, 54, 13, 1]]) { const top = G - h;
+      stem(p, x, top + r * 1.3, G, 5, 7, "#f4f2ee", { lean: (64 - x) * 0.25 });
+      poly(p, [[x - r, top + r * 1.6], [x - r * 1.02, top + r * 0.6], [x - r * 0.6, top], [x + r * 0.6, top], [x + r * 1.02, top + r * 0.6], [x + r, top + r * 1.6]], "#9a948c", { curve: 0.9, col: (xx) => ((xx - x) % 3 === 0 ? "#7a746e" : "#9a948c") });
+      blob(p, x, top + 3, r * 0.5, 3, "#7a6a5a", { depth: 0.6 });
+      if (melt) for (let xx = x - r; xx <= x + r; xx++) { const d = 3 + hash(xx, 3) * 8; for (let yy = top + r * 1.4; yy < top + r * 1.6 + d; yy++) px(p, xx, yy, [26, 22, 26]); } }
+    droplet(p, 72, G - 6, "#16141a");
+  };
+  // Fairy Ring Mushroom (Marasmius oreades): small tan caps with a broad bump (umbo) in the middle, widely spaced pale gills, tough thin
+  // stems; growing in an arc on a lawn, where the grass is a darker green band.
+  D.fairy_ring = (p) => {
+    for (let x = 0; x < S; x++) { const ring = Math.abs(((x - 64) / 70) ** 2 * 30 + 96 - (G + 2)) < 6; for (let k = 0; k < 4; k++) if (hash(x, k) > 0.35) line(p, x, G + 6, x + (hash(x, k + 4) - 0.5) * 4, G - 3 - hash(x, k + 8) * 6, tone(ring ? "#3a7a2a" : "#7aaa4a", 2 + (k & 1))); }
+    for (const [x, h, r] of [[18, 22, 9], [40, 30, 11], [64, 34, 12], [88, 30, 11], [110, 22, 9]]) { const top = G - h;
+      stem(p, x, top, G, 3, 3.5, "#d8c09a");
+      gills(p, x, top, r * 0.9, r * 0.3, "#f0e2c4");
+      cap(p, x, top, r, r * 0.5, "#d2a46a", { depth: 0.8, col: (xx, yy, nx, ny) => (Math.hypot(nx, ny) < 0.35 ? "#b07a42" : "#d2a46a") });
+      blob(p, x, top - r * 0.45, r * 0.35, r * 0.22, "#b07a42", { depth: 0.8 }); }   // the umbo
+  };
+  // Dryad's Saddle (Cerioporus squamosus): a big fan-shaped cream-tan cap covered in brown, feather-like scales arranged in rings, a short
+  // stem that is black at the base, and big angular cream pores below; on an elm stump.
+  D.dryads_saddle = (p) => {
+    log(p, 4, 84, 60, G, "oak"); blob(p, 32, 85, 28, 5, "#c9a06a", { depth: 0.3 });
+    stem(p, 52, 74, 92, 8, 10, "#1e1814", { lean: -6, col: (x, y, nx, t) => (t < 0.4 ? "#d8c8a0" : "#1e1814") });
+    bracket(p, 76, 72, 44, 26, "#e2cc98", { under: "#f2e6c8", uh: 0.32, wave: 0.04, lobes: 5, depth: 0.5,
+      zone: (f, ang, x, y) => { const ringIx = Math.floor(f * 7); return (Math.abs(Math.sin(ang * (8 + ringIx * 2))) < 0.35 && f > 0.2 && f < 0.95 && (ringIx & 1)) ? "#8a5a32" : f < 0.2 ? "#b8986a" : "#e2cc98"; } });
+    for (let x = 42; x < 116; x += 5) for (let y = 74; y < 82; y += 3) if (p.filled(x, y) && p.get(x, y)[1] > 200) blob(p, x + (y % 6 ? 2 : 0), y, 1.6, 1, "#c8b088", { depth: 0.3 });   // angular pores
+  };
+  // Artist's Conk (Ganoderma applanatum): a big, flat, woody shelf: grey-brown crust with ridged growth zones on top and a white pore
+  // surface below that bruises brown, here with a little drawing scratched into it.
+  D.artists_conk = (p) => {
+    log(p, 2, 2, 30, G, "oak"); soil(p, 40, 70, { n: 4 });
+    bracket(p, 30, 58, 64, 26, "#6e5e4e", { under: "#f6f2e8", uh: 0.62, wave: 0.03, lobes: 4, depth: 0.45,
+      zone: (f) => (f > 0.92 ? "#f2ece2" : Math.floor(f * 8) % 2 ? "#6e5e4e" : "#5a4c3e") });
+    const sx = 44, sy = 66;   // a simple drawing scratched into the pores: a tree on a hill
+    line(p, sx, sy + 10, sx + 36, sy + 10, "#7a4a2a"); line(p, sx + 16, sy + 10, sx + 16, sy + 2, "#7a4a2a"); blob(p, sx + 16, sy, 6, 4, "#8a5a32", { alpha: 200, depth: 0.2, clip: (x, y) => p.filled(x, y) });
+    line(p, sx + 26, sy + 6, sx + 34, sy + 4, "#7a4a2a");
+  };
+
+  // an open cup fungus seen from a little above: a bowl (outer surface) with the inner disc showing as an ellipse on top
+  const cupF = (p, x, y, r, outCol, inCol, o = {}) => {
+    blob(p, x, y, r, r * (o.deep ?? 0.7), outCol, { bottom: true, depth: 0.9, col: o.outTex });
+    blob(p, x, y, r, r * 0.34, inCol, { depth: 0.25, bias: -0.1, col: (xx, yy, nx, ny) => (ny < -0.2 ? MR.Pix.toHex(tone(inCol, 1)) : inCol) });   // far inner wall shaded, near side lit
+    for (let k = -r; k <= r; k++) { const yy = y - Math.sqrt(Math.max(0, 1 - (k / r) ** 2)) * r * 0.34; px(p, x + k, yy, o.rim || tone(outCol, 4)); px(p, x + k, y + Math.sqrt(Math.max(0, 1 - (k / r) ** 2)) * r * 0.34, o.rim || tone(outCol, 4)); }
+  };
+  // ---- Otztal, Copper Age Alps ----
+  // Red Fly Agaric (Amanita muscaria var. muscaria): scarlet cap with white pyramidal warts, white free gills, a white skirt ring and a
+  // bulbous base ringed with veil scraps; under birch. Button: a white warty egg with red showing through.
+  D.red_fly_agaric = (p, st) => {
+    soil(p, CX, 100, { leaves: ["#e0b030", "#c89020", "#8a4a26"] });
+    if (st === 0) { blob(p, CX, G - 26, 22, 25, "#f7f2e6", { depth: 1 }); blob(p, CX, G - 36, 17, 13, "#d8241a", { top: true, depth: 0.9, clip: (x, y) => p.filled(x, y) }); warts(p, CX, G - 30, 19, 22, 34, "#fbf6ea", 7); return; }
+    const rimY = G - 52;
+    stem(p, CX, rimY, G - 10, 13, 17, "#fbf8ee", { occTop: 0.2 });
+    blob(p, CX, G - 9, 16, 11, "#f7f2e4", { depth: 1, col: (x, y) => ((y - (G - 9)) % 3 === 0 && y > G - 12 ? "#ddd2b6" : "#f7f2e4") });
+    ring(p, CX, rimY + 12, 12, "#fdfaf2", { drop: 7 });
+    gills(p, CX, rimY, 40, 6, "#fbf8ee");
+    cap(p, CX, rimY, 44, 17, "#d8241a", { depth: 0.7, spec: 0.6, col: (x, y, nx, ny) => (Math.hypot(nx, ny) < 0.45 ? "#c01812" : Math.hypot(nx, ny) > 0.9 ? "#e85a2a" : "#d8241a") });
+    warts(p, CX, rimY, 42, 16, 44, "#fbf6ea", 9);
+  };
+  // Chaga (Inonotus obliquus): a black, deeply cracked, charcoal-like canker bursting from a white birch trunk; where it's broken, the inside
+  // is rusty yellow-orange.
+  D.chaga = (p) => {
+    log(p, 30, 0, 98, G + 2, "birch"); soil(p, CX, 110, { n: 5 });
+    const cell = (x, y) => { let b = 9e9, b2 = 9e9; for (let i = 0; i < 30; i++) { const d = Math.hypot(x - (40 + hash(i, 1) * 56), y - (30 + hash(i, 2) * 64)); if (d < b) { b2 = b; b = d; } else if (d < b2) b2 = d; } return b2 - b; };
+    for (const [x, y, rx, ry] of [[62, 56, 22, 20], [74, 70, 20, 18], [56, 76, 16, 14], [70, 44, 14, 12]])
+      blob(p, x, y, rx, ry, "#1e1a18", { depth: 1, col: (xx, yy) => (cell(xx, yy) < 1.6 ? "#060404" : hash(xx >> 1, yy >> 1) > 0.8 ? "#3a3230" : "#1e1a18") });   // black, deeply cracked crust
+    blob(p, 84, 78, 10, 8, "#c0661e", { depth: 0.5, clip: (x, y) => p.filled(x, y), col: (x, y) => (hash(x, y) > 0.7 ? "#e09a3a" : "#c0661e") });   // broken face: rusty orange
+  };
+  // Larch Bolete (Suillus grevillei): slimy, glossy golden-orange cap, bright yellow pores (no gills), a stem with a whitish-yellow ring;
+  // in larch needles. Button: the cap's edge still joined to the stem by a white veil.
+  D.larch_bolete = (p, st) => {
+    soil(p, CX, 104, { leaves: ["#e0c040", "#c8a030", "#d8b84a"], n: 16 });
+    const rimY = G - (st ? 44 : 30), r = st ? 38 : 22;
+    stem(p, CX, rimY, G - 2, st ? 12 : 10, st ? 14 : 12, "#e8c45a", { occTop: 0.2, col: (x, y, nx, t) => (t > 0.4 ? "#c8902a" : "#e8c45a") });
+    if (st) ring(p, CX, rimY + 10, 9, "#f2e6b0", { drop: 4 }); else blob(p, CX, rimY + 4, r * 0.8, 4, "#f6f0dc", { depth: 0.5 });   // veil
+    pores(p, CX, rimY, r * 0.92, st ? 6 : 4, "#f2d23a");
+    cap(p, CX, rimY, r, st ? 15 : 13, "#e8901a", { depth: 0.8, spec: 1.6, col: (x, y, nx, ny) => (Math.hypot(nx, ny) < 0.45 ? "#c86a10" : "#e8901a") });
+    sheen(p, CX - r * 0.6, rimY - 10, CX - r * 0.15, rimY - 13, 210);
+  };
+  // Amethyst Deceiver (Laccaria amethystina): small, deep violet caps (fading as they dry), thick widely spaced violet gills, fibrous violet stems.
+  D.amethyst_deceiver = (p) => {
+    soil(p, CX, 104, { leaves: ["#a8703a", "#8a5a30", "#c89040"] }); moss(p, 40, 40);
+    for (const [x, h, r, dry] of [[42, 34, 17, 0], [72, 42, 21, 0], [100, 28, 14, 1]]) { const top = G - h, c = dry ? "#a894a8" : "#6a3a8a";
+      stem(p, x, top, G, 7, 8, dry ? "#b8a4b4" : "#7a4a96", { col: (xx, yy) => (hash(xx, yy) > 0.7 ? "#5a2a76" : dry ? "#b8a4b4" : "#7a4a96") });
+      blob(p, x, top + 1, r * 0.92, r * 0.34, c, { bottom: true, depth: 0.3, bias: -0.4 });
+      for (let k = -r; k <= r; k += 3) line(p, x + k * 0.9, top + 2, x + k * 0.25, top + r * 0.32, MR.Pix.toHex(tone(c, 0)), { only: true });   // thick, widely spaced gills
+      cap(p, x, top + 1, r, r * 0.62, c, { depth: 0.75, col: (xx, yy, nx, ny) => (Math.hypot(nx, ny) < 0.3 ? MR.Pix.toHex(tone(c, 2)) : Math.abs(Math.sin(Math.atan2(ny, nx) * 14)) < 0.15 ? MR.Pix.toHex(tone(c, 2)) : c) }); }   // finely scurfy, slightly striate
+  };
+  // Saffron Milk Cap (Lactarius deliciosus): an orange cap with darker concentric zones and a sunken centre, orange gills that stain green,
+  // a short hollow orange stem with darker pits; cut, it bleeds carrot-orange latex.
+  D.saffron_milkcap = (p) => {
+    soil(p, CX, 100, { leaves: ["#a87038", "#8a5a30"], n: 6 });
+    for (let i = 0; i < 30; i++) { const x = 10 + hash(i, 8) * 108, y = G - 3 + hash(i, 9) * 8; line(p, x, y, x + (hash(i, 10) - 0.5) * 18, y + (hash(i, 11) - 0.5) * 3, "#9a6a3a"); }   // pine needles
+    const rimY = G - 38;
+    stem(p, CX, rimY, G - 2, 15, 13, "#e8903a", { occTop: 0.25, col: (x, y) => (hash(x >> 1, y >> 1) > 0.88 ? "#c0601a" : "#e8903a") });
+    gills(p, CX, rimY, 40, 6, "#f0902a", { decurrent: true });
+    for (let x = CX - 34; x < CX - 20; x++) px(p, x, rimY + 3, "#5a9a6a", 210);   // green staining
+    blob(p, CX, rimY, 44, 12, "#e2782a", { top: true, depth: 0.45, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny * 2); return d < 0.3 ? "#c85a1a" : Math.floor(d * 7) % 2 ? "#f0a050" : "#e2782a"; } });
+    blob(p, CX, rimY - 7, 34, 5, "#c85a1a", { depth: 0.3, bias: -0.5, col: (x, y, nx, ny) => (Math.floor(Math.hypot(nx, ny) * 4) % 2 ? "#e2782a" : "#c05a1e") });
+    droplet(p, CX + 36, rimY + 7, "#f07a1a"); droplet(p, CX + 39, rimY + 13, "#f07a1a");
+  };
+  // Parasol Mushroom (Macrolepiota procera): a huge cap with a dark brown central bump and brown scales on a pale background, free white
+  // gills, a tall slender stem banded with a brown snakeskin pattern, a thick movable double ring. Young: a closed 'drumstick'.
+  D.parasol = (p, st) => {
+    for (let x = 4; x < 124; x++) for (let k = 0; k < 3; k++) if (hash(x, k) > 0.45) line(p, x, G + 6, x + (hash(x, k + 4) - 0.5) * 4, G - 3 - hash(x, k + 8) * 8, tone("#8ab04a", 2 + (k & 1)));   // meadow
+    const snake = (x, y, nx, t) => ((y + Math.floor(Math.abs(nx) * 3)) % 6 < 3 && t > 0.08 ? "#9a7050" : "#efe6d6");
+    if (!st) { stem(p, CX, G - 70, G, 6, 9, "#efe6d6", { col: snake, bulge: (t) => t * t * 6 }); blob(p, CX, G - 76, 14, 16, "#8a6a4a", { depth: 1, col: (x, y, nx, ny) => (ny < -0.4 ? "#5a3e28" : hash(x >> 1, y >> 1) > 0.5 ? "#8a6a4a" : "#d8c8b0") }); return; }
+    const rimY = G - 86;
+    stem(p, CX, rimY, G, 6, 9, "#efe6d6", { col: snake, bulge: (t) => t * t * 7 });
+    blob(p, CX, rimY + 22, 10, 4, "#f2ece0", { depth: 0.7 }); line(p, CX - 9, rimY + 24, CX + 9, rimY + 24, tone("#9a7050", 2));   // movable ring
+    gills(p, CX, rimY, 50, 6, "#f6f2ea");
+    cap(p, CX, rimY, 56, 16, "#e6dccc", { depth: 0.6, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny); if (d < 0.22) return "#5a3e28"; return hash(Math.floor(Math.atan2(ny, nx) * 12), Math.floor(d * 7)) > 0.5 && d < 0.9 ? "#9a7a5a" : "#e6dccc"; } });
+  };
+  // Ergot (Claviceps purpurea): hard, dark purple-black, curved horn-like sclerotia sticking out of a grass/rye seed head in place of grains.
+  D.ergot = (p) => {
+    for (const [x, lean] of [[40, -6], [70, 2], [98, 8]]) {
+      line(p, x, G + 4, x + lean, 30, "#b8a868", { w: 2 });
+      for (let k = 0; k < 9; k++) { const y = 34 + k * 7, xx = x + lean * (1 - (y - 30) / (G - 26)); const side = k % 2 ? 1 : -1;
+        if (k === 3 || k === 6) { tube(p, [[xx, y], [xx + side * 6, y - 8], [xx + side * 9, y - 18]], 5, 3, "#3a1e3a", { col: (a, b, t) => (t > 0.85 ? "#6a4a6a" : "#3a1e3a") }); }
+        else { blob(p, xx + side * 4, y - 3, 3.4, 6, "#d8c070", { depth: 1 }); line(p, xx + side * 6, y - 8, xx + side * 9, y - 16, "#c8b060"); } } }   // grains with long awns, and ergots in their place
+    soil(p, CX, 104, { col: "#6a5a3a", leaves: ["#c8b060", "#a89048"], n: 6 });
+  };
+  // Charcoal Loving Elf Cup (Geopyxis carbonaria): tiny shallow orange cups with a toothed white rim and a short stalk, by the hundreds on
+  // burned, blackened ground.
+  D.charcoal_cup = (p) => {
+    blob(p, CX, G + 2, 62, 12, "#2a2422", { top: true, depth: 0.4, col: (x, y) => (hash(x >> 1, y) > 0.85 ? "#5a4e46" : "#2a2422") });   // burned soil and ash
+    stem(p, 24, G - 30, G - 4, 7, 8, "#1a1414", { lean: 3, col: (x, y) => ((x + y) % 4 ? "#1a1414" : "#3a302a") });   // a charred stub
+    const C = [[44, 10, 10], [66, 14, 12], [90, 10, 10], [56, 4, 7], [78, 4, 7], [102, 4, 6], [34, 2, 6]];
+    C.sort((a, b) => a[1] - b[1]);
+    for (const [x, h, r] of C) { const y = G - h - r * 0.5; stem(p, x, y, G - 2, 3, 3, "#e0b080"); cupF(p, x, y, r, "#e8844a", "#e8601a", { rim: [248, 236, 220], deep: 0.6 }); }
+  };
+  // ---- New England: Johnston, Memorial Park, Hemlock Hollow ----
+  // Golden Chanterelle (Cantharellus flavus): egg-yolk yellow vase-shaped caps with wavy edges, blunt forking false gills (ridges) running
+  // down the stem, solid stem; in moss under oaks.
+  D.chanterelle = (p) => {
+    moss(p, CX, 100); soil(p, CX, 104, { n: 5 });
+    for (const [x, h, r] of [[40, 46, 18], [74, 60, 22], [100, 36, 14]]) { const top = G - h;
+      poly(p, [[x - 6, G], [x + 6, G], [x + r, top + 6], [x - r, top + 6]], "#f2b63a", { curve: 0.7, col: (xx, yy) => { const u = (xx - x) / (6 + (r - 6) * (G - yy) / h); return Math.abs(Math.sin(u * 7 + (yy % 9 < 4 ? 0.4 : 0))) < 0.3 && yy < G - 6 ? "#d8941e" : "#f2b63a"; } });   // forking false gills
+      blob(p, x, top + 4, r, 6, "#f6c040", { depth: 0.6, col: (xx, yy, nx) => (Math.abs(Math.sin(nx * 6 + x)) < 0.15 ? "#e8a428" : "#f6c040") });
+      blob(p, x, top + 3, r * 0.6, 3, "#e8a830", { depth: 0.3, bias: -0.3 }); }   // depressed centre
+  };
+  // Hen of the Woods (Grifola frondosa): a large rosette of many overlapping grey-brown spoon-shaped caps on branching white stems,
+  // white pores beneath; at the base of an oak.
+  D.hen_of_the_woods = (p) => {
+    log(p, 92, 0, 126, G, "oak"); soil(p, 60, 112, { n: 8 });
+    blob(p, 56, G - 10, 26, 12, "#f2ece0", { depth: 0.8, col: (x, y) => (hash(x, y) > 0.7 ? "#e2d8c8" : "#f2ece0") });   // white branching base
+    const F = []; for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2 + hash(i, 5), rr = 6 + (i % 4) * 9, x = 56 + Math.cos(a) * rr * 1.3, y = G - 12 - (3 - (i % 4)) * 9 - Math.sin(a) * rr * 0.3; F.push([x, y, i]); }
+    F.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, i] of F) bracket(p, x, y, 10 + hash(i, 1) * 5, 7 + hash(i, 2) * 3, "#7a6a5a", { under: "#f2ece0", uh: 0.4, wave: 0.12, lobes: 4, seed: i, depth: 0.6,
+        zone: (f) => (f > 0.86 ? "#a89a88" : f < 0.3 ? "#5a4c40" : "#7a6a5a") });
+  };
+  // Cauliflower Mushroom (Sparassis spathulata): a big creamy rounded mass of flat, wavy, ribbon-like lobes with faint zones, from a rooting
+  // base at the foot of an oak.
+  D.cauliflower = (p) => {
+    soil(p, CX, 112, { n: 9 });
+    const Lb = []; for (let i = 0; i < 70; i++) { const a = hash(i, 1) * Math.PI, r = Math.sqrt(hash(i, 2)); Lb.push([CX + Math.cos(a * 2) * r * 40, G - 8 - Math.sin(a) * r * 54 - 6, 8 + hash(i, 3) * 6, i]); }
+    Lb.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, w, i] of Lb) { const h = 3.5 + hash(i, 4) * 2.5, tilt = (hash(i, 5) - 0.5) * 0.6;
+      for (let k = -w; k <= w; k++) { const t = k / w, top = y - Math.sqrt(1 - t * t) * h + Math.sin(k * 0.7 + i) * 1.2 + k * tilt;   // a flat, wavy lobe seen edge-on
+        for (let yy = Math.floor(top); yy <= y + 2 + k * tilt; yy++) px(p, x + k, yy, yy <= top + 1 ? "#f8eed6" : yy > y + k * tilt ? "#a8966a" : tone("#e6d4a8", 3)); } }
+  };
+  // Bleeding Tooth (Hydnellum peckii): a white, felty, corky cap that oozes bright red droplets when young, pinkish-brown with age; spines
+  // (teeth) underneath; in conifer moss.
+  D.bleeding_tooth = (p) => {
+    moss(p, CX, 96, "#5a8a34");
+    const rimY = G - 26;
+    stem(p, CX, rimY, G - 2, 16, 20, "#7a5a4a");
+    for (let x = CX - 28; x <= CX + 28; x += 2) line(p, x, rimY + 1, x + (x - CX) * 0.04, rimY + 6 + hash(x, 2) * 3, "#a8806a", { only: false });   // teeth under the cap
+    cap(p, CX, rimY, 34, 18, "#f0e6e2", { depth: 0.6, col: (x, y, nx, ny) => { const d = Math.hypot(nx, ny); return d < 0.5 && hash(x >> 2, y >> 2) > 0.5 ? "#c89a8e" : d > 0.85 ? "#f8f2f0" : "#ece0dc"; } });
+    for (let i = 0; i < 16; i++) { const a = 0.3 + hash(i, 1) * 2.5, rr = 0.2 + hash(i, 2) * 0.7, x = CX + Math.cos(a) * 34 * rr, y = rimY - Math.sin(a) * 16 * rr; if (p.filled(x | 0, y | 0)) droplet(p, x, y, "#d81e2a"); }
+  };
+  // Scarlet Cup (Sarcoscypha austriaca): a bright scarlet cup, whitish and finely hairy outside, on a short stalk from a buried twig.
+  D.scarlet_cup = (p) => {
+    soil(p, CX, 108, { leaves: ["#8a4a26", "#6a4a2a", "#a8703a"] }); moss(p, CX, 70);
+    line(p, 14, G - 4, 116, G - 10, "#5a3e28", { w: 4 });   // the buried stick
+    for (const [x, h, r] of [[46, 26, 17], [84, 34, 21]]) { const y = G - h;
+      stem(p, x, y, G - 6, 5, 6, "#f0e6e2");
+      cupF(p, x, y, r, "#f2e8e4", "#d8141e", { outTex: (xx, yy) => (hash(xx, yy) > 0.75 ? "#e0d0cc" : "#f2e8e4"), rim: [250, 240, 236] }); }   // pale, finely hairy outside; scarlet inside
+  };
+  // Old Man of the Woods (Strobilomyces strobilaceus): a bolete covered in coarse, shaggy grey-black scales over white, like a pinecone,
+  // a woolly ring-zone veil hanging from the edge, grey-white pores, a shaggy grey stem.
+  D.old_man_woods = (p) => {
+    soil(p, CX, 100, { leaves: ["#8a4a26", "#b8662a"] });
+    const rimY = G - 44;
+    stem(p, CX, rimY, G - 2, 12, 15, "#8a8682", { col: (x, y) => (hash(x >> 1, y >> 1) > 0.6 ? "#3a3634" : "#9a9692") });
+    pores(p, CX, rimY, 34, 6, "#c8c4bc");
+    cap(p, CX, rimY, 38, 22, "#e8e4de", { depth: 0.85, col: (x, y, nx, ny) => { const ix = Math.floor((x + (Math.floor(y / 5) % 2) * 3) / 6), iy = Math.floor(y / 5); const u = ((x + (iy % 2) * 3) % 6) / 6, v = (y % 5) / 5; return (u + v * 0.6 > 0.45 && hash(ix, iy) > 0.15) ? "#2e2a28" : "#e8e4de"; } });   // pinecone-like scales
+    for (let x = CX - 36; x <= CX + 36; x += 3) line(p, x, rimY, x + (hash(x, 1) - 0.5) * 2, rimY + 4 + hash(x, 2) * 3, "#4a4644");   // ragged veil remnants on the margin
+  };
+  // Bird's Nest Fungus (Crucibulum laeve): tiny tawny cups, each holding several flat whitish 'eggs' (peridioles) full of spores; a raindrop
+  // splashing one out. On wood chips.
+  D.birds_nest = (p) => {
+    for (let i = 0; i < 40; i++) { const x = 6 + hash(i, 1) * 116, y = G - 2 + hash(i, 2) * 10; blob(p, x, y, 5 + hash(i, 3) * 4, 2, hash(i, 4) > 0.5 ? "#c89a5a" : "#a8784a", { depth: 0.4 }); }   // wood chips
+    for (const [x, h, r] of [[34, 22, 13], [66, 30, 17], [98, 20, 12]]) { const y = G - h;
+      poly(p, [[x - r, y], [x + r, y], [x + r * 0.55, G - 2], [x - r * 0.55, G - 2]], "#c8a060", { curve: 0.7, col: (xx, yy) => (hash(xx, yy) > 0.75 ? "#a8804a" : "#c8a060") });   // the cup (bristly outside)
+      blob(p, x, y, r, r * 0.3, "#3a2a1a", { depth: 0.3 });
+      for (let k = 0; k < 5; k++) blob(p, x - r * 0.5 + k * r * 0.25, y + 0.5 + (k % 2), r * 0.17, r * 0.12, "#ece4d0", { depth: 1 }); }   // the eggs
+    droplet(p, 66, 40, "#a8d0f0"); for (const [dx, dy] of [[-10, -6], [12, -8], [-4, -12]]) blob(p, 66 + dx, G - 34 + dy, 2, 1.4, "#ece4d0");
+  };
+  // Bolete Eater (Hypomyces chrysospermus): a bolete swallowed by a mold: first a white fuzzy coat, then bright golden-yellow powdery spores.
+  D.bolete_eater = (p) => {
+    soil(p, CX, 100, { leaves: ["#8a4a26", "#b8662a"] });
+    const rimY = G - 40;
+    stem(p, CX, rimY, G - 2, 16, 20, "#f2e8b8", { col: (x, y) => (hash(x, y) > 0.6 ? "#e8c838" : "#f6ecc0") });
+    blob(p, CX, rimY, 34, 6, "#e8c838", { bottom: true, depth: 0.3 });
+    cap(p, CX, rimY, 38, 20, "#f0d040", { depth: 0.8, col: (x, y, nx, ny) => { const d = Math.hypot(nx + 0.3, ny); return d < 0.45 ? (hash(x, y) > 0.5 ? "#fbf6ea" : "#f2ecdc") : hash(x, y) > 0.7 ? "#d8b020" : "#f0d040"; } });   // white where the mold is young, gold where it's sporing
+    for (let i = 0; i < 12; i++) blob(p, CX - 20 + hash(i, 5) * 40, rimY - 26 - hash(i, 6) * 12, 1.4, 1.4, "#f0d040", { alpha: 170 });   // spore dust
+  };
+  // Old Man's Beard (Usnea): pale grey-green, hair-like branching strands hanging from a twig, each with a stretchy white central cord.
+  D.usnea = (p) => {
+    line(p, 4, 18, 124, 26, "#4a3a2e", { w: 5 }); line(p, 70, 23, 96, 6, "#4a3a2e", { w: 3 });
+    const branch = (x, y, a, len, d) => { if (d > 6 || len < 2.5) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+      line(p, x, y, x2, y2, d < 2 ? "#9ab88a" : d < 4 ? "#b0c89e" : "#c4d8b2", { w: d < 2 ? 2 : 1 });
+      for (let k = 1; k < len; k += 2) { const s = (k % 4 ? 1 : -1) * 2; line(p, x + Math.cos(a) * k, y + Math.sin(a) * k, x + Math.cos(a) * k - Math.sin(a) * s + Math.cos(a), y + Math.sin(a) * k + Math.cos(a) * s * 0.6 + 1, "#d4e4c4"); }   // fibrils along each strand
+      branch(x2, y2, a - 0.22 - hash(d, x | 0) * 0.25, len * 0.82, d + 1); branch(x2, y2, a + 0.18 + hash(d, y | 0) * 0.25, len * 0.78, d + 1); };
+    for (let i = 0; i < 16; i++) branch(10 + i * 7 + hash(i, 6) * 4, 20 + i * 0.4, Math.PI / 2 + (hash(i, 3) - 0.5) * 0.35, 14 + hash(i, 4) * 10, 0);
+  };
+  // Wolf's Milk (Lycogala epidendrum): a slime mold's pinkish-orange to grey-brown pea-sized beads clustered on a rotting log; one popped,
+  // oozing pink paste.
+  D.wolfs_milk = (p) => {
+    lyingLog(p, 0, 124, 98, 18, "oak");
+    for (let i = 0; i < 16; i++) { const x = 18 + hash(i, 1) * 92, y = 80 + hash(i, 2) * 10 - (hash(i, 7) > 0.5 ? 6 : 0), r = 4 + hash(i, 3) * 4, old = hash(i, 4) > 0.65;
+      blob(p, x, y, r, r * 0.92, old ? "#8a7a6a" : "#e07a62", { depth: 1, spec: 0.7, col: (xx, yy) => (hash(xx, yy) > 0.85 ? (old ? "#6a5a4a" : "#c85a4a") : old ? "#8a7a6a" : "#e07a62") }); }
+    blob(p, 64, 74, 7, 6, "#d86a56", { depth: 1 }); blob(p, 68, 70, 4, 3, "#f2a4a0", { depth: 1, spec: 1 }); droplet(p, 72, 76, "#f4a4a4");   // popped: pink paste
+  };
+  // Chocolate Tube Slime (Stemonitis): clusters of slender, fuzzy rust-brown cylinders on hair-thin shiny black stalks, on rotting wood.
+  D.chocolate_tube = (p) => {
+    lyingLog(p, 0, 124, 108, 12, "oak");
+    for (let i = 0; i < 16; i++) { const x = 30 + i * 4.5 + (hash(i, 1) - 0.5) * 3, h = 44 + hash(i, 2) * 24, lean = (i - 8) * 0.8;
+      line(p, x, 96, x + lean * 0.3, 96 - h * 0.25, "#141012");
+      stem(p, x + lean * 0.3, 96 - h, 96 - h * 0.25, 4, 4.4, "#7a3e22", { lean: -lean * 0.15, col: (xx, yy) => (hash(xx, yy) > 0.6 ? "#9a5634" : "#6a321c") }); }
+  };
+
   // ---------- entry points ----------
   const ID = new Map(); // art object -> [species id, stage]
   function lookup(art) { if (!ID.size) for (const [id, sp] of Object.entries(MR.SP)) sp.stages.forEach((s, i) => ID.set(s.art, [id, i])); return ID.get(art) || [null, 0]; }
