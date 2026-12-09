@@ -6,17 +6,20 @@ KIND_TEXT.update({"litter": "deep autumn leaf litter and tall grass (wild mushro
 KIND_COLORS["trail"] = (196, 160, 100)
 LITTER_ENC = '''{ litter: { rate: 0.12,
       day: [{ sp: "shaggy_mane", min: 2, max: 4, w: 25 }, { sp: "earthstar", min: 2, max: 4, w: 20 }, { sp: "oyster", min: 2, max: 4, w: 15 },
-            { sp: "turkey_tail", min: 3, max: 5, w: 15 }, { sp: "giant_puffball", min: 3, max: 4, w: 12 }, { sp: "dog_vomit_slime", min: 3, max: 4, w: 10 }, { sp: "morel", min: 4, max: 5, w: 3 }],
+            { sp: "turkey_tail", min: 3, max: 5, w: 15 }, { sp: "giant_puffball", min: 3, max: 4, w: 12 }, { sp: "dog_vomit_slime", min: 3, max: 4, w: 10 }, { sp: "morel", min: 4, max: 5, w: 3 },
+            { sp: "birds_nest", min: 2, max: 4, w: 10 }, { sp: "scarlet_cup", min: 2, max: 4, w: 8 }, { sp: "wolfs_milk", min: 3, max: 5, w: 8 }, { sp: "chanterelle", min: 4, max: 5, w: 4 }],
       night: [{ sp: "bitter_oyster", min: 3, max: 5, w: 30 }, { sp: "oyster", min: 2, max: 4, w: 25 }, { sp: "earthstar", min: 2, max: 4, w: 20 },
-              { sp: "shaggy_mane", min: 2, max: 4, w: 15 }, { sp: "jack_o_lantern", min: 4, max: 5, w: 10 }] } }'''
+              { sp: "shaggy_mane", min: 2, max: 4, w: 15 }, { sp: "jack_o_lantern", min: 4, max: 5, w: 10 }, { sp: "wolfs_milk", min: 3, max: 5, w: 10 }] } }'''
 MOSS_ENC = '''{ moss: { rate: 0.13,
       day: [{ sp: "fly_agaric", min: 5, max: 8, w: 16 }, { sp: "sickener", min: 5, max: 8, w: 14 }, { sp: "black_trumpet", min: 6, max: 8, w: 10 },
             { sp: "indigo_milkcap", min: 6, max: 8, w: 9 }, { sp: "witchs_butter", min: 5, max: 7, w: 10 }, { sp: "british_soldiers", min: 5, max: 7, w: 9 },
             { sp: "hemlock_reishi", min: 6, max: 8, w: 9 }, { sp: "caterpillar_club", min: 6, max: 8, w: 6 }, { sp: "lobster", min: 6, max: 8, w: 6 },
-            { sp: "lions_mane", min: 7, max: 9, w: 4 }, { sp: "tinder_conk", min: 7, max: 9, w: 5 }, { sp: "destroying_angel", min: 8, max: 9, w: 1 }],
+            { sp: "lions_mane", min: 7, max: 9, w: 4 }, { sp: "tinder_conk", min: 7, max: 9, w: 5 }, { sp: "destroying_angel", min: 8, max: 9, w: 1 },
+            { sp: "old_man_woods", min: 6, max: 8, w: 9 }, { sp: "bleeding_tooth", min: 6, max: 8, w: 7 }, { sp: "usnea", min: 5, max: 7, w: 8 }, { sp: "chocolate_tube", min: 5, max: 7, w: 8 },
+            { sp: "bolete_eater", min: 6, max: 8, w: 6 }, { sp: "hen_of_the_woods", min: 8, max: 9, w: 3 }, { sp: "cauliflower", min: 8, max: 9, w: 3 }],
       night: [{ sp: "jack_o_lantern", min: 6, max: 8, w: 25 }, { sp: "bitter_oyster", min: 5, max: 8, w: 25 }, { sp: "stinkhorn", min: 6, max: 8, w: 15 },
               { sp: "witchs_butter", min: 5, max: 7, w: 10 }, { sp: "caterpillar_club", min: 6, max: 8, w: 10 }, { sp: "tinder_conk", min: 7, max: 9, w: 10 },
-              { sp: "destroying_angel", min: 8, max: 9, w: 2 }] } }'''
+              { sp: "destroying_angel", min: 8, max: 9, w: 2 }, { sp: "chocolate_tube", min: 5, max: 7, w: 10 }, { sp: "usnea", min: 5, max: 7, w: 8 }] } }'''
 
 # ---------------------------------------- Memorial Park (24 x 36, north of Johnston) ----------------------------------------
 t = Town("trail1", "Memorial Park", 24, 36, style_ref="trail1"); T[t.id] = t

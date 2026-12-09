@@ -87,7 +87,7 @@ MR.ArtMush = (() => {
   function line(p, x0, y0, x1, y1, c, o = {}) {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1), cc = typeof c === "string" ? hex(c) : c;
     for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n);
-      for (let a = 0; a < (o.w || 1); a++) { if (o.only && !p.filled(x + a, y)) continue; p.set(x + a, y, cc, o.alpha || 255, 1); } }
+      for (let a = 0; a < (o.w || 1); a++) { if (o.only && !p.filled(x + a, y)) continue; p.set(x + a, y, cc, o.alpha || 255, o.tag || 1); } }
   }
   // darken already-painted pixels (occlusion, cast shadow)
   function shade(p, x, y, k) { const c = p.get(x, y); if (c) p.set(x, y, [c[0] * k, c[1] * k, c[2] * k], c[3]); }
@@ -1022,11 +1022,14 @@ MR.ArtMush = (() => {
   // base at the foot of an oak.
   D.cauliflower = (p) => {
     soil(p, CX, 112, { n: 9 });
-    const Lb = []; for (let i = 0; i < 70; i++) { const a = hash(i, 1) * Math.PI, r = Math.sqrt(hash(i, 2)); Lb.push([CX + Math.cos(a * 2) * r * 40, G - 8 - Math.sin(a) * r * 54 - 6, 8 + hash(i, 3) * 6, i]); }
+    blob(p, CX, G - 14, 42, 30, "#c8b488", { top: true, depth: 0.6 });   // shadowed core between the lobes
+    blob(p, CX, G - 14, 42, 8, "#c8b488", { bottom: true, depth: 0.4 });
+    // flat, wavy, ribbon-like lobes packed into a rounded mass, seen edge-on: bright upper edge, cream face, dark crevice below
+    const Lb = []; for (let i = 0; i < 80; i++) { const a = Math.PI * (0.04 + 0.92 * hash(i, 1)), r = 0.25 + 0.75 * Math.sqrt(hash(i, 2)); Lb.push([CX + Math.cos(a) * r * 40, G - 10 - Math.sin(a) * r * 30, 7 + hash(i, 3) * 6, i]); }
     Lb.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, w, i] of Lb) { const h = 3.5 + hash(i, 4) * 2.5, tilt = (hash(i, 5) - 0.5) * 0.6;
-      for (let k = -w; k <= w; k++) { const t = k / w, top = y - Math.sqrt(1 - t * t) * h + Math.sin(k * 0.7 + i) * 1.2 + k * tilt;   // a flat, wavy lobe seen edge-on
-        for (let yy = Math.floor(top); yy <= y + 2 + k * tilt; yy++) px(p, x + k, yy, yy <= top + 1 ? "#f8eed6" : yy > y + k * tilt ? "#a8966a" : tone("#e6d4a8", 3)); } }
+    for (const [x, y, w, i] of Lb) { const h = 3 + hash(i, 4) * 2.5, tilt = (hash(i, 5) - 0.5) * 0.5;
+      for (let k = -w; k <= w; k++) { const t = k / w, top = y - Math.sqrt(1 - t * t) * h + Math.sin(k * 0.8 + i) * 1.3 + k * tilt, bot = y + 2 + k * tilt;
+        for (let yy = Math.floor(top); yy <= bot; yy++) px(p, x + k, yy, yy <= top + 1 ? "#fbf2dc" : yy >= bot - 0.5 ? "#9a8660" : MR.Pix.toHex(tone("#ead8ae", 3 - (t > 0.4 ? 1 : 0)))); } }
   };
   // Bleeding Tooth (Hydnellum peckii): a white, felty, corky cap that oozes bright red droplets when young, pinkish-brown with age; spines
   // (teeth) underneath; in conifer moss.
@@ -1078,11 +1081,12 @@ MR.ArtMush = (() => {
   // Old Man's Beard (Usnea): pale grey-green, hair-like branching strands hanging from a twig, each with a stretchy white central cord.
   D.usnea = (p) => {
     line(p, 4, 18, 124, 26, "#4a3a2e", { w: 5 }); line(p, 70, 23, 96, 6, "#4a3a2e", { w: 3 });
-    const branch = (x, y, a, len, d) => { if (d > 6 || len < 2.5) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-      line(p, x, y, x2, y2, d < 2 ? "#9ab88a" : d < 4 ? "#b0c89e" : "#c4d8b2", { w: d < 2 ? 2 : 1 });
-      for (let k = 1; k < len; k += 2) { const s = (k % 4 ? 1 : -1) * 2; line(p, x + Math.cos(a) * k, y + Math.sin(a) * k, x + Math.cos(a) * k - Math.sin(a) * s + Math.cos(a), y + Math.sin(a) * k + Math.cos(a) * s * 0.6 + 1, "#d4e4c4"); }   // fibrils along each strand
-      branch(x2, y2, a - 0.22 - hash(d, x | 0) * 0.25, len * 0.82, d + 1); branch(x2, y2, a + 0.18 + hash(d, y | 0) * 0.25, len * 0.78, d + 1); };
-    for (let i = 0; i < 16; i++) branch(10 + i * 7 + hash(i, 6) * 4, 20 + i * 0.4, Math.PI / 2 + (hash(i, 3) - 0.5) * 0.35, 14 + hash(i, 4) * 10, 0);
+    // hanging tufts: each a few thick main strands that fork repeatedly, covered in short perpendicular fibrils; pale grey-green
+    const strand = (x, y, a, len, d, w) => { if (d > 3 || len < 3) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+      line(p, x, y, x2, y2, d < 1 ? "#6e8e62" : d < 3 ? "#86a676" : "#9cba8a", { w, tag: 2 });
+      for (let k = 2; k < len; k += 5) { const sx = x + Math.cos(a) * k, sy = y + Math.sin(a) * k, s = k % 6 < 3 ? 1 : -1; line(p, sx, sy, sx - Math.sin(a) * 2 * s, sy + Math.cos(a) * 2 * s, "#a8c498", { tag: 2 }); }
+      strand(x2, y2, a - 0.3 - hash(d, x | 0) * 0.2, len * 0.72, d + 1, Math.max(1, w - 1)); strand(x2, y2, a + 0.25 + hash(d, y | 0) * 0.2, len * 0.68, d + 1, Math.max(1, w - 1)); };
+    for (const [x, y, len] of [[20, 20, 26], [44, 22, 34], [66, 24, 30], [90, 25, 36], [112, 26, 24], [82, 14, 18]]) for (let j = 0; j < 3; j++) strand(x + (j - 1) * 4, y, Math.PI / 2 + (j - 1) * 0.18, len * (0.8 + hash(x, j) * 0.3), 0, 2);
   };
   // Wolf's Milk (Lycogala epidendrum): a slime mold's pinkish-orange to grey-brown pea-sized beads clustered on a rotting log; one popped,
   // oozing pink paste.

@@ -23,24 +23,24 @@ def wild(t, x0, y0, x1, y1, skip=()):
 
 # ---- Qingyuan (Zhejiang): subtropical forest edge and shiitake-log groves. Lv 10-14 ----
 t = T["qingyuan"]; t.route, t.tuft, t.tuft_bed = True, "moss_tuft", "#3f6a2c"
-t.enc = E([("golden_oyster", 10, 13, 20), ("witchs_butter", 10, 13, 15), ("oyster", 10, 13, 15), ("turkey_tail", 11, 14, 15), ("green_mold", 10, 13, 12), ("lions_mane", 12, 14, 10), ("earthstar", 10, 12, 8), ("shaggy_mane", 10, 12, 5)],
-          [("bitter_oyster", 10, 13, 25), ("oyster", 10, 13, 20), ("lions_mane", 12, 14, 15), ("green_mold", 10, 13, 15), ("witchs_butter", 10, 13, 10), ("golden_oyster", 10, 13, 15)])
+t.enc = E([("shiitake", 10, 13, 18), ("wood_ear", 10, 13, 14), ("snow_fungus", 11, 14, 10), ("straw_mushroom", 10, 13, 12), ("velvet_foot", 10, 13, 10), ("bamboo_fungus", 11, 14, 8), ("lingzhi", 12, 14, 4), ("matsutake", 13, 14, 2), ("fu_ling", 12, 14, 3), ("golden_oyster", 10, 13, 20), ("witchs_butter", 10, 13, 15), ("oyster", 10, 13, 15), ("turkey_tail", 11, 14, 15), ("green_mold", 10, 13, 12), ("lions_mane", 12, 14, 10), ("earthstar", 10, 12, 8), ("shaggy_mane", 10, 12, 5)],
+          [("green_pepe", 10, 13, 25), ("velvet_foot", 10, 13, 12), ("bitter_oyster", 10, 13, 15), ("oyster", 10, 13, 15), ("lions_mane", 12, 14, 12), ("green_mold", 10, 13, 15), ("witchs_butter", 10, 13, 10), ("golden_oyster", 10, 13, 15)])
 print("qingyuan wild tiles:", wild(t, 2, 18, 6, 21) + wild(t, 25, 6, 31, 7) + wild(t, 13, 6, 22, 7))
 
 # ---- Cypress Landing (Florida): sawgrass and saw palmetto around the stilt houses. Lv 14-19 ----
 t = T["swamp"]; t.route, t.tuft, t.tuft_bed = True, "sawgrass_tuft", "#4f6228"
-t.enc = E([("pink_oyster", 14, 17, 20), ("indigo_milkcap", 15, 18, 15), ("earthstar", 14, 17, 14), ("dog_vomit_slime", 14, 17, 14), ("titan_mushroom", 16, 19, 10), ("stinkhorn", 15, 18, 10), ("lobster", 16, 19, 8), ("golden_oyster", 15, 17, 6)],
-          [("jack_o_lantern", 15, 18, 25), ("stinkhorn", 15, 18, 20), ("pink_oyster", 14, 17, 20), ("bitter_oyster", 14, 17, 15), ("titan_mushroom", 16, 19, 10), ("indigo_milkcap", 15, 18, 10)])
+t.enc = E([("green_parasol", 14, 17, 14), ("cinnabar_polypore", 14, 17, 12), ("earthball", 14, 17, 10), ("column_stinkhorn", 14, 17, 10), ("american_caesars", 15, 18, 6), ("zombie_ant", 16, 19, 5), ("pink_oyster", 14, 17, 20), ("indigo_milkcap", 15, 18, 15), ("earthstar", 14, 17, 14), ("dog_vomit_slime", 14, 17, 14), ("titan_mushroom", 16, 19, 10), ("stinkhorn", 15, 18, 10), ("lobster", 16, 19, 8), ("golden_oyster", 15, 17, 6)],
+          [("jack_o_lantern", 15, 18, 25), ("zombie_ant", 16, 19, 12), ("column_stinkhorn", 14, 17, 12), ("stinkhorn", 15, 18, 20), ("pink_oyster", 14, 17, 20), ("bitter_oyster", 14, 17, 15), ("titan_mushroom", 16, 19, 10), ("indigo_milkcap", 15, 18, 10)])
 print("swamp wild tiles:", wild(t, 6, 18, 13, 20) + wild(t, 21, 6, 27, 8))
 
 # ---- Boston: the leaf-littered Common and its lawns and mulch beds. Lv 22-27 ----
 t = T["boston"]; t.route, t.tuft, t.tuft_bed = True, "litter_tuft", "#6a4a24"
-t.enc = E([("shaggy_mane", 22, 25, 18), ("giant_puffball", 23, 26, 14), ("green_mold", 22, 25, 14), ("turkey_tail", 22, 25, 12), ("birch_polypore", 23, 26, 12), ("dog_vomit_slime", 22, 25, 10), ("fly_agaric", 24, 27, 8), ("morel", 24, 27, 6), ("oyster", 22, 25, 6)],
-          [("bitter_oyster", 22, 25, 15), ("jack_o_lantern", 23, 26, 15), ("green_mold", 22, 25, 15), ("oyster", 22, 25, 15), ("stinkhorn", 23, 26, 10), ("birch_polypore", 23, 26, 10), ("destroying_angel", 26, 27, 3)])
+t.enc = E([("inky_cap", 22, 25, 14), ("fairy_ring", 22, 25, 14), ("dryads_saddle", 23, 26, 10), ("artists_conk", 24, 27, 8), ("citric_mold", 22, 25, 10), ("stachybotrys", 22, 25, 8), ("brewers_yeast", 23, 26, 4), ("plastic_eater", 25, 27, 3), ("shaggy_mane", 22, 25, 18), ("giant_puffball", 23, 26, 14), ("green_mold", 22, 25, 14), ("turkey_tail", 22, 25, 12), ("birch_polypore", 23, 26, 12), ("dog_vomit_slime", 22, 25, 10), ("fly_agaric", 24, 27, 8), ("morel", 24, 27, 6), ("oyster", 22, 25, 6)],
+          [("inky_cap", 22, 25, 15), ("stachybotrys", 22, 25, 12), ("citric_mold", 22, 25, 10), ("bitter_oyster", 22, 25, 15), ("jack_o_lantern", 23, 26, 15), ("green_mold", 22, 25, 15), ("oyster", 22, 25, 15), ("stinkhorn", 23, 26, 10), ("birch_polypore", 23, 26, 10), ("destroying_angel", 26, 27, 3)])
 print("boston wild tiles:", wild(t, 14, 2, 16, 8) + wild(t, 20, 2, 23, 5))
 
 # ---- Otztal (Copper Age Alps): meadow tussocks under larch and birch. Lv 31-36 ----
 t = T["alpine"]; t.route, t.tuft, t.tuft_bed = True, "alpine_tuft", "#4a7a30"
-t.enc = E([("tinder_polypore", 31, 35, 18), ("birch_polypore", 31, 35, 18), ("sickener", 32, 35, 12), ("fly_agaric", 32, 35, 12), ("black_trumpet", 32, 35, 10), ("morel", 33, 36, 8), ("giant_puffball", 32, 35, 8), ("lions_mane", 34, 36, 4)],
-          [("tinder_polypore", 31, 35, 20), ("birch_polypore", 31, 35, 15), ("black_trumpet", 32, 35, 15), ("witchs_butter", 31, 34, 10), ("lions_mane", 34, 36, 5)])
+t.enc = E([("red_fly_agaric", 31, 35, 14), ("larch_bolete", 31, 35, 14), ("parasol", 31, 35, 12), ("saffron_milkcap", 32, 35, 10), ("amethyst_deceiver", 31, 34, 10), ("chaga", 33, 36, 5), ("ergot", 33, 36, 5), ("charcoal_cup", 31, 34, 6), ("tinder_polypore", 31, 35, 18), ("birch_polypore", 31, 35, 18), ("sickener", 32, 35, 12), ("fly_agaric", 32, 35, 12), ("black_trumpet", 32, 35, 10), ("morel", 33, 36, 8), ("giant_puffball", 32, 35, 8), ("lions_mane", 34, 36, 4)],
+          [("chaga", 33, 36, 10), ("charcoal_cup", 31, 34, 8), ("red_fly_agaric", 31, 35, 10), ("tinder_polypore", 31, 35, 20), ("birch_polypore", 31, 35, 15), ("black_trumpet", 32, 35, 15), ("witchs_butter", 31, 34, 10), ("lions_mane", 34, 36, 5)])
 print("alpine wild tiles:", wild(t, 2, 9, 10, 12) + wild(t, 19, 9, 23, 12) + wild(t, 20, 19, 28, 21))
