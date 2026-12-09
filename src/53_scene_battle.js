@@ -14,7 +14,7 @@ MR.BattleScene = class extends Phaser.Scene {
     this.weatherFx = []; this.weatherTint = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
     this.info = { f: this.makeInfo("f"), p: this.makeInfo("p") };
     this.disp = { p: 0, f: 0 };
-    this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500 });
+    this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500, noFace: true });
     this.leveled = new Set();
     this.events.once("shutdown", () => { this.tb.destroy(); });
     this.flow().catch((e) => { console.error(e); this.finish("run"); });

@@ -67,7 +67,18 @@ MR.UI = (() => {
       this.l1 = text(scene, this.x + 12, this.y + 8, ""); this.l2 = text(scene, this.x + 12, this.y + 8 + 18, "");
       this.arrow = text(scene, this.x + this.w - 18, this.y + this.h - 20, "▼", { color: COL.red });
       this.c.add([this.l1, this.l2, this.arrow]); this.arrow.setVisible(false);
+      if (!o.noFace) {   // the speaker's face, in a little window sitting on the box's top-left corner
+        this.fc = scene.add.container(0, 0); this.c.add(this.fc);
+        this.fc.add(windowG(scene, this.x, this.y - 58, 60, 60, o.style || "default"));
+        this.fimg = scene.add.image(this.x + 30, this.y - 28, "__DEFAULT").setDisplaySize(48, 48); this.fc.add(this.fimg); this.fc.setVisible(false);
+      }
       this.hide();
+    }
+    showFace(key) {
+      if (!this.fc) return;
+      const tex = key && faceTex(this.scene, key);
+      if (!tex) return this.fc.setVisible(false);
+      this.fimg.setTexture(tex).setDisplaySize(48, 48); this.fc.setVisible(true);
     }
     show() { this.c.setVisible(true); return this; }
     hide() { this.c.setVisible(false); return this; }
@@ -76,6 +87,7 @@ MR.UI = (() => {
     // say: pages of 2 lines. opts.auto = ms to wait before auto-advancing (battle); opts.keep = leave the last page up
     async say(str, opts = {}) {
       this.show(); if (MR.BUILD.debug) (MR.textLog = MR.textLog || []).push(str);
+      this.showFace(opts.face !== undefined ? opts.face : speakerFace(str));
       const lines = MR.wrap(str, this.w - 30, (s) => measure(s));
       const speed = [0.5, 1, 2.2, 99][(MR.G && MR.G.opts.textSpeed) ?? 2];
       for (let p = 0; p < lines.length; p += 2) {
@@ -99,6 +111,58 @@ MR.UI = (() => {
       }
     }
     set(str) { this.show(); const lines = MR.wrap(str, this.w - 30, (s) => measure(s)); this.l1.setText(lines[0] || ""); this.l2.setText(lines[1] || ""); this.arrow.setVisible(false); }
+  }
+
+  // ---- speakers and faces ----
+  // "NAME: line" picks the face by name; other named speakers ("RANGER:", "PHARMACIST:") are whoever you're talking to.
+  const SPEAKERS = { "PROF. ALMOND": "prof", "FERN": "rival", "MOM": "j_mom", "LAN YING": "lan_ying", "MARISOL": "swamp_leader", "DR. VALE": "genetitech_pres",
+    "PRESIDENT": "genetitech_pres", "CHIEF ARAK": "chief_hunter", "OTZI": "otzi", "COMMANDER": "commander", "DR. REYES": "last_scientist" };
+  function speakerFace(str) {
+    const m = /^([A-Z0-9][A-Z0-9 .'’-]*?)(?: \(on the phone\))?: /.exec(str);
+    if (m) return SPEAKERS[m[1]] || (MR.G && m[1] === MR.G.name.toUpperCase() ? MR.playerSprite() : MR.UI.npcFace) || null;
+    return MR.UI.talkFace || null;
+  }
+  // real close-ups from the character design sheets (art/faces); otherwise a chunky blow-up of the overworld sprite's head
+  function faceTex(scene, key) {
+    const T = scene.textures, fk = "faces/" + key;
+    if (T.exists(fk)) return fk;
+    const gk = "facegen/" + key; if (T.exists(gk)) return gk;
+    const ck = "chars/" + key; if (!(MR.ASSETS && MR.ASSETS[ck])) return null;
+    MR.Tex.ensure(scene, ck); const src = T.get(ck).getSourceImage(), fw = src.width / 3;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 48; const x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
+    x.drawImage(src, fw * 0.14, 0, fw * 0.72, fw * 0.72, 0, 0, 48, 48);
+    T.addCanvas(gk, cv); return gk;
+  }
+
+  // ---- versus screen (DP/PT gym-leader style) before every trainer battle ----
+  async function versus(scene, o) {
+    const W = MR.W, H = MR.H, D = 3000, c = scene.add.container(0, 0).setDepth(D).setScrollFactor(0);
+    const bg = scene.add.rectangle(0, 0, W, H, 0x101018, 1).setOrigin(0); c.add(bg);
+    const lines = scene.add.graphics(); c.add(lines);
+    const bandH = Math.round(H * 0.34), y1 = Math.round(H * 0.12), y2 = H - y1 - bandH;
+    const band = (y, col, fromRight) => {   // slanted bands, like the Sinnoh gym-leader intros
+      const g = scene.add.graphics(), k = 26, P = (pts) => pts.map(([x, yy]) => new Phaser.Geom.Point(x, yy));
+      g.fillStyle(0x000000, 0.45).fillPoints(P([[k + 6, 6], [W + 66, 6], [W + 66 - k, bandH + 6], [6, bandH + 6]]), true);
+      g.fillStyle(col, 1).fillPoints(P([[k, 0], [W + 60, 0], [W + 60 - k, bandH], [0, bandH]]), true);
+      g.fillStyle(0xffffff, 0.22).fillPoints(P([[k - 1, 4], [W + 60, 4], [W + 60, 7], [k - 2, 7]]), true).fillPoints(P([[2, bandH - 7], [W + 60, bandH - 7], [W + 60, bandH - 4], [1, bandH - 4]]), true);
+      g.setPosition(fromRight ? W : -W - 60, y); c.add(g); return g; };
+    const top = band(y1, o.leader ? 0xc8402a : 0x3a6a9a, true), bot = band(y2, 0x3a8a4a, false);
+    const face = (key, x, y, flip) => { const t = faceTex(scene, key); if (!t) return null; const f = scene.add.image(x, y, t).setDisplaySize(bandH - 10, bandH - 10).setFlipX(!!flip); c.add(f); return f; };
+    const foe = face(o.foe, W + 80, y1 + bandH / 2, true), me = face(o.me, -80, y2 + bandH / 2, false);
+    const nm = text(scene, W + 10, y1 + bandH - 34, ((o.cls ? o.cls + " " : "") + o.name).toUpperCase(), { color: 0xffffff, shadow: 0x000000, align: "right" }).setScale(1.5); c.add(nm);
+    const pn = text(scene, -200, y2 + 14, ((MR.G && MR.G.name) || "").toUpperCase(), { color: 0xffffff, shadow: 0x000000 }).setScale(1.5); c.add(pn);
+    const vs = text(scene, W / 2, H / 2 - 16, "VS", { color: 0xffe040, shadow: 0x802000, align: "center" }).setScale(6).setAlpha(0); c.add(vs);
+    let t = 0; const ev = scene.time.addEvent({ delay: 16, loop: true, callback: () => { t += 1; lines.clear(); for (let i = 0; i < 26; i++) { const yy = (i * 37) % H, xx = ((i * 113 + t * (14 + (i % 5) * 4)) % (W + 120)) - 60; lines.fillStyle(0xffffff, 0.08 + (i % 3) * 0.04).fillRect(W - xx, yy, 40 + (i % 4) * 20, 2); } } });
+    MR.Audio.sfx("spot");
+    const tw = (cfg) => new Promise((r) => scene.tweens.add(Object.assign({ onComplete: r }, cfg)));
+    await Promise.all([tw({ targets: top, x: -30, duration: 260, ease: "Cubic.easeOut" }), tw({ targets: bot, x: -30, duration: 260, ease: "Cubic.easeOut" })]);
+    await Promise.all([foe && tw({ targets: foe, x: W - bandH / 2 - 20, duration: 280, ease: "Back.easeOut" }), me && tw({ targets: me, x: bandH / 2 + 20, duration: 280, ease: "Back.easeOut" }),
+      tw({ targets: nm, x: W - bandH - 34, duration: 280, ease: "Cubic.easeOut" }), tw({ targets: pn, x: bandH + 44, duration: 280, ease: "Cubic.easeOut" })]);
+    vs.setAlpha(1); MR.Audio.sfx("evolve"); await tw({ targets: vs, scale: 3.2, duration: 240, ease: "Back.easeOut" });
+    scene.tweens.add({ targets: vs, scale: 3.5, duration: 300, yoyo: true, repeat: 2 });
+    await MR.Wait.ms(1100);
+    const flash = scene.add.rectangle(0, 0, W, H, 0xffffff, 0).setOrigin(0); c.add(flash); await tw({ targets: flash, fillAlpha: 1, duration: 160 });
+    ev.remove(); c.destroy();
   }
 
   // ---- menu ----
@@ -173,5 +237,5 @@ MR.UI = (() => {
     const t = text(scene, x + w / 2, y + 2, T.name.toUpperCase(), { font: "small", color: 0xffffff, shadow: 0x000000, align: "center" });
     if (c) c.add([g, t]); return [g, t];
   }
-  return { COL, registerFonts, measure, Text, text, windowG, TextBox, menu, yesNo, number, hpBar, typeBadge, tapped: false };
+  return { COL, registerFonts, measure, Text, text, windowG, TextBox, menu, yesNo, number, hpBar, typeBadge, tapped: false, versus, faceTex, speakerFace, npcFace: null, talkFace: null };
 })();

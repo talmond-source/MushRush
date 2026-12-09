@@ -201,9 +201,9 @@ MR.WorldScene = class extends Phaser.Scene {
     if (npc) {
       if (!npc.moving) { npc.face = OPP[p.face]; this.setFrame(npc, 0); }
       const d = npc.def;
-      if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) return MR.sayAll(d.trainer.defeated || d.trainer.after); return this.trainerBattle(npc); }
-      if (d.script) return MR.Scripts[d.script](this, d, npc);
-      if (d.talk) return MR.sayAll(d.talk);
+      if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) return MR.sayAll(d.trainer.defeated || d.trainer.after, { face: d.sprite }); return this.trainerBattle(npc); }
+      if (d.script) { MR.UI.npcFace = d.sprite; try { return await MR.Scripts[d.script](this, d, npc); } finally { MR.UI.npcFace = null; } }
+      if (d.talk) return MR.sayAll(d.talk, { face: d.sprite });
       return;
     }
     const sign = this.map.signs.find((s) => s.x === fx && s.y === fy);
@@ -235,14 +235,14 @@ MR.WorldScene = class extends Phaser.Scene {
   async trainerBattle(n) {
     const d = n.def, tr = d.trainer;
     MR.Audio.play("trainer");
-    await MR.sayAll(tr.before.map((l) => l));
+    await MR.sayAll(tr.before, { face: d.sprite });
     const team = tr.team.map(([sp, lv, st]) => MR.makeMon(sp, lv, st));
     const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
     if (res === "win") {
       MR.G.defeated[this.map.id + ":" + d.id] = true;
       if (tr.flag) MR.setFlag(tr.flag);
       if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); }
-      if (tr.defeated) await MR.sayAll(tr.defeated);
+      if (tr.defeated) await MR.sayAll(tr.defeated, { face: d.sprite });
       if (tr.win && MR.Scripts[tr.win]) await MR.Scripts[tr.win](this, d, n);
     }
     MR.Audio.play(this.map.music);
@@ -251,6 +251,7 @@ MR.WorldScene = class extends Phaser.Scene {
   async battle(opts) {
     // flashy transition, then hand off to the battle scene
     MR.Audio.play(opts.kind === "trainer" ? "trainer" : "battle");
+    if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
     for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
     await MR.fade(1, 250);
     opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";

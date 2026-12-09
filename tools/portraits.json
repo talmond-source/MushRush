@@ -1,7 +1,12 @@
 {
  "prof": {
   "src": "b58b4a61-image.png",
-  "single": true
+  "single": true,
+  "face": [
+   400,
+   80,
+   330
+  ]
  },
  "player_m": {
   "src": "d5548d7f-image.png",
