@@ -178,5 +178,23 @@
   "cut": 0.63,
   "fcut": 0.6,
   "fbot": 0.98
+ },
+ "farmhand": {
+  "src": "mr_char_farmhand.png",
+  "cut": 0.71,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "hunter_beard": {
+  "src": "mr_char_hunter_beard.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "astro_ghost": {
+  "src": "mr_char_astro_ghost.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
  }
 }
