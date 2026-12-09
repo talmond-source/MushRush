@@ -41,11 +41,13 @@ MR.WorldScene = class extends Phaser.Scene {
     });
     // Tall grass / leaf litter / moss: one tuft per encounter tile, drawn over the lower half of whoever stands in it
     if (map.tuft && MR.PROPS[map.tuft]) {
-      const key = MR.Tex.ensure(this, "props/" + map.tuft);
+      const key = MR.Tex.ensure(this, "props/" + map.tuft), bed = map.tuftBed ? this.add.graphics().setDepth(1) : null, wide = map.tuftBed ? 4 : 0;
+      this.tufts.__bed = bed || { destroy() {} };
       for (let ty = 0; ty < this.mh; ty++) for (let tx = 0; tx < this.mw; tx++) {
         const t = this.tileAt(tx, ty); if (!t || !t.enc || this.props.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.d)) continue;
         const h = (tx * 7 + ty * 13) % 5, s = this.add.image(tx * 16 + 8 + (h % 3) - 1, ty * 16 + 17, key).setOrigin(0.5, 1);
-        s.tw = 15 + (h % 3); s.setScale(s.tw / s.width).setDepth(ty * 16 + 18).setFlipX(h % 2 === 1);
+        s.tw = 15 + (h % 3) + wide; s.setScale(s.tw / s.width).setDepth(ty * 16 + 18).setFlipX(h % 2 === 1);
+        if (bed) { bed.fillStyle(Phaser.Display.Color.HexStringToColor(map.tuftBed).color, 0.42).fillRect(tx * 16, ty * 16, 16, 16); }   // a darker bed of grass under town wild areas
         if (h === 3) s.setTint(0xe8e0d0);
         this.tufts[tx + "," + ty] = s;
       }
@@ -139,7 +141,7 @@ MR.WorldScene = class extends Phaser.Scene {
     const sc = s.scaleX, ms = dur * 1000;
     this.tweens.add({ targets: s, angle: { from: -9, to: 7 }, scaleY: sc * 0.82, duration: ms * 0.45, yoyo: true, ease: "Sine.easeInOut", delay: ms * 0.35,
       onComplete: () => this.tweens.add({ targets: s, angle: 0, scaleY: sc, duration: 160, ease: "Back.easeOut" }) });
-    const cols = this.map.tuft === "moss_tuft" ? [0x7fbf4f, 0x4f8f3f, 0xb8d870] : [0xe07a2a, 0xc8502a, 0xf0b040, 0x9a6a3a];
+    const cols = { moss_tuft: [0x7fbf4f, 0x4f8f3f, 0xb8d870], sawgrass_tuft: [0x9ab04a, 0x6a8a34, 0xc8b070], alpine_tuft: [0x8ac060, 0x5a9a44, 0xf0f0e0, 0x5070d8], glow_tuft: [0xb070ff, 0x60f0e0, 0xffffff] }[this.map.tuft] || [0xe07a2a, 0xc8502a, 0xf0b040, 0x9a6a3a];
     for (let i = 0; i < 3; i++) {
       const leaf = this.add.rectangle(x * 16 + 4 + Math.random() * 8, y * 16 + 10, 2, 2, cols[i % cols.length]).setDepth(y * 16 + 19);
       this.tweens.add({ targets: leaf, x: leaf.x + (Math.random() * 14 - 7), y: leaf.y - 6 - Math.random() * 8, angle: 180, alpha: 0, duration: 380 + Math.random() * 200, delay: ms * 0.4, ease: "Quad.easeOut", onComplete: () => leaf.destroy() });

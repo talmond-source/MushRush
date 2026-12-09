@@ -24,11 +24,11 @@ MR.Tex = (() => {
     else if (key.startsWith("species/")) {
       const m = key.match(/^species\/(.+)_(\d)_(front|back|icon)$/); if (!m) return null;
       const [, id, st, kind] = m, sp = MR.SP[id]; if (!sp) return null;
-      if (kind === "front") cv = MR.ArtMush.paint(sp.stages[+st].art).canvas(1);
+      if (kind === "front") cv = MR.ArtMush.paint(sp.stages[+st].art, id, +st).canvas(1);
       else if (kind === "back") {
         const fk = `species/${id}_${st}_front`;
         if (T.exists(fk) && MR.ASSETS && MR.ASSETS[fk]) { cv = flipCanvas(T.get(fk).getSourceImage()); }  // real front art, no back yet: mirror it
-        else cv = MR.ArtMush.back(MR.ArtMush.paint(sp.stages[+st].art)).canvas(1);
+        else cv = MR.ArtMush.back(MR.ArtMush.paint(sp.stages[+st].art, id, +st)).canvas(1);
       } else {
         const fk = ensure(scene, `species/${id}_${st}_front`); cv = iconFrom(T.get(fk).getSourceImage());
       }

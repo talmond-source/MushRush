@@ -82,5 +82,119 @@
  },
  "ice_guide": {
   "src": "mr_char_ice_guide.png"
+ },
+ "j_mom": {
+  "src": "mr_char_j_mom.png",
+  "fcut": 0.6,
+  "fbot": 0.98,
+  "cut": 0.63
+ },
+ "storekeeper": {
+  "src": "mr_char_storekeeper.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "ranger_johnston": {
+  "src": "mr_char_ranger_johnston.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "ranger_swamp": {
+  "src": "mr_char_ranger_swamp.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "ranger_boston": {
+  "src": "mr_char_ranger_boston.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "ranger_alpine": {
+  "src": "mr_char_ranger_alpine.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "ranger_qingyuan": {
+  "src": "mr_char_ranger_qingyuan.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "j_oldman": {
+  "src": "mr_char_j_oldman.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "j_kid": {
+  "src": "mr_char_j_kid.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "j_jogger": {
+  "src": "mr_char_j_jogger.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "q_elder": {
+  "src": "mr_char_q_elder.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "q_student": {
+  "src": "mr_char_q_student.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "q_grandma": {
+  "src": "mr_char_q_grandma.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "q_farmer": {
+  "src": "mr_char_q_farmer.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "s_kid": {
+  "src": "mr_char_s_kid.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "b_student": {
+  "src": "mr_char_b_student.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "farmhand": {
+  "src": "mr_char_farmhand.png",
+  "cut": 0.71,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "hunter_beard": {
+  "src": "mr_char_hunter_beard.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "astro_ghost": {
+  "src": "mr_char_astro_ghost.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
  }
 }

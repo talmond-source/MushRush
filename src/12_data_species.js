@@ -283,6 +283,198 @@ MR.SPECIES = [
 
 ];
 
+// ---------------- Build 3: the rest of the 75-species roster ----------------
+// Compact form: X(id, name, sci, catchRate, time, edible, habitat, season, dex, stages, learn)
+// stages: [name, types, base, evolveLevel?]. xp is set from stage count and stat total. art is a stub: sprites are drawn per species in 31_art_mushrooms.js.
+(() => {
+  const X = (id, name, sci, catchRate, time, edible, habitat, season, dex, stages, learn) => MR.SPECIES.push({ id, name, sci, catchRate, time, edible, habitat, season, dex,
+    xp: stages.map((st, i) => Math.round(st[2].reduce((a, b) => a + b) * (i === stages.length - 1 ? 0.36 : 0.2))),
+    stages: stages.map(([n, types, base, evolve]) => Object.assign({ name: n, types, base, art: {} }, evolve ? { evolve } : {})), learn });
+  const L = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+
+  // ===== Qingyuan, Zhejiang (subtropical forest, log farms) =====
+  X("shiitake", "Shiitake", "Lentinula edodes", 120, "day", "choice", "Dead hardwood logs, especially oaks and chinquapins; farmed on cut oak logs.", "Spring and fall",
+    "Farmers in Qingyuan learned to grow it about 800 years ago by cutting notches in fallen logs. Its cap cracks into a pale pattern in cold, dry air.",
+    [["Shiitake Pin", ["ROT"], [50, 55, 50, 50, 50, 45], 22], ["Shiitake", ["ROT"], [75, 85, 75, 75, 75, 65]]],
+    L(1, "tumble", 1, "decay", 7, "harden_cap", 12, "white_rot", 17, "quick_sprout", 23, "nutrient_swap", 29, "brown_rot", 36, "enzyme_spray", 44, "heartrot"));
+  X("lingzhi", "Lingzhi", "Ganoderma lingzhi", 60, "day", "inedible", "Dead and dying broadleaf trees in East Asian forests; also grown on logs.", "Summer – fall",
+    "Shown in Chinese art for over 2,000 years as a symbol of long life. Its glossy red crust is so hard and bitter it's brewed as tea, not eaten.",
+    [["Lingzhi Knob", ["SHELF"], [55, 50, 70, 55, 65, 35], 28], ["Lingzhi", ["SHELF", "ROT"], [80, 70, 100, 85, 95, 55]]],
+    L(1, "tumble", 1, "harden_cap", 8, "conk_bash", 14, "decay", 20, "pore_wall", 27, "white_rot", 34, "conk_shield", 41, "bracket_slam", 48, "heartwood_crush"));
+  X("wood_ear", "Wood Ear", "Auricularia heimuer", 150, "any", "edible", "Dead branches of broadleaf trees after rain.", "Year-round in wet weather",
+    "A thin, rubbery, ear-shaped jelly fungus. Dried wood ear is one of China's most-grown mushrooms; it swells back to life in water.",
+    [["Wood Ear", ["JELLY"], [70, 60, 80, 55, 80, 55]]],
+    L(1, "jelly_slap", 1, "rainfall", 10, "rehydrate", 18, "decay", 26, "gel_shield", 34, "wobble_crash", 42, "white_rot"));
+  X("snow_fungus", "Snow Fungus", "Tremella fuciformis", 120, "any", "edible", "Dead hardwood, where it parasitizes another fungus (Annulohypoxylon) growing in the wood.", "Warm, wet months",
+    "A frilly white jelly fungus that looks like seaweed. It can't feed on wood itself: it steals from another fungus living in the log.",
+    [["Snow Fungus", ["JELLY", "PARASITE"], [70, 55, 70, 75, 80, 60]]],
+    L(1, "jelly_slap", 1, "hyphal_leech", 10, "rehydrate", 18, "pathogen_bite", 26, "gel_shield", 33, "zombify", 41, "wobble_crash"));
+  X("fu_ling", "Fu Ling", "Wolfiporia cocos", 60, "any", "edible", "Buried on the roots of pine trees, where its mycelium causes brown rot.", "Year-round (underground)",
+    "A coconut-sized underground lump (a sclerotium) that grows on pine roots. Diggers find it by probing the soil with iron rods.",
+    [["Fu Ling", ["ROT", "SOIL"], [100, 70, 95, 50, 85, 25]]],
+    L(1, "tumble", 1, "litter_toss", 12, "brown_rot", 20, "harden_cap", 28, "decompose", 36, "topsoil_slam", 44, "heartrot"));
+  X("velvet_foot", "Velvet Foot", "Flammulina velutipes", 150, "any", "edible", "Dead hardwood stumps, even in winter; the long white enoki is the same species grown in the dark.", "Late fall – early spring",
+    "Wild ones have sticky orange caps and dark velvety stems. It can thaw out and keep growing after freezing solid.",
+    [["Velvet Foot", ["ROT", "LICHEN"], [60, 70, 60, 65, 60, 70]]],
+    L(1, "tumble", 1, "decay", 9, "hard_frost", 16, "white_rot", 24, "quick_sprout", 31, "brown_rot", 39, "enzyme_spray"));
+  X("bamboo_fungus", "Bamboo Fungus", "Phallus indusiatus", 75, "any", "edible", "Bamboo groves and rich forest soil in southern China and the tropics.", "Rainy season",
+    "A stinkhorn wearing a lacy white skirt (the indusium). It can rise out of its egg in a few hours, and its smelly tip draws flies that spread its spores.",
+    [["Veiled Egg", ["STINK"], [50, 45, 60, 55, 55, 40], 26], ["Bamboo Fungus", ["STINK", "SOIL"], [70, 70, 75, 90, 80, 70]]],
+    L(1, "tumble", 1, "carrion_stench", 8, "litter_toss", 14, "fly_swarm", 20, "humus_blast", 27, "gleba_splash", 35, "decompose", 43, "egg_burst"));
+  X("straw_mushroom", "Straw Mushroom", "Volvariella volvacea", 170, "day", "choice", "Piles of rice straw and other plant waste in warm, humid places.", "Hot, wet months",
+    "Grown on rice straw in southern China for centuries. It's picked as an egg still wrapped in its cup-like volva, before the cap opens and the gills turn pink.",
+    [["Straw Mushroom", ["SOIL"], [60, 65, 65, 55, 55, 65]]],
+    L(1, "tumble", 1, "litter_toss", 9, "quick_sprout", 16, "humus_blast", 23, "harden_cap", 31, "decompose", 40, "topsoil_slam"));
+  X("matsutake", "Matsutake", "Tricholoma matsutake", 30, "day", "choice", "Mycorrhizal with pines on poor, rocky soil.", "Fall",
+    "Famous for a spicy pine scent. It has never been farmed because it needs living pine roots, so wild ones can sell for hundreds of dollars.",
+    [["Matsutake", ["ROOT"], [80, 95, 85, 65, 75, 70]]],
+    L(1, "tumble", 1, "hyphal_grip", 12, "harden_cap", 20, "nutrient_swap", 28, "myco_web", 36, "root_network", 44, "taproot_surge"));
+  X("green_pepe", "Green Pepe", "Mycena chlorophos", 90, "night", "inedible", "Fallen twigs and leaf litter in warm, humid forests of East and Southeast Asia.", "Rainy season",
+    "A tiny, sticky-capped mushroom whose whole body glows green at night. Its glow follows a daily clock, brightest after dark.",
+    [["Green Pepe", ["GLOW"], [45, 40, 45, 90, 70, 100]]],
+    L(1, "foxfire", 1, "lure_light", 10, "quick_sprout", 18, "night_glow", 26, "bioluminate", 34, "spore_puff", 42, "luciferin_beam"));
+
+  // ===== Cypress Landing, Florida =====
+  X("column_stinkhorn", "Column Stinkhorn", "Clathrus columnatus", 90, "any", "inedible", "Mulch beds, lawns and sandy soil in Florida and the Gulf states.", "Warm, rainy months",
+    "Two to five spongy orange-red columns joined at the top, rising from a white egg. Dark slime on the inside of the arms reeks of rot and draws flies.",
+    [["Column Egg", ["STINK"], [55, 50, 55, 50, 55, 40], 24], ["Column Stinkhorn", ["STINK"], [70, 85, 75, 85, 75, 70]]],
+    L(1, "tumble", 1, "carrion_stench", 8, "fly_swarm", 15, "litter_toss", 22, "gleba_splash", 30, "decompose", 38, "egg_burst"));
+  X("american_caesars", "American Caesar's", "Amanita jacksonii", 45, "day", "caution", "Mycorrhizal with oaks and pines in eastern North America.", "Summer – fall",
+    "A bright orange-red Amanita that hatches from a white egg-like sac. Even experts check it carefully: its relatives include the deadliest mushrooms on Earth.",
+    [["Caesar's Egg", ["ROOT"], [50, 55, 60, 50, 55, 45], 26], ["American Caesar's", ["ROOT"], [75, 90, 80, 75, 80, 70]]],
+    L(1, "tumble", 1, "hyphal_grip", 9, "harden_cap", 16, "nutrient_swap", 23, "quick_sprout", 30, "myco_web", 37, "root_network", 45, "taproot_surge"));
+  X("zombie_ant", "Zombie-Ant Fungus", "Ophiocordyceps unilateralis (complex)", 45, "any", "inedible", "Inside carpenter ants in humid forests, including Florida.", "Warm months",
+    "It takes over an ant, makes it climb and bite a leaf or twig, then grows a stalk out of its head to rain spores on ants below.",
+    [["Zombie-Ant Fungus", ["PARASITE"], [55, 95, 60, 85, 65, 80]]],
+    L(1, "pathogen_bite", 1, "hyphal_leech", 12, "zombify", 20, "rhizomorph_lash", 28, "spore_puff", 35, "host_takeover", 43, "spore_cloud"));
+  X("green_parasol", "Green-Spored Parasol", "Chlorophyllum molybdites", 150, "day", "poison", "Lawns, parks and golf courses, often in big fairy rings.", "Summer – fall",
+    "The mushroom that poisons the most people in North America, because it looks like an edible parasol. Its gills turn green as its spores ripen.",
+    [["Green-Spored Parasol", ["TOXIN", "SOIL"], [70, 80, 70, 80, 70, 70]]],
+    L(1, "tumble", 1, "toxic_spores", 10, "litter_toss", 18, "poison_cap", 26, "humus_blast", 34, "toxin_wave", 42, "decompose"));
+  X("cinnabar_polypore", "Tropical Cinnabar Polypore", "Trametes sanguinea", 150, "day", "inedible", "Dead branches and logs in sunny spots across the tropics and Florida.", "Year-round",
+    "A thin, blazing red-orange bracket. The color comes from cinnabarin, a pigment that also helps it fight bacteria.",
+    [["Cinnabar Polypore", ["SHELF", "ROT"], [55, 70, 75, 80, 65, 70]]],
+    L(1, "conk_bash", 1, "decay", 10, "harden_cap", 18, "white_rot", 26, "pore_wall", 34, "bracket_slam", 42, "enzyme_spray"));
+  X("earthball", "Common Earthball", "Scleroderma citrinum", 170, "any", "poison", "Sandy and mossy soil under oaks and pines.", "Summer – fall",
+    "A tough, warty, yellow-brown ball filled with purple-black spores. It's often mistaken for a puffball, but it's poisonous.",
+    [["Common Earthball", ["SPORE", "TOXIN"], [70, 55, 85, 70, 70, 45]]],
+    L(1, "spore_puff", 1, "toxic_spores", 10, "harden_cap", 18, "poison_cap", 26, "dust_screen", 34, "raindrop_puff", 42, "toxin_wave"));
+
+  // ===== Boston =====
+  X("stachybotrys", "Black Mold", "Stachybotrys chartarum", 150, "any", "inedible", "Water-damaged drywall, paper and wood that stay wet for days.", "Year-round indoors",
+    "A slimy, sooty black-green mold that grows only where buildings stay soaking wet. Cleanup crews remove it and fix the leak that fed it.",
+    [["Black Mold", ["TOXIN", "SOIL"], [65, 60, 70, 85, 75, 45]]],
+    L(1, "toxic_spores", 1, "litter_toss", 10, "decompose", 18, "poison_cap", 26, "humus_blast", 34, "toxin_wave", 42, "ink_drip"));
+  X("citric_mold", "Citric Mold", "Aspergillus niger", 170, "any", "inedible", "Soil, compost and spoiled fruit and onions; grown in huge factory tanks.", "Year-round",
+    "Its black pinhead spore balls sit on tiny stalks. Factories feed it sugar to make most of the world's citric acid, the sour in soda and candy.",
+    [["Citric Mold", ["SPORE"], [60, 55, 60, 85, 70, 70]]],
+    L(1, "spore_puff", 1, "spore_cloud", 10, "decompose", 18, "raindrop_puff", 26, "enzyme_spray", 34, "dust_screen", 42, "spore_storm"));
+  X("plastic_eater", "Plastic Eater", "Pestalotiopsis microspora", 90, "any", "inedible", "Lives inside plant stems in the Amazon; studied in labs for breaking down plastic.", "Year-round (lab)",
+    "In 2011 Yale students found it could digest polyurethane plastic, even with no oxygen. Scientists hope fungi like it can help clean up plastic waste.",
+    [["Plastic Eater", ["ROT", "SOIL"], [65, 75, 70, 80, 70, 60]]],
+    L(1, "decay", 1, "litter_toss", 12, "enzyme_spray", 20, "white_rot", 28, "decompose", 36, "brown_rot", 44, "topsoil_slam"));
+  X("brewers_yeast", "Brewer's Yeast", "Saccharomyces cerevisiae", 200, "any", "edible", "Ripe fruit, tree sap and every bakery and brewery.", "Year-round",
+    "A single-celled fungus that buds off daughter cells. It turns sugar into carbon dioxide (bread's bubbles) and alcohol, and was the first organism with a nucleus to have its genome read.",
+    [["Brewer's Yeast", ["SPORE", "SLIME"], [55, 50, 55, 70, 60, 85]]],
+    L(1, "engulf", 1, "spore_puff", 9, "rehydrate", 16, "slime_trail", 24, "plasmodial_stream", 32, "raindrop_puff", 40, "aethalium_burst"));
+  X("inky_cap", "Common Inky Cap", "Coprinopsis atramentaria", 150, "day", "caution", "Lawns, buried wood and city sidewalks after rain.", "Spring – fall",
+    "A grey cap that melts into black ink within a day. It contains coprine, which makes people sick if they drink alcohol days after eating it.",
+    [["Common Inky Cap", ["SOIL", "TOXIN"], [60, 65, 60, 85, 70, 65]]],
+    L(1, "tumble", 1, "litter_toss", 10, "ink_drip", 18, "poison_cap", 26, "humus_blast", 34, "decompose", 42, "toxin_wave"));
+  X("fairy_ring", "Fairy Ring Mushroom", "Marasmius oreades", 190, "day", "edible", "Lawns and grassy parks, in rings that grow outward every year.", "Spring – fall",
+    "Its mycelium spreads outward in a ring, leaving a band of dark green grass. Dried caps can revive and drop spores again when it rains.",
+    [["Fairy Ring Mushroom", ["SOIL"], [60, 60, 65, 60, 70, 70]]],
+    L(1, "tumble", 1, "litter_toss", 9, "rainfall", 16, "rehydrate", 23, "humus_blast", 31, "decompose", 39, "topsoil_slam"));
+  X("dryads_saddle", "Dryad's Saddle", "Cerioporus squamosus", 150, "day", "edible", "Living and dead elms, maples and box elders, often on city trees.", "Spring",
+    "A big fan-shaped bracket covered in brown scales like a pheasant's back. Its underside pores are large and smell like cut watermelon rind.",
+    [["Dryad's Saddle", ["SHELF", "ROT"], [75, 80, 75, 55, 70, 55]]],
+    L(1, "conk_bash", 1, "decay", 10, "white_rot", 18, "harden_cap", 26, "bracket_slam", 34, "pore_wall", 42, "heartrot"));
+  X("artists_conk", "Artist's Conk", "Ganoderma applanatum", 90, "any", "inedible", "Dead and dying hardwoods; one conk can live for decades.", "Year-round",
+    "Scratch its white pore surface and the mark turns brown and stays, so people draw on it. A big one can release trillions of spores a year.",
+    [["Artist's Conk", ["SHELF"], [80, 65, 105, 70, 95, 30]]],
+    L(1, "conk_bash", 1, "harden_cap", 12, "pore_wall", 20, "white_rot", 28, "conk_shield", 36, "bracket_slam", 44, "heartwood_crush"));
+
+  // ===== Otztal, Copper Age Alps =====
+  X("red_fly_agaric", "Red Fly Agaric", "Amanita muscaria var. muscaria", 120, "day", "poison", "Mycorrhizal with birch, spruce and pine in Europe and Asia.", "Summer – fall",
+    "The classic scarlet toadstool with white warts. In Europe it was set out in milk to stun flies, which gave it its name.",
+    [["Red Agaric Button", ["TOXIN", "ROOT"], [50, 55, 55, 65, 60, 45], 26], ["Red Fly Agaric", ["TOXIN", "ROOT"], [70, 80, 75, 90, 80, 65]]],
+    L(1, "tumble", 1, "toxic_spores", 8, "hyphal_grip", 15, "ibotenic_mist", 22, "poison_cap", 30, "nutrient_swap", 38, "toxin_wave", 46, "root_network"));
+  X("chaga", "Chaga", "Inonotus obliquus", 60, "any", "inedible", "Living birch trees in cold northern forests.", "Year-round",
+    "Not a fruiting body at all: a black, cracked lump of mycelium bursting from a wounded birch, rusty orange inside. Its dried core catches sparks like tinder.",
+    [["Chaga", ["PARASITE", "EMBER"], [85, 75, 95, 70, 85, 30]]],
+    L(1, "pathogen_bite", 1, "smolder", 12, "hyphal_leech", 20, "harden_cap", 28, "tinder_flare", 36, "host_takeover", 44, "wildfire"));
+  X("larch_bolete", "Larch Bolete", "Suillus grevillei", 150, "day", "edible", "Only under larch trees, which it partners with.", "Summer – fall",
+    "A slimy golden-orange bolete with yellow pores and a ring on its stem. It grows only with larch, the conifer that drops its needles every fall.",
+    [["Larch Button", ["ROOT"], [50, 50, 55, 50, 55, 50], 24], ["Larch Bolete", ["ROOT", "SLIME"], [70, 70, 75, 75, 80, 70]]],
+    L(1, "tumble", 1, "hyphal_grip", 9, "slime_trail", 16, "nutrient_swap", 23, "harden_cap", 30, "myco_web", 38, "root_network"));
+  X("amethyst_deceiver", "Amethyst Deceiver", "Laccaria amethystina", 150, "day", "edible", "Mycorrhizal with beech, oak and conifers in Europe and Asia.", "Summer – fall",
+    "Deep violet when wet, it fades to dull grey-tan as it dries, which is how it 'deceives' foragers. It soaks up arsenic from polluted soil.",
+    [["Amethyst Deceiver", ["ROOT"], [55, 60, 55, 80, 70, 80]]],
+    L(1, "tumble", 1, "hyphal_grip", 10, "rainfall", 17, "nutrient_swap", 24, "dust_screen", 32, "myco_web", 40, "root_network"));
+  X("saffron_milkcap", "Saffron Milk Cap", "Lactarius deliciosus", 120, "day", "edible", "Mycorrhizal with pines in Europe.", "Late summer – fall",
+    "Cut it and it bleeds bright carrot-orange latex that slowly stains green. Painted in Roman frescoes found at Herculaneum.",
+    [["Saffron Milk Cap", ["ROOT"], [70, 70, 75, 70, 75, 60]]],
+    L(1, "tumble", 1, "hyphal_grip", 10, "harden_cap", 17, "nutrient_swap", 24, "gel_shield", 32, "root_network", 40, "taproot_surge"));
+  X("parasol", "Parasol Mushroom", "Macrolepiota procera", 120, "day", "choice", "Meadows, pastures and woodland edges in Europe.", "Summer – fall",
+    "Starts as a 'drumstick' and opens into a cap as wide as a dinner plate, with a snakeskin-patterned stem and a ring that slides up and down.",
+    [["Drumstick", ["SOIL"], [50, 55, 50, 50, 50, 60], 25], ["Parasol Mushroom", ["SOIL"], [70, 80, 65, 70, 70, 90]]],
+    L(1, "tumble", 1, "litter_toss", 9, "quick_sprout", 16, "humus_blast", 23, "harden_cap", 30, "decompose", 38, "topsoil_slam"));
+  X("ergot", "Ergot", "Claviceps purpurea", 60, "any", "deadly", "The seed heads of rye and wild grasses.", "Summer",
+    "Hard purple-black 'spurs' that replace grass seeds. Ergot in rye bread caused 'St. Anthony's fire' for centuries; chemists later made medicines from its alkaloids.",
+    [["Ergot", ["PARASITE", "TOXIN"], [55, 85, 70, 85, 65, 70]]],
+    L(1, "pathogen_bite", 1, "toxic_spores", 12, "hyphal_leech", 20, "poison_cap", 28, "zombify", 36, "toxin_wave", 44, "angels_toll"));
+  X("charcoal_cup", "Charcoal Loving Elf Cup", "Geopyxis carbonaria", 150, "any", "inedible", "Burned ground in conifer forests, a few weeks after a fire.", "Spring – summer after fires",
+    "A tiny orange cup that appears by the thousands on fresh burn scars. It's one of the first living things to return after a forest fire.",
+    [["Charcoal Cup", ["EMBER", "SOIL"], [55, 60, 55, 75, 65, 80]]],
+    L(1, "smolder", 1, "litter_toss", 10, "dry_spell", 17, "humus_blast", 24, "tinder_flare", 32, "decompose", 40, "wildfire"));
+
+  // ===== Johnston, Memorial Park and Hemlock Hollow (New England) =====
+  X("chanterelle", "Golden Chanterelle", "Cantharellus flavus", 90, "day", "choice", "Mycorrhizal with oaks and hemlocks in mossy woods.", "Summer",
+    "An egg-yolk-yellow trumpet with blunt, forking false gills that run down the stem. It smells faintly of apricots.",
+    [["Golden Chanterelle", ["ROOT"], [70, 75, 70, 75, 70, 70]]],
+    L(1, "tumble", 1, "hyphal_grip", 8, "quick_sprout", 14, "nutrient_swap", 21, "harden_cap", 28, "myco_web", 36, "root_network", 44, "taproot_surge"));
+  X("hen_of_the_woods", "Hen of the Woods", "Grifola frondosa", 60, "day", "choice", "At the base of old oaks, returning to the same tree year after year.", "Fall",
+    "A big grey-brown rosette of overlapping spoon-shaped caps, like a fluffed-up hen. One cluster can weigh over 20 kilograms.",
+    [["Hen of the Woods", ["PARASITE", "ROT"], [90, 80, 85, 65, 70, 45]]],
+    L(1, "tumble", 1, "pathogen_bite", 10, "decay", 17, "hyphal_leech", 24, "white_rot", 32, "rhizomorph_lash", 40, "host_takeover"));
+  X("cauliflower", "Cauliflower Mushroom", "Sparassis spathulata", 75, "day", "choice", "At the base of oaks and other hardwoods.", "Late summer – fall",
+    "A huge, creamy, ruffled ball of flat wavy lobes, like a sea sponge or egg noodles. It slowly rots the roots of its tree.",
+    [["Cauliflower Mushroom", ["PARASITE", "ROT"], [85, 70, 80, 70, 80, 45]]],
+    L(1, "tumble", 1, "pathogen_bite", 10, "decay", 18, "brown_rot", 26, "hyphal_leech", 34, "rhizomorph_lash", 42, "heartrot"));
+  X("bleeding_tooth", "Bleeding Tooth", "Hydnellum peckii", 60, "day", "inedible", "Mycorrhizal with conifers on mossy ground.", "Summer – fall",
+    "Young caps ooze drops of bright red liquid like blood. Underneath are spines instead of gills, and the flesh is tough and corky.",
+    [["Bleeding Tooth", ["ROOT", "TOXIN"], [65, 70, 80, 80, 80, 45]]],
+    L(1, "tumble", 1, "hyphal_grip", 10, "bristle", 17, "poison_cap", 24, "nutrient_swap", 32, "toxin_wave", 40, "root_network"));
+  X("scarlet_cup", "Scarlet Cup", "Sarcoscypha austriaca", 150, "day", "inedible", "Fallen sticks buried in moss and leaves in early spring.", "Early spring",
+    "A bright red cup on a dead twig, one of the first mushrooms of spring. When ripe it puffs out spores with a faint hiss.",
+    [["Scarlet Cup", ["SOIL", "SPORE"], [55, 55, 55, 75, 65, 75]]],
+    L(1, "spore_puff", 1, "litter_toss", 9, "rainfall", 16, "humus_blast", 23, "raindrop_puff", 31, "decompose", 39, "spore_storm"));
+  X("old_man_woods", "Old Man of the Woods", "Strobilomyces strobilaceus", 120, "day", "edible", "Mycorrhizal with oaks and other hardwoods.", "Summer – fall",
+    "A bolete covered in shaggy black-and-white scales like a pinecone. Its whitish pores and flesh bruise red, then black.",
+    [["Old Man of the Woods", ["ROOT"], [70, 70, 85, 60, 80, 45]]],
+    L(1, "tumble", 1, "hyphal_grip", 10, "harden_cap", 17, "nutrient_swap", 24, "bristle", 32, "root_network", 40, "taproot_surge"));
+  X("birds_nest", "Bird's Nest Fungus", "Crucibulum laeve", 170, "any", "inedible", "Wood chips, mulch and dead twigs.", "Summer – fall",
+    "Tiny cups holding 'eggs' full of spores. A raindrop that hits the cup splashes the eggs out up to a meter away.",
+    [["Bird's Nest Fungus", ["SPORE"], [50, 55, 60, 80, 70, 75]]],
+    L(1, "spore_puff", 1, "rainfall", 10, "raindrop_puff", 18, "dust_screen", 26, "decay", 34, "spore_cloud", 42, "spore_storm"));
+  X("bolete_eater", "Bolete Eater", "Hypomyces chrysospermus", 120, "any", "poison", "On boletes in summer woods.", "Summer – fall",
+    "A mold that attacks boletes, turning them white, then golden yellow, then brown as it fills them with its own spores.",
+    [["Bolete Eater", ["PARASITE", "SPORE"], [60, 65, 60, 80, 65, 70]]],
+    L(1, "hyphal_leech", 1, "spore_puff", 10, "pathogen_bite", 18, "spore_cloud", 26, "zombify", 34, "raindrop_puff", 42, "host_takeover"));
+  X("usnea", "Old Man's Beard", "Usnea", 120, "any", "inedible", "Hanging from branches of trees in clean, damp air.", "Year-round",
+    "A pale green beard of a lichen. Pull a strand and an elastic white cord stretches inside. It grows only where the air is clean.",
+    [["Old Man's Beard", ["LICHEN"], [65, 55, 75, 75, 85, 50]]],
+    L(1, "lichen_acid", 1, "crust_guard", 12, "algal_boost", 20, "hard_frost", 28, "usnic_volley", 36, "rainfall"));
+  X("wolfs_milk", "Wolf's Milk", "Lycogala epidendrum", 170, "any", "inedible", "Rotting logs and stumps.", "Summer – fall",
+    "A slime mold that forms pink-orange beads on logs. Pop a young one and pink paste squirts out; old ones are full of brown spore dust.",
+    [["Wolf's Milk", ["SLIME"], [60, 55, 60, 75, 70, 70]]],
+    L(1, "engulf", 1, "slime_trail", 10, "plasmodial_stream", 18, "spore_puff", 26, "rehydrate", 34, "aethalium_burst"));
+  X("chocolate_tube", "Chocolate Tube Slime", "Stemonitis", 150, "any", "inedible", "Rotting wood in damp forests.", "Summer – fall",
+    "Clusters of brown fuzzy rods on thin black stalks, made overnight by a slime mold. Each rod is a net filled with spores.",
+    [["Chocolate Tube Slime", ["SLIME", "SPORE"], [55, 50, 60, 85, 70, 70]]],
+    L(1, "engulf", 1, "spore_puff", 10, "slime_trail", 18, "plasmodial_stream", 26, "raindrop_puff", 34, "aethalium_burst"));
+})();
+
 // index + dex numbers (dex = species order; stages share an entry)
 MR.SP = {};
 MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });

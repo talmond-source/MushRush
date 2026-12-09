@@ -169,7 +169,7 @@ MR.Scripts = {
     const yes = await MR.ask("RANGER: Welcome to the Ranger Station! Shall we rest and restore your mushrooms?");
     if (!yes) return MR.say("RANGER: We hope to see you again!");
     await MR.fade(0.6, 200); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(1000); await MR.fade(0, 200);
-    MR.G.healPoint = (w.map.heal) || { map: "station", x: 2, y: 4 };
+    MR.G.healPoint = (w.map.heal) || { map: "home", x: 6, y: 5 };
     await MR.say("RANGER: Your mushrooms are fully restored. Stay safe out there!");
   },
   async shop(w, def) { await MR.Screens.shop(MR.ui, def.arg); },

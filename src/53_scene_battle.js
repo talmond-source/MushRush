@@ -10,7 +10,7 @@ MR.BattleScene = class extends Phaser.Scene {
     this.drawBackground(o.bg);
     if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
     this.foeSpr = this.add.image(this.FOE.x, this.FOE.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(20);
-    this.meSpr = this.add.image(this.ME.x, this.ME.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(30).setScale(1.3);
+    this.meSpr = this.add.image(this.ME.x, this.ME.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(30).setScale(1);
     this.weatherFx = []; this.weatherTint = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
     this.info = { f: this.makeInfo("f"), p: this.makeInfo("p") };
     this.disp = { p: 0, f: 0 };
@@ -68,7 +68,7 @@ MR.BattleScene = class extends Phaser.Scene {
     if (idx !== undefined) MR.Battle.switchIn(this.B, side, idx);
     const m = MR.Battle.mon(this.B, side), spr = side === "p" ? this.meSpr : this.foeSpr;
     spr.setTexture(MR.Tex.species(this, m, side === "p" ? "back" : "front")).setVisible(true).setAlpha(1).clearTint();
-    const base = side === "p" ? 1.3 : 1, pos = side === "p" ? this.ME : this.FOE; spr.setPosition(pos.x, pos.y);
+    const base = 1, pos = side === "p" ? this.ME : this.FOE; spr.setPosition(pos.x, pos.y);
     if (side === "f") MR.seen(m.sp);
     spr.setScale(0.1); spr.setTintFill(0xffffff); MR.Audio.sfx("throw");
     await MR.tween(this, { targets: spr, scale: base, duration: 260, ease: "Back.out" }); spr.clearTint();

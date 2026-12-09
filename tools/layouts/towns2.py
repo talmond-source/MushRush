@@ -76,11 +76,16 @@ t.links = {"station": "s_station", "market": "s_market", "spore": "s_spore", "ti
 t = Town("cape", "Cape Canaveral", 24, 16, style_ref="cape"); T[t.id] = t
 t.fill(0, 0, 23, 15, ".", "sand"); border(t, "scrub"); t.fill(21, 2, 23, 13, "~", "ocean")
 t.fill(0, 7, 20, 7, ",", "concrete"); t.fill(13, 3, 20, 8, ",", "concrete"); t.fill(4, 5, 10, 7, ",", "concrete")  # matches the painted pads
-t.p("b_mission", 3, 3).p("rocket", 15, 4).p("antenna", 10, 3).p("palmetto", 3, 11).p("palmetto", 9, 12).p("palmetto", 18, 12).p("antenna", 6, 11)
+t.p("b_mission", 3, 3, door="hall").p("rocket", 15, 4).p("antenna", 10, 3).p("palmetto", 3, 11).p("palmetto", 9, 12).p("palmetto", 18, 12).p("antenna", 6, 11)
 t.objects += [f'{{ id: "rocket{i}", x: {15 + i}, y: 6, sprite: null, script: "launch" }}' for i in range(4)]
+t.links = {"hall": "c_hall"}
+# Build 3: the abandoned 1960s wing of Mission Control, flooded and overgrown: a shortcut from the gate side to the launch pad, with wild mushrooms
+r = room("c_hall", "Old Mission Wing", 26, 9, "c_hall", music="woods", mats=[(2, 8), (3, 8)], style_ref="m_lab",
+         desc="a long abandoned 1960s NASA office corridor in Florida, roof partly collapsed: water-stained drywall with black mold, cracked linoleum floor with puddles, moss and ferns and palmetto sprouting through the floor, sunlight through ceiling holes, old consoles and filing cabinets")
+r.p("console", 5, 2).p("console", 15, 2).p("field_crate", 0, 2).p("field_crate", 24, 2).p("palmetto", 9, 6).p("palmetto", 20, 3).p("oyster_log", 12, 7)
+r.warps += ['{ x: 25, y: 5, to: "cape", tx: 19, ty: 9, face: "down" }', '{ x: 25, y: 6, to: "cape", tx: 19, ty: 9, face: "down" }']
 t.warps += ['{ x: 0, y: 7, to: "swamp", tx: 33, ty: 11, face: "left" }']
 t.extra = {"heal": ("s_station", 7, 5)}
-t.links = {}
 
 # ============================== Boston ==============================
 station("b_station", "Boston Ranger Station", "b_station", "ranger_boston", "exposed red-brick walls, tall arched windows onto a city street, a vintage subway map style trail map (no words), a radiator, autumn leaves", "b_station",
@@ -247,10 +252,26 @@ r.npcs += [
 # ---------------------------------------------- Cape Canaveral ----------------------------------------------
 t = T["cape"]
 t.npcs += [
+    NPC("c_tech", 6, 10, "lab_tech", "right", trainer=TR("Nadia", "Launch Tech", [("cinnabar_polypore", 40), ("zombie_ant", 41)], 3,
+        before=["T-minus nothing! The rocket's fueled, but nobody launches without a final systems check. That's you."], after=["All systems... no-go."],
+        defeated=["The old Mission Control wing is flooded and overgrown. Explorers cut through it to reach the pad."])),
+    NPC("c_guard", 18, 11, "subway_worker", "up", trainer=TR("Hank", "Pad Crew", [("titan_mushroom", 41), ("column_stinkhorn", 41), ("green_parasol", 42)], 3,
+        before=["Mushrooms are cracking the concrete out here. Salt air, rain, heat: fungi love it."], after=["Back to sweeping spores, I guess."])),
+
     NPC("c_commander", 12, 8, "commander", "down", script="commander"),
     NPC("c_fern", 14, 7, "rival", "right", script="fern_battle", arg={"lv": 46, "flag": "fern_cape_done", "text": [
         "FERN: There you are! I got my fourth badge two days ago, so I've been waiting.",
         "FERN: Nobody's flying to the Moon until they've beaten me one more time!"]}, hide="fern_cape_done"),
+]
+
+R["c_hall"].npcs += [
+    NPC("ch_ex1", 7, 4, "cavediver_f", "right", trainer=TR("Rosa", "Urban Explorer", [("stachybotrys", 40), ("wolfs_milk", 41)], 4,
+        before=["This wing has been empty since the 1970s. Now the mold runs it."], after=["Okay, okay, you can explore too."],
+        defeated=["Black mold only grows where a building stays wet for days. Fix the leak and it stops."])),
+    NPC("ch_ex2", 14, 6, "mycomaniac_m", "up", trainer=TR("Dex", "Mycomaniac", [("artists_conk", 41), ("citric_mold", 41), ("chocolate_tube", 42)], 3,
+        before=["Conks on the door frames! Slime molds on the carpet! This place is paradise!"], after=["Paradise lost..."])),
+    NPC("ch_ex3", 21, 5, "greenthumb_f", "left", trainer=TR("Opal", "Greenthumb", [("pink_oyster", 42), ("cinnabar_polypore", 42), ("inky_cap", 43)], 4,
+        before=["Sunlight through the roof, rain on the floor: nature always takes the building back."], after=["The jungle wins anyway."])),
 ]
 
 # ---------------------------------------------- Boston ----------------------------------------------

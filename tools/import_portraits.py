@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Battle/cutscene portraits from Tom's full-body design sheets (not the tiny walking sprites).
 Finds the figures in the sheet's top row: the leftmost is the front view, the rightmost is the back view."""
-import json, os, sys
+import json, sys, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -35,7 +35,9 @@ def save(im, rel):
 
 if __name__ == "__main__":
     cfg = json.load(open(os.path.join(ROOT, "tools", "portraits.json")))
+    only = sys.argv[1:]
     for name, spec in cfg.items():
+        if only and name not in only: continue
         im = Image.open(UP + spec["src"]).convert("RGBA")
         if spec.get("single"):
             a = remove_bg_strong(im); save(shrink(a), f"trainers/{name}.png"); continue
