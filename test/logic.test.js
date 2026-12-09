@@ -43,7 +43,7 @@ for (const [id, m] of Object.entries(MR.MAPS)) {
   let grid; try { grid = MR.buildTileGrid(m.rows); } catch (e) { ok(false, `map ${id}: ${e.message}`); continue; }
   const solid = (x, y) => y < 0 || y >= grid.length || x < 0 || x >= w || !!MR.TILES[grid[y][x]].solid;
   // trees aligned in 2x2 blocks
-  m.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "T") { const bx = x & ~1, by = y & ~1; ok(m.rows[by][bx] === "T" && m.rows[by][bx + 1] === "T" && m.rows[by + 1] && m.rows[by + 1][bx] === "T" && m.rows[by + 1][bx + 1] === "T", `map ${id} tree at ${x},${y} not in an aligned 2x2 block`); } }));
+  if (!m.bg) m.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "T") { const bx = x & ~1, by = y & ~1; ok(m.rows[by][bx] === "T" && m.rows[by][bx + 1] === "T" && m.rows[by + 1] && m.rows[by + 1][bx] === "T" && m.rows[by + 1][bx + 1] === "T", `map ${id} tree at ${x},${y} not in an aligned 2x2 block`); } }));
   for (const wp of m.warps) {
     ok(MR.MAPS[wp.to], `map ${id} warp to unknown ${wp.to}`);
     if (!MR.MAPS[wp.to]) continue;

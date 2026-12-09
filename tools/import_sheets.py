@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from prep_art import remove_bg, ART, ROOT
 UP = "/mnt/user-data/uploads/"
 FW, FH = 40, 58          # frame size in game pixels (1 px = 1 screen px at world zoom 2, drawn at scale 0.5)
+NOQUANT = set()   # sprites captured from screenshots: the palette squeeze washes their colors out
 SCALE = None             # image px -> sprite px, set from the Professor's sheet so every character matches him
 
 def cells(im, cols, rows):
@@ -54,7 +55,7 @@ def walk(src, name):
     sh = Image.new("RGBA", (FW * 3, FH * 4))
     for r in range(4):
         for c in range(3): sh.paste(fr[r][c], (c * FW, r * FH))
-    save(quant(sh), f"chars/{name}.png")
+    save(sh if name in NOQUANT else quant(sh), f"chars/{name}.png")
 
 def stand(src, names):
     g = cells(Image.open(UP + src).convert("RGBA"), 4, 4)
@@ -73,7 +74,7 @@ def room(src, name, tw, th):
 if __name__ == "__main__":
     cfg = json.load(open(os.path.join(ROOT, "tools", "sheets.json")))
     prof = remove_bg(cells(Image.open(UP + cfg["walk"]["prof"]).convert("RGBA"), 3, 4)[0][0]); bb = prof.getbbox()
-    SCALE = 50 / (bb[3] - bb[1])
+    SCALE = 50 / (bb[3] - bb[1]); NOQUANT.update(cfg.get("noquant", []))
     only = sys.argv[1:]
     for name, src in cfg["walk"].items():
         if not only or name in only: walk(src, name)

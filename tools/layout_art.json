@@ -81,6 +81,7 @@
   "a_out": "sheet_a_out.png",
   "a_in": "sheet_a_in.png",
   "c_bld": "sheet_c_bld.png",
-  "m_bld": "sheet_m_bld.png"
+  "m_bld": "sheet_m_bld.png",
+  "m_in": "sheet_m_in.png"
  }
 }

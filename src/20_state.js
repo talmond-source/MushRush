@@ -73,3 +73,4 @@ MR.timeTint = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60
   if (h >= 17.5) return { color: 0xff7a2a, alpha: 0.16 };
   if (h < 7) return { color: 0x6a5acd, alpha: 0.16 };
   return null; };
+MR.BADGES = { badge_native: "Native", badge_helix: "Helix", badge_ember: "Ember", badge_balance: "Balance" };

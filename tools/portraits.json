@@ -65,5 +65,17 @@
  },
  "fruit_tech": {
   "src": "6781882a-image.png"
+ },
+ "swamp_leader": {
+  "src": "mr_char_swamp_leader.png"
+ },
+ "lab_tech": {
+  "src": "mr_char_lab_tech.png"
+ },
+ "subway_worker": {
+  "src": "mr_char_subway_worker.png"
+ },
+ "ice_guide": {
+  "src": "mr_char_ice_guide.png"
  }
 }

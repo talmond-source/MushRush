@@ -31,7 +31,13 @@
   "fruit_tech": "50623091-image.png",
   "genetitech_pres": "f8b507d1-image.png",
   "last_scientist": "d3965341-image.png",
-  "commander": "207a453b-image.png"
+  "commander": "207a453b-image.png",
+  "swamp_leader": "mr_walk_swamp_leader.png",
+  "s_vendor": "mr_walk_s_vendor.png",
+  "lab_tech": "mr_walk_lab_tech.png",
+  "subway_worker": "mr_walk_subway_worker.png",
+  "ice_guide": "mr_walk_ice_guide.png",
+  "barter_trader": "mr_walk_barter_trader.png"
  },
  "stand": {
   "ddb56775-image.png": [
@@ -157,5 +163,13 @@
    16,
    24
   ]
- }
+ },
+ "noquant": [
+  "swamp_leader",
+  "s_vendor",
+  "lab_tech",
+  "subway_worker",
+  "ice_guide",
+  "barter_trader"
+ ]
 }
