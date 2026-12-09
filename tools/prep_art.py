@@ -105,3 +105,39 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def remove_bg_strong(im, tol=48, trapped_tol=24, shadow_tol=80):
+    """remove_bg, plus: background trapped inside the figure (between legs, under arms) and the soft floor shadow
+    ChatGPT paints under the feet. Trapped pockets must be close to the background colour and fairly large."""
+    from scipy import ndimage
+    a = np.array(remove_bg(im, tol)).astype(np.int32); rgb = np.array(im.convert("RGB")).astype(np.int32)
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]); bg = np.median(border, axis=0)
+    d = np.sqrt(((rgb - bg) ** 2).sum(-1)); clear = a[..., 3] == 0
+    lab, n = ndimage.label((d < trapped_tol) & ~clear)
+    if n:
+        sizes = ndimage.sum(np.ones_like(d), lab, range(1, n + 1))
+        sd = ndimage.standard_deviation(d, lab, range(1, n + 1))
+        big = np.isin(lab, [i + 1 for i, (s, v) in enumerate(zip(sizes, sd)) if s >= max(60, d.size * 0.0004) and v < 7])
+        clear |= big
+    # floor shadows: background-tinted, low-contrast pixels in the bottom band of each figure, touching the cleared area
+    ys, xs = np.nonzero(~clear)
+    if len(ys):
+        lab2, n2 = ndimage.label(ndimage.binary_dilation(~clear, iterations=3))
+        for sl in ndimage.find_objects(lab2):
+            y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop; h = y1 - y0
+            if h < 20: continue
+            band = np.zeros_like(clear); band[max(y0, y1 - int(h * 0.12)):y1, x0:x1] = True
+            # a shadow is the background colour, only darker: same tint (or none, on grey backgrounds), never the black outline.
+            # The figure's outline walls the growth out of shoes and clothes even when they share the colour.
+            chroma = rgb - rgb.mean(-1, keepdims=True); bch = bg - bg.mean(); bn = np.linalg.norm(bch)
+            cn = np.linalg.norm(chroma, axis=-1)
+            same = ((chroma @ bch) / (cn * bn + 1e-6) > 0.85) if bn > 6 else (cn < 14)
+            cand = band & ~clear & same & (rgb.min(-1) > 70) & (rgb.mean(-1) < bg.mean() + 4)
+            grown = clear.copy()
+            for _ in range(40):
+                nxt = ndimage.binary_dilation(grown) & cand
+                if not (nxt & ~grown).any(): break
+                grown |= nxt
+            clear |= grown
+    a[..., 3] = np.where(clear, 0, 255)
+    return Image.fromarray(a.astype(np.uint8))

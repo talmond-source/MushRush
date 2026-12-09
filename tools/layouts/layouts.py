@@ -27,7 +27,7 @@ class Town:
     def __init__(s, id, name, w, h, style_ref=None):
         s.id, s.name, s.w, s.h, s.style_ref = id, name, w, h, style_ref
         s.g = [["."] * w for _ in range(h)]; s.kind = [["grass"] * w for _ in range(h)]
-        s.props = []; s.npcs = []; s.objects = []; s.warps = []; s.doors = {}; s.extra = {}; s.music = "town"; s.hides = {}
+        s.props = []; s.npcs = []; s.objects = []; s.warps = []; s.doors = {}; s.extra = {}; s.music = "town"; s.hides = {}; s.links = {}
     def fill(s, x0, y0, x1, y1, ch, kind):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
@@ -71,10 +71,11 @@ r = room("lab", "Johnston BioLab", 18, 12, "j_lab", style_ref="j_lab",
          desc="Professor Almond's modern research lab: pale wood floor, a whiteboard with mushroom diagrams (no words), a big window, mushroom charts, and a glass greenhouse wall on the right side of the back wall")
 r.p("specimen_shelf", 0, 2).p("specimen_shelf", 2, 2).p("computer_desk", 11, 2).p("water_cooler", 13, 2).p("grow_rack", 14, 2).p("grow_rack", 16, 2)
 r.p("lab_bench", 1, 5).p("lab_bench", 1, 8).p("starter_table", 7, 5).p("lab_bench", 14, 5).p("grow_rack", 15, 8).p("plant_big", 0, 11).p("plant_big", 17, 11)
-r.objects += [f'{{ id: "basket{i}", x: {7 + i}, y: 5, sprite: "basket{i}", script: "starter", arg: {i}, hideIf: "got_starter" }}' for i in range(3)]
-r.npcs += ['{ id: "prof", x: 10, y: 5, sprite: "prof", dir: "left", move: "still", script: "prof" }',
-           '{ id: "fern_lab", x: 5, y: 6, sprite: "rival", dir: "right", move: "still", script: "fern_lab", hideIf: "fern_lab_done" }',
-           '{ id: "aide", x: 13, y: 9, sprite: "mycomaniac_f", dir: "left", move: "still", talk: ["We sort every specimen by its life stage: button, young, mature.", "Same species, same DNA. It just grows up!"] }']
+# Build 2 opening (after Hoenn's "save the professor"): the lab is empty until you rescue Professor Almond in Memorial Park
+r.npcs += ['{ id: "prof", x: 10, y: 5, sprite: "prof", dir: "left", move: "still", script: "prof", showIf: "prof_saved" }',
+           '{ id: "fern_lab", x: 5, y: 6, sprite: "rival", dir: "right", move: "still", script: "fern_lab", showIf: "prof_saved", hideIf: "fern_lab_done" }',
+           '{ id: "aide", x: 13, y: 9, sprite: "mycomaniac_f", dir: "left", move: "still", script: "aide" }']
+r.lab_trigger = "lab_empty"
 
 r = room("j_shop", "Johnston General Store", 12, 8, "j_store", music="station", style_ref="j_store",
          desc="a small-town country store: black-and-white checkered floor, wooden wall shelves along the back wall, a window and a bell over the door")
@@ -145,9 +146,9 @@ t.p("mailbox", 7, 20).p("fence_white", 8, 20).p("fence_white", 3, 20).p("fence_w
 t.npcs += ['{ id: "kid1", x: 14, y: 6, sprite: "j_kid", dir: "down", move: "wander", talk: ["Mushrooms are only the fruit! The real fungus is a web of threads underground."] }',
            '{ id: "old1", x: 20, y: 15, sprite: "j_oldman", dir: "left", move: "still", talk: ["After a good rain, Memorial Park is full of mushrooms.", "Follow the trail out the top-left corner of town. That\'s where they hide."] }',
            '{ id: "jog1", x: 27, y: 6, sprite: "j_jogger", dir: "left", move: "wander", talk: ["See that giant oak? Folks say its roots glow at night.", "Professor Almond says the whole forest is wired together underground."] }']
-t.warps += ['{ x: 4, y: 0, to: "trail1", tx: 12, ty: 21, face: "up" }', '{ x: 5, y: 0, to: "trail1", tx: 13, ty: 21, face: "up" }']
+t.warps += ['{ x: 4, y: 0, to: "trail1", tx: 11, ty: 34, face: "up" }', '{ x: 5, y: 0, to: "trail1", tx: 12, ty: 34, face: "up" }']
 t.extra = {"heal": ("home", 6, 5), "signs": '[{ x: 3, y: 5, text: "MEMORIAL PARK\\nForage trail ahead. Watch the leaf litter!" }]',
-           "triggers": '[4, 5].map((x) => ({ x, y: 2, if: "!got_starter", script: "need_starter" }))'}
+           "triggers": '[4, 5].map((x) => ({ x, y: 2, if: "!heard_prof", script: "need_starter" }))'}
 t.links = {"lab": "lab", "shop": "j_shop", "station": "j_station", "home": "home", "fern": "fern_house"}
 
 t = Town("qingyuan", "Qingyuan", 36, 24, style_ref="qingyuan"); T[t.id] = t
@@ -173,6 +174,7 @@ t.extra = {"heal": ("q_station", 7, 5)}
 t.links = {"museum": "q_museum", "pharmacy": "q_pharmacy", "renewal": "q_renewal", "cellar": "q_cellar0", "station": "q_station", "market": "q_market", "home": "q_home", "home2": "q_home2", "teahouse": "q_teahouse"}
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "towns2.py")).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "routes.py")).read())
 
 # ============================== back-wall height ==============================
 # The painted shells came back with taller back walls than the guides asked for. Rather than squash the art, rooms whose
@@ -206,6 +208,7 @@ for t in T.values():
             if g: t.trig = getattr(t, "trig", []) + [f'{{ x: {x}, y: {y}, if: "!{g[0]}", script: "{g[1]}" }}']
         for (mx, my) in mats:
             rm.warps.append(f'{{ x: {mx}, y: {my}, to: "{t.id}", tx: {out[0]}, ty: {out[1]}, face: "down" }}')
+            if getattr(rm, "lab_trigger", None): rm.trig = getattr(rm, "trig", []) + [f'{{ x: {mx}, y: {my - 1}, if: "!heard_prof", script: "{rm.lab_trigger}" }}']
 
 # ============================== checks ==============================
 def solid_cells(m):
@@ -244,18 +247,19 @@ for m in list(R.values()) + list(T.values()):
 print("problems:", problems)
 
 # ============================== outputs ==============================
-def js_rows(rows): return "    rows: [\n" + "".join(f'      "{r}",\n' for r in rows) + "    ],\n"
+def js_rows(rows): return "    rows: [\n" + "".join(f'      {json.dumps(r)},\n' for r in rows) + "    ],\n"
 def js_props(props, hides={}): return "    props: [" + ", ".join(f'{{ k: "{k}", x: {x}, y: {y}' + (f', hideIf: "{hides[(k, x, y)]}"' if (k, x, y) in hides else "") + ' }' for k, x, y in props) + "],\n"
 out = ["// GENERATED by tools/layouts/layouts.py: rebuilt maps with separately drawn furniture, buildings and trees.",
        "MR.PROPS = " + json.dumps({k: {kk: v[kk] for kk in ("w", "d", "ht", "color", "counter")} for k, v in P.items()}) + ";"]
 for m in R.values():
     s = f'MR.MAPS.{m.id} = {{\n    id: "{m.id}", name: "{m.name}", music: "{m.music}", outdoor: false, bg: "shells/{m.shell}",' + (f' heal: {{ map: "{m.id}", x: {m.heal[0]}, y: {m.heal[1]} }},' if m.heal else "") + "\n"
     s += js_rows(m.rows()) + js_props(m.props) + "    warps: [" + ", ".join(m.warps) + "],\n"
-    s += "    npcs: [\n" + "".join(f"      {n},\n" for n in m.npcs) + "    ],\n    objects: [" + ", ".join(m.objects) + "], signs: [], triggers: [],\n};"
+    s += "    npcs: [\n" + "".join(f"      {n},\n" for n in m.npcs) + "    ],\n    objects: [" + ", ".join(m.objects) + "], signs: [], triggers: [" + ", ".join(getattr(m, "trig", [])) + "],\n};"
     out.append(s)
 for t in T.values():
     hm, hx, hy = t.extra["heal"]
-    s = f'MR.MAPS.{t.id} = {{\n    id: "{t.id}", name: "{t.name}", music: "town", outdoor: true, bg: "ground/{t.id}", heal: {{ map: "{hm}", x: {hx}, y: {hy} }},\n'
+    s = f'MR.MAPS.{t.id} = {{\n    id: "{t.id}", name: "{t.name}", music: "{t.music}", outdoor: true, bg: "ground/{t.id}", heal: {{ map: "{hm}", x: {hx}, y: {hy} }},\n'
+    if getattr(t, "route", False): s += f'    route: true, tuft: "{t.tuft}",' + (f' dark: {t.dark},' if getattr(t, "dark", 0) else "") + f'\n    enc: {t.enc},\n'
     s += js_rows(t.rows()) + js_props(t.props, t.hides) + "    warps: [" + ", ".join(t.warps) + "],\n"
     s += "    npcs: [\n" + "".join(f"      {n},\n" for n in t.npcs) + "    ],\n    objects: [" + ", ".join(t.objects) + "],\n"
     trig = t.extra.get("triggers", "[]")

@@ -2,7 +2,7 @@
 // The story here is a placeholder that exercises the engine; rewrite freely.
 MR.Scripts = {
   async mom(w) {
-    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The BioLab is the big building just east of here.", "MOM: Don't forget, never eat anything you find in the woods!"]);
+    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The BioLab is the big building with the purple roof.", "MOM: Don't forget, never eat anything you find in the woods!"]);
     await MR.say("MOM: You look tired. Let your mushrooms rest a while.");
     await MR.fade(1, 250); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(900); await MR.fade(0, 250);
     MR.G.healPoint = { map: "home", x: 6, y: 5 };
@@ -10,7 +10,7 @@ MR.Scripts = {
   },
 
   async prof(w) {
-    if (!MR.flag("got_starter")) return MR.sayAll([`PROF. ALMOND: Ah, ${MR.G.name}! Right on time.`, "PROF. ALMOND: On that table are three baskets, each with a young mushroom inside.", "PROF. ALMOND: Pick the one you'd like as your partner!"]);
+    if (!MR.flag("got_starter")) return MR.say(`PROF. ALMOND: Ah, ${MR.G.name}! Right on time.`);
     if (!MR.flag("got_dex")) return MR.Scripts.giveDex(w);
     const caught = Object.values(MR.G.dex).filter((v) => v === 2).length;
     return MR.sayAll([`PROF. ALMOND: You've caught ${caught} species so far!`, caught < 10 ? "PROF. ALMOND: Keep exploring. Hemlock Hollow is full of mossy ground where mushrooms hide." : "PROF. ALMOND: Wonderful work! You're a real field mycologist."]);
@@ -50,12 +50,75 @@ MR.Scripts = {
     await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Head north into Memorial Park. Good luck!"]);
   },
   async fern_lab() {
-    if (!MR.flag("got_starter")) return MR.say("FERN: Professor Almond said you get first pick. So hurry up already!");
+    if (!MR.flag("fern_lab_done")) return MR.say("FERN: Next time a slime mold attacks, I'm doing the rescuing!");
   },
+  // ---------------- Opening (after Hoenn's "save the professor") ----------------
   async need_starter(w) {
-    await MR.say("PROF. ALMOND: Wait! Hold on!");
-    await MR.sayAll(["PROF. ALMOND: Wild mushrooms live in that leaf litter. You need a partner of your own first!", "PROF. ALMOND: Come to my lab. It's the big building with the purple roof."]);
+    await MR.sayAll(["That trail leads into Memorial Park.", "Mom said Professor Almond was looking for you. Better stop by the BioLab first."]);
     w.player.face = "down"; await w.walk(w.player, ["down"]);
+  },
+  async lab_empty() {
+    MR.setFlag("heard_prof");
+    await MR.sayAll(["The BioLab is quiet. Professor Almond isn't here...", `ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
+      "ASSISTANT: After last night's rain he ran out to Memorial Park to check the leaf litter for new mushrooms.", "ASSISTANT: That was hours ago. Could you go find him? The park is north of town, past the top-left corner."]);
+  },
+  async aide() {
+    if (!MR.flag("prof_saved")) { MR.setFlag("heard_prof"); return MR.sayAll(["ASSISTANT: The Professor went to Memorial Park, north of town. He should have been back by now..."]); }
+    return MR.sayAll(["ASSISTANT: We sort every specimen by its life stage: button, young, mature.", "ASSISTANT: Same species, same DNA. It just grows up!"]);
+  },
+  async prof_rescue(w) {
+    const prof = w.npcs.find((n) => n.def.id === "p_prof"); if (!prof) return;
+    const foeId = "dog_vomit_slime", foeLv = 2;
+    // the wild slime mold, bobbing right behind him
+    const slime = w.add.image(prof.x * 16 + 8, (prof.y - 1) * 16 + 16, MR.Tex.ensure(w, `species/${foeId}_0_front`)).setOrigin(0.5, 1).setDepth((prof.y - 1) * 16 + 16);
+    slime.setScale(22 / slime.width); const bob = w.tweens.add({ targets: slime, y: slime.y - 3, duration: 260, yoyo: true, repeat: -1 });
+    MR.Audio.sfx("bump"); await MR.say("PROF. ALMOND: H-help! Somebody, help me!");
+    prof.face = "down"; w.setFrame(prof, 0);
+    await MR.sayAll([`PROF. ALMOND: ${MR.G.name}! Is that you? Thank goodness!`, "PROF. ALMOND: A wild Dog Vomit Slime Mold oozed out of the leaf pile and it won't let me go!",
+      "PROF. ALMOND: My field bag! I dropped it by the trail. There are three young mushrooms inside. Grab one, quick!"]);
+    await w.walk(w.player, w.player.x > 11 ? ["up", "left"] : ["up"]); w.player.face = "left"; w.setFrame(w.player, 0);
+    await MR.say("You open the Professor's field bag. Three little baskets are tucked inside!");
+    let pick = -1;
+    while (pick < 0) {
+      const i = await MR.UI.menu(MR.ui, { items: MR.STARTERS.map((id) => MR.SP[id].stages[0].name.toUpperCase()), x: MR.W - 160, y: 40, w: 156, cancel: false });
+      const id = MR.STARTERS[i], sp = MR.SP[id], st = sp.stages[0];
+      const c = MR.ui.add.container(0, 0).setDepth(1500);
+      c.add(MR.UI.windowG(MR.ui, MR.W / 2 - 70, 30, 140, 140));
+      c.add(MR.ui.add.image(MR.W / 2, 160, MR.Tex.ensure(MR.ui, `species/${id}_0_front`)).setOrigin(0.5, 1).setScale(1.2));
+      const yes = await MR.ask(`Use ${st.name}, the young ${sp.name}? It's a ${MR.TYPES[st.types[0]].name}-type mushroom.`);
+      c.destroy(); if (yes) pick = i;
+    }
+    const id = MR.STARTERS[pick], m = MR.makeMon(id, 5); MR.addMon(m); MR.seen(id); MR.G.starter = pick;
+    const bag = w.objs.find((o) => o.def.id === "prof_bag"); if (bag) { bag.spr && bag.spr.destroy(); w.objs = w.objs.filter((o) => o !== bag); }
+    MR.Audio.sfx("select"); await MR.say(`Go! ${MR.SP[id].stages[0].name}!`);
+    const res = await w.battle({ kind: "wild", foeTeam: [MR.makeMon(foeId, foeLv)], noRun: true, noBlackout: true });
+    bob.stop(); slime.destroy(); MR.Audio.play(w.map.music); MR.healParty();
+    if (res !== "win" && res !== "caught") await MR.say("The slime mold loses interest and oozes back into the leaves.");
+    MR.setFlag("prof_saved"); MR.setFlag("got_starter"); MR.caught(id);
+    prof.face = "right"; w.setFrame(prof, 0);
+    await MR.sayAll(["PROF. ALMOND: Whew... Thank you! That was close.", "PROF. ALMOND: Slime molds aren't even fungi, you know. They just look like them. It was only hungry for the bacteria in my leaf sample!",
+      `PROF. ALMOND: And you and that ${MR.SP[id].stages[0].name} worked together like you'd been partners for years.`, "PROF. ALMOND: Come back to the lab with me. There's something I want to give you."]);
+    await MR.fade(1, 400);
+    w.loadMap("lab", 10, 8, "up");
+    const p2 = w.npcs.find((n) => n.def.id === "prof"); if (p2) { p2.face = "down"; w.setFrame(p2, 0); }
+    await MR.fade(0, 400);
+    await MR.sayAll([`PROF. ALMOND: ${MR.G.name}, that ${MR.SP[id].stages[0].name} seems to like you. I'd like you to keep it as your partner.`, "PROF. ALMOND: Every forager needs a mushroom they can count on."]);
+    MR.Audio.sfx("catch"); await MR.say(`${MR.G.name} received ${MR.SP[id].stages[0].name}!`);
+    await MR.Scripts.fernArrives(w, pick);
+  },
+  async fernArrives(w, pick) {
+    const fern = w.npcs.find((n) => n.def.id === "fern_lab"); if (!fern) return MR.Scripts.giveDex(w);
+    const rivalPick = MR.STARTERS[(pick + 2) % 3]; MR.G.rivalStarter = rivalPick;
+    await MR.sayAll(["FERN: Professor! I heard you got chased by a slime mold!", `FERN: Wait, ${MR.G.name} saved you? And got a partner mushroom out of it? No fair!`,
+      `PROF. ALMOND: Ha! Don't worry, Fern. The last basket's for you.`, `FERN: Yes! I'll take ${MR.SP[rivalPick].stages[0].name}!`, "FERN: Let's see whose mushroom is stronger! Battle me!"]);
+    const res = await w.battle({ kind: "trainer", foeTeam: [MR.makeMon(rivalPick, 5)], trainer: { name: "Fern", cls: "Rival", sprite: "rival", money: 100, after: ["Not bad... for a beginner!"], noBlackout: true } });
+    MR.Audio.play("town");
+    await MR.say(res === "win" ? "FERN: Hmph! Lucky win. My mushroom just needs more practice." : "FERN: Ha! Told you mine was stronger!");
+    MR.healParty();
+    await MR.say("FERN: See you out on the trail! Bye, Professor Almond!");
+    await w.walk(fern, ["down", "down", "down", "down", "down", "right", "right", "right"]);
+    fern.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== fern); MR.setFlag("fern_lab_done");
+    await MR.Scripts.giveDex(w);
   },
   // Mycorrhizal Motion: touch a glowing node tree to travel the network.
   async node(w, def) {

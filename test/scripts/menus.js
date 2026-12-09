@@ -4,7 +4,7 @@ module.exports = async (ctx) => {
     MR.G.party.push(MR.makeMon("chicken_woods", 18), MR.makeMon("fly_agaric", 26), MR.makeMon("jack_o_lantern", 12)); MR.G.party[1].hp = 10; MR.G.party[2].status = "PSN";
     ["chicken_woods", "fly_agaric", "jack_o_lantern", "king_bolete", "giant_puffball"].forEach((s) => MR.caught(s)); MR.seen("destroying_angel");
     MR.G.bag.paper_bag = 4; MR.G.bag.trail_mix = 2; MR.G.bag.antidote = 1; MR.G.money = 3000; MR.G.map = "birchfield"; MR.G.x = 6; MR.G.y = 8; MR.save(); });
-  await wait(1000); await press("Enter"); await wait(300); await press("KeyZ"); await wait(1500);
+  await wait(2500); await press("Enter"); await wait(500); await H.mash(() => pg.evaluate(() => MR.game.scene.isActive("World")), 20000); await wait(1000);
   await shot("birchfield");
   // TEAM -> summary pages
   await press("Enter"); await wait(300); await press("ArrowDown"); await press("KeyZ"); await wait(500); await shot("team");

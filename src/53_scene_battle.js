@@ -6,14 +6,15 @@ MR.BattleScene = class extends Phaser.Scene {
     const o = this.opts;
     this.B = MR.Battle.create({ kind: o.kind, foeTeam: o.foeTeam, trainer: o.trainer, party: MR.G.party });
     this.FOE = { x: 352, y: 134 }; this.ME = { x: 124, y: 226 };
+    this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);   // tall screens: the stage sits at the bottom, extra sky above
     this.drawBackground(o.bg);
     if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
     this.foeSpr = this.add.image(this.FOE.x, this.FOE.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(20);
     this.meSpr = this.add.image(this.ME.x, this.ME.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(30).setScale(1.3);
-    this.weatherFx = []; this.weatherTint = this.add.rectangle(0, 0, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
+    this.weatherFx = []; this.weatherTint = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
     this.info = { f: this.makeInfo("f"), p: this.makeInfo("p") };
     this.disp = { p: 0, f: 0 };
-    this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500 });
+    this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500, noFace: true });
     this.leveled = new Set();
     this.events.once("shutdown", () => { this.tb.destroy(); });
     this.flow().catch((e) => { console.error(e); this.finish("run"); });
@@ -22,7 +23,7 @@ MR.BattleScene = class extends Phaser.Scene {
   drawBackground(kind) {
     const g = this.add.graphics().setDepth(0), night = MR.isNight() && kind !== "indoor";
     const sky = kind === "forest" ? [0x2f5a3a, 0x6a9a5a] : kind === "indoor" ? [0xd8c8a0, 0xe8dcc0] : night ? [0x1a2450, 0x46508a] : [0x8fd0f0, 0xd8f0f8];
-    for (let y = 0; y < 150; y += 2) { const c = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(sky[0]), Phaser.Display.Color.ValueToColor(sky[1]), 150, y); g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), 1).fillRect(0, y, MR.W, 2); }
+    for (let y = -this.OY; y < 150; y += 2) { const c = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(sky[0]), Phaser.Display.Color.ValueToColor(sky[1]), 150 + this.OY, y + this.OY); g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), 1).fillRect(0, y, MR.W, 2); }
     if (kind === "indoor") { g.fillStyle(0xb08a5a, 1).fillRect(0, 110, MR.W, 160); for (let x = 0; x < MR.W; x += 32) g.fillStyle(0xa07a4a, 1).fillRect(x, 110, 1, 160); }
     else {
       const tree = kind === "forest" ? 0x1f4a2a : night ? 0x1a3a2a : 0x4f9a5a;
@@ -33,7 +34,7 @@ MR.BattleScene = class extends Phaser.Scene {
     const plat = kind === "forest" ? 0x5a8a3a : kind === "indoor" ? 0xc8a070 : 0x9fd878;
     g.fillStyle(Phaser.Display.Color.ValueToColor(plat).darken(25).color, 1).fillEllipse(this.FOE.x, this.FOE.y - 2, 150, 34); g.fillStyle(plat, 1).fillEllipse(this.FOE.x, this.FOE.y - 4, 144, 28);
     g.fillStyle(Phaser.Display.Color.ValueToColor(plat).darken(25).color, 1).fillEllipse(this.ME.x, this.ME.y - 12, 200, 40); g.fillStyle(plat, 1).fillEllipse(this.ME.x, this.ME.y - 14, 194, 34);
-    if (night) this.add.rectangle(0, 0, MR.W, MR.H, 0x1a2a6c, 0.25).setOrigin(0).setDepth(55);
+    if (night) this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x1a2a6c, 0.25).setOrigin(0).setDepth(55);
   }
   makeInfo(side) {
     const P = side === "p", x = P ? 282 : 8, y = P ? 140 : 10, w = 190, h = P ? 60 : 42;
@@ -136,6 +137,7 @@ MR.BattleScene = class extends Phaser.Scene {
         pAct = { type: "none" };
       } else {
         if (B.kind === "trainer") { await this.say("No! There's no running from a forager battle!", 0); continue; }
+        if (this.opts.noRun) { await this.say("You can't run! The Professor needs your help!", 0); continue; }
         if (MR.Battle.tryRun(B)) { MR.Audio.sfx("door"); await this.say("Got away safely!", 700); return "run"; }
         await this.say("Can't escape!", 700); pAct = { type: "none" };
       }
@@ -147,8 +149,8 @@ MR.BattleScene = class extends Phaser.Scene {
   async moveMenu(me) {
     const items = me.moves.map((s) => MR.MOVES[s.id].name);
     while (items.length < 4) items.push({ label: "-", disabled: true });
-    const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.H - 56, 136, 52); info.add(g);
-    const pp = MR.UI.text(this, MR.W - 128, MR.H - 48, ""), ty = MR.UI.text(this, MR.W - 128, MR.H - 30, ""); info.add([pp, ty]);
+    const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 56, 136, 52); info.add(g);
+    const pp = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty]);
     const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id]; pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
       const eff = mv.cat !== "X" && mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
       ty.setText((mv.type ? MR.TYPES[mv.type].name : "Normal") + (MR.G.dex[MR.Battle.mon(this.B, "f").sp] === 2 && mv.cat !== "X" ? (eff > 1 ? " ▲" : eff < 1 ? " ▼" : "") : "")); };
@@ -208,8 +210,8 @@ MR.BattleScene = class extends Phaser.Scene {
     if (w === "DRY") { this.weatherTint.fillColor = 0xffa040; this.weatherTint.fillAlpha = 0.14; return; }
     if (w === "RAIN") { this.weatherTint.fillColor = 0x203060; this.weatherTint.fillAlpha = 0.14; }
     if (w === "FROST") { this.weatherTint.fillColor = 0xc8e8ff; this.weatherTint.fillAlpha = 0.16; }
-    for (let i = 0; i < 40; i++) { const f = this.add.image(Math.random() * MR.W, Math.random() * MR.H, "px").setDepth(61).setTint(w === "RAIN" ? 0x9fc8ff : 0xffffff).setScale(w === "RAIN" ? 0.25 : 0.5, w === "RAIN" ? 2 : 0.5); f.v = w === "RAIN" ? 5 + Math.random() * 3 : 0.6 + Math.random() * 0.6; this.weatherFx.push(f); }
-    this.weatherTimer = this.time.addEvent({ delay: 16, loop: true, callback: () => { for (const f of this.weatherFx) { f.y += f.v; f.x -= f.v * 0.3; if (f.y > MR.H) { f.y = -4; f.x = Math.random() * (MR.W + 60); } } } });
+    for (let i = 0; i < 40; i++) { const f = this.add.image(Math.random() * MR.W, Math.random() * MR.BH, "px").setDepth(61).setTint(w === "RAIN" ? 0x9fc8ff : 0xffffff).setScale(w === "RAIN" ? 0.25 : 0.5, w === "RAIN" ? 2 : 0.5); f.v = w === "RAIN" ? 5 + Math.random() * 3 : 0.6 + Math.random() * 0.6; this.weatherFx.push(f); }
+    this.weatherTimer = this.time.addEvent({ delay: 16, loop: true, callback: () => { for (const f of this.weatherFx) { f.y += f.v; f.x -= f.v * 0.3; if (f.y > MR.BH) { f.y = -4 - this.OY; f.x = Math.random() * (MR.W + 60); } } } });
   }
   // ---------- after a turn: faints, exp, next mushrooms ----------
   async afterTurn() {
@@ -314,7 +316,7 @@ MR.BattleScene = class extends Phaser.Scene {
         MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0);
       }
     }
-    if (result === "lose" && o.trainer && o.trainer.noBlackout) result = "lost-ok";
+    if (result === "lose" && (o.noBlackout || (o.trainer && o.trainer.noBlackout))) result = "lost-ok";
     if (result !== "lose") await this.evolutions();
     await MR.fade(1, 300);
     this.B.party.forEach((m) => { if (m.status === "FRZ") m.status = null; });
@@ -332,7 +334,7 @@ MR.BattleScene = class extends Phaser.Scene {
   async evolve(m) {
     const before = MR.monName(m), sp = MR.SP[m.sp];
     this.info.f.c.setVisible(false); this.info.p.c.setVisible(false); this.foeSpr.setVisible(false); this.meSpr.setVisible(false);
-    const bg = this.add.rectangle(0, 0, MR.W, MR.H, 0x101820).setOrigin(0).setDepth(300);
+    const bg = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x101820).setOrigin(0).setDepth(300);
     const a = this.add.image(MR.W / 2, 170, MR.Tex.species(this, m, "front")).setOrigin(0.5, 1).setDepth(301).setScale(1.4);
     const b = this.add.image(MR.W / 2, 170, MR.Tex.ensure(this, `species/${m.sp}_${m.stage + 1}_front`)).setOrigin(0.5, 1).setDepth(301).setScale(1.4).setVisible(false);
     MR.Audio.stop(true); await this.say(`What? ${before} is growing up!`, 0);

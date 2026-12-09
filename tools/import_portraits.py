@@ -6,12 +6,12 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(__file__))
-from prep_art import remove_bg, ART, ROOT
+from prep_art import remove_bg, remove_bg_strong, ART, ROOT
 UP = "/mnt/user-data/uploads/"
 H = 112   # portrait height in game pixels
 
 def figures(im, cut=0.56):
-    a = remove_bg(im); al = np.array(a)[..., 3] > 0
+    a = remove_bg_strong(im); al = np.array(a)[..., 3] > 0
     top = al.copy(); top[int(al.shape[0] * cut):] = False           # turnaround row only
     lab, n = ndimage.label(ndimage.binary_dilation(top, iterations=6))
     boxes = [b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > al.shape[0] * 0.25]
@@ -38,7 +38,7 @@ if __name__ == "__main__":
     for name, spec in cfg.items():
         im = Image.open(UP + spec["src"]).convert("RGBA")
         if spec.get("single"):
-            a = remove_bg(im); save(shrink(a), f"trainers/{name}.png"); continue
+            a = remove_bg_strong(im); save(shrink(a), f"trainers/{name}.png"); continue
         a, boxes = figures(im, spec.get("cut", 0.56))
         if not boxes: print("no figures found:", name); continue
         f = boxes[0]; save(shrink(a.crop((f[1].start, f[0].start, f[1].stop, f[0].stop))), f"trainers/{name}.png")

@@ -45,7 +45,9 @@
   "boston": "ground_boston.png",
   "alpine": "ground_alpine.png",
   "cape": "ground_cape.png",
-  "moon": "ground_moon.png"
+  "moon": "ground_moon.png",
+  "trail1": "ground_trail1.png",
+  "hollow": "ground_hollow.png"
  },
  "sheets": {
   "j_home_a": "sheet_8.png",
@@ -82,6 +84,8 @@
   "a_in": "sheet_a_in.png",
   "c_bld": "sheet_c_bld.png",
   "m_bld": "sheet_m_bld.png",
-  "m_in": "sheet_m_in.png"
+  "m_in": "sheet_m_in.png",
+  "p_out": "sheet_p_out.png",
+  "h_out": "sheet_h_out.png"
  }
 }

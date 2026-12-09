@@ -219,3 +219,24 @@ for _k, _v in P.items():
     if _v["kit"] not in KITS: KITS[_v["kit"]] = []
     if _v["kit"] in ("s_bld1", "s_bld2", "s_out", "s_in", "b_bld1", "b_bld2", "b_bld3", "b_out", "b_in1", "b_in2", "a_bld1", "a_bld2", "a_out", "a_in", "c_bld", "m_bld", "m_in") and _k not in KITS[_v["kit"]]:
         KITS[_v["kit"]].append(_k)
+# ---------- Build 2: Memorial Park and Hemlock Hollow ----------
+K = "p_out"
+prop("war_memorial", 4, 2, 2.6, "#9a9a98", "granite war memorial: a tall grey stone obelisk on a three-step base with a bronze plaque, small American flags and a wreath of red flowers at its foot", kit=K)
+prop("white_oak", 3, 2, 4.0, "#7a8a3a", "big spreading oak tree in early autumn, green leaves turning gold", kit=K)
+prop("trail_map", 2, 1, 1.5, "#8a6a42", "wooden trail-map sign board with a little shingled roof (no readable words)", kit=K)
+prop("picnic_table", 2, 1, 0.8, "#9a7048", "wooden picnic table with attached benches", kit=K)
+prop("cattails", 1, 1, 1.3, "#7a8a4a", "clump of cattails and reeds growing at the water's edge", kit=K)
+prop("litter_tuft", 1, 1, 0.6, "#b0703a", "low clump of tall grass full of fallen orange and brown leaves, exactly one floor tile wide and shorter than a person's knees", kit=K)
+prop("mossy_log", 2, 1, 0.7, "#6a5a3a", "fallen mossy log with a few small mushrooms on it", kit=K)
+prop("park_maple", 2, 1, 3.2, "#c8502a", "autumn red maple tree", kit=K)
+K = "h_out"
+prop("hemlock", 2, 1, 4.0, "#24503a", "tall dark-green eastern hemlock tree with soft drooping branches", kit=K)
+prop("hemlock_big", 3, 2, 5.0, "#1e4632", "huge old eastern hemlock tree with a thick furrowed trunk", kit=K)
+prop("moss_tuft", 1, 1, 0.6, "#3a7a5a", "low clump of ferns and cushion moss, exactly one floor tile wide and shorter than a person's knees", kit=K)
+prop("fern", 1, 1, 0.9, "#4a8a3a", "clump of green ferns", kit=K)
+prop("stump_conk", 1, 1, 0.9, "#7a5a3a", "old tree stump with shelf fungi growing on its side", kit=K)
+prop("rock_ledge", 3, 1, 1.3, "#7a7a78", "grey granite rock outcrop with moss and ferns on top", kit=K)
+for _k, _v in P.items():
+    if _v["kit"] in ("p_out", "h_out"):
+        KITS.setdefault(_v["kit"], [])
+        if _k not in KITS[_v["kit"]]: KITS[_v["kit"]].append(_k)

@@ -3,7 +3,7 @@ module.exports = async (ctx) => {
   await pg.evaluate(() => { localStorage.clear(); MR.G = MR.newGame("Tom"); MR.setFlag("got_starter"); MR.setFlag("got_dex");
     MR.G.party.push(MR.makeMon("british_soldiers", 22), MR.makeMon("chicken_woods", 20)); MR.G.party[0].hp = 30;
     MR.G.map = "station"; MR.G.x = 5; MR.G.y = 6; MR.save(); });
-  await wait(1000); await press("Enter"); await wait(300); await press("KeyZ"); await wait(1500);
+  await wait(2500); await press("Enter"); await wait(500); await H.mash(() => pg.evaluate(() => MR.game.scene.isActive("World")), 20000); await wait(1000);
   await H.walk("up", 2); await H.walk("left", 3); await press("ArrowUp"); await wait(200); console.log("at", JSON.stringify(await H.pos()));
   await press("KeyZ"); await wait(1200); await H.mash(H.idle, 15000);
   console.log("healed:", JSON.stringify((await G()).party), "healPoint", JSON.stringify(await pg.evaluate(() => MR.G.healPoint)));
