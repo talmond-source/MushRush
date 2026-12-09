@@ -223,6 +223,7 @@ def solid_cells(m):
                 if (xx, yy) in S and not (rows[yy][xx] in "XT" and isinstance(m, Room)): print(f"  {m.id}: {k} at {x},{y} overlaps solid {xx},{yy}")
                 S.add((xx, yy))
     return S
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wild.py")).read())
 problems = 0
 for m in list(R.values()) + list(T.values()):
     S = solid_cells(m); rows = m.rows(); W, H = len(rows[0]), len(rows)
@@ -259,7 +260,7 @@ for m in R.values():
 for t in T.values():
     hm, hx, hy = t.extra["heal"]
     s = f'MR.MAPS.{t.id} = {{\n    id: "{t.id}", name: "{t.name}", music: "{t.music}", outdoor: true, bg: "ground/{t.id}", heal: {{ map: "{hm}", x: {hx}, y: {hy} }},\n'
-    if getattr(t, "route", False): s += f'    route: true, tuft: "{t.tuft}",' + (f' dark: {t.dark},' if getattr(t, "dark", 0) else "") + f'\n    enc: {t.enc},\n'
+    if getattr(t, "route", False): s += f'    route: true, tuft: "{t.tuft}",' + (f' tuftBed: "{t.tuft_bed}",' if getattr(t, "tuft_bed", None) else "") + (f' dark: {t.dark},' if getattr(t, "dark", 0) else "") + f'\n    enc: {t.enc},\n'
     s += js_rows(t.rows()) + js_props(t.props, t.hides) + "    warps: [" + ", ".join(t.warps) + "],\n"
     s += "    npcs: [\n" + "".join(f"      {n},\n" for n in t.npcs) + "    ],\n    objects: [" + ", ".join(t.objects) + "],\n"
     trig = t.extra.get("triggers", "[]")
