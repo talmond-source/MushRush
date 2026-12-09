@@ -56,6 +56,9 @@ for (const [id, m] of Object.entries(MR.MAPS)) {
     if (n.trainer) n.trainer.team.forEach(([sp]) => ok(MR.SP[sp], `trainer ${n.id} unknown species ${sp}`));
   }
   if (m.enc) for (const [k, z] of Object.entries(m.enc)) for (const e of [...z.day, ...(z.night || [])]) ok(MR.SP[e.sp], `map ${id} enc ${k} unknown ${e.sp}`);
+  // legendaries (catch rate under 10) are story encounters only: never in wild tables or trainer teams
+  if (m.enc) for (const [k, z] of Object.entries(m.enc)) for (const e of [...z.day, ...(z.night || [])]) ok(!(MR.SP[e.sp] && MR.SP[e.sp].catchRate < 10), `map ${id} enc ${k} has legendary ${e.sp}`);
+  for (const n of m.npcs || []) if (n.trainer) for (const t of n.trainer.team) ok(!(MR.SP[t[0]] && MR.SP[t[0]].catchRate < 10), `map ${id} trainer ${n.trainer.name} has legendary ${t[0]}`);
   if (m.enc) for (const k of Object.keys(m.enc)) ok(grid.some((r) => r.some((t) => MR.TILES[t].enc === k)), `map ${id} has table ${k} but no tiles`);
   // every warp reachable from every other warp (flood fill on walkable tiles; ledges count as walkable)
   const start = m.warps[0]; if (!start) continue;

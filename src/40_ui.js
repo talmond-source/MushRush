@@ -237,5 +237,18 @@ MR.UI = (() => {
     const t = text(scene, x + w / 2, y + 2, T.name.toUpperCase(), { font: "small", color: 0xffffff, shadow: 0x000000, align: "center" });
     if (c) c.add([g, t]); return [g, t];
   }
-  return { COL, registerFonts, measure, Text, text, windowG, TextBox, menu, yesNo, number, hpBar, typeBadge, tapped: false, versus, faceTex, speakerFace, npcFace: null, talkFace: null };
+
+  // ---- location banner: a wooden sign that drops in at the top-left when you cross into a new area ----
+  let banner = null;
+  function locationBanner(scene, name) {
+    if (banner) { banner.destroy(); banner = null; }
+    const w = Math.max(96, measure(name) + 28), h = 26, c = scene.add.container(4, -h - 4).setDepth(950).setScrollFactor(0);
+    c.add(windowG(scene, 0, 0, w, h, "sign"));
+    c.add(text(scene, w / 2, 6, name, { align: "center", color: 0x4a2e14, shadow: 0xe0c890 }));
+    banner = c;
+    scene.tweens.add({ targets: c, y: 4, duration: 260, ease: "Quad.easeOut" });
+    scene.tweens.add({ targets: c, y: -h - 4, delay: 2260, duration: 260, ease: "Quad.easeIn", onComplete: () => { if (banner === c) banner = null; c.destroy(); } });
+  }
+
+  return { locationBanner, COL, registerFonts, measure, Text, text, windowG, TextBox, menu, yesNo, number, hpBar, typeBadge, tapped: false, versus, faceTex, speakerFace, npcFace: null, talkFace: null };
 })();
