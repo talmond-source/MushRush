@@ -324,8 +324,10 @@ MR.MAPS.q_cellar0 = {
     objects: [{ id: "cellar_door0", x: 5, y: 2, sprite: null, script: "cellar_door" }, { id: "cellar_door1", x: 6, y: 2, sprite: null, script: "cellar_door" }], signs: [], triggers: [],
 };
 MR.MAPS.s_station = {
-    id: "s_station", name: "Cypress Landing Ranger Station", music: "station", outdoor: false, bg: "shells/s_station", heal: { map: "s_station", x: 7, y: 5 },
+    id: "s_station", name: "Cypress Landing Ranger Station", music: "station", outdoor: false, bg: "shells/s_station", heal: { map: "s_station", x: 7, y: 7 },
     rows: [
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -337,19 +339,20 @@ MR.MAPS.s_station = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "heal_counter", x: 5, y: 3 }, { k: "pc_terminal", x: 13, y: 2 }, { k: "plant_pot", x: 0, y: 2 }, { k: "plant_pot", x: 14, y: 6 }, { k: "bench", x: 1, y: 5 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 11, y: 7 }],
-    warps: [{ x: 7, y: 9, to: "swamp", tx: 6, ty: 6, face: "down" }],
+    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "plant_pot", x: 14, y: 8 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "bench", x: 11, y: 9 }],
+    warps: [{ x: 7, y: 11, to: "swamp", tx: 6, ty: 6, face: "down" }],
     npcs: [
-      { id: "s_station_ranger", x: 7, y: 2, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
-      { id: "s_st_kid", x: 10, y: 5, sprite: "s_kid", dir: "left", move: "still", talk: ["I log every golden oyster I find on my phone.", "The rangers say photos with GPS help scientists map an invasion."] },
+      { id: "s_station_ranger", x: 7, y: 4, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
+      { id: "s_st_kid", x: 10, y: 7, sprite: "s_kid", dir: "left", move: "still", talk: ["I log every golden oyster I find on my phone.", "The rangers say photos with GPS help scientists map an invasion."] },
     ],
-    objects: [{ id: "s_station_pc", x: 13, y: 2, sprite: null, script: "pc" }], signs: [], triggers: [],
+    objects: [{ id: "s_station_pc", x: 13, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
 MR.MAPS.s_market = {
     id: "s_market", name: "Boardwalk Farmers' Market", music: "town", outdoor: false, bg: "shells/s_market",
     rows: [
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "_______________",
       "_______________",
       "_______________",
@@ -359,9 +362,10 @@ MR.MAPS.s_market = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "kit_stall", x: 6, y: 3 }, { k: "grow_shelf", x: 0, y: 2 }, { k: "grow_shelf", x: 2, y: 2 }, { k: "kit_stall", x: 1, y: 6 }, { k: "kit_stall", x: 11, y: 6 }, { k: "plant_pot", x: 14, y: 2 }],
-    warps: [{ x: 7, y: 9, to: "swamp", tx: 13, ty: 6, face: "down" }],
+    props: [{ k: "kit_stall", x: 6, y: 4 }, { k: "grow_shelf", x: 0, y: 3 }, { k: "grow_shelf", x: 2, y: 3 }, { k: "kit_stall", x: 1, y: 7 }, { k: "kit_stall", x: 11, y: 7 }, { k: "plant_pot", x: 14, y: 3 }],
+    warps: [{ x: 7, y: 10, to: "swamp", tx: 13, ty: 6, face: "down" }],
     npcs: [
+      {"id": "s_vendor", "x": 7, "y": 3, "sprite": "s_vendor", "dir": "down", "move": "still", "script": "shop", "arg": ["paper_bag", "wax_bag", "trail_mix", "energy_bar", "antidote", "mister", "wake_bell"]},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -370,6 +374,7 @@ MR.MAPS.s_spore = {
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -377,17 +382,19 @@ MR.MAPS.s_spore = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "spore_table", x: 1, y: 4 }, { k: "spore_table", x: 7, y: 4 }, { k: "agar_shelf", x: 0, y: 2 }, { k: "bookshelf", x: 10, y: 2 }, { k: "plant_pot", x: 11, y: 7 }],
-    warps: [{ x: 5, y: 7, to: "swamp", tx: 22, ty: 6, face: "down" }, { x: 6, y: 7, to: "swamp", tx: 22, ty: 6, face: "down" }],
+    props: [{ k: "spore_table", x: 1, y: 5 }, { k: "spore_table", x: 7, y: 5 }, { k: "agar_shelf", x: 0, y: 3 }, { k: "bookshelf", x: 10, y: 3 }, { k: "plant_pot", x: 11, y: 8 }],
+    warps: [{ x: 5, y: 8, to: "swamp", tx: 22, ty: 6, face: "down" }, { x: 6, y: 8, to: "swamp", tx: 22, ty: 6, face: "down" }],
     npcs: [
+      {"id": "s_teacher", "x": 5, "y": 4, "sprite": "greenthumb_f", "dir": "down", "move": "still", "script": "spore_quiz"},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "spore_table_1_4_0", "x": 1, "y": 5, "sprite": null, "script": "exhibit", "arg": "Mushroom caps rest gills-down on paper, half black and half white, under little cups. Tomorrow there'll be a print."}, {"id": "spore_table_1_4_1", "x": 2, "y": 5, "sprite": null, "script": "exhibit", "arg": "Mushroom caps rest gills-down on paper, half black and half white, under little cups. Tomorrow there'll be a print."}, {"id": "spore_table_1_4_2", "x": 3, "y": 5, "sprite": null, "script": "exhibit", "arg": "Mushroom caps rest gills-down on paper, half black and half white, under little cups. Tomorrow there'll be a print."}], signs: [], triggers: [],
 };
 MR.MAPS.s_tissue = {
     id: "s_tissue", name: "Tissue Culture Lab", music: "town", outdoor: false, bg: "shells/s_tissue",
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -395,15 +402,17 @@ MR.MAPS.s_tissue = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "flow_hood", x: 1, y: 2 }, { k: "flow_hood", x: 4, y: 2 }, { k: "agar_shelf", x: 9, y: 2 }, { k: "lab_bench", x: 1, y: 5 }, { k: "plant_pot", x: 11, y: 5 }],
-    warps: [{ x: 5, y: 7, to: "swamp", tx: 29, ty: 6, face: "down" }, { x: 6, y: 7, to: "swamp", tx: 29, ty: 6, face: "down" }],
+    props: [{ k: "flow_hood", x: 1, y: 3 }, { k: "flow_hood", x: 4, y: 3 }, { k: "agar_shelf", x: 9, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "plant_pot", x: 11, y: 6 }],
+    warps: [{ x: 5, y: 8, to: "swamp", tx: 29, ty: 6, face: "down" }, { x: 6, y: 8, to: "swamp", tx: 29, ty: 6, face: "down" }],
     npcs: [
+      {"id": "s_cloner", "x": 7, "y": 4, "sprite": "mycomaniac_m", "dir": "down", "move": "still", "script": "clone_lab"},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "flow_hood_1_2_0", "x": 1, "y": 3, "sprite": null, "script": "exhibit", "arg": "A laminar flow hood blows filtered air across the work area, so floating mold spores can't land on the plates."}, {"id": "flow_hood_1_2_1", "x": 2, "y": 3, "sprite": null, "script": "exhibit", "arg": "A laminar flow hood blows filtered air across the work area, so floating mold spores can't land on the plates."}], signs: [], triggers: [],
 };
 MR.MAPS.s_lagoon = {
     id: "s_lagoon", name: "Lagoon Restoration Lab", music: "town", outdoor: false, bg: "shells/s_lagoon",
     rows: [
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -415,15 +424,17 @@ MR.MAPS.s_lagoon = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "lagoon_tank", x: 1, y: 2 }, { k: "lagoon_tank", x: 4, y: 2 }, { k: "computer_desk", x: 8, y: 2 }, { k: "filter_socks", x: 11, y: 2 }, { k: "filter_socks", x: 13, y: 2 }, { k: "filter_socks", x: 1, y: 6 }, { k: "seedling_table", x: 11, y: 6 }],
-    warps: [{ x: 7, y: 9, to: "swamp", tx: 6, ty: 17, face: "down" }],
+    props: [{ k: "lagoon_tank", x: 1, y: 3 }, { k: "lagoon_tank", x: 4, y: 3 }, { k: "computer_desk", x: 8, y: 3 }, { k: "filter_socks", x: 11, y: 3 }, { k: "filter_socks", x: 13, y: 3 }, { k: "filter_socks", x: 1, y: 7 }, { k: "seedling_table", x: 11, y: 7 }],
+    warps: [{ x: 7, y: 10, to: "swamp", tx: 6, ty: 17, face: "down" }],
     npcs: [
+      {"id": "s_engineer", "x": 7, "y": 5, "sprite": "s_woman", "dir": "down", "move": "still", "script": "gift", "arg": {"flag": "gift_lagoon", "item": "mister", "n": 3, "text": ["Hi! I'm an engineer at the Cape, but on weekends I volunteer here.", "The Indian River Lagoon has suffered algae blooms and lost a lot of its seagrass. Runoff from lawns and roads carries in extra nutrients.", "So we stuff burlap socks with mushroom mycelium and wood chips and lay them in drainage ditches. That's mycofiltration.", "The mycelium traps and breaks down some of what's in the water before it reaches the lagoon. Take these Misters for your team!"]}},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "filter_socks_1_6_0", "x": 1, "y": 7, "sprite": null, "script": "exhibit", "arg": "Filter socks: burlap tubes packed with wood chips and living mycelium, ready for the storm drains."}, {"id": "filter_socks_1_6_1", "x": 2, "y": 7, "sprite": null, "script": "exhibit", "arg": "Filter socks: burlap tubes packed with wood chips and living mycelium, ready for the storm drains."}], signs: [], triggers: [],
 };
 MR.MAPS.s_house = {
     id: "s_house", name: "Stilt House", music: "town", outdoor: false, bg: "shells/s_house",
     rows: [
+      "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
       "____________",
@@ -433,9 +444,10 @@ MR.MAPS.s_house = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "kitchen_counter", x: 0, y: 2 }, { k: "fridge", x: 3, y: 2 }, { k: "couch_green", x: 7, y: 4 }, { k: "dining_set", x: 1, y: 4 }, { k: "plant_big", x: 11, y: 2 }],
-    warps: [{ x: 5, y: 7, to: "swamp", tx: 13, ty: 17, face: "down" }, { x: 6, y: 7, to: "swamp", tx: 13, ty: 17, face: "down" }],
+    props: [{ k: "kitchen_counter", x: 0, y: 3 }, { k: "fridge", x: 3, y: 3 }, { k: "couch_green", x: 7, y: 5 }, { k: "dining_set", x: 1, y: 5 }, { k: "plant_big", x: 11, y: 3 }],
+    warps: [{ x: 5, y: 8, to: "swamp", tx: 13, ty: 17, face: "down" }, { x: 6, y: 8, to: "swamp", tx: 13, ty: 17, face: "down" }],
     npcs: [
+      {"id": "s_grandma", "x": 5, "y": 6, "sprite": "s_grandma", "dir": "down", "move": "still", "talk": ["Have a slice of key lime pie, sugar! Real Key limes, little and yellow.", "My grandson takes photos of every mushroom he finds and uploads them. Says scientists use them to track the invasion!"]},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -470,12 +482,18 @@ MR.MAPS.s_arena = {
     props: [{ k: "fruiting_chamber", x: 0, y: 18 }, { k: "fruiting_chamber", x: 3, y: 18 }, { k: "fruiting_chamber", x: 6, y: 18 }, { k: "fruiting_chamber", x: 9, y: 18 }, { k: "bag_column", x: 12, y: 18 }, { k: "fruiting_chamber", x: 3, y: 13 }, { k: "fruiting_chamber", x: 6, y: 13 }, { k: "fruiting_chamber", x: 9, y: 13 }, { k: "fruiting_chamber", x: 12, y: 13 }, { k: "bag_column", x: 15, y: 13 }, { k: "fruiting_chamber", x: 0, y: 8 }, { k: "fruiting_chamber", x: 3, y: 8 }, { k: "fruiting_chamber", x: 6, y: 8 }, { k: "fruiting_chamber", x: 9, y: 8 }, { k: "bag_column", x: 12, y: 8 }],
     warps: [{ x: 7, y: 23, to: "swamp", tx: 22, ty: 17, face: "down" }, { x: 8, y: 23, to: "swamp", tx: 22, ty: 17, face: "down" }],
     npcs: [
+      {"id": "sa_t1", "x": 12, "y": 17, "sprite": "farmhand", "dir": "right", "move": "still", "trainer": {"name": "Gus", "cls": "Farmhand", "team": [["oyster", 17], ["golden_oyster", 18]], "sight": 3, "money": 432, "before": ["Every bag in this room was inoculated by hand. Mind the misters!"], "after": ["Back to bagging sawdust, I guess."]}},
+      {"id": "sa_t2", "x": 3, "y": 12, "sprite": "fruit_tech", "dir": "left", "move": "still", "trainer": {"name": "Lena", "cls": "Fruiting Tech", "team": [["lions_mane", 18], ["pink_oyster", 18]], "sight": 3, "money": 432, "before": ["Humidity: 90 percent. Fresh air: on. Challenger: detected!"], "after": ["You've got good conditions for winning."]}},
+      {"id": "sa_t3", "x": 12, "y": 7, "sprite": "cavediver_f", "dir": "right", "move": "still", "trainer": {"name": "Rae", "cls": "Cave Diver", "team": [["black_trumpet", 18], ["stinkhorn", 19]], "sight": 3, "money": 456, "before": ["These tunnels are nothing like a real cave. Too clean! Let's make it messy."], "after": ["Ha! Good one."]}},
+      {"id": "sa_leader", "x": 7, "y": 3, "sprite": "swamp_leader", "dir": "down", "move": "still", "trainer": {"name": "Marisol", "cls": "Leader", "team": [["pink_oyster", 20], ["oyster", 20], ["titan_mushroom", 22]], "sight": 0, "money": 2400, "before": ["So you're the one who cleared those golden oyster logs. Good.", "I've grown mushrooms for thirty years. The first rule: grow natives, not imports.", "Show me your team is as healthy as a clean culture!"], "after": ["Sharp work. You've earned the Native Badge."], "defeated": ["Pink oysters are Florida natives. Golden oysters escaped from grow kits and now crowd out our own wood-decay fungi.", "That's the whole lesson: what you grow can get out. The Cape gate opens for trainers with four badges. Keep going."], "leader": "badge_native", "flag": "beat_marisol"}},
     ],
     objects: [], signs: [], triggers: [],
 };
 MR.MAPS.b_station = {
-    id: "b_station", name: "Boston Ranger Station", music: "station", outdoor: false, bg: "shells/b_station", heal: { map: "b_station", x: 7, y: 5 },
+    id: "b_station", name: "Boston Ranger Station", music: "station", outdoor: false, bg: "shells/b_station", heal: { map: "b_station", x: 7, y: 7 },
     rows: [
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -487,17 +505,19 @@ MR.MAPS.b_station = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "heal_counter", x: 5, y: 3 }, { k: "pc_terminal", x: 13, y: 2 }, { k: "plant_pot", x: 0, y: 2 }, { k: "plant_pot", x: 14, y: 6 }, { k: "bench", x: 1, y: 5 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 11, y: 7 }],
-    warps: [{ x: 7, y: 9, to: "boston", tx: 28, ty: 16, face: "down" }],
+    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "plant_pot", x: 14, y: 8 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "bench", x: 11, y: 9 }],
+    warps: [{ x: 7, y: 11, to: "boston", tx: 28, ty: 16, face: "down" }],
     npcs: [
-      { id: "b_station_ranger", x: 7, y: 2, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
-      { id: "b_st_student", x: 10, y: 5, sprite: "b_student", dir: "left", move: "still", talk: ["I study microbiology across the river.", "Fungi are eukaryotes, like us. That's why antifungal drugs are so hard to make."] },
+      { id: "b_station_ranger", x: 7, y: 4, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
+      { id: "b_st_student", x: 10, y: 7, sprite: "b_student", dir: "left", move: "still", talk: ["I study microbiology across the river.", "Fungi are eukaryotes, like us. That's why antifungal drugs are so hard to make."] },
     ],
-    objects: [{ id: "b_station_pc", x: 13, y: 2, sprite: null, script: "pc" }], signs: [], triggers: [],
+    objects: [{ id: "b_station_pc", x: 13, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
 MR.MAPS.b_donut = {
     id: "b_donut", name: "Duncan's Donuts", music: "town", outdoor: false, bg: "shells/b_donut",
     rows: [
+      "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
       "____________",
@@ -507,15 +527,19 @@ MR.MAPS.b_donut = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "donut_counter", x: 4, y: 3 }, { k: "cafe_table", x: 0, y: 5 }, { k: "cafe_table", x: 9, y: 5 }, { k: "plant_pot", x: 11, y: 2 }],
-    warps: [{ x: 5, y: 7, to: "boston", tx: 5, ty: 8, face: "down" }, { x: 6, y: 7, to: "boston", tx: 5, ty: 8, face: "down" }],
+    props: [{ k: "donut_counter", x: 4, y: 5 }, { k: "cafe_table", x: 0, y: 7 }, { k: "cafe_table", x: 9, y: 7 }, { k: "plant_pot", x: 11, y: 4 }],
+    warps: [{ x: 5, y: 9, to: "boston", tx: 5, ty: 8, face: "down" }, { x: 6, y: 9, to: "boston", tx: 5, ty: 8, face: "down" }],
     npcs: [
+      {"id": "b_owner", "x": 5, "y": 4, "sprite": "b_donut", "dir": "down", "move": "still", "script": "donut_owner"},
+      {"id": "b_cust", "x": 2, "y": 8, "sprite": "b_student", "dir": "right", "move": "still", "talk": ["They closed for mold? Ugh. Where am I supposed to study now?"]},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "bmold0", "x": 1, "y": 4, "sprite": "mold_spot", "script": "mold_patch", "arg": 0, "hideIf": "bmold0"}, {"id": "bmold1", "x": 10, "y": 4, "sprite": "mold_spot", "script": "mold_patch", "arg": 1, "hideIf": "bmold1"}, {"id": "bmold2", "x": 11, "y": 9, "sprite": "mold_spot", "script": "mold_patch", "arg": 2, "hideIf": "bmold2"}], signs: [], triggers: [],
 };
 MR.MAPS.b_hospital = {
     id: "b_hospital", name: "Commonwealth General Hospital", music: "town", outdoor: false, bg: "shells/b_hospital",
     rows: [
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -527,9 +551,12 @@ MR.MAPS.b_hospital = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "reception_desk", x: 5, y: 3 }, { k: "med_shelf", x: 0, y: 2 }, { k: "med_shelf", x: 12, y: 2 }, { k: "hospital_bed", x: 1, y: 5 }, { k: "hospital_bed", x: 12, y: 5 }, { k: "waiting_chairs", x: 1, y: 8 }, { k: "waiting_chairs", x: 11, y: 8 }],
-    warps: [{ x: 7, y: 9, to: "boston", tx: 5, ty: 17, face: "down" }],
+    props: [{ k: "reception_desk", x: 5, y: 5 }, { k: "med_shelf", x: 0, y: 4 }, { k: "med_shelf", x: 12, y: 4 }, { k: "hospital_bed", x: 1, y: 7 }, { k: "hospital_bed", x: 12, y: 7 }, { k: "waiting_chairs", x: 1, y: 10 }, { k: "waiting_chairs", x: 11, y: 10 }],
+    warps: [{ x: 7, y: 11, to: "boston", tx: 5, ty: 17, face: "down" }],
     npcs: [
+      {"id": "b_pharm", "x": 7, "y": 4, "sprite": "b_nurse", "dir": "down", "move": "still", "script": "pharmacist"},
+      {"id": "b_pat0", "x": 3, "y": 8, "sprite": "j_oldman", "dir": "left", "move": "still", "script": "patient", "arg": 0},
+      {"id": "b_pat1", "x": 11, "y": 8, "sprite": "j_mom", "dir": "right", "move": "still", "script": "patient", "arg": 1},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -538,6 +565,9 @@ MR.MAPS.b_genetitech = {
     rows: [
       "XXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX",
       "__________________",
       "__________________",
       "__________________",
@@ -549,15 +579,18 @@ MR.MAPS.b_genetitech = {
       "__________________",
       "________EE________",
     ],
-    props: [{ k: "penicillin_case", x: 1, y: 3 }, { k: "crispr_bench", x: 6, y: 3 }, { k: "plastic_tank", x: 12, y: 3 }, { k: "plastic_tank", x: 15, y: 3 }, { k: "lab_robot", x: 1, y: 7 }, { k: "lab_robot", x: 5, y: 7 }, { k: "crispr_bench", x: 12, y: 7 }, { k: "plant_pot", x: 17, y: 10 }, { k: "plant_pot", x: 0, y: 10 }],
-    warps: [{ x: 8, y: 11, to: "boston", tx: 29, ty: 8, face: "down" }, { x: 9, y: 11, to: "boston", tx: 29, ty: 8, face: "down" }],
+    props: [{ k: "penicillin_case", x: 1, y: 6 }, { k: "crispr_bench", x: 6, y: 6 }, { k: "plastic_tank", x: 12, y: 6 }, { k: "plastic_tank", x: 15, y: 6 }, { k: "lab_robot", x: 1, y: 10 }, { k: "lab_robot", x: 5, y: 10 }, { k: "crispr_bench", x: 12, y: 10 }, { k: "plant_pot", x: 17, y: 13 }, { k: "plant_pot", x: 0, y: 13 }],
+    warps: [{ x: 8, y: 14, to: "boston", tx: 29, ty: 8, face: "down" }, { x: 9, y: 14, to: "boston", tx: 29, ty: 8, face: "down" }],
     npcs: [
+      {"id": "b_pres", "x": 9, "y": 8, "sprite": "genetitech_pres", "dir": "down", "move": "still", "script": "gt_president", "hideIf": "boston_tour"},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "gt_penicillin_case_1_3_0", "x": 1, "y": 6, "sprite": null, "script": "exhibit", "arg": "In 1928, Alexander Fleming saw a Penicillium mold killing bacteria. Howard Florey and Ernst Chain turned it into a drug, and a moldy cantaloupe from Peoria, Illinois gave a high-yield strain for mass production."}, {"id": "gt_penicillin_case_1_3_1", "x": 2, "y": 6, "sprite": null, "script": "exhibit", "arg": "In 1928, Alexander Fleming saw a Penicillium mold killing bacteria. Howard Florey and Ernst Chain turned it into a drug, and a moldy cantaloupe from Peoria, Illinois gave a high-yield strain for mass production."}, {"id": "gt_penicillin_case_1_3_2", "x": 3, "y": 6, "sprite": null, "script": "exhibit", "arg": "In 1928, Alexander Fleming saw a Penicillium mold killing bacteria. Howard Florey and Ernst Chain turned it into a drug, and a moldy cantaloupe from Peoria, Illinois gave a high-yield strain for mass production."}, {"id": "gt_crispr_bench_6_3_0", "x": 6, "y": 6, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}, {"id": "gt_crispr_bench_6_3_1", "x": 7, "y": 6, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}, {"id": "gt_crispr_bench_6_3_2", "x": 8, "y": 6, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}, {"id": "gt_plastic_tank_12_3_0", "x": 12, "y": 6, "sprite": null, "script": "exhibit", "arg": "Pestalotiopsis microspora, found in the Ecuadorian Amazon by a Yale student team, can break down polyurethane plastic."}, {"id": "gt_plastic_tank_12_3_1", "x": 13, "y": 6, "sprite": null, "script": "exhibit", "arg": "Pestalotiopsis microspora, found in the Ecuadorian Amazon by a Yale student team, can break down polyurethane plastic."}, {"id": "gt_plastic_tank_15_3_0", "x": 15, "y": 6, "sprite": null, "script": "exhibit", "arg": "Pestalotiopsis microspora, found in the Ecuadorian Amazon by a Yale student team, can break down polyurethane plastic."}, {"id": "gt_plastic_tank_15_3_1", "x": 16, "y": 6, "sprite": null, "script": "exhibit", "arg": "Pestalotiopsis microspora, found in the Ecuadorian Amazon by a Yale student team, can break down polyurethane plastic."}, {"id": "gt_lab_robot_1_7_0", "x": 1, "y": 10, "sprite": null, "script": "exhibit", "arg": "A screening robot tests thousands of fungal compounds against germs. Cyclosporine (from Tolypocladium) made organ transplants possible, and lovastatin, the first statin, came from Aspergillus terreus."}, {"id": "gt_lab_robot_1_7_1", "x": 2, "y": 10, "sprite": null, "script": "exhibit", "arg": "A screening robot tests thousands of fungal compounds against germs. Cyclosporine (from Tolypocladium) made organ transplants possible, and lovastatin, the first statin, came from Aspergillus terreus."}, {"id": "gt_lab_robot_5_7_0", "x": 5, "y": 10, "sprite": null, "script": "exhibit", "arg": "A screening robot tests thousands of fungal compounds against germs. Cyclosporine (from Tolypocladium) made organ transplants possible, and lovastatin, the first statin, came from Aspergillus terreus."}, {"id": "gt_lab_robot_5_7_1", "x": 6, "y": 10, "sprite": null, "script": "exhibit", "arg": "A screening robot tests thousands of fungal compounds against germs. Cyclosporine (from Tolypocladium) made organ transplants possible, and lovastatin, the first statin, came from Aspergillus terreus."}, {"id": "gt_crispr_bench_12_7_0", "x": 12, "y": 10, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}, {"id": "gt_crispr_bench_12_7_1", "x": 13, "y": 10, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}, {"id": "gt_crispr_bench_12_7_2", "x": 14, "y": 10, "sprite": null, "script": "exhibit", "arg": "CRISPR gene editing works in fungi too, so scientists can design new strains. Engineered yeast already makes much of the world's insulin."}], signs: [], triggers: [],
 };
 MR.MAPS.b_harbor = {
     id: "b_harbor", name: "Harbor Mycoremediation Lab", music: "town", outdoor: false, bg: "shells/b_harbor",
     rows: [
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -569,9 +602,10 @@ MR.MAPS.b_harbor = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "mycelium_bed", x: 1, y: 4 }, { k: "mycelium_bed", x: 1, y: 7 }, { k: "mycelium_bed", x: 11, y: 4 }, { k: "mycelium_bed", x: 11, y: 7 }, { k: "lab_bench", x: 6, y: 2 }, { k: "crates", x: 0, y: 2 }, { k: "crates", x: 13, y: 2 }],
-    warps: [{ x: 7, y: 9, to: "boston", tx: 29, ty: 20, face: "down" }],
+    props: [{ k: "mycelium_bed", x: 1, y: 6 }, { k: "mycelium_bed", x: 1, y: 9 }, { k: "mycelium_bed", x: 11, y: 6 }, { k: "mycelium_bed", x: 11, y: 9 }, { k: "lab_bench", x: 6, y: 4 }, { k: "crates", x: 0, y: 4 }, { k: "crates", x: 13, y: 4 }],
+    warps: [{ x: 7, y: 11, to: "boston", tx: 29, ty: 20, face: "down" }],
     npcs: [
+      {"id": "b_scientist", "x": 7, "y": 6, "sprite": "mycomaniac_f", "dir": "down", "move": "still", "talk": ["This old shipyard soil is soaked with oil and fuel. We're cleaning it with oyster mushroom mycelium.", "Oyster mycelium releases enzymes that can break down some of the petroleum compounds. Using fungi like this is called mycoremediation.", "It's slow, but it costs far less than digging up the whole shore!"]},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -580,6 +614,8 @@ MR.MAPS.b_house = {
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -587,15 +623,17 @@ MR.MAPS.b_house = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "bookshelf", x: 0, y: 2 }, { k: "couch_green", x: 4, y: 4 }, { k: "tv_stand", x: 5, y: 2 }, { k: "side_lamp", x: 8, y: 4 }, { k: "plant_big", x: 11, y: 2 }, { k: "dining_set", x: 8, y: 6 }],
-    warps: [{ x: 5, y: 7, to: "boston", tx: 9, ty: 7, face: "down" }, { x: 6, y: 7, to: "boston", tx: 9, ty: 7, face: "down" }],
+    props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "couch_green", x: 4, y: 6 }, { k: "tv_stand", x: 5, y: 4 }, { k: "side_lamp", x: 8, y: 6 }, { k: "plant_big", x: 11, y: 4 }, { k: "dining_set", x: 8, y: 8 }],
+    warps: [{ x: 5, y: 9, to: "boston", tx: 9, ty: 7, face: "down" }, { x: 6, y: 9, to: "boston", tx: 9, ty: 7, face: "down" }],
     npcs: [
+      {"id": "b_home", "x": 7, "y": 7, "sprite": "b_fisherman", "dir": "left", "move": "still", "talk": ["Off the boat for the day. I've been fishing these waters since the harbor was brown.", "Look at it now. People did that. Never let anyone tell you a mess can't be cleaned up."]},
     ],
     objects: [], signs: [], triggers: [],
 };
 MR.MAPS.b_arena = {
     id: "b_arena", name: "Old T Tunnels", music: "station", outdoor: false, bg: "shells/b_arena",
     rows: [
+      "XXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXX",
       "________________",
@@ -621,15 +659,22 @@ MR.MAPS.b_arena = {
       "________________",
       "_______EE_______",
     ],
-    props: [{ k: "mycelium_bed", x: 0, y: 18 }, { k: "mycelium_bed", x: 3, y: 18 }, { k: "mycelium_bed", x: 6, y: 18 }, { k: "mycelium_bed", x: 9, y: 18 }, { k: "tile_pillar", x: 12, y: 18 }, { k: "mycelium_bed", x: 3, y: 13 }, { k: "mycelium_bed", x: 6, y: 13 }, { k: "mycelium_bed", x: 9, y: 13 }, { k: "mycelium_bed", x: 12, y: 13 }, { k: "tile_pillar", x: 15, y: 13 }, { k: "mycelium_bed", x: 0, y: 8 }, { k: "mycelium_bed", x: 3, y: 8 }, { k: "mycelium_bed", x: 6, y: 8 }, { k: "mycelium_bed", x: 9, y: 8 }, { k: "tile_pillar", x: 12, y: 8 }],
-    warps: [{ x: 7, y: 23, to: "boston", tx: 19, ty: 19, face: "down" }, { x: 8, y: 23, to: "boston", tx: 19, ty: 19, face: "down" }],
+    props: [{ k: "mycelium_bed", x: 0, y: 19 }, { k: "mycelium_bed", x: 3, y: 19 }, { k: "mycelium_bed", x: 6, y: 19 }, { k: "mycelium_bed", x: 9, y: 19 }, { k: "tile_pillar", x: 12, y: 19 }, { k: "mycelium_bed", x: 3, y: 14 }, { k: "mycelium_bed", x: 6, y: 14 }, { k: "mycelium_bed", x: 9, y: 14 }, { k: "mycelium_bed", x: 12, y: 14 }, { k: "tile_pillar", x: 15, y: 14 }, { k: "mycelium_bed", x: 0, y: 9 }, { k: "mycelium_bed", x: 3, y: 9 }, { k: "mycelium_bed", x: 6, y: 9 }, { k: "mycelium_bed", x: 9, y: 9 }, { k: "tile_pillar", x: 12, y: 9 }],
+    warps: [{ x: 7, y: 24, to: "boston", tx: 19, ty: 19, face: "down" }, { x: 8, y: 24, to: "boston", tx: 19, ty: 19, face: "down" }],
     npcs: [
+      {"id": "ba_t1", "x": 12, "y": 18, "sprite": "lab_tech", "dir": "right", "move": "still", "trainer": {"name": "Kim", "cls": "Lab Tech", "team": [["green_mold", 27], ["lions_mane", 28]], "sight": 3, "money": 672, "before": ["Pipette ready. Plates ready. Let's run the experiment!"], "after": ["Result: you win. Reproducible, too."]}},
+      {"id": "ba_t2", "x": 3, "y": 13, "sprite": "subway_worker", "dir": "left", "move": "still", "trainer": {"name": "Sal", "cls": "Tunnel Worker", "team": [["jack_o_lantern", 28], ["black_trumpet", 28]], "sight": 3, "money": 672, "before": ["Nobody's ridden this line in fifty years. The mushrooms took it over. Watch your step!"], "after": ["You'd make a good tunnel rat."], "defeated": ["See that glow? Jack-o'-lantern mushrooms are bioluminescent. Some fungi make their own light!"]}},
+      {"id": "ba_t3", "x": 12, "y": 8, "sprite": "moldmaster_m", "dir": "right", "move": "still", "trainer": {"name": "Edmund", "cls": "Mold Master", "team": [["green_mold", 28], ["sickener", 29]], "sight": 3, "money": 696, "before": ["*wheeze* The deeper you go, the older the spores..."], "after": ["*cough* Go on, then."]}},
+      {"id": "ba_leader", "x": 7, "y": 4, "sprite": "genetitech_pres", "dir": "down", "move": "still", "trainer": {"name": "Dr. Vale", "cls": "Leader", "team": [["turkey_tail", 30], ["green_mold", 31], ["lions_mane", 32]], "sight": 0, "money": 3200, "before": ["Fungi can make us sick, and fungi can make us well. That's the duality of mycelium.", "Let's see which side of it your team is on!"], "after": ["Impressive. Take the Helix Badge."], "defeated": ["Antifungal drugs are hard to make because fungi are eukaryotes, like us. Most of their cell parts match ours.", "So we aim at the few fungus-only targets: ergosterol in their membranes, and their cell walls. Resistance is growing, so the work never stops."], "leader": "badge_helix", "flag": "beat_vale"}},
     ],
     objects: [], signs: [], triggers: [],
 };
 MR.MAPS.a_longhouse = {
     id: "a_longhouse", name: "Family Longhouse", music: "town", outdoor: false, bg: "shells/a_longhouse",
     rows: [
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
       "_______________",
@@ -641,9 +686,11 @@ MR.MAPS.a_longhouse = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "hearth", x: 6, y: 5 }, { k: "fur_bed", x: 0, y: 3 }, { k: "fur_bed", x: 13, y: 3 }, { k: "store_basket", x: 3, y: 2 }, { k: "store_basket", x: 11, y: 2 }, { k: "fur_rack", x: 0, y: 7 }, { k: "woodpile", x: 13, y: 7 }],
-    warps: [{ x: 7, y: 9, to: "alpine", tx: 6, ty: 7, face: "down" }],
+    props: [{ k: "hearth", x: 6, y: 8 }, { k: "fur_bed", x: 0, y: 6 }, { k: "fur_bed", x: 13, y: 6 }, { k: "store_basket", x: 3, y: 5 }, { k: "store_basket", x: 11, y: 5 }, { k: "fur_rack", x: 0, y: 10 }, { k: "woodpile", x: 13, y: 10 }],
+    warps: [{ x: 7, y: 12, to: "alpine", tx: 6, ty: 7, face: "down" }],
     npcs: [
+      {"id": "a_wife", "x": 9, "y": 7, "sprite": "otzi_wife", "dir": "down", "move": "still", "script": "otzi_wife"},
+      {"id": "a_otzi_home", "x": 5, "y": 7, "sprite": "otzi", "dir": "down", "move": "still", "script": "otzi_home", "showIf": "otzi_home"},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -652,6 +699,8 @@ MR.MAPS.a_healer = {
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -659,9 +708,10 @@ MR.MAPS.a_healer = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "herb_rack", x: 0, y: 2 }, { k: "herb_rack", x: 9, y: 2 }, { k: "fur_bed", x: 8, y: 5 }, { k: "store_basket", x: 3, y: 2 }, { k: "hearth", x: 1, y: 5 }],
-    warps: [{ x: 5, y: 7, to: "alpine", tx: 5, ty: 16, face: "down" }, { x: 6, y: 7, to: "alpine", tx: 5, ty: 16, face: "down" }],
+    props: [{ k: "herb_rack", x: 0, y: 4 }, { k: "herb_rack", x: 9, y: 4 }, { k: "fur_bed", x: 8, y: 7 }, { k: "store_basket", x: 3, y: 4 }, { k: "hearth", x: 1, y: 7 }],
+    warps: [{ x: 5, y: 9, to: "alpine", tx: 5, ty: 16, face: "down" }, { x: 6, y: 9, to: "alpine", tx: 5, ty: 16, face: "down" }],
     npcs: [
+      {"id": "a_healer", "x": 5, "y": 5, "sprite": "alpine_cloak", "dir": "down", "move": "still", "script": "heal_free", "arg": "Hold still. Strips of birch polypore, a little smoke... Many of us carry this fungus. Ötzi carries some on leather strips."},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -670,6 +720,8 @@ MR.MAPS.a_copper = {
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -677,17 +729,19 @@ MR.MAPS.a_copper = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "clay_furnace", x: 1, y: 2 }, { k: "anvil_stone", x: 4, y: 4 }, { k: "woodpile", x: 8, y: 2 }, { k: "store_basket", x: 11, y: 2 }, { k: "store_basket", x: 0, y: 6 }],
-    warps: [{ x: 5, y: 7, to: "alpine", tx: 11, ty: 16, face: "down" }, { x: 6, y: 7, to: "alpine", tx: 11, ty: 16, face: "down" }],
+    props: [{ k: "clay_furnace", x: 1, y: 4 }, { k: "anvil_stone", x: 4, y: 6 }, { k: "woodpile", x: 8, y: 4 }, { k: "store_basket", x: 11, y: 4 }, { k: "store_basket", x: 0, y: 8 }],
+    warps: [{ x: 5, y: 9, to: "alpine", tx: 11, ty: 16, face: "down" }, { x: 6, y: 9, to: "alpine", tx: 11, ty: 16, face: "down" }],
     npcs: [
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "clay_furnace_1_2_0", "x": 1, "y": 4, "sprite": null, "script": "exhibit", "arg": "A clay furnace glows. Copper ore is heated with charcoal until the metal runs out. Copper Age smelting also released heavy metals into the soil and streams."}, {"id": "clay_furnace_1_2_1", "x": 2, "y": 4, "sprite": null, "script": "exhibit", "arg": "A clay furnace glows. Copper ore is heated with charcoal until the metal runs out. Copper Age smelting also released heavy metals into the soil and streams."}, {"id": "anvil_stone_4_4_0", "x": 4, "y": 6, "sprite": null, "script": "exhibit", "arg": "A fresh copper axe head, like the one Ötzi carried. Copper was precious: only important people owned axes like this."}], signs: [], triggers: [],
 };
 MR.MAPS.a_tent = {
-    id: "a_tent", name: "Rift Field Station", music: "town", outdoor: false, bg: "shells/a_tent", heal: { map: "a_tent", x: 5, y: 4 },
+    id: "a_tent", name: "Rift Field Station", music: "town", outdoor: false, bg: "shells/a_tent", heal: { map: "a_tent", x: 5, y: 6 },
     rows: [
       "XXXXXXXXXXXX",
       "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
+      "XXXXXXXXXXXX",
       "____________",
       "____________",
       "____________",
@@ -695,16 +749,18 @@ MR.MAPS.a_tent = {
       "____________",
       "_____EE_____",
     ],
-    props: [{ k: "camp_table", x: 4, y: 3 }, { k: "pc_terminal", x: 10, y: 2 }, { k: "field_crate", x: 0, y: 2 }, { k: "field_crate", x: 1, y: 2 }, { k: "bench", x: 1, y: 5 }, { k: "bench", x: 9, y: 5 }],
-    warps: [{ x: 5, y: 7, to: "alpine", tx: 26, ty: 14, face: "down" }, { x: 6, y: 7, to: "alpine", tx: 26, ty: 14, face: "down" }],
+    props: [{ k: "camp_table", x: 4, y: 5 }, { k: "pc_terminal", x: 10, y: 4 }, { k: "field_crate", x: 0, y: 4 }, { k: "field_crate", x: 1, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 9, y: 7 }],
+    warps: [{ x: 5, y: 9, to: "alpine", tx: 26, ty: 14, face: "down" }, { x: 6, y: 9, to: "alpine", tx: 26, ty: 14, face: "down" }],
     npcs: [
-      { id: "a_tent_ranger", x: 5, y: 2, sprite: "ranger_alpine", dir: "down", move: "still", script: "heal" },
+      { id: "a_tent_ranger", x: 5, y: 4, sprite: "ranger_alpine", dir: "down", move: "still", script: "heal" },
+      {"id": "a_scientist", "x": 9, "y": 6, "sprite": "mycomaniac_f", "dir": "left", "move": "still", "talk": ["Professor Almond's team! Welcome to the Rift Field Station. Yes, we're really about 5,300 years in the past.", "The stream below the smelting site carries copper and other metals. Some fungi can bind metals out of water. It's called biosorption.", "We're testing it with mycelium mats. Fungi have been cleaning up after people since the Copper Age!"]},
     ],
-    objects: [{ id: "a_tent_pc", x: 10, y: 2, sprite: null, script: "pc" }], signs: [], triggers: [],
+    objects: [{ id: "a_tent_pc", x: 10, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
 MR.MAPS.a_arena = {
     id: "a_arena", name: "Glacier Ice Tunnels", music: "station", outdoor: false, bg: "shells/a_arena",
     rows: [
+      "XXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXX",
       "________________",
@@ -730,15 +786,21 @@ MR.MAPS.a_arena = {
       "________________",
       "_______EE_______",
     ],
-    props: [{ k: "boulder", x: 0, y: 18 }, { k: "boulder", x: 2, y: 18 }, { k: "boulder", x: 4, y: 18 }, { k: "boulder", x: 6, y: 18 }, { k: "boulder", x: 8, y: 18 }, { k: "boulder", x: 10, y: 18 }, { k: "ice_pillar", x: 12, y: 18 }, { k: "boulder", x: 3, y: 13 }, { k: "boulder", x: 5, y: 13 }, { k: "boulder", x: 7, y: 13 }, { k: "boulder", x: 9, y: 13 }, { k: "boulder", x: 11, y: 13 }, { k: "boulder", x: 13, y: 13 }, { k: "ice_pillar", x: 15, y: 13 }, { k: "boulder", x: 0, y: 8 }, { k: "boulder", x: 2, y: 8 }, { k: "boulder", x: 4, y: 8 }, { k: "boulder", x: 6, y: 8 }, { k: "boulder", x: 8, y: 8 }, { k: "boulder", x: 10, y: 8 }, { k: "ice_pillar", x: 12, y: 8 }],
-    warps: [{ x: 7, y: 23, to: "alpine", tx: 17, ty: 5, face: "down" }, { x: 8, y: 23, to: "alpine", tx: 17, ty: 5, face: "down" }],
+    props: [{ k: "boulder", x: 0, y: 19 }, { k: "boulder", x: 2, y: 19 }, { k: "boulder", x: 4, y: 19 }, { k: "boulder", x: 6, y: 19 }, { k: "boulder", x: 8, y: 19 }, { k: "boulder", x: 10, y: 19 }, { k: "ice_pillar", x: 12, y: 19 }, { k: "boulder", x: 3, y: 14 }, { k: "boulder", x: 5, y: 14 }, { k: "boulder", x: 7, y: 14 }, { k: "boulder", x: 9, y: 14 }, { k: "boulder", x: 11, y: 14 }, { k: "boulder", x: 13, y: 14 }, { k: "ice_pillar", x: 15, y: 14 }, { k: "boulder", x: 0, y: 9 }, { k: "boulder", x: 2, y: 9 }, { k: "boulder", x: 4, y: 9 }, { k: "boulder", x: 6, y: 9 }, { k: "boulder", x: 8, y: 9 }, { k: "boulder", x: 10, y: 9 }, { k: "ice_pillar", x: 12, y: 9 }],
+    warps: [{ x: 7, y: 24, to: "alpine", tx: 17, ty: 5, face: "down" }, { x: 8, y: 24, to: "alpine", tx: 17, ty: 5, face: "down" }],
     npcs: [
+      {"id": "aa_t1", "x": 12, "y": 18, "sprite": "hunter_beard", "dir": "right", "move": "still", "trainer": {"name": "Tor", "cls": "Hunter", "team": [["fly_agaric", 34], ["birch_polypore", 35]], "sight": 3, "money": 840, "before": ["The chief says no one reaches the deep ice without passing me!"], "after": ["The chief will like you."]}},
+      {"id": "aa_t2", "x": 3, "y": 13, "sprite": "ice_guide", "dir": "left", "move": "still", "trainer": {"name": "Ula", "cls": "Ice Guide", "team": [["tinder_conk", 35], ["black_trumpet", 35]], "sight": 3, "money": 840, "before": ["Keep your torch close. The ice remembers everything that ever froze in it."], "after": ["You walk the ice well."]}},
+      {"id": "aa_leader", "x": 7, "y": 4, "sprite": "chief_hunter", "dir": "down", "move": "still", "trainer": {"name": "Chief Arak", "cls": "Leader", "team": [["fly_agaric", 36], ["birch_polypore", 37], ["tinder_conk", 38]], "sight": 0, "money": 3800, "before": ["You brought Ötzi home. My people owe you a debt.", "But in these caves, only strength speaks. Show me yours!"], "after": ["You fought like the mountain wind. Take the Ember Badge."], "defeated": ["Deep in the ice lives the fungus that keeps fire alive. We call it the ember-keeper.", "If you are ready, it waits beyond me."], "leader": "badge_ember", "flag": "beat_arak"}},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "tinder_legend", "x": 13, "y": 4, "sprite": null, "script": "tinder_legend", "showIf": "beat_arak", "hideIf": "tinder_done"}], signs: [], triggers: [],
 };
 MR.MAPS.m_dome = {
     id: "m_dome", name: "Fungal Dome", music: "town", outdoor: false, bg: "shells/m_dome",
     rows: [
+      "XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXX",
       "__________________",
@@ -752,9 +814,12 @@ MR.MAPS.m_dome = {
       "__________________",
       "________EE________",
     ],
-    props: [{ k: "glow_fungus", x: 1, y: 3 }, { k: "black_fungus", x: 5, y: 2 }, { k: "glow_fungus", x: 12, y: 2 }, { k: "black_fungus", x: 15, y: 4 }, { k: "glow_fungus", x: 3, y: 7 }, { k: "holo_projector", x: 9, y: 4 }, { k: "black_fungus", x: 13, y: 8 }],
-    warps: [{ x: 8, y: 11, to: "moon", tx: 7, ty: 7, face: "down" }, { x: 9, y: 11, to: "moon", tx: 7, ty: 7, face: "down" }],
+    props: [{ k: "glow_fungus", x: 1, y: 6 }, { k: "black_fungus", x: 5, y: 5 }, { k: "glow_fungus", x: 12, y: 5 }, { k: "black_fungus", x: 15, y: 7 }, { k: "glow_fungus", x: 3, y: 10 }, { k: "holo_projector", x: 9, y: 7 }, { k: "black_fungus", x: 13, y: 11 }],
+    warps: [{ x: 8, y: 14, to: "moon", tx: 7, ty: 7, face: "down" }, { x: 9, y: 14, to: "moon", tx: 7, ty: 7, face: "down" }],
     npcs: [
+      {"id": "m_holo_b", "x": 14, "y": 9, "sprite": "holo_botanist", "dir": "down", "move": "still", "talk": ["[HOLOGRAM LOG, 1968] The fungi are thriving under the dome. Faster than any Earth strain.", "[STATIC] ...we never planned for them to keep growing without us..."]},
+      {"id": "m_holo_a", "x": 4, "y": 12, "sprite": "holo_assistant", "dir": "right", "move": "still", "talk": ["[HOLOGRAM LOG, 1969] Dr. Reyes says not to worry about the black mold in the reactor room.", "I'm worried about the black mold in the reactor room."]},
+      {"id": "m_ghost", "x": 9, "y": 10, "sprite": "astro_ghost", "dir": "down", "move": "still", "trainer": {"name": "???", "cls": "Ghost", "team": [["jack_o_lantern", 48], ["honey_mushroom", 48]], "sight": 3, "money": 1152, "before": ["...visitors... it's been so long... let's play..."], "after": ["...thank you... it was lonely..."]}},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -763,6 +828,9 @@ MR.MAPS.m_lab = {
     rows: [
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "_______________",
       "_______________",
       "_______________",
@@ -772,17 +840,21 @@ MR.MAPS.m_lab = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "console", x: 1, y: 2 }, { k: "console", x: 5, y: 2 }, { k: "specimen_tank", x: 10, y: 2 }, { k: "specimen_tank", x: 12, y: 2 }, { k: "holo_projector", x: 7, y: 5 }, { k: "field_crate", x: 0, y: 7 }, { k: "black_fungus", x: 12, y: 7 }],
-    warps: [{ x: 7, y: 9, to: "moon", tx: 7, ty: 17, face: "down" }],
+    props: [{ k: "console", x: 1, y: 5 }, { k: "console", x: 5, y: 5 }, { k: "specimen_tank", x: 10, y: 5 }, { k: "specimen_tank", x: 12, y: 5 }, { k: "holo_projector", x: 7, y: 8 }, { k: "field_crate", x: 0, y: 10 }, { k: "black_fungus", x: 12, y: 10 }],
+    warps: [{ x: 7, y: 12, to: "moon", tx: 7, ty: 17, face: "down" }],
     npcs: [
+      {"id": "m_holo_d", "x": 3, "y": 7, "sprite": "holo_director", "dir": "down", "move": "still", "talk": ["[HOLOGRAM LOG, 1966] Project Biodome begins. Our goal: fungi that can feed and shield a Moon colony.", "[HOLOGRAM LOG, 1971] Funding cut. Base ordered closed. The cultures cannot be moved."]},
+      {"id": "m_holo_g", "x": 11, "y": 8, "sprite": "holo_geneticist", "dir": "down", "move": "still", "talk": ["[HOLOGRAM LOG, 1970] Our melanized strain grows toward the reactor, not away from it.", "On Earth, fungi like this are found growing in reactor ruins. Here, it has the whole Moon's radiation to drink."]},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "holo_projector_7_5_0", "x": 7, "y": 8, "sprite": null, "script": "heal_free", "arg": "The old projector hums. A soft blue light washes over your team. They feel rested!"}], signs: [], triggers: [],
 };
 MR.MAPS.m_core = {
     id: "m_core", name: "Biodome Core", music: "town", outdoor: false, bg: "shells/m_core",
     rows: [
       "XXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX",
       "_______________",
       "_______________",
       "_______________",
@@ -792,11 +864,12 @@ MR.MAPS.m_core = {
       "_______________",
       "_______E_______",
     ],
-    props: [{ k: "core_fungus", x: 6, y: 2 }, { k: "black_fungus", x: 1, y: 3 }, { k: "black_fungus", x: 12, y: 3 }, { k: "glow_fungus", x: 1, y: 7 }, { k: "glow_fungus", x: 12, y: 7 }],
-    warps: [{ x: 7, y: 9, to: "moon", tx: 28, ty: 17, face: "down" }],
+    props: [{ k: "core_fungus", x: 6, y: 4 }, { k: "black_fungus", x: 1, y: 5 }, { k: "black_fungus", x: 12, y: 5 }, { k: "glow_fungus", x: 1, y: 9 }, { k: "glow_fungus", x: 12, y: 9 }],
+    warps: [{ x: 7, y: 11, to: "moon", tx: 28, ty: 17, face: "down" }],
     npcs: [
+      {"id": "m_last", "x": 7, "y": 7, "sprite": "last_scientist", "dir": "down", "move": "still", "trainer": {"name": "Dr. Reyes", "cls": "Last Scientist", "team": [["destroying_angel", 49], ["tinder_conk", 49], ["titan_mushroom", 50]], "sight": 0, "money": 6000, "before": ["You... you're real. After fifty years, a real person.", "They told us to leave. I couldn't leave the cultures. I couldn't leave HER.", "The heart has grown around the old reactor. It drinks the radiation and it is still growing. I won't let you hurt it!"], "after": ["...You're right. It was never mine to keep."], "defeated": ["Go on. Meet the heart. Treat it gently. It's only doing what fungi have always done: surviving."], "flag": "beat_reyes"}},
     ],
-    objects: [], signs: [], triggers: [],
+    objects: [{"id": "core_fungus_6_2_0", "x": 6, "y": 5, "sprite": null, "script": "core_heart", "showIf": "beat_reyes", "hideIf": "moon_done"}, {"id": "core_fungus_6_2_1", "x": 7, "y": 5, "sprite": null, "script": "core_heart", "showIf": "beat_reyes", "hideIf": "moon_done"}], signs: [], triggers: [],
 };
 MR.MAPS.q_arena = {
     id: "q_arena", name: "Mycelium Cellars", music: "station", outdoor: false, bg: "shells/q_arena",
@@ -827,8 +900,11 @@ MR.MAPS.q_arena = {
       "_______EE_______",
     ],
     props: [{ k: "log_stack", x: 0, y: 18 }, { k: "log_stack", x: 2, y: 18 }, { k: "log_stack", x: 4, y: 18 }, { k: "log_stack", x: 6, y: 18 }, { k: "log_stack", x: 8, y: 18 }, { k: "log_stack", x: 10, y: 18 }, { k: "stone_lantern", x: 12, y: 18 }, { k: "log_stack", x: 3, y: 13 }, { k: "log_stack", x: 5, y: 13 }, { k: "log_stack", x: 7, y: 13 }, { k: "log_stack", x: 9, y: 13 }, { k: "log_stack", x: 11, y: 13 }, { k: "log_stack", x: 13, y: 13 }, { k: "stone_lantern", x: 15, y: 13 }, { k: "log_stack", x: 0, y: 8 }, { k: "log_stack", x: 2, y: 8 }, { k: "log_stack", x: 4, y: 8 }, { k: "log_stack", x: 6, y: 8 }, { k: "log_stack", x: 8, y: 8 }, { k: "log_stack", x: 10, y: 8 }, { k: "stone_lantern", x: 12, y: 8 }],
-    warps: [],
+    warps: [{ x: 7, y: 23, to: "q_cellar0", tx: 5, ty: 3, face: "down" }, { x: 8, y: 23, to: "q_cellar0", tx: 6, ty: 3, face: "down" }],
     npcs: [
+      {"id": "qa_t1", "x": 12, "y": 17, "sprite": "apprentice_log", "dir": "right", "move": "still", "trainer": {"name": "Wei", "cls": "Log Farmer", "team": [["oyster", 40], ["lions_mane", 40]], "sight": 3, "money": 960, "before": ["These cellars rested shiitake logs for generations. Now they rest challengers!"], "after": ["You split my defense like an old log."]}},
+      {"id": "qa_t2", "x": 3, "y": 12, "sprite": "apprentice_pharm", "dir": "left", "move": "still", "trainer": {"name": "Mei", "cls": "Apprentice", "team": [["hemlock_reishi", 41], ["turkey_tail", 41]], "sight": 3, "money": 984, "before": ["Lan Ying says a team is like a formula. Let me test your proportions!"], "after": ["Balanced... I see why she let you in."], "defeated": ["Traditional remedies are being studied in clinical trials. Some uses hold up, some don't. That's how medicine learns."]}},
+      {"id": "qa_leader", "x": 7, "y": 3, "sprite": "lan_ying", "dir": "down", "move": "still", "trainer": {"name": "Lan Ying", "cls": "Leader", "team": [["hemlock_reishi", 43], ["turkey_tail", 43], ["lions_mane", 44], ["honey_mushroom", 45]], "sight": 0, "money": 5000, "before": ["You came back with three badges. You learned what fungi can do: grow, heal, harm, and remember.", "Now show me that you know each partner on your team, and how they balance one another."], "after": ["Balance. You understand your team. Take the Balance Badge."], "defeated": ["Four badges. The gate at Cape Canaveral will open for you.", "Whatever waits up there has grown alone for a very long time. Be careful."], "leader": "badge_balance", "flag": "beat_lanying"}},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -909,7 +985,7 @@ MR.MAPS.qingyuan = {
     signs: [], triggers: [],
 };
 MR.MAPS.swamp = {
-    id: "swamp", name: "Cypress Landing", music: "town", outdoor: true, bg: "ground/swamp", heal: { map: "s_station", x: 7, y: 5 },
+    id: "swamp", name: "Cypress Landing", music: "town", outdoor: true, bg: "ground/swamp", heal: { map: "s_station", x: 7, y: 7 },
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -936,15 +1012,20 @@ MR.MAPS.swamp = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     ],
-    props: [{ k: "b_sstation", x: 4, y: 3 }, { k: "b_smarket", x: 11, y: 3 }, { k: "b_spore", x: 20, y: 3 }, { k: "b_tissue", x: 27, y: 3 }, { k: "b_lagoon", x: 4, y: 14 }, { k: "b_shouse", x: 11, y: 14 }, { k: "bunker", x: 21, y: 15 }, { k: "b_shouse", x: 27, y: 14 }, { k: "mangrove_node", x: 11, y: 7 }, { k: "cape_gate", x: 31, y: 12 }, { k: "oyster_log", x: 3, y: 8 }, { k: "oyster_log", x: 20, y: 7 }, { k: "oyster_log", x: 29, y: 8 }, { k: "oyster_log", x: 4, y: 19 }, { k: "oyster_log", x: 14, y: 19 }, { k: "oyster_log", x: 25, y: 19 }, { k: "cypress", x: 17, y: 7 }, { k: "cypress", x: 17, y: 19 }, { k: "cypress", x: 17, y: 2 }, { k: "live_oak", x: 28, y: 17 }, { k: "palmetto", x: 3, y: 6 }, { k: "palmetto", x: 16, y: 9 }, { k: "palmetto", x: 19, y: 9 }, { k: "palmetto", x: 32, y: 6 }, { k: "palmetto", x: 3, y: 17 }, { k: "palmetto", x: 19, y: 18 }, { k: "palmetto", x: 32, y: 19 }, { k: "airboat", x: 12, y: 12 }, { k: "cypress", x: 22, y: 12 }, { k: "cypress", x: 5, y: 12 }],
-    warps: [{ x: 35, y: 11, to: "cape", tx: 1, ty: 7, face: "right" }, { x: 6, y: 5, to: "s_station", tx: 7, ty: 9, face: "up" }, { x: 7, y: 5, to: "s_station", tx: 7, ty: 9, face: "up" }, { x: 13, y: 5, to: "s_market", tx: 7, ty: 9, face: "up" }, { x: 14, y: 5, to: "s_market", tx: 7, ty: 9, face: "up" }, { x: 22, y: 5, to: "s_spore", tx: 5, ty: 7, face: "up" }, { x: 29, y: 5, to: "s_tissue", tx: 5, ty: 7, face: "up" }, { x: 6, y: 16, to: "s_lagoon", tx: 7, ty: 9, face: "up" }, { x: 7, y: 16, to: "s_lagoon", tx: 7, ty: 9, face: "up" }, { x: 13, y: 16, to: "s_house", tx: 5, ty: 7, face: "up" }, { x: 22, y: 16, to: "s_arena", tx: 7, ty: 23, face: "up" }, { x: 23, y: 16, to: "s_arena", tx: 8, ty: 23, face: "up" }],
+    props: [{ k: "b_sstation", x: 4, y: 3 }, { k: "b_smarket", x: 11, y: 3 }, { k: "b_spore", x: 20, y: 3 }, { k: "b_tissue", x: 27, y: 3 }, { k: "b_lagoon", x: 4, y: 14 }, { k: "b_shouse", x: 11, y: 14 }, { k: "bunker", x: 21, y: 15 }, { k: "b_shouse", x: 27, y: 14 }, { k: "mangrove_node", x: 11, y: 7 }, { k: "cape_gate", x: 31, y: 12 }, { k: "cypress", x: 17, y: 7 }, { k: "cypress", x: 17, y: 19 }, { k: "cypress", x: 17, y: 2 }, { k: "live_oak", x: 28, y: 17 }, { k: "palmetto", x: 3, y: 6 }, { k: "palmetto", x: 16, y: 9 }, { k: "palmetto", x: 19, y: 9 }, { k: "palmetto", x: 32, y: 6 }, { k: "palmetto", x: 3, y: 17 }, { k: "palmetto", x: 19, y: 18 }, { k: "palmetto", x: 32, y: 19 }, { k: "airboat", x: 12, y: 12 }, { k: "cypress", x: 22, y: 12 }, { k: "cypress", x: 5, y: 12 }, { k: "oyster_log", x: 3, y: 8, hideIf: "slog0" }, { k: "oyster_log", x: 20, y: 7, hideIf: "slog1" }, { k: "oyster_log", x: 29, y: 8, hideIf: "slog2" }, { k: "oyster_log", x: 4, y: 19, hideIf: "slog3" }, { k: "oyster_log", x: 14, y: 19, hideIf: "slog4" }, { k: "oyster_log", x: 25, y: 19, hideIf: "slog5" }],
+    warps: [{ x: 35, y: 11, to: "cape", tx: 1, ty: 7, face: "right" }, { x: 6, y: 5, to: "s_station", tx: 7, ty: 11, face: "up" }, { x: 7, y: 5, to: "s_station", tx: 7, ty: 11, face: "up" }, { x: 13, y: 5, to: "s_market", tx: 7, ty: 10, face: "up" }, { x: 14, y: 5, to: "s_market", tx: 7, ty: 10, face: "up" }, { x: 22, y: 5, to: "s_spore", tx: 5, ty: 8, face: "up" }, { x: 29, y: 5, to: "s_tissue", tx: 5, ty: 8, face: "up" }, { x: 6, y: 16, to: "s_lagoon", tx: 7, ty: 10, face: "up" }, { x: 7, y: 16, to: "s_lagoon", tx: 7, ty: 10, face: "up" }, { x: 13, y: 16, to: "s_house", tx: 5, ty: 8, face: "up" }, { x: 22, y: 16, to: "s_arena", tx: 7, ty: 23, face: "up", if: "swamp_clear" }, { x: 23, y: 16, to: "s_arena", tx: 8, ty: 23, face: "up", if: "swamp_clear" }],
     npcs: [
+      {"id": "s_intro", "x": 14, "y": 9, "sprite": "ranger_swamp", "dir": "left", "move": "still", "script": "swamp_intro"},
+      {"id": "s_captain", "x": 13, "y": 13, "sprite": "s_oldman", "dir": "down", "move": "still", "talk": ["Forty years I've run airboats in these swamps. Never saw yellow mushrooms like these till a few summers back.", "Somebody dumped a pile of used grow kits out by the canal. Now that yellow stuff is on every log."]},
+      {"id": "s_gt1", "x": 6, "y": 9, "sprite": "greenthumb_m", "dir": "right", "move": "still", "trainer": {"name": "Theo", "cls": "Green Thumb", "team": [["earthstar", 15], ["golden_oyster", 16]], "sight": 3, "money": 384, "before": ["Whoa, you've got a field guide too? Battle me and let's compare notes!"], "after": ["You know your mushrooms!"], "defeated": ["Golden oysters taste great, but they don't belong out here. Grow native pink oysters instead!"]}},
+      {"id": "s_mm1", "x": 24, "y": 13, "sprite": "mycomaniac_f", "dir": "left", "move": "still", "trainer": {"name": "Priya", "cls": "MycoManiac", "team": [["oyster", 16], ["stinkhorn", 17]], "sight": 3, "money": 408, "before": ["I cloned this oyster myself! Want to see what it can do?"], "after": ["Clean technique, clean win."], "defeated": ["Cloning only copies a mushroom if you keep everything sterile. One speck of mold and the plate's ruined."]}},
+      {"id": "s_gt2", "x": 22, "y": 9, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Sunny", "cls": "Green Thumb", "team": [["shaggy_mane", 16], ["titan_mushroom", 17]], "sight": 2, "money": 408, "before": ["Titan mushrooms pop up on lawns down here. Biggest gilled mushroom in the Americas!"], "after": ["Big isn't everything, I guess."]}},
     ],
-    objects: [{ id: "swampnode0", x: 11, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode1", x: 12, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode2", x: 13, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode3", x: 14, y: 8, sprite: null, script: "node", arg: "swamp" }],
-    signs: [], triggers: [{ x: 34, y: 11, if: "!cape_open", script: "cape_gate" }],
+    objects: [{ id: "swampnode0", x: 11, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode1", x: 12, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode2", x: 13, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode3", x: 14, y: 8, sprite: null, script: "node", arg: "swamp" }, {"id": "slog0_0", "x": 3, "y": 8, "sprite": null, "script": "golden_log", "arg": 0, "hideIf": "slog0"}, {"id": "slog0_1", "x": 4, "y": 8, "sprite": null, "script": "golden_log", "arg": 0, "hideIf": "slog0"}, {"id": "slog1_0", "x": 20, "y": 7, "sprite": null, "script": "golden_log", "arg": 1, "hideIf": "slog1"}, {"id": "slog1_1", "x": 21, "y": 7, "sprite": null, "script": "golden_log", "arg": 1, "hideIf": "slog1"}, {"id": "slog2_0", "x": 29, "y": 8, "sprite": null, "script": "golden_log", "arg": 2, "hideIf": "slog2"}, {"id": "slog2_1", "x": 30, "y": 8, "sprite": null, "script": "golden_log", "arg": 2, "hideIf": "slog2"}, {"id": "slog3_0", "x": 4, "y": 19, "sprite": null, "script": "golden_log", "arg": 3, "hideIf": "slog3"}, {"id": "slog3_1", "x": 5, "y": 19, "sprite": null, "script": "golden_log", "arg": 3, "hideIf": "slog3"}, {"id": "slog4_0", "x": 14, "y": 19, "sprite": null, "script": "golden_log", "arg": 4, "hideIf": "slog4"}, {"id": "slog4_1", "x": 15, "y": 19, "sprite": null, "script": "golden_log", "arg": 4, "hideIf": "slog4"}, {"id": "slog5_0", "x": 25, "y": 19, "sprite": null, "script": "golden_log", "arg": 5, "hideIf": "slog5"}, {"id": "slog5_1", "x": 26, "y": 19, "sprite": null, "script": "golden_log", "arg": 5, "hideIf": "slog5"}],
+    signs: [], triggers: [{ x: 22, y: 16, if: "!swamp_clear", script: "swamp_gate" }, { x: 23, y: 16, if: "!swamp_clear", script: "swamp_gate" }].concat([{ x: 34, y: 11, if: "!cape_open", script: "cape_gate" }]),
 };
 MR.MAPS.cape = {
-    id: "cape", name: "Cape Canaveral", music: "town", outdoor: true, bg: "ground/cape", heal: { map: "s_station", x: 7, y: 5 },
+    id: "cape", name: "Cape Canaveral", music: "town", outdoor: true, bg: "ground/cape", heal: { map: "s_station", x: 7, y: 7 },
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTT",
@@ -966,12 +1047,14 @@ MR.MAPS.cape = {
     props: [{ k: "b_mission", x: 3, y: 3 }, { k: "rocket", x: 15, y: 4 }, { k: "antenna", x: 10, y: 3 }, { k: "palmetto", x: 3, y: 11 }, { k: "palmetto", x: 9, y: 12 }, { k: "palmetto", x: 18, y: 12 }, { k: "antenna", x: 6, y: 11 }],
     warps: [{ x: 0, y: 7, to: "swamp", tx: 33, ty: 11, face: "left" }],
     npcs: [
+      {"id": "c_commander", "x": 12, "y": 8, "sprite": "commander", "dir": "down", "move": "still", "script": "commander"},
+      {"id": "c_fern", "x": 14, "y": 7, "sprite": "rival", "dir": "right", "move": "still", "script": "fern_battle", "arg": {"lv": 46, "flag": "fern_cape_done", "text": ["FERN: There you are! I got my fourth badge two days ago, so I've been waiting.", "FERN: Nobody's flying to the Moon until they've beaten me one more time!"]}, "hideIf": "fern_cape_done"},
     ],
     objects: [{ id: "rocket0", x: 15, y: 6, sprite: null, script: "launch" }, { id: "rocket1", x: 16, y: 6, sprite: null, script: "launch" }, { id: "rocket2", x: 17, y: 6, sprite: null, script: "launch" }, { id: "rocket3", x: 18, y: 6, sprite: null, script: "launch" }],
     signs: [], triggers: [],
 };
 MR.MAPS.boston = {
-    id: "boston", name: "Boston", music: "town", outdoor: true, bg: "ground/boston", heal: { map: "b_station", x: 7, y: 5 },
+    id: "boston", name: "Boston", music: "town", outdoor: true, bg: "ground/boston", heal: { map: "b_station", x: 7, y: 7 },
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -999,14 +1082,21 @@ MR.MAPS.boston = {
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
     ],
     props: [{ k: "b_donutshop", x: 3, y: 5 }, { k: "b_rowhouse", x: 8, y: 4 }, { k: "b_genetitech", x: 26, y: 4 }, { k: "b_hospital", x: 2, y: 14 }, { k: "b_bstation", x: 26, y: 13 }, { k: "b_harbor", x: 27, y: 17 }, { k: "subway", x: 18, y: 17 }, { k: "node_elm", x: 17, y: 3 }, { k: "market_stall", x: 14, y: 13 }, { k: "mushroom_stand", x: 18, y: 13 }, { k: "market_stall", x: 21, y: 14 }, { k: "crates", x: 15, y: 15 }, { k: "crates", x: 21, y: 16 }, { k: "street_tree", x: 2, y: 8 }, { k: "street_tree", x: 8, y: 8 }, { k: "street_tree", x: 27, y: 9 }, { k: "street_tree", x: 31, y: 9 }, { k: "street_tree", x: 14, y: 9 }, { k: "street_tree", x: 20, y: 9 }, { k: "street_tree", x: 9, y: 18 }, { k: "street_tree", x: 30, y: 12 }, { k: "gas_lamp", x: 11, y: 8 }, { k: "gas_lamp", x: 26, y: 2 }, { k: "gas_lamp", x: 11, y: 15 }, { k: "gas_lamp", x: 23, y: 12 }, { k: "bollard", x: 6, y: 20 }, { k: "bollard", x: 15, y: 20 }, { k: "bollard", x: 24, y: 20 }],
-    warps: [{ x: 5, y: 7, to: "b_donut", tx: 5, ty: 7, face: "up" }, { x: 9, y: 6, to: "b_house", tx: 5, ty: 7, face: "up" }, { x: 10, y: 6, to: "b_house", tx: 6, ty: 7, face: "up" }, { x: 29, y: 7, to: "b_genetitech", tx: 8, ty: 11, face: "up" }, { x: 30, y: 7, to: "b_genetitech", tx: 9, ty: 11, face: "up" }, { x: 5, y: 16, to: "b_hospital", tx: 7, ty: 9, face: "up" }, { x: 6, y: 16, to: "b_hospital", tx: 7, ty: 9, face: "up" }, { x: 28, y: 15, to: "b_station", tx: 7, ty: 9, face: "up" }, { x: 29, y: 15, to: "b_station", tx: 7, ty: 9, face: "up" }, { x: 29, y: 19, to: "b_harbor", tx: 7, ty: 9, face: "up" }, { x: 30, y: 19, to: "b_harbor", tx: 7, ty: 9, face: "up" }, { x: 19, y: 18, to: "b_arena", tx: 7, ty: 23, face: "up" }],
+    warps: [{ x: 5, y: 7, to: "b_donut", tx: 5, ty: 9, face: "up" }, { x: 9, y: 6, to: "b_house", tx: 5, ty: 9, face: "up" }, { x: 10, y: 6, to: "b_house", tx: 6, ty: 9, face: "up" }, { x: 29, y: 7, to: "b_genetitech", tx: 8, ty: 14, face: "up" }, { x: 30, y: 7, to: "b_genetitech", tx: 9, ty: 14, face: "up" }, { x: 5, y: 16, to: "b_hospital", tx: 7, ty: 11, face: "up" }, { x: 6, y: 16, to: "b_hospital", tx: 7, ty: 11, face: "up" }, { x: 28, y: 15, to: "b_station", tx: 7, ty: 11, face: "up" }, { x: 29, y: 15, to: "b_station", tx: 7, ty: 11, face: "up" }, { x: 29, y: 19, to: "b_harbor", tx: 7, ty: 11, face: "up" }, { x: 30, y: 19, to: "b_harbor", tx: 7, ty: 11, face: "up" }, { x: 19, y: 18, to: "b_arena", tx: 7, ty: 24, face: "up", if: "boston_tour" }],
     npcs: [
+      {"id": "b_vendor", "x": 19, "y": 12, "sprite": "newsboy", "dir": "down", "move": "still", "script": "shop", "arg": ["paper_bag", "wax_bag", "wicker", "trail_mix", "energy_bar", "antidote", "field_kit"]},
+      {"id": "b_jogger", "x": 10, "y": 20, "sprite": "j_jogger", "dir": "right", "move": "wander", "talk": ["Boston Harbor used to be one of the dirtiest harbors in the country.", "A huge cleanup started in the 1980s. Now people swim off the beaches again!"]},
+      {"id": "b_park", "x": 20, "y": 6, "sprite": "b_student", "dir": "down", "move": "wander", "talk": ["That old elm's roots are glowing. Is that... mycelium?"]},
+      {"id": "b_mm", "x": 10, "y": 13, "sprite": "moldmaster_f", "dir": "down", "move": "still", "trainer": {"name": "Agatha", "cls": "Mold Master", "team": [["green_mold", 24], ["dog_vomit_slime", 25]], "sight": 3, "money": 600, "before": ["*cough* You smell that? Spores, child. Spores everywhere."], "after": ["*wheeze* Well fought."], "defeated": ["Molds made the first antibiotic. Respect the mold!"]}},
+      {"id": "b_my", "x": 32, "y": 16, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Dev", "cls": "MycoManiac", "team": [["green_mold", 25], ["caterpillar_club", 26]], "sight": 3, "money": 624, "before": ["I just got out of a lab shift. Battle me before I fall asleep!"], "after": ["Okay, now I'm awake."]}},
+      {"id": "b_gt", "x": 22, "y": 7, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Rowan", "cls": "Green Thumb", "team": [["turkey_tail", 25], ["shaggy_mane", 26]], "sight": 3, "money": 624, "before": ["Turkey tail grows all over the Emerald Necklace parks. Want to meet mine?"], "after": ["You're good!"], "defeated": ["In Japan, a turkey tail extract called PSK has been used along with cancer treatment. It's not a cure, but it's studied a lot."]}},
+      {"id": "b_fern", "x": 19, "y": 19, "sprite": "rival", "dir": "up", "move": "still", "script": "fern_battle", "arg": {"lv": 28, "flag": "fern_boston_done", "text": ["FERN: Hey! Going into the old T tunnels? I already toured Genetitech, and I'm not letting you beat me to the badge!"]}, "showIf": "boston_tour", "hideIf": "fern_boston_done"},
     ],
     objects: [{ id: "bostonnode0", x: 17, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode1", x: 18, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode2", x: 19, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode3", x: 20, y: 4, sprite: null, script: "node", arg: "boston" }],
-    signs: [], triggers: [],
+    signs: [], triggers: [{ x: 19, y: 18, if: "!boston_tour", script: "boston_gate" }].concat([]),
 };
 MR.MAPS.alpine = {
-    id: "alpine", name: "Otztal Village", music: "town", outdoor: true, bg: "ground/alpine", heal: { map: "a_tent", x: 5, y: 4 },
+    id: "alpine", name: "Otztal Village", music: "town", outdoor: true, bg: "ground/alpine", heal: { map: "a_tent", x: 5, y: 6 },
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -1034,14 +1124,18 @@ MR.MAPS.alpine = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     ],
     props: [{ k: "ice_cave", x: 16, y: 3 }, { k: "b_longhouse", x: 3, y: 4 }, { k: "b_tent", x: 24, y: 11 }, { k: "b_healer", x: 3, y: 13 }, { k: "b_copper", x: 9, y: 13 }, { k: "portal_node", x: 23, y: 5 }, { k: "fire_circle", x: 20, y: 15 }, { k: "barter_blankets", x: 21, y: 18 }, { k: "b_hut", x: 3, y: 18 }, { k: "b_hut", x: 9, y: 18 }, { k: "fur_rack", x: 12, y: 6 }, { k: "fur_rack", x: 14, y: 16 }, { k: "larch", x: 2, y: 3 }, { k: "larch", x: 13, y: 3 }, { k: "larch", x: 32, y: 4 }, { k: "larch", x: 26, y: 19 }, { k: "birch_tree", x: 11, y: 10 }, { k: "birch_tree", x: 28, y: 15 }, { k: "birch_tree", x: 22, y: 3 }, { k: "boulder", x: 32, y: 14 }, { k: "boulder", x: 14, y: 20 }, { k: "woodpile", x: 7, y: 10 }],
-    warps: [{ x: 17, y: 4, to: "a_arena", tx: 7, ty: 23, face: "up" }, { x: 18, y: 4, to: "a_arena", tx: 8, ty: 23, face: "up" }, { x: 6, y: 6, to: "a_longhouse", tx: 7, ty: 9, face: "up" }, { x: 26, y: 13, to: "a_tent", tx: 5, ty: 7, face: "up" }, { x: 5, y: 15, to: "a_healer", tx: 5, ty: 7, face: "up" }, { x: 11, y: 15, to: "a_copper", tx: 5, ty: 7, face: "up" }],
+    warps: [{ x: 17, y: 4, to: "a_arena", tx: 7, ty: 24, face: "up", if: "alpine_story" }, { x: 18, y: 4, to: "a_arena", tx: 8, ty: 24, face: "up", if: "alpine_story" }, { x: 6, y: 6, to: "a_longhouse", tx: 7, ty: 12, face: "up" }, { x: 26, y: 13, to: "a_tent", tx: 5, ty: 9, face: "up" }, { x: 5, y: 15, to: "a_healer", tx: 5, ty: 9, face: "up" }, { x: 11, y: 15, to: "a_copper", tx: 5, ty: 9, face: "up" }],
     npcs: [
+      {"id": "a_otzi", "x": 21, "y": 7, "sprite": "otzi", "dir": "down", "move": "still", "script": "otzi_meet", "hideIf": "otzi_home"},
+      {"id": "a_trader", "x": 25, "y": 18, "sprite": "barter_trader", "dir": "left", "move": "still", "script": "shop", "arg": ["paper_bag", "wax_bag", "trail_mix", "energy_bar", "warm_pack", "field_kit"]},
+      {"id": "a_hunter", "x": 12, "y": 10, "sprite": "hunter_beard", "dir": "down", "move": "still", "trainer": {"name": "Bern", "cls": "Hunter", "team": [["birch_polypore", 33], ["morel", 33]], "sight": 3, "money": 792, "before": ["You walked out of the glowing stones! Are you a spirit? Spirits still have to battle me."], "after": ["You are no spirit. You are a hunter."]}},
+      {"id": "a_fire", "x": 19, "y": 14, "sprite": "alpine_cloak", "dir": "down", "move": "still", "script": "heal_free", "arg": "Sit by the fire. The smoke keeps the flies away, and the warmth mends tired mushrooms."},
     ],
     objects: [{ id: "alpinenode0", x: 23, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode1", x: 24, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode2", x: 25, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode3", x: 26, y: 6, sprite: null, script: "node", arg: "alpine" }],
-    signs: [], triggers: [],
+    signs: [], triggers: [{ x: 17, y: 4, if: "!alpine_story", script: "alpine_gate" }, { x: 18, y: 4, if: "!alpine_story", script: "alpine_gate" }].concat([]),
 };
 MR.MAPS.moon = {
-    id: "moon", name: "Lunar Biodome", music: "town", outdoor: true, bg: "ground/moon", heal: { map: "m_lab", x: 7, y: 6 },
+    id: "moon", name: "Lunar Biodome", music: "town", outdoor: true, bg: "ground/moon", heal: { map: "m_lab", x: 7, y: 9 },
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -1069,8 +1163,12 @@ MR.MAPS.moon = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     ],
     props: [{ k: "dome", x: 4, y: 3 }, { k: "dome", x: 24, y: 3 }, { k: "lab_module", x: 5, y: 14 }, { k: "lab_module", x: 26, y: 14 }, { k: "lunar_lander", x: 15, y: 17 }, { k: "antenna", x: 14, y: 4 }, { k: "antenna", x: 19, y: 6 }, { k: "antenna", x: 31, y: 19 }, { k: "moon_rock", x: 3, y: 19 }, { k: "moon_rock", x: 13, y: 13 }, { k: "moon_rock", x: 29, y: 8 }, { k: "moon_rock", x: 20, y: 20 }],
-    warps: [{ x: 7, y: 6, to: "m_dome", tx: 8, ty: 11, face: "up" }, { x: 8, y: 6, to: "m_dome", tx: 9, ty: 11, face: "up" }, { x: 7, y: 16, to: "m_lab", tx: 7, ty: 9, face: "up" }, { x: 28, y: 16, to: "m_core", tx: 7, ty: 9, face: "up" }],
+    warps: [{ x: 7, y: 6, to: "m_dome", tx: 8, ty: 14, face: "up" }, { x: 8, y: 6, to: "m_dome", tx: 9, ty: 14, face: "up" }, { x: 7, y: 16, to: "m_lab", tx: 7, ty: 12, face: "up" }, { x: 28, y: 16, to: "m_core", tx: 7, ty: 11, face: "up" }],
     npcs: [
+      {"id": "m_cmd", "x": 19, "y": 20, "sprite": "commander", "dir": "left", "move": "still", "script": "commander_moon"},
+      {"id": "m_a1", "x": 13, "y": 11, "sprite": "astro_engineer", "dir": "up", "move": "still", "trainer": {"name": "Jo", "cls": "Astronaut", "team": [["titan_mushroom", 46], ["earthstar", 46]], "sight": 2, "money": 1104, "before": ["Base camp secure! Now, let's test your team in one-sixth gravity!"], "after": ["Houston, we have a problem."]}},
+      {"id": "m_a2", "x": 22, "y": 8, "sprite": "astro_bio", "dir": "down", "move": "still", "trainer": {"name": "Imani", "cls": "Astronaut", "team": [["jack_o_lantern", 47], ["destroying_angel", 47]], "sight": 2, "money": 1128, "before": ["My sample case is full of glowing fungi from the domes. Want to see them up close?"], "after": ["Fascinating. Truly."], "defeated": ["These fungi are full of melanin, the same dark pigment in our skin. Some fungi may use it to turn radiation into energy."]}},
+      {"id": "m_a3", "x": 6, "y": 12, "sprite": "astro_rookie", "dir": "right", "move": "still", "trainer": {"name": "Sam", "cls": "Rookie", "team": [["giant_puffball", 46], ["morel", 46]], "sight": 2, "money": 1104, "before": ["I-I'm not scared of an abandoned Moon base! Battle me so I stop shaking!"], "after": ["Okay, now I'm scared."]}},
     ],
     objects: [],
     signs: [], triggers: [],
