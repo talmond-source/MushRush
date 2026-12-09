@@ -68,6 +68,10 @@ MR.WorldScene = class extends Phaser.Scene {
     else { cam.setBounds(Math.min(0, (pw - vw) / 2), Math.min(0, (ph - vh) / 2), Math.max(pw, vw), Math.max(ph, vh)); cam.startFollow(this.player.spr, true, 1, 1, 0, -8); }
     this.updateTint(); this.updateOver();
     MR.Audio.play(map.music);
+    // Pokemon-style area name: outdoor areas, arenas and dungeons, only when the area actually changes
+    // (stepping into a house and back out doesn't re-announce the town)
+    const named = map.outdoor || map.banner || /_arena$|^c_hall$|^m_dome$|^m_core$|^q_cellar0$/.test(id);
+    if (named && map.name && map.name !== this.lastArea) { this.lastArea = map.name; if (MR.ui && MR.UI.locationBanner) MR.UI.locationBanner(MR.ui, map.name); }
   }
   updateTint() {
     const t = this.map.outdoor ? MR.timeTint() : null;

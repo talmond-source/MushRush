@@ -41,8 +41,8 @@ print("boston wild tiles:", wild(t, 14, 2, 16, 8) + wild(t, 20, 2, 23, 5))
 
 # ---- Otztal (Copper Age Alps): meadow tussocks under larch and birch. Lv 31-36 ----
 t = T["alpine"]; t.route, t.tuft, t.tuft_bed = True, "alpine_tuft", "#4a7a30"
-t.enc = E([("red_fly_agaric", 31, 35, 14), ("larch_bolete", 31, 35, 14), ("parasol", 31, 35, 12), ("saffron_milkcap", 32, 35, 10), ("amethyst_deceiver", 31, 34, 10), ("chaga", 33, 36, 5), ("ergot", 33, 36, 5), ("charcoal_cup", 31, 34, 6), ("tinder_polypore", 31, 35, 18), ("birch_polypore", 31, 35, 18), ("sickener", 32, 35, 12), ("fly_agaric", 32, 35, 12), ("black_trumpet", 32, 35, 10), ("morel", 33, 36, 8), ("giant_puffball", 32, 35, 8), ("lions_mane", 34, 36, 4)],
-          [("chaga", 33, 36, 10), ("charcoal_cup", 31, 34, 8), ("red_fly_agaric", 31, 35, 10), ("tinder_polypore", 31, 35, 20), ("birch_polypore", 31, 35, 15), ("black_trumpet", 32, 35, 15), ("witchs_butter", 31, 34, 10), ("lions_mane", 34, 36, 5)])
+t.enc = E([("red_fly_agaric", 31, 35, 14), ("larch_bolete", 31, 35, 14), ("parasol", 31, 35, 12), ("saffron_milkcap", 32, 35, 10), ("amethyst_deceiver", 31, 34, 10), ("chaga", 33, 36, 5), ("ergot", 33, 36, 5), ("charcoal_cup", 31, 34, 6), ("birch_polypore", 31, 35, 18), ("sickener", 32, 35, 12), ("fly_agaric", 32, 35, 12), ("black_trumpet", 32, 35, 10), ("morel", 33, 36, 8), ("giant_puffball", 32, 35, 8), ("lions_mane", 34, 36, 4)],
+          [("chaga", 33, 36, 10), ("charcoal_cup", 31, 34, 8), ("red_fly_agaric", 31, 35, 10), ("birch_polypore", 31, 35, 15), ("black_trumpet", 32, 35, 15), ("witchs_butter", 31, 34, 10), ("lions_mane", 34, 36, 5)])
 print("alpine wild tiles:", wild(t, 2, 9, 10, 12) + wild(t, 19, 9, 23, 12) + wild(t, 20, 19, 28, 21))
 
 # ---- Cape Canaveral: the flooded, overgrown old Mission Control wing (a room). Lv 38-43 ----

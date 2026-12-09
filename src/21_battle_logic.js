@@ -1,4 +1,6 @@
 // Gen 3-lite battle rules. Pure logic: produces an event list the battle scene animates.
+// Difficulty knobs (Build 3: Tom wants battles easy and fast-levelling so the focus stays on the science).
+MR.BAL = { xpMult: 2.5, foeAcc: 0.5 };
 // Events: {t:'msg',s} {t:'use',side,move} {t:'dmg',side,hp,eff,crit} {t:'heal',side,hp} {t:'status',side}
 //         {t:'stat',side,up} {t:'faint',side} {t:'weather',w} {t:'miss',side}
 MR.Battle = (() => {
@@ -135,9 +137,12 @@ MR.Battle = (() => {
     if (targetsFoe && D.hp <= 0) { ev.push({ t: "msg", s: "But there was no target..." }); return; }
     if (targetsFoe && B.vol[tside].protect) { ev.push({ t: "msg", s: `${Label(B, tside)} protected itself!` }); return; }
     // accuracy
-    if (targetsFoe && mv.acc) {
+    // Wild and trainer mushrooms hit only half as often as their move's accuracy (MR.BAL.foeAcc): MushRush is a
+    // learning game first, so battles stay forgiving. This also applies to the foe's never-miss moves.
+    const accMul = side === "f" ? MR.BAL.foeAcc : 1;
+    if (targetsFoe && (mv.acc || accMul < 1)) {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
-      if (Math.random() * 100 >= mv.acc * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
+      if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
     }
     if (mv.cat !== "X") {
       const hits = e.multi ? MR.rint(e.multi[0], e.multi[1]) : 1; let total = 0, n = 0, last = null;
@@ -305,7 +310,7 @@ MR.Battle = (() => {
   }
   function xpGain(B, foe) {
     const sp = MR.SP[foe.sp], base = sp.xp[foe.stage] || sp.xp[sp.xp.length - 1];
-    return Math.max(1, Math.floor(((base * foe.lvl) / 7) * (B.kind === "trainer" ? 1.5 : 1)));
+    return Math.max(1, Math.floor(((base * foe.lvl) / 7) * (B.kind === "trainer" ? 1.5 : 1) * MR.BAL.xpMult));
   }
   function switchIn(B, side, idx) {
     if (side === "p") { B.meIdx = idx; B.participants.add(idx); } else { B.foeIdx = idx; B.participants = new Set([B.meIdx]); }
