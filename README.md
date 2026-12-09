@@ -47,6 +47,8 @@ node test/phone.js              # touch controls on portrait/landscape phone vie
 ## iPhone app (TestFlight)
 `.github/workflows/ios.yml` builds `dist/app`, wraps it with Capacitor (`mobile/`, bundle ID `com.zanmannstudios.mushrush`) and uploads to TestFlight. It runs on pushes to `main` that touch the game, or by hand. It needs the repository secret `ASC_KEY_P8` (the App Store Connect API key file). `TestFlight setup` (run by hand) registers the bundle ID and, once the App Store Connect app record exists, adds the internal tester group.
 
+Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). iPhones are locked upright; iPads can turn and get floating buttons sideways. `node test/phone.js` and `node test/padmove.js` check them.
+
 ## Art (ChatGPT)
 `docs/ART_PROMPTS.md` has a ready prompt for every species stage, character, trainer, item and tile, including the field-ID features each sprite must show.
 Run each image through `tools/prep_art.py` (it removes the magenta background, trims, and snaps to pixel size), then rebuild. Missing art falls back to placeholders automatically, so you can replace art one sprite at a time.

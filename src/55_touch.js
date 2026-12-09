@@ -1,30 +1,49 @@
 // Touch controls (APP BUILD ONLY: build.py leaves this file out of the student build).
-// A GBA-style D-pad + A/B + START/SELECT drawn as HTML over/under the game, shown only on touch devices.
+// Phone upright: the painted MushRush handheld (art/ui/pad) fills the space under the game, with invisible hit zones over its
+// D-pad, A, B, SELECT and START. Phone sideways: small see-through buttons float over the picture.
 MR.Touch = (() => {
+  // hit zones on the 1024x1536 pad painting, in percent: [left, top, width, height]
+  const Z = { dpad: [2.5, 26.7, 44.9, 30], a: [73.3, 28.5, 22.5, 15], b: [53, 39.8, 22.5, 15], select: [29, 64.3, 20, 8], start: [47.7, 64.3, 20, 8] };
+  const LBL = { a: [84.5, 44.3, "A"], b: [64.2, 55.6, "B"], select: [39, 73.2, "SELECT"], start: [57.7, 73.2, "START"] };
+  const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
   function mount() {
     if (!MR.BUILD.touch) return;
     const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     if (!coarse && !/[?&]touch/.test(location.search)) return;
     document.body.classList.add("touch");
     const pad = document.createElement("div"); pad.id = "touchpad";
-    pad.innerHTML = `<div id="dpad"><div class="knob"></div></div>
-      <div id="ab"><button data-b="b" class="round">B</button><button data-b="a" class="round">A</button></div>
-      <div id="ss"><button data-b="select" class="pill">SELECT</button><button data-b="start" class="pill">START</button></div>`;
+    const art = MR.ASSETS && MR.ASSETS["ui/pad"];
+    pad.innerHTML = `<div id="padArt" style="background-image:url(${art})">
+        <div class="dz" style="${pct(Z.dpad)}"></div>
+        ${["a", "b", "select", "start"].map((k) => `<button data-b="${k}" class="hz ${k}" style="${pct(Z[k])}"></button>`).join("")}
+        ${Object.values(LBL).map(([x, y, t]) => `<span class="lbl" style="left:${x}%;top:${y}%">${t}</span>`).join("")}
+      </div>
+      <div id="padFloat">
+        <div class="dz" id="dpad"><div class="knob"></div></div>
+        <div id="ab"><button data-b="b" class="round">B</button><button data-b="a" class="round">A</button></div>
+        <div id="ss"><button data-b="select" class="pill">SELECT</button><button data-b="start" class="pill">START</button></div>
+      </div>`;
     document.body.appendChild(pad);
     // buttons
-    pad.querySelectorAll("button[data-b]").forEach((el) => {
-      const b = el.dataset.b, on = (e) => { e.preventDefault(); el.classList.add("on"); MR.Input.touch(b, el.dataset.b, true); if (b === "a") MR.Input._touchA = true; if (navigator.vibrate) navigator.vibrate(8); };
-      const off = (e) => { e.preventDefault(); el.classList.remove("on"); MR.Input.touch(b, el.dataset.b, false); if (b === "a") setTimeout(() => (MR.Input._touchA = false), 50); };
+    pad.querySelectorAll("button[data-b]").forEach((el, i) => {
+      const b = el.dataset.b, id = b + i;
+      const on = (e) => { e.preventDefault(); el.classList.add("on"); MR.Input.touch(b, id, true); if (b === "a") MR.Input._touchA = true; if (navigator.vibrate) navigator.vibrate(8); };
+      const off = (e) => { e.preventDefault(); el.classList.remove("on"); MR.Input.touch(b, id, false); if (b === "a") setTimeout(() => (MR.Input._touchA = false), 50); };
       el.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => el.addEventListener(ev, off));
     });
-    // d-pad: slide your thumb between directions
-    const dp = pad.querySelector("#dpad"), knob = dp.querySelector(".knob"); let cur = null, pid = null;
-    const set = (d) => { if (d === cur) return; if (cur) MR.Input.touch(cur, "dpad", false); cur = d; if (d) MR.Input.touch(d, "dpad", true); knob.dataset.d = d || ""; };
-    const from = (e) => { const r = dp.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); if (Math.hypot(x, y) < r.width * 0.12) return null; return Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : (y > 0 ? "down" : "up"); };
-    dp.addEventListener("pointerdown", (e) => { e.preventDefault(); pid = e.pointerId; dp.setPointerCapture(pid); set(from(e)); });
-    dp.addEventListener("pointermove", (e) => { if (e.pointerId === pid) set(from(e)); });
-    ["pointerup", "pointercancel"].forEach((ev) => dp.addEventListener(ev, (e) => { if (e.pointerId === pid) { pid = null; set(null); } }));
+    // d-pads: slide your thumb between directions
+    pad.querySelectorAll(".dz").forEach((dp, i) => {
+      let cur = null, pid = null; const id = "dpad" + i;
+      const set = (d) => { if (d === cur) return; if (cur) MR.Input.touch(cur, id, false); cur = d; if (d) MR.Input.touch(d, id, true); dp.dataset.d = d || ""; const k = dp.querySelector(".knob"); if (k) k.dataset.d = d || ""; };
+      const from = (e) => { const r = dp.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); if (Math.hypot(x / r.width, y / r.height) < 0.1) return null; return Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : (y > 0 ? "down" : "up"); };
+      dp.addEventListener("pointerdown", (e) => { e.preventDefault(); pid = e.pointerId; dp.setPointerCapture(pid); set(from(e)); if (navigator.vibrate) navigator.vibrate(6); });
+      dp.addEventListener("pointermove", (e) => { if (e.pointerId === pid) set(from(e)); });
+      ["pointerup", "pointercancel"].forEach((ev) => dp.addEventListener(ev, (e) => { if (e.pointerId === pid) { pid = null; set(null); } }));
+    });
     document.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Phaser sizes the canvas from #game: tell it when the phone turns
+    const refit = () => setTimeout(() => MR.game && MR.game.scale && MR.game.scale.refresh(), 60);
+    window.addEventListener("orientationchange", refit); window.addEventListener("resize", refit);
   }
   return { mount };
 })();
