@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(__file__))
-from prep_art import remove_bg, ART, ROOT
+from prep_art import remove_bg, remove_bg_strong, ART, ROOT
 UP = "/mnt/user-data/uploads/"; S = 96
 
 def square(a, box, top_frac=1.0):
@@ -18,7 +18,7 @@ def square(a, box, top_frac=1.0):
     return c.resize((S, S), Image.LANCZOS)
 
 def face(src, spec):
-    im = Image.open(UP + src).convert("RGBA"); a = remove_bg(im); al = np.array(a)[..., 3] > 0; H, W = al.shape
+    im = Image.open(UP + src).convert("RGBA"); a = remove_bg_strong(im); al = np.array(a)[..., 3] > 0; H, W = al.shape
     if spec.get("face"):                                   # a hand-picked box (x0, y0, side) on single pictures
         x0, y0, side = spec["face"]; return a.crop((x0, y0, x0 + side, y0 + side)).resize((S, S), Image.LANCZOS)
     low = al.copy(); low[: int(H * spec.get("fcut", 0.56))] = False; low[int(H * 0.87):] = False
