@@ -33,14 +33,18 @@ MR.WorldScene = class extends Phaser.Scene {
     this.npcs = map.npcs.filter((n) => MR.flag(n.showIf) && !(n.hideIf && MR.flag(n.hideIf))).map((n) => Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
     // Separately drawn furniture, buildings and trees: scaled to their footprint width, bottom edge on the footprint's
     // bottom, depth = that bottom edge, so anything standing behind them is hidden by them.
-    this.props = (map.props || []).map((p) => {
+    this.props = (map.props || []).filter((p) => !(p.hideIf && MR.flag(p.hideIf))).map((p) => {
       const d = MR.PROPS[p.k], key = MR.Tex.ensure(this, "props/" + p.k), spr = this.add.image(p.x * 16, (p.y + d.d) * 16, key).setOrigin(0, 1);
       spr.setScale((d.w * 16) / spr.width).setDepth((p.y + d.d) * 16);
       return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, spr };
     });
-    this.objs = map.objects.filter((o) => !(o.hideIf && MR.flag(o.hideIf))).map((o) => {
+    this.objs = map.objects.filter((o) => MR.flag(o.showIf) && !(o.hideIf && MR.flag(o.hideIf))).map((o) => {
       let spr = null;
-      if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
+      if (o.sprite === "mold_spot") { // fuzzy mold blotch drawn on the floor tile
+        const g = this.add.graphics().setDepth(o.y * 16 + 1), cx = o.x * 16 + 8, cy = o.y * 16 + 8;
+        [[0, 0, 6, 0x2f4a2a], [-3, -2, 4, 0x3f6b35], [3, 2, 4, 0x1e2b1a], [2, -3, 3, 0x6b8f4e], [-4, 3, 3, 0x2a3b24], [0, 1, 2, 0x9fbf7a]].forEach(([dx, dy, r, c]) => g.fillStyle(c, 0.9).fillCircle(cx + dx, cy + dy, r));
+        spr = g;
+      } else if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
       return { def: o, x: o.x, y: o.y, spr };
     });
@@ -135,7 +139,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   async afterStep() {
     const p = this.player, G = MR.G; Object.assign(G, { x: p.x, y: p.y, face: p.face }); G.steps++;
-    const w = this.map.warps.find((q) => q.x === p.x && q.y === p.y);
+    const w = this.map.warps.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
     if (w) return this.run(this.warp(w));
     const tr = this.map.triggers.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
     if (tr) return this.run(MR.Scripts[tr.script](this, tr));
@@ -212,8 +216,10 @@ MR.WorldScene = class extends Phaser.Scene {
     const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
     if (res === "win") {
       MR.G.defeated[this.map.id + ":" + d.id] = true;
-      if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${tr.leader === "badge_bark" ? "Bark" : tr.leader} Badge!`); }
+      if (tr.flag) MR.setFlag(tr.flag);
+      if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); }
       if (tr.defeated) await MR.sayAll(tr.defeated);
+      if (tr.win && MR.Scripts[tr.win]) await MR.Scripts[tr.win](this, d, n);
     }
     MR.Audio.play(this.map.music);
   }

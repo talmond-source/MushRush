@@ -2,7 +2,17 @@
 
 A DS-era, Pokémon-style creature collector where every creature is a real New England / Northeast mushroom (plus one slime mold and one lichen). Built on **Phaser 3**. Zanmann Studios.
 
-**Status: engine build 0.1.** Every core system works with placeholder art and a placeholder story: 25 species, 42 life stages, 69 moves, 13 types, and 11 maps (2 towns, 1 trail, 1 forest, 7 interiors).
+**Status: Build 1 (TestFlight 0.1.0).** The full first story, start to finish: Johnston (start, Professor Almond, Fern), Qingyuan (Lan Ying), then four arenas reached through the mycelium network:
+
+| Stop | Quest | Leader / badge |
+|---|---|---|
+| Cypress Landing, Florida | clear six logs of invasive golden oysters; clone lab (gift Pink Oyster), spore-print quiz, lagoon mycofiltration | Marisol, Native Badge |
+| Boston | moldy donut shop, hospital antifungal delivery, Genetitech tour, Fern rematch | Dr. Vale, Helix Badge |
+| Otztal village, about 3300 BCE | walk Otzi home, the village's story of fungi through deep time, Tinder Polypore legendary | Chief Arak, Ember Badge |
+| Qingyuan Mycelium Cellars | (three badges open the cellar) | Lan Ying, Balance Badge |
+| Cape Canaveral, then the Moon | four badges open the gate; last Fern battle; rocket; holograms; Dr. Reyes; the Radiotroph | ending |
+
+32 species, 45 painted maps plus the original trail/forest maps. `node test/play.js dev story` runs every quest script; `node test/play.js dev marisol` plays a real leader battle.
 
 ## Play
 Open `dist/student/index.html` (no touch controls, for the student GitHub site) or `dist/app/index.html` (touch controls, for the App Store build). On Chromebooks these must be opened from a hosted link (GitHub Pages), not a downloaded file.
@@ -33,6 +43,11 @@ node test/play.js dev leader    # heal station, trial hall, blackout
 node test/play.js dev badge     # beating the Trial Captain
 node test/phone.js              # touch controls on portrait/landscape phone viewports
 ```
+
+## iPhone app (TestFlight)
+`.github/workflows/ios.yml` builds `dist/app`, wraps it with Capacitor (`mobile/`, bundle ID `com.zanmannstudios.mushrush`) and uploads to TestFlight. It runs on pushes to `main` that touch the game, or by hand. It needs the repository secret `ASC_KEY_P8` (the App Store Connect API key file). `TestFlight setup` (run by hand) registers the bundle ID and, once the App Store Connect app record exists, adds the internal tester group.
+
+Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). iPhones are locked upright; iPads can turn and get floating buttons sideways. `node test/phone.js` and `node test/padmove.js` check them.
 
 ## Art (ChatGPT)
 `docs/ART_PROMPTS.md` has a ready prompt for every species stage, character, trainer, item and tile, including the field-ID features each sprite must show.

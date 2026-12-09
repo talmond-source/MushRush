@@ -13,13 +13,13 @@ def sources(flavor):
         files = [f for f in files if "touch" not in f]
     return files
 
-def art_manifest():
+def art_manifest(flavor=""):
     """Every PNG under art/ becomes ASSETS[key] where key is its path without extension (e.g. species/king_bolete_2_front)."""
     out = {}
     files = glob.glob(os.path.join(ROOT, "art", "**", "*.png"), recursive=True) + glob.glob(os.path.join(ROOT, "art", "**", "*.webp"), recursive=True)
     for p in sorted(files):
         key, ext = os.path.splitext(os.path.relpath(p, os.path.join(ROOT, "art"))); key = key.replace(os.sep, "/")
-        if key.startswith("_"):  # art/_raw etc. are source sheets, not game assets
+        if key.startswith("_") or (flavor == "student" and key == "ui/pad"):  # source sheets; the touch controller never ships to students
             continue
         out[key] = f"data:image/{ext[1:]};base64," + base64.b64encode(open(p, "rb").read()).decode()
     return out
@@ -27,7 +27,7 @@ def art_manifest():
 def build(flavor):
     phaser = open(os.path.join(ROOT, "node_modules/phaser/dist/phaser.min.js"), encoding="utf-8").read()
     build_cfg = {"flavor": flavor, "touch": flavor != "student", "debug": flavor == "dev"}
-    parts = [f"globalThis.MR = {{ BUILD: {json.dumps(build_cfg)} }};", f"globalThis.MR.ASSETS = {json.dumps(art_manifest())};"]
+    parts = [f"globalThis.MR = {{ BUILD: {json.dumps(build_cfg)} }};", f"globalThis.MR.ASSETS = {json.dumps(art_manifest(flavor))};"]
     for f in sources(flavor):
         code = open(os.path.join(SRC, f), encoding="utf-8").read()
         parts.append(f"// ===== {f} =====\n(function(){{ const MR = globalThis.MR;\n{code}\n}})();")

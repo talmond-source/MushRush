@@ -238,9 +238,9 @@ MR.MAPS = {
         trainer: { name: "Cody", cls: "Ranger", team: [["hemlock_reishi", 11], ["turkey_tail", 11]], sight: 3, money: 260,
           before: ["You want to face the Captain? Get past me first!"], after: ["Solid work."], defeated: ["The Captain's conks are hard as wood. Try Lichen or Ember moves!"] } },
       { id: "captain", x: 6, y: 3, sprite: "captain", dir: "down", move: "still",
-        trainer: { name: "Birch", cls: "Captain", team: [["witchs_butter", 12], ["tinder_conk", 13], ["hemlock_reishi", 14]], sight: 0, money: 1000, leader: "badge_bark",
+        trainer: { name: "Birch", cls: "Captain", team: [["witchs_butter", 12], ["tinder_conk", 13], ["hemlock_reishi", 14]], sight: 0, money: 1000,
           before: ["Welcome to the Birchfield Trial!", "My team grew slow and strong, like the oldest trees. Show me what you've got!"],
-          after: ["You've earned the Bark Badge!"], defeated: ["The trail beyond Birchfield opens in a future update.", "Keep foraging!"] } },
+          after: ["Ha! You're ready for the real arenas."], defeated: ["Badges are earned in the arenas out across the mycelium network.", "Find the glowing roots of a great tree and see where they take you!"] } },
     ],
   },
 };

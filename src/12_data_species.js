@@ -222,6 +222,65 @@ MR.SPECIES = [
       { name: "The Sickener", types: ["ROOT", "TOXIN"], base: [55, 70, 50, 80, 55, 95], art: { shape: "cap", cap: "#d8202a", stem: "#fbfaf5", w: 0.8, h: 0.32, flat: 0.55, stemH: 0.42, stemW: 0.24, gills: "#fbf7ea", dip: true } },
     ],
     learn: [[1, "hyphal_grip"], [1, "toxic_spores"], [8, "quick_sprout"], [13, "poison_cap"], [19, "nutrient_swap"], [26, "toxin_wave"]] },
+  // ---------- Build 1: species from the four towns and the Moon ----------
+  { id: "golden_oyster", name: "Golden Oyster", sci: "Pleurotus citrinopileatus", catchRate: 190, xp: [56, 150], time: "any",
+    habitat: "Native to East Asia. In North America it has escaped from home grow kits onto dead hardwood logs.", season: "Summer – fall", edible: "choice",
+    dex: "Bright yellow clusters sold in grow kits. Escaped into US forests, it competes with native wood-decay fungi. Grow natives, not imports!",
+    stages: [
+      { name: "Golden Pins", types: ["ROT"], base: [45, 55, 45, 50, 45, 60], evolve: 18, art: { shape: "oyster", cap: "#f2cf2a", n: 4, scale: 0.6 } },
+      { name: "Golden Oyster", types: ["ROT"], base: [65, 80, 60, 70, 60, 85], art: { shape: "oyster", cap: "#f6d22e", n: 6, scale: 1 } },
+    ],
+    learn: [[1, "tumble"], [1, "decay"], [6, "quick_sprout"], [10, "white_rot"], [15, "spore_puff"], [21, "enzyme_spray"], [28, "spore_cloud"], [36, "heartrot"]] },
+
+  { id: "pink_oyster", name: "Pink Oyster", sci: "Pleurotus djamor", catchRate: 120, xp: [60, 160], time: "any",
+    habitat: "A tropical oyster mushroom that grows wild on dead wood in Florida.", season: "Warm months", edible: "choice",
+    dex: "Flamingo-pink shelves that fade as they age. A Florida native, so growing it does no harm to local forests.",
+    stages: [
+      { name: "Pink Pins", types: ["ROT"], base: [50, 50, 50, 55, 55, 50], evolve: 20, art: { shape: "oyster", cap: "#f08aa8", n: 3, scale: 0.6 } },
+      { name: "Pink Oyster", types: ["ROT", "SPORE"], base: [75, 75, 70, 85, 75, 75], art: { shape: "oyster", cap: "#ee7fa0", n: 5, scale: 1 } },
+    ],
+    learn: [[1, "tumble"], [1, "decay"], [6, "spore_puff"], [11, "white_rot"], [16, "rehydrate"], [22, "spore_cloud"], [29, "enzyme_spray"], [37, "spore_storm"]] },
+
+  { id: "titan_mushroom", name: "Titan Mushroom", sci: "Macrocybe titans", catchRate: 45, xp: [160], time: "any",
+    habitat: "Lawns, mulch and grassy ground in Florida and the tropics.", season: "Warm, rainy months", edible: "inedible",
+    dex: "The largest gilled mushroom in the Americas. Its cap can grow wider than a car tire.",
+    stages: [
+      { name: "Titan Mushroom", types: ["SOIL"], base: [110, 95, 90, 60, 80, 35], art: { shape: "cap", cap: "#e8dcc4", stem: "#f2ead8", w: 1.0, h: 0.3, flat: 0.5, stemH: 0.4, stemW: 0.5 } },
+    ],
+    learn: [[1, "tumble"], [1, "litter_toss"], [9, "harden_cap"], [15, "humus_blast"], [22, "decompose"], [30, "topsoil_slam"]] },
+
+  { id: "green_mold", name: "Blue-Green Mold", sci: "Penicillium (genus)", catchRate: 200, xp: [140], time: "any",
+    habitat: "Old fruit, bread and damp buildings.", season: "Year-round", edible: "inedible",
+    dex: "In 1928 Alexander Fleming saw a Penicillium mold killing bacteria. That led to penicillin, which saved many thousands of wounded soldiers in WWII.",
+    stages: [
+      { name: "Blue-Green Mold", types: ["SPORE", "SLIME"], base: [50, 45, 55, 75, 70, 60], art: { shape: "slime", cap: "#5f9c8a" } },
+    ],
+    learn: [[1, "spore_puff"], [1, "engulf"], [8, "dust_screen"], [14, "toxic_spores"], [20, "spore_cloud"], [27, "slime_trail"]] },
+
+  { id: "birch_polypore", name: "Birch Polypore", sci: "Fomitopsis betulina", catchRate: 120, xp: [150], time: "any",
+    habitat: "Only on birch trees, living or dead.", season: "Year-round", edible: "inedible",
+    dex: "Otzi the Iceman carried pieces of it threaded on leather strips about 5,300 years ago, possibly as medicine.",
+    stages: [
+      { name: "Birch Polypore", types: ["SHELF"], base: [70, 65, 85, 65, 80, 45], art: { shape: "hoof", cap: "#d8c7a6", pore: "#f2ead8", bands: ["#c8b48e", "#e8dcc4"] } },
+    ],
+    learn: [[1, "conk_bash"], [1, "harden_cap"], [9, "pore_wall"], [15, "brown_rot"], [22, "conk_shield"], [30, "bracket_slam"]] },
+
+  { id: "tinder_polypore", name: "Tinder Polypore", sci: "Fomes fomentarius", catchRate: 3, xp: [250], time: "any",
+    habitat: "Beech and birch in the forests of Europe and Asia.", season: "Year-round", edible: "inedible",
+    dex: "Its dried inner layer, amadou, catches a spark and smolders for hours. Otzi carried it in his belt pouch with flint so he could carry fire from camp to camp.",
+    stages: [
+      { name: "Tinder Polypore", types: ["EMBER", "SHELF"], base: [95, 100, 115, 105, 95, 70], art: { shape: "hoof", cap: "#7a6d60", pore: "#d07a2a", bands: ["#5a5048", "#e8903a"] } },
+    ],
+    learn: [[1, "smolder"], [1, "conk_bash"], [20, "tinder_flare"], [30, "pore_wall"], [38, "dry_spell"], [45, "wildfire"], [52, "heartwood_crush"]] },
+
+  { id: "black_mold", name: "Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 25, xp: [220], time: "any",
+    habitat: "Reactor ruins, and a test dish on the International Space Station.", season: "Year-round", edible: "inedible",
+    dex: "A black, melanin-rich mold. Fungi like it grow inside the Chernobyl ruins and may use radiation for energy; a sample on the ISS was tested as a radiation shield.",
+    stages: [
+      { name: "Radiotroph", types: ["GLOW", "SPORE"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#2a2430" } },
+    ],
+    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"]] },
+
 ];
 
 // index + dex numbers (dex = species order; stages share an entry)

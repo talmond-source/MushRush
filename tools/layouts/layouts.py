@@ -27,13 +27,14 @@ class Town:
     def __init__(s, id, name, w, h, style_ref=None):
         s.id, s.name, s.w, s.h, s.style_ref = id, name, w, h, style_ref
         s.g = [["."] * w for _ in range(h)]; s.kind = [["grass"] * w for _ in range(h)]
-        s.props = []; s.npcs = []; s.objects = []; s.warps = []; s.doors = {}; s.extra = {}; s.music = "town"
+        s.props = []; s.npcs = []; s.objects = []; s.warps = []; s.doors = {}; s.extra = {}; s.music = "town"; s.hides = {}
     def fill(s, x0, y0, x1, y1, ch, kind):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 if 0 <= x < s.w and 0 <= y < s.h: s.g[y][x] = ch; s.kind[y][x] = kind
-    def p(s, k, x, y, door=None, ddx=0):
+    def p(s, k, x, y, door=None, ddx=0, hide=None):
         s.props.append((k, x, y))
+        if hide: s.hides[(k, x, y)] = hide
         if door:
             d = P[k]; cols = [c + ddx for c in door_cols(x, d["w"])]; yy = y + d["d"] - 1
             s.doors[door] = [(c, yy) for c in cols]
@@ -177,11 +178,11 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "towns2.py"))
 # The painted shells came back with taller back walls than the guides asked for. Rather than squash the art, rooms whose
 # wall is ~3 or ~4 rows tall get that many wall rows: the room grows by the extra rows and everything in it moves down.
 # WALL_PX = where the painted wall ends in the 1536x1024 source image (measured), used by tools/import_layout_art.py.
-WALL = {"j_lab": 3, "j_station": 4, "q_station": 4, "q_market": 4, "q_renewal": 4, "q_teahouse": 4, "q_house": 3, "q_museum": 3, "q_pharmacy": 3, "q_cellar": 3}
-WALL_PX = {"j_house": 252, "j_bedroom": 280, "j_house2": 268, "j_store": 290, "j_lab": 292, "j_station": 375, "q_station": 392, "q_market": 388,
+WALL = {"s_station": 4, "s_market": 3, "s_spore": 3, "s_tissue": 3, "s_lagoon": 3, "s_house": 3, "b_station": 4, "b_donut": 4, "b_hospital": 4, "b_genetitech": 5, "b_harbor": 4, "b_house": 4, "b_arena": 3, "a_longhouse": 5, "a_healer": 4, "a_copper": 4, "a_tent": 4, "a_arena": 3, "m_dome": 5, "m_lab": 5, "m_core": 4, "j_lab": 3, "j_station": 4, "q_station": 4, "q_market": 4, "q_renewal": 4, "q_teahouse": 4, "q_house": 3, "q_museum": 3, "q_pharmacy": 3, "q_cellar": 3}
+WALL_PX = {"s_station": 390, "s_market": 288, "s_spore": 300, "s_tissue": 333, "s_lagoon": 312, "s_house": 347, "s_arena": 150, "b_station": 400, "b_donut": 432, "b_hospital": 387, "b_genetitech": 395, "b_harbor": 387, "b_house": 445, "b_arena": 270, "a_longhouse": 453, "a_healer": 440, "a_copper": 448, "a_tent": 440, "a_arena": 253, "m_dome": 400, "m_lab": 448, "m_core": 427, "q_arena": 185, "j_house": 252, "j_bedroom": 280, "j_house2": 268, "j_store": 290, "j_lab": 292, "j_station": 375, "q_station": 392, "q_market": 388,
            "q_renewal": 448, "q_teahouse": 410, "q_house": 396, "q_museum": 292, "q_pharmacy": 408, "q_cellar": 444}
 import re as _re
-def _shift_txt(t, dy): return _re.sub(r"(?<![a-z])y: (\d+)", lambda m: f"y: {int(m.group(1)) + dy}", t)
+def _shift_txt(t, dy): return _re.sub(r'(?<![a-z])("?)y\1: (\d+)', lambda m: f"{m.group(1)}y{m.group(1)}: {int(m.group(2)) + dy}", t)
 SHIFTED = {}
 for m in R.values():
     dy = WALL.get(m.shell, 2) - 2
@@ -198,9 +199,11 @@ for t in T.values():
     for name, room_id in t.links.items():
         cells = t.doors[name]; rm = R[room_id]; mats = rm.mats
         out = cells[0][0], cells[0][1] + 1
+        g = getattr(t, "gates", {}).get(name)
         for i, (x, y) in enumerate(cells):
             mx, my = mats[min(i, len(mats) - 1)]
-            t.warps.append(f'{{ x: {x}, y: {y}, to: "{room_id}", tx: {mx}, ty: {my}, face: "up" }}')
+            t.warps.append(f'{{ x: {x}, y: {y}, to: "{room_id}", tx: {mx}, ty: {my}, face: "up"' + (f', if: "{g[0]}"' if g else "") + ' }')
+            if g: t.trig = getattr(t, "trig", []) + [f'{{ x: {x}, y: {y}, if: "!{g[0]}", script: "{g[1]}" }}']
         for (mx, my) in mats:
             rm.warps.append(f'{{ x: {mx}, y: {my}, to: "{t.id}", tx: {out[0]}, ty: {out[1]}, face: "down" }}')
 
@@ -225,7 +228,7 @@ for m in list(R.values()) + list(T.values()):
     import re
     spots = []
     for txt in m.npcs:
-        x, y = int(re.search(r"x: (\d+)", txt).group(1)), int(re.search(r"y: (\d+)", txt).group(1))
+        x, y = int(re.search(r'(?<![a-z])"?x"?: (\d+)', txt).group(1)), int(re.search(r'(?<![a-z])"?y"?: (\d+)', txt).group(1))
         if (x, y) in S: print(f"  {m.id}: npc on solid {x},{y}"); problems += 1
         spots.append((x, y))
     start = (m.mats[0] if isinstance(m, Room) and m.mats else (m.stairs[0] if isinstance(m, Room) else next(iter(doors)) if doors else (4, 1)))
@@ -242,7 +245,7 @@ print("problems:", problems)
 
 # ============================== outputs ==============================
 def js_rows(rows): return "    rows: [\n" + "".join(f'      "{r}",\n' for r in rows) + "    ],\n"
-def js_props(props): return "    props: [" + ", ".join(f'{{ k: "{k}", x: {x}, y: {y} }}' for k, x, y in props) + "],\n"
+def js_props(props, hides={}): return "    props: [" + ", ".join(f'{{ k: "{k}", x: {x}, y: {y}' + (f', hideIf: "{hides[(k, x, y)]}"' if (k, x, y) in hides else "") + ' }' for k, x, y in props) + "],\n"
 out = ["// GENERATED by tools/layouts/layouts.py: rebuilt maps with separately drawn furniture, buildings and trees.",
        "MR.PROPS = " + json.dumps({k: {kk: v[kk] for kk in ("w", "d", "ht", "color", "counter")} for k, v in P.items()}) + ";"]
 for m in R.values():
@@ -253,9 +256,11 @@ for m in R.values():
 for t in T.values():
     hm, hx, hy = t.extra["heal"]
     s = f'MR.MAPS.{t.id} = {{\n    id: "{t.id}", name: "{t.name}", music: "town", outdoor: true, bg: "ground/{t.id}", heal: {{ map: "{hm}", x: {hx}, y: {hy} }},\n'
-    s += js_rows(t.rows()) + js_props(t.props) + "    warps: [" + ", ".join(t.warps) + "],\n"
+    s += js_rows(t.rows()) + js_props(t.props, t.hides) + "    warps: [" + ", ".join(t.warps) + "],\n"
     s += "    npcs: [\n" + "".join(f"      {n},\n" for n in t.npcs) + "    ],\n    objects: [" + ", ".join(t.objects) + "],\n"
-    s += f'    signs: {t.extra.get("signs", "[]")}, triggers: {t.extra.get("triggers", "[]")},\n}};'
+    trig = t.extra.get("triggers", "[]")
+    if getattr(t, "trig", None): trig = "[" + ", ".join(t.trig) + "].concat(" + trig + ")"
+    s += f'    signs: {t.extra.get("signs", "[]")}, triggers: {trig},\n}};'
     out.append(s)
 open(os.path.join(ROOT, "src", "17_data_layouts.js"), "w").write("\n".join(out) + "\n")
 
@@ -289,7 +294,7 @@ def preview(m, out):
         d.rectangle([x * 32 + 1, y * 32, (x + p["w"]) * 32 - 2, bot - 1], outline=(255, 0, 0, 255), width=2)
         d.text((x * 32 + 4, top + 3), k[:12], fill=(0, 0, 0))
     for txt in m.npcs:
-        import re; x, y = int(re.search(r"x: (\d+)", txt).group(1)), int(re.search(r"y: (\d+)", txt).group(1))
+        import re; x, y = int(re.search(r'(?<![a-z])"?x"?: (\d+)', txt).group(1)), int(re.search(r'(?<![a-z])"?y"?: (\d+)', txt).group(1))
         d.ellipse([x * 32 + 6, y * 32 + 2, x * 32 + 26, y * 32 + 30], fill=(255, 255, 255, 230), outline=(0, 0, 255))
     for cells in getattr(m, "doors", {}).values():
         for x, y in cells: d.rectangle([x * 32 + 4, y * 32 + 4, x * 32 + 27, y * 32 + 27], outline=(0, 120, 255), width=3)

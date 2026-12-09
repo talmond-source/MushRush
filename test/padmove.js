@@ -1,0 +1,20 @@
+const { chromium } = require("playwright");
+(async () => {
+  const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+  const pg = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+  await pg.goto("file:///home/claude/mushrush/dist/dev/index.html"); await pg.waitForTimeout(2500);
+  await pg.evaluate(() => { localStorage.clear(); MR.G = MR.newGame("Tom"); ["got_starter","got_dex"].forEach((f) => MR.setFlag(f)); MR.G.party.push(MR.makeMon("chicken_woods", 8)); MR.G.map = "swamp"; MR.G.x = 25; MR.G.y = 11; MR.save(); });
+  const tap = async (k) => { await pg.tap(`#touchpad [data-b=${k}] >> visible=true`); await pg.waitForTimeout(500); };
+  await tap("start"); await tap("a"); await pg.waitForTimeout(1500); await tap("a"); await pg.waitForTimeout(1500);
+  const before = await pg.evaluate(() => [MR.G.map, MR.world && MR.world.player.x]);
+  const bb = await pg.locator("#padArt .dz").boundingBox();
+  const cdp = await pg.context().newCDPSession(pg);
+  const pt = { x: bb.x + bb.width * 0.85, y: bb.y + bb.height / 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] }); await pg.waitForTimeout(900);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await pg.waitForTimeout(300);
+  const after = await pg.evaluate(() => [MR.G.map, MR.world && MR.world.player.x]);
+  await pg.screenshot({ path: "/tmp/padmove.png" });
+  console.log("before", before, "after", after, errs);
+  await b.close();
+})();
