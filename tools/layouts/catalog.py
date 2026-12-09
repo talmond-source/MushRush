@@ -243,3 +243,4 @@ for _k, _v in P.items():
 # ---------- Build 3 wild-area tufts: drawn in code by tools/make_tufts.py, not painted ----------
 prop("sawgrass_tuft", 1, 1, 0.75, "#8aa040", "clump of Florida sawgrass with a small saw palmetto fan", kit="code")
 prop("alpine_tuft", 1, 1, 0.6, "#7ab050", "alpine meadow tussock with gentian, edelweiss and buttercup flowers", kit="code")
+prop("glow_tuft", 1, 1, 0.5, "#9a5ae6", "cluster of tiny glowing purple and teal moon-dome mushrooms", kit="code")

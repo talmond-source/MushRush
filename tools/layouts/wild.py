@@ -44,3 +44,19 @@ t = T["alpine"]; t.route, t.tuft, t.tuft_bed = True, "alpine_tuft", "#4a7a30"
 t.enc = E([("red_fly_agaric", 31, 35, 14), ("larch_bolete", 31, 35, 14), ("parasol", 31, 35, 12), ("saffron_milkcap", 32, 35, 10), ("amethyst_deceiver", 31, 34, 10), ("chaga", 33, 36, 5), ("ergot", 33, 36, 5), ("charcoal_cup", 31, 34, 6), ("tinder_polypore", 31, 35, 18), ("birch_polypore", 31, 35, 18), ("sickener", 32, 35, 12), ("fly_agaric", 32, 35, 12), ("black_trumpet", 32, 35, 10), ("morel", 33, 36, 8), ("giant_puffball", 32, 35, 8), ("lions_mane", 34, 36, 4)],
           [("chaga", 33, 36, 10), ("charcoal_cup", 31, 34, 8), ("red_fly_agaric", 31, 35, 10), ("tinder_polypore", 31, 35, 20), ("birch_polypore", 31, 35, 15), ("black_trumpet", 32, 35, 15), ("witchs_butter", 31, 34, 10), ("lions_mane", 34, 36, 5)])
 print("alpine wild tiles:", wild(t, 2, 9, 10, 12) + wild(t, 19, 9, 23, 12) + wild(t, 20, 19, 28, 21))
+
+# ---- Cape Canaveral: the flooded, overgrown old Mission Control wing (a room). Lv 38-43 ----
+r = R["c_hall"]; r.route, r.tuft, r.tuft_bed = True, "moss_tuft", "#3a4a2c"
+r.enc = E([("stachybotrys", 38, 41, 16), ("citric_mold", 38, 41, 12), ("wolfs_milk", 38, 41, 10), ("chocolate_tube", 38, 41, 10), ("artists_conk", 39, 42, 10), ("cinnabar_polypore", 39, 42, 10),
+           ("pink_oyster", 39, 42, 10), ("inky_cap", 39, 42, 8), ("dog_vomit_slime", 38, 41, 8), ("zombie_ant", 41, 43, 4)],
+          [("jack_o_lantern", 39, 42, 18), ("bitter_oyster", 38, 41, 16), ("stachybotrys", 38, 41, 14), ("wolfs_milk", 38, 41, 12), ("chocolate_tube", 38, 41, 12), ("zombie_ant", 41, 43, 8)])
+r.wild = {(x, y) for x in range(5, 23) for y in (3, 4, 6, 7) if (x * 7 + y * 3) % 5 != 0} - {(7, 4), (14, 6), (21, 5)}
+r.wild -= solid_cells(r); print("c_hall wild tiles:", len(r.wild))
+
+# ---- Lunar Biodome: the overgrown Fungal Dome, the game's highest wild area (a room). Lv 42-47 ----
+r = R["m_dome"]; r.route, r.tuft, r.tuft_bed, r.music = True, "glow_tuft", "#2a2440", r.music
+r.enc = E([("titan_mushroom", 42, 46, 14), ("lions_mane", 42, 46, 10), ("brewers_yeast", 42, 45, 10), ("shiitake", 42, 46, 10), ("pink_oyster", 42, 45, 8), ("golden_oyster", 42, 45, 8),
+           ("lingzhi", 43, 47, 6), ("citric_mold", 42, 45, 8), ("stachybotrys", 42, 45, 8), ("green_pepe", 42, 45, 8), ("destroying_angel", 45, 47, 3), ("matsutake", 45, 47, 2)],
+          [("green_pepe", 42, 46, 18), ("jack_o_lantern", 42, 46, 16), ("bitter_oyster", 42, 45, 12), ("titan_mushroom", 42, 46, 10), ("lions_mane", 42, 46, 10), ("stachybotrys", 42, 45, 8), ("destroying_angel", 45, 47, 3)], rate=0.14)
+r.wild = {(x, y) for x in list(range(1, 8)) + list(range(11, 17)) for y in range(5, 11)} - {(14, 6), (4, 9), (9, 7)}
+r.wild -= solid_cells(r); print("m_dome wild tiles:", len(r.wild))
