@@ -63,6 +63,6 @@ t.npcs += [NPC("ento1", 13, 20, "mycomaniac_m", "left", trainer=TR("Raj", "MycoM
                before=["These conks have been on that birch longer than you've been alive!"], after=["Tough as wood, but not tough enough."], defeated=["Otzi the Iceman carried tinder fungus 5,000 years ago."])),
            NPC("forager1", 7, 14, "cavediver_f", "left", trainer=TR("Mia", "Cave Diver", [("black_trumpet", 9), ("indigo_milkcap", 10)], 4, 200,
                before=["Shh! You'll scare off my black trumpets!"], after=["They really do vanish into the leaves..."], defeated=["Always go foraging with an expert. Some look-alikes are deadly."]))]
-t.warps += ['{ x: 11, y: 35, to: "trail1", tx: 11, ty: 1, face: "down" }', '{ x: 12, y: 35, to: "trail1", tx: 12, ty: 1, face: "down" }',
-            '{ x: 15, y: 0, to: "birchfield", tx: 12, ty: 20, face: "up" }', '{ x: 16, y: 0, to: "birchfield", tx: 13, ty: 20, face: "up" }']
-t.extra = {"heal": ("home", 6, 5), "signs": '[{ x: 10, y: 28, text: "HEMLOCK HOLLOW\\nMind the mushrooms. Not all of them are friendly." }]'}
+t.warps += ['{ x: 11, y: 35, to: "trail1", tx: 11, ty: 1, face: "down" }', '{ x: 12, y: 35, to: "trail1", tx: 12, ty: 1, face: "down" }']
+t.fill(15, 0, 16, 0, "T", "hemlock"); t.p("mossy_log", 15, 1)          # Birchfield was cut: a fallen hemlock now closes the north trail
+t.extra = {"heal": ("home", 6, 5), "signs": '[{ x: 10, y: 28, text: "HEMLOCK HOLLOW\\nMind the mushrooms. Not all of them are friendly." }, { x: 15, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }, { x: 16, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }]'}

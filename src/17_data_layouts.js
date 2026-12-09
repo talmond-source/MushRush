@@ -1258,7 +1258,7 @@ MR.MAPS.hollow = {
               { sp: "witchs_butter", min: 5, max: 7, w: 10 }, { sp: "caterpillar_club", min: 6, max: 8, w: 10 }, { sp: "tinder_conk", min: 7, max: 9, w: 10 },
               { sp: "destroying_angel", min: 8, max: 9, w: 2 }] } },
     rows: [
-      "TTTTTTTTTTTTTTT,,TTTTTTT",
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTTT,,TTTTTTT",
       "TT......mmmmmm.,,.....TT",
       "TT......mmmmmm.,,.mmmmTT",
@@ -1295,13 +1295,13 @@ MR.MAPS.hollow = {
       "TTTTTTTTTTT,,TTTTTTTTTTT",
       "TTTTTTTTTTT,,TTTTTTTTTTT",
     ],
-    props: [{ k: "hemlock_big", x: 14, y: 30 }, { k: "hemlock", x: 19, y: 31 }, { k: "hemlock", x: 2, y: 33 }, { k: "rock_ledge", x: 13, y: 25 }, { k: "fern", x: 10, y: 25 }, { k: "stump_conk", x: 20, y: 26 }, { k: "hemlock", x: 2, y: 21 }, { k: "hemlock", x: 8, y: 21 }, { k: "mossy_log", x: 12, y: 21 }, { k: "fern", x: 20, y: 21 }, { k: "hemlock_big", x: 19, y: 16 }, { k: "stump_conk", x: 15, y: 16 }, { k: "hemlock", x: 2, y: 13 }, { k: "hemlock", x: 2, y: 16 }, { k: "boulder", x: 8, y: 18 }, { k: "fern", x: 15, y: 12 }, { k: "hemlock_big", x: 8, y: 7 }, { k: "rock_ledge", x: 2, y: 6 }, { k: "hemlock", x: 18, y: 14 }, { k: "birch_tree", x: 13, y: 13 }, { k: "hemlock", x: 2, y: 3 }, { k: "fern", x: 14, y: 4 }, { k: "mossy_log", x: 17, y: 1 }, { k: "boulder", x: 19, y: 15 }],
-    warps: [{ x: 11, y: 35, to: "trail1", tx: 11, ty: 1, face: "down" }, { x: 12, y: 35, to: "trail1", tx: 12, ty: 1, face: "down" }, { x: 15, y: 0, to: "birchfield", tx: 12, ty: 20, face: "up" }, { x: 16, y: 0, to: "birchfield", tx: 13, ty: 20, face: "up" }],
+    props: [{ k: "hemlock_big", x: 14, y: 30 }, { k: "hemlock", x: 19, y: 31 }, { k: "hemlock", x: 2, y: 33 }, { k: "rock_ledge", x: 13, y: 25 }, { k: "fern", x: 10, y: 25 }, { k: "stump_conk", x: 20, y: 26 }, { k: "hemlock", x: 2, y: 21 }, { k: "hemlock", x: 8, y: 21 }, { k: "mossy_log", x: 12, y: 21 }, { k: "fern", x: 20, y: 21 }, { k: "hemlock_big", x: 19, y: 16 }, { k: "stump_conk", x: 15, y: 16 }, { k: "hemlock", x: 2, y: 13 }, { k: "hemlock", x: 2, y: 16 }, { k: "boulder", x: 8, y: 18 }, { k: "fern", x: 15, y: 12 }, { k: "hemlock_big", x: 8, y: 7 }, { k: "rock_ledge", x: 2, y: 6 }, { k: "hemlock", x: 18, y: 14 }, { k: "birch_tree", x: 13, y: 13 }, { k: "hemlock", x: 2, y: 3 }, { k: "fern", x: 14, y: 4 }, { k: "mossy_log", x: 17, y: 1 }, { k: "boulder", x: 19, y: 15 }, { k: "mossy_log", x: 15, y: 1 }],
+    warps: [{ x: 11, y: 35, to: "trail1", tx: 11, ty: 1, face: "down" }, { x: 12, y: 35, to: "trail1", tx: 12, ty: 1, face: "down" }],
     npcs: [
       {"id": "ento1", "x": 13, "y": 20, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Raj", "cls": "MycoManiac", "team": [["caterpillar_club", 8], ["stinkhorn", 8]], "sight": 4, "money": 160, "before": ["Insects and fungi are tangled together in so many ways! Let me show you!"], "after": ["Fascinating. Truly fascinating."], "defeated": ["Stinkhorns pay flies in stink to carry their spores."]}},
       {"id": "hiker1", "x": 17, "y": 9, "sprite": "cavediver_m", "dir": "down", "move": "still", "trainer": {"name": "Dale", "cls": "Cave Diver", "team": [["turkey_tail", 9], ["tinder_conk", 9]], "sight": 3, "money": 180, "before": ["These conks have been on that birch longer than you've been alive!"], "after": ["Tough as wood, but not tough enough."], "defeated": ["Otzi the Iceman carried tinder fungus 5,000 years ago."]}},
       {"id": "forager1", "x": 7, "y": 14, "sprite": "cavediver_f", "dir": "left", "move": "still", "trainer": {"name": "Mia", "cls": "Cave Diver", "team": [["black_trumpet", 9], ["indigo_milkcap", 10]], "sight": 4, "money": 200, "before": ["Shh! You'll scare off my black trumpets!"], "after": ["They really do vanish into the leaves..."], "defeated": ["Always go foraging with an expert. Some look-alikes are deadly."]}},
     ],
     objects: [],
-    signs: [{ x: 10, y: 28, text: "HEMLOCK HOLLOW\nMind the mushrooms. Not all of them are friendly." }], triggers: [],
+    signs: [{ x: 10, y: 28, text: "HEMLOCK HOLLOW\nMind the mushrooms. Not all of them are friendly." }, { x: 15, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }, { x: 16, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }], triggers: [],
 };

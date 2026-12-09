@@ -63,6 +63,7 @@ MR.load = () => {
     for (const m of [...g.party, ...g.box]) { m.moves = m.moves.filter((mv) => MR.MOVES[mv.id]); if (!m.moves.length) m.moves = [{ id: "tumble", pp: 35 }]; MR.refreshStats(m); m.hp = Math.min(m.hp, m.stats.hp); }
     for (const k of Object.keys(g.bag)) if (!MR.ITEMS[k]) delete g.bag[k];
     if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
+    if (!g.healPoint || !MR.MAPS[g.healPoint.map]) g.healPoint = { map: "home", x: 6, y: 5 };   // e.g. the cut Birchfield station
     g.opts = Object.assign({ textSpeed: 2, sound: true }, g.opts || {});
     MR.G = g; return true;
   } catch (e) { console.warn(e); return false; }
