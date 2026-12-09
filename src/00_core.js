@@ -2,8 +2,9 @@
 // Every src file is wrapped in its own function by tools/build.py, which also declares
 // `const MR = globalThis.MR` at the top, so all files share one namespace.
 
-MR.W = 480;            // logical screen size (16:9, DS-era pixel density)
-MR.H = 270;
+MR.W = 480;            // logical screen size: 16:9 for the student web build (Chromebooks are wide)...
+MR.H = MR.BUILD && MR.BUILD.touch ? 432 : 270;   // ...and 10:9 (Game Boy Color shape) in the phone app, where the controller sits underneath
+MR.BH = 270;           // battles are laid out on a 480x270 stage; taller screens show more sky above it
 MR.TILE = 16;
 MR.ZOOM = 2;           // overworld camera zoom: 16px tiles show as 32px, like the DS games
 // Real character art (art/chars) is drawn at screen resolution, so it sits at half scale under the zoom; placeholders are 32px frames.

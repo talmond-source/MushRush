@@ -2,9 +2,9 @@
 // Phone upright: the painted MushRush handheld (art/ui/pad) fills the space under the game, with invisible hit zones over its
 // D-pad, A, B, SELECT and START. Phone sideways: small see-through buttons float over the picture.
 MR.Touch = (() => {
-  // hit zones on the 1024x1536 pad painting, in percent: [left, top, width, height]
-  const Z = { dpad: [2.5, 26.7, 44.9, 30], a: [73.3, 28.5, 22.5, 15], b: [53, 39.8, 22.5, 15], select: [29, 64.3, 20, 8], start: [47.7, 64.3, 20, 8] };
-  const LBL = { a: [84.5, 44.3, "A"], b: [64.2, 55.6, "B"], select: [39, 73.2, "SELECT"], start: [57.7, 73.2, "START"] };
+  // hit zones on the pad painting (1024x1326, cropped from ChatGPT's 1024x1536), in percent: [left, top, width, height]
+  const Z = { dpad: [2.5, 19.6, 44.9, 34.8], a: [73.3, 21.7, 22.5, 17.4], b: [53, 34.8, 22.5, 17.4], select: [29, 63.2, 20, 9.3], start: [47.7, 63.2, 20, 9.3] };
+  const LBL = { a: [84.5, 40.0, "A"], b: [64.2, 53.1, "B"], select: [39, 73.5, "SELECT"], start: [57.7, 73.5, "START"] };
   const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
   function mount() {
     if (!MR.BUILD.touch) return;

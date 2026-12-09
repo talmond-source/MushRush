@@ -53,12 +53,14 @@ MR.TitleScene = class extends Phaser.Scene {
   }
   // Title screen from Tom's art: painted background, logo, drifting spores, pulsing root glow.
   createArt() {
-    this.add.image(0, 0, "ui/title_bg").setOrigin(0, 0);
-    const glow = this.add.rectangle(0, 205, MR.W, 65, 0x7fffe0, 0).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD);
+    // the title art is 480x270; on the taller phone screen it is scaled up to fill the height (sides cropped)
+    const S = MR.H / 270, art = this.add.container((MR.W - 480 * S) / 2, 0).setScale(S); this.titleArt = art;
+    art.add(this.add.image(0, 0, "ui/title_bg").setOrigin(0, 0));
+    const glow = this.add.rectangle(0, 205, 480, 65, 0x7fffe0, 0).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD); art.add(glow);
     this.tweens.add({ targets: glow, fillAlpha: 0.12, duration: 1800, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     for (let i = 0; i < 28; i++) {
-      const sp = this.add.circle(Math.random() * MR.W, 120 + Math.random() * 150, Math.random() < 0.3 ? 1.5 : 1, 0xeaffd0, 0.9).setBlendMode(Phaser.BlendModes.ADD);
-      const rise = () => { sp.setPosition(Math.random() * MR.W, 200 + Math.random() * 60).setAlpha(0);
+      const sp = this.add.circle(Math.random() * 480, 120 + Math.random() * 150, Math.random() < 0.3 ? 1.5 : 1, 0xeaffd0, 0.9).setBlendMode(Phaser.BlendModes.ADD); art.add(sp);
+      const rise = () => { sp.setPosition(Math.random() * 480, 200 + Math.random() * 60).setAlpha(0);
         this.tweens.add({ targets: sp, y: sp.y - 120 - Math.random() * 80, x: sp.x + (Math.random() - 0.5) * 40, alpha: { from: 0.9, to: 0 }, duration: 4000 + Math.random() * 4000, delay: Math.random() * 3000, onComplete: rise }); };
       rise();
     }
@@ -66,7 +68,7 @@ MR.TitleScene = class extends Phaser.Scene {
     this.tweens.add({ targets: logo, y: 18, duration: 700, ease: "Back.out", onComplete: () => this.tweens.add({ targets: logo, y: 22, duration: 1600, yoyo: true, repeat: -1, ease: "Sine.inOut" }) });
     MR.UI.text(this, 4, MR.H - 12, "© Zanmann Studios", { font: "small", color: 0xd0e8d0, shadow: 0x000000 });
     MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor !== "student" ? " · " + MR.BUILD.flavor : ""), { font: "small", color: 0xd0e8d0, shadow: 0x000000, align: "right" });
-    this.press = MR.UI.text(this, MR.W / 2, 236, "PRESS START", { color: 0xffffff, shadow: 0x000000, align: "center" });
+    this.press = MR.UI.text(this, MR.W / 2, Math.round(MR.H * 0.874), "PRESS START", { color: 0xffffff, shadow: 0x000000, align: "center" });
     this.tweens.add({ targets: this.press, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
     MR.Audio.play("title");
     this.run();
@@ -77,7 +79,7 @@ MR.TitleScene = class extends Phaser.Scene {
     this.press.setVisible(false); MR.Audio.sfx("select");
     while (true) {
       const has = MR.hasSave(), items = (has ? ["CONTINUE"] : []).concat(["NEW GAME", "OPTIONS"]);
-      const i = await MR.UI.menu(MR.ui, { items, x: MR.W / 2 - 70, y: 134, w: 140, cancel: false });
+      const i = await MR.UI.menu(MR.ui, { items, x: MR.W / 2 - 70, y: Math.round(MR.H * 0.5), w: 140, cancel: false });
       const ch = items[i];
       if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); break; }
       if (ch === "NEW GAME") {
@@ -94,9 +96,9 @@ MR.TitleScene = class extends Phaser.Scene {
   async pickLook(c) {
     const opts = ["m", "f"].filter((k) => MR.ASSETS && MR.ASSETS["chars/player_" + k]);
     if (opts.length < 2) return "m";
-    const imgs = opts.map((k, i) => this.add.sprite(MR.W / 2 - 60 + i * 120, 140, MR.Tex.ensure(this, "chars/player_" + k), 0).setOrigin(0.5, 1).setScale(2).setDepth(110));
+    const imgs = opts.map((k, i) => this.add.sprite(MR.W / 2 - 60 + i * 120, 140 + Math.round((MR.H - 270) / 2), MR.Tex.ensure(this, "chars/player_" + k), 0).setOrigin(0.5, 1).setScale(2).setDepth(110));
     const prof = c.list.find((o) => o.texture && o.texture.key === "trainers/prof"); if (prof) prof.setVisible(false);
-    const arrow = MR.UI.text(this, MR.W / 2, 34, "Choose your look", { color: 0xffffff, shadow: 0x000000, align: "center" }).setDepth(111);
+    const arrow = MR.UI.text(this, MR.W / 2, 34 + Math.round((MR.H - 270) / 2), "Choose your look", { color: 0xffffff, shadow: 0x000000, align: "center" }).setDepth(111);
     let i = 0; const show = () => imgs.forEach((im, k) => im.setAlpha(k === i ? 1 : 0.4).setScale(k === i ? 2 : 1.8));
     show(); MR.Input.clear();
     while (true) {
@@ -113,10 +115,10 @@ MR.TitleScene = class extends Phaser.Scene {
     await MR.fade(1, 300);
     const c = this.add.container(0, 0).setDepth(100);
     const bg = this.add.rectangle(0, 0, MR.W, MR.H, 0x2a3a2a).setOrigin(0); c.add(bg);
-    const prof = this.add.image(MR.W / 2, 156, MR.Tex.ensure(this, "trainers/prof")).setOrigin(0.5, 1).setScale(MR.ASSETS["trainers/prof"] ? 1.15 : 1.2); c.add(prof);
+    const oy = Math.round((MR.H - 270) / 2), prof = this.add.image(MR.W / 2, 156 + oy, MR.Tex.ensure(this, "trainers/prof")).setOrigin(0.5, 1).setScale(MR.ASSETS["trainers/prof"] ? 1.15 : 1.2); c.add(prof);
     await MR.fade(0, 300); MR.Audio.play("town");
     await MR.sayAll(["Hello there! Welcome to the world of MushRush!", "My name is Professor Almond. I run the Johnston BioLab."]);
-    const m = this.add.image(MR.W / 2 + 90, 150, MR.Tex.ensure(this, "species/fly_agaric_1_front")).setOrigin(0.5, 1).setAlpha(0); c.add(m);
+    const m = this.add.image(MR.W / 2 + 90, 150 + oy, MR.Tex.ensure(this, "species/fly_agaric_1_front")).setOrigin(0.5, 1).setAlpha(0); c.add(m);
     this.tweens.add({ targets: prof, x: MR.W / 2 - 60, duration: 300 }); this.tweens.add({ targets: m, alpha: 1, duration: 400 });
     await MR.sayAll(["This world is home to amazing living things called fungi.", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood.",
       "Foragers find mushrooms, catch them, and team up with them for battles.", "And every one of them is a real species from right here in New England!"]);

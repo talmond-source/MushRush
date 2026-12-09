@@ -20,6 +20,7 @@ MR.WorldScene = class extends Phaser.Scene {
     (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
     if (this.over) this.over.destroy();
+    Object.values(this.tufts || {}).forEach((t) => t.destroy()); this.tufts = {};
     const map = this.map = MR.MAPS[id];
     this.grid = MR.buildTileGrid(map.rows); this.mw = this.grid[0].length; this.mh = this.grid.length;
     this.tmap = this.make.tilemap({ data: this.grid, tileWidth: 16, tileHeight: 16 });
@@ -38,6 +39,17 @@ MR.WorldScene = class extends Phaser.Scene {
       spr.setScale((d.w * 16) / spr.width).setDepth((p.y + d.d) * 16);
       return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, spr };
     });
+    // Tall grass / leaf litter / moss: one tuft per encounter tile, drawn over the lower half of whoever stands in it
+    if (map.tuft && MR.PROPS[map.tuft]) {
+      const key = MR.Tex.ensure(this, "props/" + map.tuft);
+      for (let ty = 0; ty < this.mh; ty++) for (let tx = 0; tx < this.mw; tx++) {
+        const t = this.tileAt(tx, ty); if (!t || !t.enc || this.props.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.d)) continue;
+        const h = (tx * 7 + ty * 13) % 5, s = this.add.image(tx * 16 + 8 + (h % 3) - 1, ty * 16 + 17, key).setOrigin(0.5, 1);
+        s.tw = 15 + (h % 3); s.setScale(s.tw / s.width).setDepth(ty * 16 + 18).setFlipX(h % 2 === 1);
+        if (h === 3) s.setTint(0xe8e0d0);
+        this.tufts[tx + "," + ty] = s;
+      }
+    }
     this.objs = map.objects.filter((o) => MR.flag(o.showIf) && !(o.hideIf && MR.flag(o.hideIf))).map((o) => {
       let spr = null;
       if (o.sprite === "mold_spot") { // fuzzy mold blotch drawn on the floor tile
@@ -107,7 +119,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (a === this.player && !t) { const w = this.map.warps.find((q) => q.x === a.x && q.y === a.y); if (w) { this.run(this.warp(w)); return false; } }
     if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
     a.moving = { fx: a.x, fy: a.y, tx: nx, ty: ny, t: 0, dur: a === this.player ? (run ? 0.11 : 0.2) : 0.26, run };
-    a.stepAlt ^= 1; return true;
+    a.stepAlt ^= 1; this.rustle(nx, ny, a.moving.dur); return true;
   }
   bump(a) { const now = performance.now(); if (!this._bump || now - this._bump > 400) { MR.Audio.sfx("bump"); this._bump = now; } }
   stepActor(a, dt) {
@@ -121,9 +133,21 @@ MR.WorldScene = class extends Phaser.Scene {
     if (k >= 1) { a.x = m.tx; a.y = m.ty; a.moving = null; if (a === this.player) a.cont = true; return true; }
     return false;
   }
+  rustle(x, y, dur = 0.2) {
+    const s = this.tufts && this.tufts[x + "," + y]; if (!s) return;
+    this.tweens.killTweensOf(s); s.setAngle(0).setScale(s.tw / s.width);
+    const sc = s.scaleX, ms = dur * 1000;
+    this.tweens.add({ targets: s, angle: { from: -9, to: 7 }, scaleY: sc * 0.82, duration: ms * 0.45, yoyo: true, ease: "Sine.easeInOut", delay: ms * 0.35,
+      onComplete: () => this.tweens.add({ targets: s, angle: 0, scaleY: sc, duration: 160, ease: "Back.easeOut" }) });
+    const cols = this.map.tuft === "moss_tuft" ? [0x7fbf4f, 0x4f8f3f, 0xb8d870] : [0xe07a2a, 0xc8502a, 0xf0b040, 0x9a6a3a];
+    for (let i = 0; i < 3; i++) {
+      const leaf = this.add.rectangle(x * 16 + 4 + Math.random() * 8, y * 16 + 10, 2, 2, cols[i % cols.length]).setDepth(y * 16 + 19);
+      this.tweens.add({ targets: leaf, x: leaf.x + (Math.random() * 14 - 7), y: leaf.y - 6 - Math.random() * 8, angle: 180, alpha: 0, duration: 380 + Math.random() * 200, delay: ms * 0.4, ease: "Quad.easeOut", onComplete: () => leaf.destroy() });
+    }
+  }
   updateOver(x = this.player.x, y = this.player.y) {
     const t = this.tileAt(x, y);
-    if (t && t.over) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
+    if (t && t.over && !this.map.tuft) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
     else this.over.setVisible(false);
   }
   wander(dt) {
@@ -231,7 +255,7 @@ MR.WorldScene = class extends Phaser.Scene {
     await MR.fade(1, 250);
     opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";
     const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
-    if (res === "lose") await this.blackout();
+    if (res === "lose" && !opts.noBlackout) await this.blackout();
     return res;
   }
   async blackout() {

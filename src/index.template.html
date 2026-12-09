@@ -36,12 +36,12 @@
   /* upright: the game across the top, the painted MushRush handheld underneath */
   @media (orientation: portrait) {
     body.touch { background: #1d1a17; }
-    body.touch #game { top: env(safe-area-inset-top); bottom: auto; height: 56.25vw; background: #000; }
+    body.touch #game { top: env(safe-area-inset-top); bottom: auto; height: 90vw; background: #000; }
     #padFloat { display: none; }
     #padArt { display: block; position: absolute; pointer-events: auto; container-type: size; left: 50%; translate: -50% 0;
-      top: calc(env(safe-area-inset-top) + 56.25vw); height: calc(100% - env(safe-area-inset-top) - 56.25vw);
-      max-width: 100%; aspect-ratio: 1024 / 1536; background: center top / 100% 100% no-repeat; }
-    @supports (height: 100dvh) { #padArt { height: calc(100dvh - env(safe-area-inset-top) - 56.25vw); } }
+      top: calc(env(safe-area-inset-top) + 90vw); height: calc(100% - env(safe-area-inset-top) - 90vw);
+      max-width: 100%; aspect-ratio: 1024 / 1326; background: center top / 100% 100% no-repeat; }
+    @supports (height: 100dvh) { #padArt { height: calc(100dvh - env(safe-area-inset-top) - 90vw); } }
     #padArt .hz, #padArt .dz { position: absolute; border: 0; padding: 0; background: none; border-radius: 50%; }
     #padArt .hz.select, #padArt .hz.start { border-radius: 999px; }
     #padArt .hz.on { background: radial-gradient(circle, rgba(0,0,0,.28) 40%, transparent 72%); }

@@ -3,7 +3,7 @@ module.exports = async (ctx) => {
   const { pg, shot, press, wait } = ctx, H = require("./helpers")(ctx);
   await pg.evaluate(() => { localStorage.clear(); MR.G = MR.newGame("Tom"); MR.setFlag("got_starter"); MR.setFlag("got_dex"); MR.setFlag("node_intro");
     MR.G.party.push(MR.makeMon("chicken_woods", 8)); MR.G.map = "johnston"; MR.G.x = 6; MR.G.y = 20; MR.save(); });
-  await wait(1000); await press("Enter"); await wait(300); await press("KeyZ"); await wait(1500);
+  await wait(2500); await press("Enter"); await wait(500); await H.mash(() => pg.evaluate(() => MR.game.scene.isActive("World")), 20000); await wait(1000);
   await pg.evaluate(() => { MR.DEBUG_NOENC = true; });
   const visit = async (town, door, back) => {
     const p0 = await H.goto(...door); await wait(600); const p1 = await H.pos();
