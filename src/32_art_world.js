@@ -155,6 +155,8 @@ MR.ArtWorld = (() => {
     else if (id === "wicker" || id === "basket") { p.ellipse(8, 10, 7, 5, "#b48a52"); p.rect(1, 7, 14, 2, "#8a6a3a"); for (let i = 2; i < 15; i += 3) p.line(i, 8, i, 14, "#8a6a3a", { only: true }); p.line(3, 7, 8, 1, "#8a6a3a"); p.line(8, 1, 13, 7, "#8a6a3a"); if (id === "basket") p.ellipse(8, 7, 4, 2, "#c95a2a", { noShade: true }); }
     else if (id === "spore_jar") { p.rect(4, 4, 8, 11, "#cfe8f0"); p.rect(4, 2, 8, 2, "#8a6a3a"); p.ellipse(8, 11, 3, 2, "#8a49b8", { noShade: true }); }
     else if (it.kind === "heal") { p.rect(3, 5, 10, 9, id === "first_aid" ? "#ffffff" : id === "energy_bar" ? "#c8862a" : "#d8a85a"); if (id === "first_aid") { p.rect(7, 6, 2, 7, "#d9261c"); p.rect(5, 8, 6, 2, "#d9261c"); } else for (let i = 0; i < 6; i++) p.set(4 + hash(i, 1) * 8, 6 + hash(i, 2) * 7, hex("#6a3a1a")); }
+    else if (id === "exp_share") { p.rect(3, 2, 10, 13, "#e8e0c8"); p.ellipse(8, 8, 4, 4, "#6a4a2a", { noShade: true }); for (let a = 0; a < 8; a++) p.line(8, 8, 8 + Math.round(Math.cos(a * 0.785) * 4), 8 + Math.round(Math.sin(a * 0.785) * 4), "#3a2414", { only: true }); p.rect(5, 1, 6, 2, "#c8a046"); }
+    else if (id === "dad_hms") { p.rect(1, 4, 14, 10, "#6a4a2a"); p.rect(1, 4, 14, 2, "#8a6a3a"); p.ellipse(4, 10, 2, 2, "#7a5ad8", { noShade: true }); p.ellipse(8, 10, 2, 2, "#c8862a", { noShade: true }); p.ellipse(12, 10, 2, 2, "#5fb65f", { noShade: true }); p.rect(6, 2, 4, 2, "#3a2414"); }
     else if (it.kind === "revive") { p.ellipse(8, 10, 5, 5, "#5fb6f0"); p.poly([[8, 1], [12, 8], [4, 8]], "#5fb6f0"); p.set(6, 8, hex("#ffffff")); }
     else { p.rect(5, 3, 6, 12, "#e86a5a"); p.rect(5, 3, 6, 3, "#ffffff"); }
     p.outline(0.45); return p.canvas(1);

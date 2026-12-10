@@ -139,7 +139,7 @@ MR.Screens = (() => {
       c.add(scene.add.image(80, 92, MR.Tex.ensure(scene, pocket ? "items/wicker" : "items/trail_mix")).setScale(4));
       c.add(text(scene, 80, 12, "← " + POCKETS[pocket].name + " →", { align: "center", color: COL.white, shadow: COL.darkShadow }));
       const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k] && POCKETS[pocket].kinds.includes(MR.ITEMS[k].kind));
-      const items = ids.map((k) => ({ label: MR.ITEMS[k].name, right: "×" + MR.G.bag[k] })).concat([{ label: "CLOSE BAG" }]);
+      const items = ids.map((k) => ({ label: MR.ITEMS[k].name, right: MR.ITEMS[k].kind === "key" ? (k === "exp_share" ? (MR.expShareOn() ? "ON" : "OFF") : "") : MR.itemCount(k) })).concat([{ label: "CLOSE BAG" }]);
       sel = Math.min(sel, items.length - 1);
       const desc = new MR.UI.TextBox(scene, { y: MR.H - 56, h: 52, depth: D + 5 });
       const icon = scene.add.image(26, MR.H - 30, "__DEFAULT").setDepth(D + 6).setScale(2);
@@ -153,14 +153,20 @@ MR.Screens = (() => {
       sel = ch; const id = ids[ch], it = MR.ITEMS[id];
       if (o.battle) {
         if (it.kind === "catch") { result = { item: id }; break; }
+        if (it.kind === "key") { const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say("This isn't the time to use that!"); tb.destroy(); continue; }
         const tgt = await team(scene, { mode: "item" }); if (tgt < 0) continue;
         const r = useItemOn(id, MR.G.party[tgt]); if (r.ok) { result = { item: id, target: tgt, msg: r.msg }; break; }
         const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say(r.msg); tb.destroy(); continue;
       }
-      const opts = it.kind === "catch" ? ["TOSS", "CANCEL"] : ["USE", "TOSS", "CANCEL"];
+      const opts = it.kind === "key" ? ["USE", "CANCEL"] : MR.isUnlimited(id) ? (it.kind === "catch" ? ["CANCEL"] : ["USE", "CANCEL"]) : it.kind === "catch" ? ["TOSS", "CANCEL"] : ["USE", "TOSS", "CANCEL"];
       const tb = new MR.UI.TextBox(scene, { depth: D + 8 }); tb.set(`${it.name} is selected.`);
       const a = await MR.UI.menu(scene, { items: opts, x: MR.W - 90, y: MR.H - 60 - opts.length * 18 - 16, w: 86, depth: D + 9 });
-      if (opts[a] === "USE") {
+      if (opts[a] === "USE" && id === "exp_share") {
+        MR.setFlag("exp_share_off", MR.expShareOn()); MR.Audio.sfx("move");
+        await tb.say(`The Exp. Share was turned ${MR.expShareOn() ? "ON" : "OFF"}.`);
+      } else if (opts[a] === "USE" && id === "dad_hms") {
+        tb.hide(); await teachHM(scene, tb);
+      } else if (opts[a] === "USE") {
         tb.hide(); const tgt = await team(scene, { mode: "item" });
         if (tgt >= 0) { const r = useItemOn(id, MR.G.party[tgt]); if (r.ok) { MR.addItem(id, -1); MR.Audio.sfx("heal"); } await tb.say(r.msg); }
       } else if (opts[a] === "TOSS") {
@@ -170,6 +176,26 @@ MR.Screens = (() => {
       tb.destroy();
     }
     MR.Input.clear(); return result;
+  }
+  // Dad's HM Set: pick a technique, pick a mushroom, replace a move if it already knows four. Never used up.
+  async function teachHM(scene, tb) {
+    const hms = MR.DAD_HMS;
+    tb.show(); tb.set("Which technique?");
+    const k = await MR.UI.menu(scene, { items: hms.map((h) => MR.MOVES[h].name).concat(["CANCEL"]), x: MR.W - 170, y: MR.H - 60 - 4 * 18 - 16, w: 166, depth: D + 9,
+      onMove: (j) => tb.set(j < hms.length ? MR.MOVES[hms[j]].desc : "Put the HM Set away.") });
+    if (k < 0 || k >= hms.length) return;
+    const mv = MR.MOVES[hms[k]];
+    tb.hide(); const tgt = await team(scene, { mode: "item", prompt: `Teach ${mv.name} to which mushroom?` }); tb.show();
+    if (tgt < 0) return;
+    const m = MR.G.party[tgt], nm = MR.monName(m);
+    if (m.moves.some((s) => s.id === mv.id)) return tb.say(`${nm} already knows ${mv.name}.`);
+    if (m.moves.length < 4) { m.moves.push({ id: mv.id, pp: mv.pp }); MR.Audio.sfx("levelup"); return tb.say(`${nm} learned ${mv.name}!`); }
+    await tb.say(`${nm} already knows four moves. Forget one for ${mv.name}?`);
+    tb.set("Which move should be forgotten?");
+    const f = await MR.UI.menu(scene, { items: m.moves.map((s) => MR.MOVES[s.id].name).concat(["KEEP ALL"]), x: MR.W - 170, y: MR.H - 60 - 5 * 18 - 16, w: 166, depth: D + 9 });
+    if (f < 0 || f >= m.moves.length) return tb.say(`${nm} did not learn ${mv.name}.`);
+    const old = MR.MOVES[m.moves[f].id].name; m.moves[f] = { id: mv.id, pp: mv.pp };
+    MR.Audio.sfx("levelup"); await tb.say(`1, 2, and... Poof! ${nm} forgot ${old}.`); return tb.say(`And... ${nm} learned ${mv.name}!`);
   }
   function useItemOn(id, m) {
     const it = MR.ITEMS[id], nm = MR.monName(m);
@@ -281,6 +307,7 @@ MR.Screens = (() => {
 
   // ---------------- SHOP ----------------
   async function shop(scene, stock) {
+    stock = stock.filter((k) => !MR.isUnlimited(k));   // no point buying what Mom keeps stocked
     const tb = new MR.UI.TextBox(scene, { depth: D + 1 });
     await tb.say("Welcome to Outfitters! How can I help?", { keep: true });
     while (true) {
@@ -299,7 +326,7 @@ MR.Screens = (() => {
             if (it.kind === "catch" && n >= 10) { MR.addItem("wax_bag", 1); await tb.say("Here you go! And have a Wax Bag on the house."); } else await tb.say("Here you go! Thank you!"); } }
         }
       } else if (a === 1) {
-        const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k].price > 0);
+        const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k].price > 0 && !MR.isUnlimited(k));
         if (!ids.length) { await tb.say("You don't have anything to sell."); money.destroy(); continue; }
         tb.set("What would you like to sell?");
         const i = await MR.UI.menu(scene, { items: ids.map((k) => ({ label: MR.ITEMS[k].name, right: "×" + MR.G.bag[k] })), x: MR.W - 250, y: 4, w: 246, h: Math.min(206, ids.length * 18 + 16), depth: D + 3 });

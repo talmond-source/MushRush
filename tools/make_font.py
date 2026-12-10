@@ -3,7 +3,7 @@ Main font: Pixelify Sans 12px with a DS-style drop shadow. Small font: Silkscree
 from PIL import Image, ImageDraw, ImageFont
 import base64, io, json, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHARS = [chr(c) for c in range(32, 127)] + list("é▼▶←→↑↓×♂♀…–—’“”")
+CHARS = [chr(c) for c in range(32, 127)] + list("é▼▶←→↑↓×♂♀…–—’“”ÖöÄäÜü")
 def bake(name, ttf, size, cell_h, baseline_pad, shadow):
     f = ImageFont.truetype(ttf, size)
     glyphs = {}

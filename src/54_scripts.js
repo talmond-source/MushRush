@@ -2,11 +2,27 @@
 // The story here is a placeholder that exercises the engine; rewrite freely.
 MR.Scripts = {
   async mom(w) {
+    // Secret: the SECOND time you talk to Mom she hands over Dad's old gear.
+    if (MR.flag("talked_mom") && !MR.flag("mom_gift")) await MR.Scripts.momGift(w);
+    MR.setFlag("talked_mom");
     if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The BioLab is the big building with the purple roof.", "MOM: Don't forget, never eat anything you find in the woods!"]);
     await MR.say("MOM: You look tired. Let your mushrooms rest a while.");
     await MR.fade(1, 250); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(900); await MR.fade(0, 250);
     MR.G.healPoint = { map: "home", x: 6, y: 5 };
     await MR.say("MOM: All better! Be careful out there.");
+  },
+
+  async momGift(w) {
+    await MR.sayAll(["MOM: Oh! Before you go... come here a second.", "MOM: Your dad was a forager too, you know. He'd want you to have his old gear."]);
+    MR.setFlag("mom_gift");
+    MR.G.bag.paper_bag = Math.max(1, MR.G.bag.paper_bag || 0); MR.G.bag.trail_mix = Math.max(1, MR.G.bag.trail_mix || 0); MR.G.bag.dad_hms = 1;
+    MR.Audio.sfx("catch");
+    await MR.say(`${MR.G.name}'s Paper Bags will never run out!`);
+    await MR.say(`${MR.G.name}'s Trail Mix will never run out!`);
+    await MR.say(`${MR.G.name} received Dad's HM Set!`);
+    await MR.sayAll(["MOM: That bag is bottomless, and I'll keep the trail mix coming. Wax Bags and Wicker Baskets you'll have to buy at the mart, though!",
+      "MOM: Dad's HM Set has three techniques any mushroom can learn: Haunted Spores, Hyphae Hammer and Biosynthesis.",
+      "MOM: Open your BAG and USE it to teach them. It never runs out. Don't tell anyone, okay?"]);
   },
 
   async prof(w) {
@@ -47,6 +63,8 @@ MR.Scripts = {
     await MR.sayAll(["PROF. ALMOND: Take this too. It's the MUSHDEX, a field guide that fills itself in.", "PROF. ALMOND: Every species you see or catch gets recorded, with real field notes."]);
     MR.setFlag("got_dex"); MR.Audio.sfx("catch"); await MR.say(`${MR.G.name} received the MUSHDEX!`);
     MR.addItem("paper_bag", 5); await MR.say(`${MR.G.name} received 5 Paper Bags!`);
+    MR.addItem("exp_share", 1); await MR.say(`${MR.G.name} received the Exp. Share!`);
+    await MR.say("PROF. ALMOND: With the Exp. Share on, every mushroom in your party earns full Exp. from each battle.");
     await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Head north into Memorial Park. Good luck!"]);
   },
   async fern_lab() {

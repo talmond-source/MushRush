@@ -43,7 +43,7 @@ MR.seen = (spId) => { const d = MR.G.dex; d[spId] = Math.max(d[spId] || 0, 1); }
 MR.caught = (spId) => { MR.G.dex[spId] = 2; };
 MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.G.flags[f.slice(1)]; return !!MR.G.flags[f]; };
 MR.setFlag = (f, v = true) => { MR.G.flags[f] = v; };
-MR.addItem = (id, n = 1) => { MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
+MR.addItem = (id, n = 1) => { if (n < 0 && MR.isUnlimited && MR.isUnlimited(id)) return; MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
 MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.G.box.push(m); return "box"; };
 MR.firstAble = () => MR.G.party.findIndex((m) => m.hp > 0);
 MR.allWilted = () => MR.G.party.every((m) => m.hp <= 0);
@@ -65,6 +65,7 @@ MR.load = () => {
     if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
     if (!g.healPoint || !MR.MAPS[g.healPoint.map]) g.healPoint = { map: "home", x: 6, y: 5 };   // e.g. the cut Birchfield station
     g.opts = Object.assign({ textSpeed: 2, sound: true }, g.opts || {});
+    if (g.flags.got_dex && !g.bag.exp_share) g.bag.exp_share = 1;   // saves from before the Exp. Share existed
     MR.G = g; return true;
   } catch (e) { console.warn(e); return false; }
 };
