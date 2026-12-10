@@ -4,7 +4,7 @@ module.exports = async (ctx) => {
   await pg.evaluate(() => { localStorage.clear(); MR.G = MR.newGame("Tom"); MR.setFlag("got_starter"); MR.setFlag("got_dex"); MR.G.party.push(MR.makeMon("chicken_woods", 50)); MR.G.map = "cape"; MR.G.x = 6; MR.G.y = 7; MR.save(); });
   await wait(2500); await press("Enter"); await wait(500); await H.mash(() => pg.evaluate(() => MR.game.scene.isActive("World")), 20000); await wait(800);
   await shot("cape");
-  await H.walk("up", 1); await wait(1200); console.log("after door:", JSON.stringify(await H.pos()));
+  await H.walk("up", 2); await wait(1200); console.log("after door:", JSON.stringify(await H.pos()));
   await shot("hall");
   for (const [id, x, y] of [["c_hall", 6, 3], ["m_dome", 3, 6]]) {
     await pg.evaluate(([id, x, y]) => MR.world.loadMap(id, x, y, "down"), [id, x, y]); await wait(900);
