@@ -23,9 +23,10 @@ MR.BattleScene = class extends Phaser.Scene {
   // Painted backdrop: a 480x480 square anchored to the bottom of the 480x270 stage, so phones (taller screens) see more sky.
   // The art leaves open ground where the mushrooms stand; soft shadow pads are drawn on top.
   drawArtBackground(key) {
-    this.add.image(0, MR.BH, key).setOrigin(0, 1).setDepth(0);
-    const g = this.add.graphics().setDepth(1);
-    g.fillStyle(0x000000, 0.22).fillEllipse(this.FOE.x, this.FOE.y - 2, 150, 30); g.fillStyle(0x000000, 0.22).fillEllipse(this.ME.x, this.ME.y - 12, 200, 38);
+    // The paintings put their dirt pads a little higher than the stage's (foe pad ~63% down, player ~87%), so the image sits
+    // 40 px low: the foe pad lands under the foe's feet and the top still covers the phone's extra sky.
+    this.add.image(0, MR.BH + 40, key).setOrigin(0, 1).setDepth(0);
+    this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(this.FOE.x, this.FOE.y - 1, 110, 20);
     const indoor = MR.BATTLE_BG_INDOOR.includes(key.slice(7));
     if (MR.isNight() && !indoor) this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x1a2a6c, 0.3).setOrigin(0).setDepth(55);
   }
