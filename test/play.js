@@ -4,7 +4,8 @@ const flavor = process.argv[2] || "dev";
 (async () => {
   fs.rmSync("/tmp/shots", { recursive: true, force: true }); fs.mkdirSync("/tmp/shots", { recursive: true });
   const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
-  const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
+  const [VW, VH] = (process.env.VIEWPORT || "960x540").split("x").map(Number);
+  const pg = await b.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: +(process.env.DPR || 1), hasTouch: !!process.env.DPR });
   const errors = []; pg.on("pageerror", (e) => errors.push(e.message + "\n" + (e.stack || "").split("\n").slice(0, 3).join("\n"))); pg.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await pg.goto("file://" + process.cwd() + `/dist/${flavor}/index.html`);
   let n = 0; const shot = async (name) => { await pg.screenshot({ path: `/tmp/shots/${String(++n).padStart(2, "0")}_${name}.png` }); };
