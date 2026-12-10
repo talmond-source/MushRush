@@ -7,7 +7,7 @@ MR.BattleScene = class extends Phaser.Scene {
     this.B = MR.Battle.create({ kind: o.kind, foeTeam: o.foeTeam, trainer: o.trainer, party: MR.G.party });
     this.FOE = { x: 352, y: 134 }; this.ME = { x: 124, y: 226 };
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);   // tall screens: the stage sits at the bottom, extra sky above
-    this.drawBackground(o.bg);
+    if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);
     if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
     this.foeSpr = this.add.image(this.FOE.x, this.FOE.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(20);
     this.meSpr = this.add.image(this.ME.x, this.ME.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(30).setScale(1);
@@ -20,6 +20,16 @@ MR.BattleScene = class extends Phaser.Scene {
     this.flow().catch((e) => { console.error(e); this.finish("run"); });
   }
   // ---------- scenery ----------
+  // Painted backdrop: a 480x480 square anchored to the bottom of the 480x270 stage, so phones (taller screens) see more sky.
+  // The art leaves open ground where the mushrooms stand; soft shadow pads are drawn on top.
+  drawArtBackground(key) {
+    // The paintings put their dirt pads a little higher than the stage's (foe pad ~63% down, player ~87%), so the image sits
+    // 40 px low: the foe pad lands under the foe's feet and the top still covers the phone's extra sky.
+    this.add.image(0, MR.BH + 40, key).setOrigin(0, 1).setDepth(0);
+    this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(this.FOE.x, this.FOE.y - 1, 110, 20);
+    const indoor = MR.BATTLE_BG_INDOOR.includes(key.slice(7));
+    if (MR.isNight() && !indoor) this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x1a2a6c, 0.3).setOrigin(0).setDepth(55);
+  }
   drawBackground(kind) {
     const g = this.add.graphics().setDepth(0), night = MR.isNight() && kind !== "indoor";
     const sky = kind === "forest" ? [0x2f5a3a, 0x6a9a5a] : kind === "indoor" ? [0xd8c8a0, 0xe8dcc0] : night ? [0x1a2450, 0x46508a] : [0x8fd0f0, 0xd8f0f8];

@@ -138,7 +138,7 @@ r.objects.append('{ id: "a_tent_pc", x: 10, y: 2, sprite: null, script: "pc" }')
 arena("a_arena", "Glacier Ice Tunnels", "a_arena", "boulder", "ice_pillar",
       "blue glacier ice caves under a mountain: walls of translucent blue ice with glowing mycelium frozen inside, an icy floor with packed snow, icicles hanging from above")
 
-t = Town("alpine", "Otztal Village", 36, 24, style_ref="alpine"); T[t.id] = t
+t = Town("alpine", "Ötztal Village", 36, 24, style_ref="alpine"); T[t.id] = t
 t.fill(0, 0, 35, 23, ".", "meadow"); border(t, "conifer"); t.fill(0, 0, 35, 1, "T", "glacier")
 t.fill(30, 2, 31, 21, "~", "stream"); t.fill(2, 8, 29, 8, ",", "dirt"); t.fill(30, 8, 31, 8, "=", "bridge"); t.fill(32, 8, 33, 8, ",", "dirt")  # matches the painted path; t.fill(17, 5, 18, 21, ",", "dirt")
 t.p("ice_cave", 16, 3, door="arena").p("b_longhouse", 3, 4, door="longhouse").p("b_tent", 24, 11, door="tent").p("b_healer", 3, 13, door="healer").p("b_copper", 9, 13, door="copper")
