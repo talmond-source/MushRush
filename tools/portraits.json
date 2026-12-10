@@ -196,5 +196,113 @@
   "cut": 0.63,
   "fcut": 0.6,
   "fbot": 0.98
+ },
+ "astro_engineer": {
+  "src": "mr_char_astro_engineer.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "astro_bio": {
+  "src": "mr_char_astro_bio.png",
+  "cut": 0.631,
+  "fcut": 0.631,
+  "fbot": 0.98
+ },
+ "astro_rookie": {
+  "src": "mr_char_astro_rookie.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "s_vendor": {
+  "src": "mr_char_s_vendor.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "s_woman": {
+  "src": "mr_char_s_woman.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "s_grandma": {
+  "src": "mr_char_s_grandma.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "s_oldman": {
+  "src": "mr_char_s_oldman.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "b_donut": {
+  "src": "mr_char_b_donut.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "b_nurse": {
+  "src": "mr_char_b_nurse.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "b_fisherman": {
+  "src": "mr_char_b_fisherman.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "newsboy": {
+  "src": "mr_char_newsboy.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "otzi_wife": {
+  "src": "mr_char_otzi_wife.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "alpine_cloak": {
+  "src": "mr_char_alpine_cloak.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "barter_trader": {
+  "src": "mr_char_barter_trader.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "holo_botanist": {
+  "src": "mr_char_holo_botanist.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "holo_assistant": {
+  "src": "mr_char_holo_assistant.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "holo_director": {
+  "src": "mr_char_holo_director.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
+ },
+ "holo_geneticist": {
+  "src": "mr_char_holo_geneticist.png",
+  "cut": 0.63,
+  "fcut": 0.6,
+  "fbot": 0.98
  }
 }
