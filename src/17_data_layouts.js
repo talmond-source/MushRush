@@ -1140,7 +1140,7 @@ MR.MAPS.boston = {
     signs: [], triggers: [{ x: 19, y: 18, if: "!boston_tour", script: "boston_gate" }].concat([]),
 };
 MR.MAPS.alpine = {
-    id: "alpine", name: "Otztal Village", music: "town", outdoor: true, bg: "ground/alpine", heal: { map: "a_tent", x: 5, y: 6 },
+    id: "alpine", name: "Ötztal Village", music: "town", outdoor: true, bg: "ground/alpine", heal: { map: "a_tent", x: 5, y: 6 },
     route: true, tuft: "alpine_tuft", tuftBed: "#4a7a30",
     enc: { litter: { rate: 0.12,
       day: [{ sp: "red_fly_agaric", min: 31, max: 35, w: 14 }, { sp: "larch_bolete", min: 31, max: 35, w: 14 }, { sp: "parasol", min: 31, max: 35, w: 12 }, { sp: "saffron_milkcap", min: 32, max: 35, w: 10 }, { sp: "amethyst_deceiver", min: 31, max: 34, w: 10 }, { sp: "chaga", min: 33, max: 36, w: 5 }, { sp: "ergot", min: 33, max: 36, w: 5 }, { sp: "charcoal_cup", min: 31, max: 34, w: 6 }, { sp: "birch_polypore", min: 31, max: 35, w: 18 }, { sp: "sickener", min: 32, max: 35, w: 12 }, { sp: "fly_agaric", min: 32, max: 35, w: 12 }, { sp: "black_trumpet", min: 32, max: 35, w: 10 }, { sp: "morel", min: 33, max: 36, w: 8 }, { sp: "giant_puffball", min: 32, max: 35, w: 8 }, { sp: "lions_mane", min: 34, max: 36, w: 4 }],

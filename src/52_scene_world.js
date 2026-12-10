@@ -261,6 +261,7 @@ MR.WorldScene = class extends Phaser.Scene {
     for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
     await MR.fade(1, 250);
     opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";
+    opts.bgArt = MR.battleBgFor(this.map.id);   // painted backdrop (art/battle/<area>.webp) when one exists
     const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
     if (res === "lose" && !opts.noBlackout) await this.blackout();
     return res;
