@@ -15,7 +15,7 @@ A DS-era, Pokémon-style creature collector where every creature is a real New E
 75 species, 49 maps. Side stories: Fern's arc, Lan Ying's visits, the Moon signal, Dr. Reyes's notebook pages, leader rematches after the Moon. Autosave, with a native backup on iPhone. 45 painted maps plus the original trail/forest maps. `node test/play.js dev story` runs every quest script; `node test/play.js dev marisol` plays a real leader battle.
 
 ## Play
-Open `dist/student/index.html` (no touch controls, for the student GitHub site) or `dist/app/index.html` (touch controls, for the App Store build). On Chromebooks these must be opened from a hosted link (GitHub Pages), not a downloaded file.
+Open `dist/student/index.html` (no touch controls, for the student GitHub site) or `dist/app/index.html` (touch controls, for the App Store build). On Chromebooks these must be opened from a hosted link (GitHub Pages), not a downloaded file. The student site is https://talmond-source.github.io/MushRush/ : the root index.html forwards to docs/index.html, so after a build copy dist/student/index.html to docs/index.html and push.
 
 | | Keyboard | Controller | Touch (app build) |
 |---|---|---|---|
