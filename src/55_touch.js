@@ -4,7 +4,9 @@
 MR.Touch = (() => {
   // hit zones on the pad painting (1024x1326, cropped from ChatGPT's 1024x1536), in percent: [left, top, width, height]
   const Z = { dpad: [2.5, 19.6, 44.9, 34.8], a: [73.3, 21.7, 22.5, 17.4], b: [53, 34.8, 22.5, 17.4], select: [29, 63.2, 20, 9.3], start: [47.7, 63.2, 20, 9.3] };
-  const LBL = { a: [84.5, 40.0, "A"], b: [64.2, 53.1, "B"], select: [39, 73.5, "SELECT"], start: [57.7, 73.5, "START"] };
+  const LBL = { select: [39, 73.5, "SELECT"], start: [57.7, 73.5, "START"] };
+  // red A and B caps drawn over the painted mushroom buttons (centre x, centre y, width; measured on the painting)
+  const CAP = { a: [84.4, 29.6, 21.4], b: [64.3, 42.8, 21.4] };
   const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
   function mount() {
     if (!MR.BUILD.touch) return;
@@ -16,6 +18,7 @@ MR.Touch = (() => {
     pad.innerHTML = `<div id="padArt" style="background-image:url(${art})">
         <div class="dz" style="${pct(Z.dpad)}"></div>
         ${["a", "b", "select", "start"].map((k) => `<button data-b="${k}" class="hz ${k}" style="${pct(Z[k])}"></button>`).join("")}
+        ${Object.entries(CAP).map(([k, [x, y, w]]) => `<span class="cap ${k}" style="left:${x}%;top:${y}%;width:${w}%">${k.toUpperCase()}</span>`).join("")}
         ${Object.values(LBL).map(([x, y, t]) => `<span class="lbl" style="left:${x}%;top:${y}%">${t}</span>`).join("")}
       </div>
       <div id="padFloat">
@@ -27,8 +30,9 @@ MR.Touch = (() => {
     // buttons
     pad.querySelectorAll("button[data-b]").forEach((el, i) => {
       const b = el.dataset.b, id = b + i;
-      const on = (e) => { e.preventDefault(); el.classList.add("on"); MR.Input.touch(b, id, true); if (b === "a") MR.Input._touchA = true; MR.haptic(); };
-      const off = (e) => { e.preventDefault(); el.classList.remove("on"); MR.Input.touch(b, id, false); if (b === "a") setTimeout(() => (MR.Input._touchA = false), 50); };
+      const cap = el.closest("#padArt") && pad.querySelector(".cap." + b);
+      const on = (e) => { e.preventDefault(); el.classList.add("on"); if (cap) cap.classList.add("on"); MR.Input.touch(b, id, true); if (b === "a") MR.Input._touchA = true; MR.haptic(); };
+      const off = (e) => { e.preventDefault(); el.classList.remove("on"); if (cap) cap.classList.remove("on"); MR.Input.touch(b, id, false); if (b === "a") setTimeout(() => (MR.Input._touchA = false), 50); };
       el.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => el.addEventListener(ev, off));
     });
     // d-pads: slide your thumb between directions

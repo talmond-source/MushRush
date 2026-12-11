@@ -49,6 +49,14 @@
     #padArt .dz[data-d="down"] { background: radial-gradient(ellipse at 50% 78%, rgba(255,255,255,.22), transparent 30%); }
     #padArt .dz[data-d="left"] { background: radial-gradient(ellipse at 22% 50%, rgba(255,255,255,.22), transparent 30%); }
     #padArt .dz[data-d="right"] { background: radial-gradient(ellipse at 78% 50%, rgba(255,255,255,.22), transparent 30%); }
+    #padArt .hz.a.on, #padArt .hz.b.on { background: none; }
+    #padArt .cap { position: absolute; translate: -50% -50%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+      display: flex; align-items: center; justify-content: center; color: #fff; font: 900 9.5cqw / 1 -apple-system, system-ui, sans-serif;
+      text-shadow: 0 .45cqw 0 rgba(70,0,0,.55);
+      background: radial-gradient(circle at 36% 30%, #ff7a68 0, #e23a2e 26%, #c4241b 58%, #8e1510 86%, #6a0d0a 100%);
+      box-shadow: 0 1cqw 0 #4a0806, 0 1.6cqw 1.6cqw rgba(0,0,0,.35), inset 0 -.8cqw 1.2cqw rgba(0,0,0,.3), inset 0 .6cqw .8cqw rgba(255,255,255,.25); }
+    #padArt .cap.on { translate: -50% calc(-50% + .8cqw); filter: brightness(.88);
+      box-shadow: 0 .2cqw 0 #4a0806, 0 .4cqw .6cqw rgba(0,0,0,.35), inset 0 -.4cqw 1cqw rgba(0,0,0,.35); }
     #padArt .lbl { position: absolute; translate: -50% -50%; color: #5b3a4a; font: 800 3.2cqw / 1 -apple-system, system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; opacity: .85; }
   }
   /*END-TOUCH-CSS*/

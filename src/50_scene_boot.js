@@ -69,8 +69,12 @@ MR.TitleScene = class extends Phaser.Scene {
     this.tweens.add({ targets: logo, y: 18, duration: 700, ease: "Back.out", onComplete: () => this.tweens.add({ targets: logo, y: 22, duration: 1600, yoyo: true, repeat: -1, ease: "Sine.inOut" }) });
     MR.UI.text(this, 4, MR.H - 12, "© Zanmann Studios", { font: "small", color: 0xd0e8d0, shadow: 0x000000 });
     MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor === "dev" ? " · dev" : ""), { font: "small", color: 0xd0e8d0, shadow: 0x000000, align: "right" });
+    // PRESS START sits over the bright glowing roots, so it gets a dark pill behind it and only a gentle pulse
     this.press = MR.UI.text(this, MR.W / 2, Math.round(MR.H * 0.874), "PRESS START", { color: 0xffffff, shadow: 0x000000, align: "center" });
-    this.tweens.add({ targets: this.press, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
+    const pw = this.press.textWidth + 24, pill = this.add.graphics();
+    pill.fillStyle(0x14100c, 0.78).fillRoundedRect(-pw / 2, -4, pw, 23, 9).lineStyle(1, 0xffe08a, 0.9).strokeRoundedRect(-pw / 2, -4, pw, 23, 9);
+    this.press.addAt(pill, 0);
+    this.tweens.add({ targets: this.press, alpha: 0.6, duration: 700, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     MR.Audio.play("title");
     this.run();
   }
