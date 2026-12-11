@@ -171,5 +171,9 @@
   "subway_worker",
   "ice_guide",
   "barter_trader"
+ ],
+ "swaplr": [
+  "otzi",
+  "ranger_johnston"
  ]
 }
