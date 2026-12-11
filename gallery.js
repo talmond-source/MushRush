@@ -2,6 +2,9 @@
 // lays snapshots of every move side by side so they can be checked by eye.
 (function () {
   const q = new URLSearchParams(location.search); if (!q.has("fx")) return;
+  const errs = []; const showErr = (m) => { errs.push(m); let d = document.getElementById("fxerr"); if (!d) { d = document.createElement("div"); d.id = "fxerr"; d.style.cssText = "position:fixed;left:0;top:0;right:0;z-index:99;background:#a00;color:#fff;font:12px monospace;white-space:pre-wrap"; document.body.appendChild(d); } d.textContent = errs.slice(-6).join("\n"); };
+  window.addEventListener("error", (e) => showErr("ERR " + e.message + " @" + (e.filename || "").slice(-30) + ":" + e.lineno + ":" + e.colno + " " + (e.error && e.error.stack || "").slice(0, 400)));
+  const ce = console.error; console.error = (...a) => { showErr("CE " + a.map((x) => x && x.stack ? x.stack.slice(0, 400) : String(x)).join(" ")); ce.apply(console, a); };
   const ids = q.get("fx") ? q.get("fx").split(",") : Object.keys(MR.MOVES), side = q.get("side") || "p";
   const at = (q.get("at") || "250,500,800,1100,1400").split(",").map(Number), canvasMode = q.has("canvas");
   if (canvasMode) { const orig = Phaser.Game; Phaser.Game = function (c) { c.type = Phaser.CANVAS; return new orig(c); }; Phaser.Game.prototype = orig.prototype; }

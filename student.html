@@ -5140,6 +5140,21 @@ MR.FxTex = {
   },
 };
 
+// Where the painted mushroom actually sits inside its texture (sprites have transparent margins), as fractions 0..1.
+const BOUNDS = {};
+MR.FxBounds = (scene, key) => {
+  if (BOUNDS[key]) return BOUNDS[key];
+  let b = { l: 0, r: 1, t: 0, b: 1 };
+  try {
+    const src = scene.textures.get(key).getSourceImage(), w = src.width, h = src.height;
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d"); cx.drawImage(src, 0, 0);
+    const d = cx.getImageData(0, 0, w, h).data; let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 > x0 && y1 > y0) b = { l: x0 / w, r: (x1 + 1) / w, t: y0 / h, b: (y1 + 1) / h };
+  } catch (e) { /* no canvas (tests) or tainted image: use the whole texture */ }
+  return (BOUNDS[key] = b);
+};
+
 // ---------- the toolkit ----------
 MR.MoveFx = class {
   constructor(scene, side, mv, o = {}) {
@@ -5151,10 +5166,16 @@ MR.MoveFx = class {
     const base = (s) => (s === S.meSpr ? S.ME : S.FOE);
     this.baseA = { x: base(this.A).x, y: base(this.A).y, sx: this.A.scaleX || 1, sy: this.A.scaleY || 1 };
     this.baseT = { x: base(this.T).x, y: base(this.T).y, sx: this.T.scaleX || 1, sy: this.T.scaleY || 1 };
-    const H = (s) => Math.max(28, s.displayHeight || 40), W = (s) => Math.max(28, s.displayWidth || 40);
-    this.ah = H(this.A); this.th = H(this.T); this.aw = W(this.A) / 2; this.tw = W(this.T) / 2;
-    this.af = { x: this.baseA.x, y: this.baseA.y }; this.tf = { x: this.baseT.x, y: this.baseT.y };
+    // size and feet of the painted part of each sprite (origin is bottom-centre)
+    const box = (s, b) => { const k = s.texture && s.texture.key ? MR.FxBounds(scene, s.texture.key) : { l: 0, r: 1, t: 0, b: 1 }, W = s.displayWidth || 40, H = s.displayHeight || 40;
+      return { w: Math.max(14, W * (k.r - k.l) / 2), h: Math.max(24, H * (k.b - k.t)), x: b.x + W * ((k.l + k.r) / 2 - 0.5), y: b.y - H * (1 - k.b) }; };
+    const ba = box(this.A, this.baseA), bt = box(this.T, this.baseT);
+    this.ah = ba.h; this.th = bt.h; this.aw = ba.w; this.tw = bt.w;
+    this.af = { x: ba.x, y: ba.y }; this.tf = { x: bt.x, y: bt.y }; this.tops = { A: { x: ba.x, y: ba.y - ba.h }, T: { x: bt.x, y: bt.y - bt.h } };
     this.a = { x: this.af.x, y: this.af.y - this.ah * 0.45 }; this.t = { x: this.tf.x, y: this.tf.y - this.th * 0.45 };
+    // On the short web screen the text box hides the lower part of the player's mushroom, so effects aimed at it go to the part you can see.
+    const vis = MR.BH - 58;   // top edge of the text box, in stage coordinates
+    for (const [c, f, h] of [[this.a, this.af, this.ah], [this.t, this.tf, this.th]]) if (f.y > vis) { c.y = Math.min(c.y, (f.y - h + vis) / 2); f.y = vis; }
     this.top = -S.OY;
     this.col = mv.type ? Phaser.Display.Color.HexStringToColor(MR.TYPES[mv.type].color).color : 0xe8e8e8;
     this.objs = []; this.sprTweens = [];
@@ -5439,7 +5460,7 @@ MR.MoveFx = class {
   resumeSway(spr) { const t = this.s.sway && this.s.sway[spr === this.s.meSpr ? "p" : "f"]; if (t && t.isPaused()) t.resume(); }
   // a light white band sweeping across a sprite: hardened, shiny surface
   shine(spr) {
-    const h = spr.displayHeight, w = spr.displayWidth, x0 = spr.x - w / 2, y0 = spr.y - h;
+    const isT = spr === this.T, t = isT ? this.tops.T : this.tops.A, h = isT ? this.th : this.ah, w = (isT ? this.tw : this.aw) * 2, x0 = t.x - w / 2, y0 = t.y;
     return this.draw(320, (g, k) => { const x = x0 - 14 + (w + 28) * k; g.fillStyle(0xffffff, 0.45).fillPoints([{ x, y: y0 + h }, { x: x + 8, y: y0 + h }, { x: x + 22, y: y0 }, { x: x + 14, y: y0 }], true); }, { add: true, depth: spr.depth + 1 });
   }
   // where the impact lands: knocks the target back, or it sidesteps on a miss, or its guard flashes when protected
@@ -5453,7 +5474,7 @@ MR.MoveFx = class {
   }
   mouth() { return { x: this.a.x + this.dir * this.aw * 0.35, y: this.a.y - this.ah * 0.1 }; }
   // top of a sprite's head
-  head(spr) { const b = this.base(spr), h = spr === this.T ? this.th : this.ah; return { x: b.x, y: b.y - h * 0.9 }; }
+  head(spr) { const t = spr === this.T ? this.tops.T : this.tops.A, h = spr === this.T ? this.th : this.ah; return { x: t.x, y: t.y + h * 0.1 }; }
 };
 
 // ---------- one recipe per move ----------
@@ -6057,7 +6078,7 @@ MR.MOVE_FX = {
     const c = { x: f.a.x + f.dir * f.aw * 0.7, y: f.a.y };
     const s = f.img("bracket", 0x9a8a70, c.x, c.y, { scale: 0.2, depth: f.A.depth + 1 }); s.setFlipX(f.dir < 0);
     await f.anim(s, { scale: 2.4, duration: 220, ease: "Back.out" });
-    f.ripple(c, 0xf0e8d8, { r0: 6, r: 34, dur: 300, flat: 1.4, add: true }); await f.shine(s); await f.wait(160); await f.fade(s, 220);
+    f.ripple(c, 0xf0e8d8, { r0: 6, r: 34, dur: 300, flat: 1.4, add: true }); await f.pop("star", 0xffffff, c, { n: 3, w: 12, h: 10, dur: 300, add: true }); await f.wait(120); await f.fade(s, 220);
   },
   // A heavy bracket drops from above onto the foe.
   bracket_slam: async (f) => {
@@ -7960,6 +7981,9 @@ window.addEventListener("load", MR.start);
 // lays snapshots of every move side by side so they can be checked by eye.
 (function () {
   const q = new URLSearchParams(location.search); if (!q.has("fx")) return;
+  const errs = []; const showErr = (m) => { errs.push(m); let d = document.getElementById("fxerr"); if (!d) { d = document.createElement("div"); d.id = "fxerr"; d.style.cssText = "position:fixed;left:0;top:0;right:0;z-index:99;background:#a00;color:#fff;font:12px monospace;white-space:pre-wrap"; document.body.appendChild(d); } d.textContent = errs.slice(-6).join("\n"); };
+  window.addEventListener("error", (e) => showErr("ERR " + e.message + " @" + (e.filename || "").slice(-30) + ":" + e.lineno + ":" + e.colno + " " + (e.error && e.error.stack || "").slice(0, 400)));
+  const ce = console.error; console.error = (...a) => { showErr("CE " + a.map((x) => x && x.stack ? x.stack.slice(0, 400) : String(x)).join(" ")); ce.apply(console, a); };
   const ids = q.get("fx") ? q.get("fx").split(",") : Object.keys(MR.MOVES), side = q.get("side") || "p";
   const at = (q.get("at") || "250,500,800,1100,1400").split(",").map(Number), canvasMode = q.has("canvas");
   if (canvasMode) { const orig = Phaser.Game; Phaser.Game = function (c) { c.type = Phaser.CANVAS; return new orig(c); }; Phaser.Game.prototype = orig.prototype; }
