@@ -5265,6 +5265,10 @@ MR.MoveFx = class {
   // a Graphics object redrawn every frame with fn(g, k), k going 0..1. Resolves with g (kept only with keep:true).
   draw(dur, fn, o = {}) {
     const g = this.s.add.graphics().setDepth(o.depth || 70); this.objs.push(g);
+    // The Canvas renderer throws on a negative arc radius (even -1e-15 from float rounding) and that stops the game, so clamp them.
+    const arc = g.arc, slice = g.slice;
+    g.arc = (x, y, r, a0, a1, acw, ov) => arc.call(g, x, y, r > 0 ? r : 0, a0, a1, acw, ov);
+    g.slice = (x, y, r, a0, a1, acw, ov) => slice.call(g, x, y, r > 0 ? r : 0, a0, a1, acw, ov);
     if (o.add) g.setBlendMode(Phaser.BlendModes.ADD);
     const st = { k: 0 };
     return this.anim(st, { k: 1, duration: dur, delay: o.delay, ease: o.ease || "Linear", onUpdate: () => { g.clear(); fn(g, st.k); } })
@@ -8081,7 +8085,8 @@ MR.start = () => {
 window.addEventListener("load", MR.start);
 
 })();</script>
-<script>// Preview only (never shipped): ?fx=move1,move2&side=p&at=200,450,800  plays each move in a real battle scene and
+<script>
+// Preview only (never shipped): ?fx=move1,move2&side=p&at=200,450,800  plays each move in a real battle scene and
 // lays snapshots of every move side by side so they can be checked by eye.
 (function () {
   const q = new URLSearchParams(location.search); if (!q.has("fx")) return;
@@ -8123,5 +8128,7 @@ window.addEventListener("load", MR.start);
     }, 200);
   });
 })();
-</script></body>
+
+</script>
+</body>
 </html>
