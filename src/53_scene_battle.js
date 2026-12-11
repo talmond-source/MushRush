@@ -13,8 +13,10 @@ MR.BattleScene = class extends Phaser.Scene {
     this.meSpr = this.add.image(this.ME.x, this.ME.y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(30).setScale(1);
     this.weatherFx = []; this.weatherTint = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
     this.fast = !!(MR.G && MR.G.opts && MR.G.opts.fastAnim);
-    this.tweens.add({ targets: this.meSpr, angle: { from: -1.2, to: 1.2 }, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.inOut" });
-    this.tweens.add({ targets: this.foeSpr, angle: { from: 1.4, to: -1.4 }, duration: 1800, yoyo: true, repeat: -1, ease: "Sine.inOut" });
+    this.sway = {
+      p: this.tweens.add({ targets: this.meSpr, angle: { from: -1.2, to: 1.2 }, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.inOut" }),
+      f: this.tweens.add({ targets: this.foeSpr, angle: { from: 1.4, to: -1.4 }, duration: 1800, yoyo: true, repeat: -1, ease: "Sine.inOut" }),
+    };
     this.info = { f: this.makeInfo("f"), p: this.makeInfo("p") };
     this.disp = { p: 0, f: 0 };
     this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500, noFace: true });
@@ -180,9 +182,20 @@ MR.BattleScene = class extends Phaser.Scene {
   // ---------- event playback ----------
   sprOf(side) { return side === "p" ? this.meSpr : this.foeSpr; }
   async play(ev) {
-    for (const e of ev) {
+    for (let i = 0; i < ev.length; i++) {
+      const e = ev[i];
       if (e.t === "msg") await this.say(e.s, this.fast ? 550 : 900);
-      else if (e.t === "use") await this.animMove(e.side, MR.MOVES[e.move]);
+      else if (e.t === "use") {
+        // look ahead to this move's outcome so the animation can show a dodge, a block, or nothing at all
+        const o = { miss: false, protect: false, noTarget: false };
+        for (let j = i + 1; j < ev.length && ev[j].t !== "use"; j++) {
+          const n = ev[j];
+          if (n.t === "miss") o.miss = true;
+          else if (n.t === "msg" && /protected itself/.test(n.s)) o.protect = true;
+          else if (n.t === "msg" && /no target/.test(n.s)) o.noTarget = true;
+        }
+        await this.animMove(e.side, MR.MOVES[e.move], o);
+      }
       else if (e.t === "dmg") {
         MR.Audio.sfx(e.eff > 1 ? "superhit" : e.eff < 1 ? "weakhit" : "hit");
         const s = this.sprOf(e.side), fl = this.fast ? 1 : 3; for (let i = 0; i < fl; i++) { s.setTintFill(0xffffff); await MR.Wait.ms(60); s.clearTint(); await MR.Wait.ms(50); }
@@ -196,41 +209,10 @@ MR.BattleScene = class extends Phaser.Scene {
       else if (e.t === "weather") this.setWeatherFx();
     }
   }
-  async animMove(side, mv) {
-    const att = this.sprOf(side), tgt = this.sprOf(side === "p" ? "f" : "p");
-    const col = mv.type ? Phaser.Display.Color.HexStringToColor(MR.TYPES[mv.type].color).color : 0xffffff;
-    const tc = { x: tgt.x, y: tgt.y - tgt.displayHeight * 0.45 }, ac = { x: att.x, y: att.y - att.displayHeight * 0.45 };
-    const selfMove = mv.cat === "X" && !(mv.eff.status || mv.eff.leech || mv.eff.confuse || (mv.eff.stat && mv.eff.stat.target === "foe"));
-    if (selfMove) { MR.Audio.sfx("statup"); this.burst(ac.x, ac.y, col, 14, -1); await MR.Wait.ms(this.fast ? 180 : 380); return; }
-    if (this.fast) { this.burst(tc.x, tc.y, col, 14); this.typeFx(mv.type, tc, col); await MR.Wait.ms(160); return; }
-    if (mv.cat === "P") {
-      const dx = side === "p" ? 22 : -22; await MR.tween(this, { targets: att, x: att.x + dx, y: att.y - (side === "p" ? 8 : -6), duration: 110, yoyo: true });
-      this.burst(tc.x, tc.y, col, 16); this.typeFx(mv.type, tc, col); await MR.Wait.ms(260);
-    } else {
-      const orb = this.add.image(ac.x, ac.y, "orb").setTint(col).setDepth(70).setScale(1.4);
-      await MR.tween(this, { targets: orb, x: tc.x, y: tc.y, duration: 300, ease: "Quad.in" }); orb.destroy();
-      this.burst(tc.x, tc.y, col, mv.cat === "X" ? 10 : 18); this.typeFx(mv.type, tc, col); await MR.Wait.ms(280);
-    }
-  }
-  // A small extra flourish per type, drawn with the same pixel and orb textures.
-  typeFx(type, c, col) {
-    const P = (x, y, sx = 1, sy = 1, key = "px") => this.add.image(x, y, key).setTint(col).setDepth(71).setScale(sx, sy);
-    const T = (t, cfg) => this.tweens.add(Object.assign({ targets: t, duration: 450, onComplete: () => t.destroy() }, cfg));
-    const x = c.x, y = c.y;
-    switch (type) {
-      case "ROT": case "SOIL": for (let i = 0; i < 8; i++) { const p = P(x - 30 + i * 8, y - 30, 1.5, 1.5); T(p, { y: y + 30 + Math.random() * 10, alpha: 0, delay: i * 25, ease: "Quad.in" }); } break;
-      case "ROOT": for (let i = 0; i < 5; i++) { const p = P(x - 24 + i * 12, y + 34, 0.6, 0.5); T(p, { scaleY: 7, y: y + 10, alpha: 0, delay: i * 40, duration: 380 }); } break;
-      case "PARASITE": for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, p = P(x + Math.cos(a) * 40, y + Math.sin(a) * 40, 1, 1); T(p, { x, y, alpha: 0.2, delay: i * 30, duration: 360 }); } break;
-      case "TOXIN": for (let i = 0; i < 7; i++) { const p = P(x - 20 + Math.random() * 40, y + 10, 0.8, 0.8, "orb"); T(p, { y: y - 30 - Math.random() * 20, scale: 1.6, alpha: 0, delay: i * 50, duration: 520 }); } break;
-      case "GLOW": { const p = P(x, y, 1, 1, "orb"); p.setAlpha(0.8); T(p, { scale: 6, alpha: 0, duration: 420 }); break; }
-      case "SPORE": for (let i = 0; i < 14; i++) { const p = P(x + (Math.random() - 0.5) * 70, y + (Math.random() - 0.5) * 50, 0.5, 0.5); T(p, { y: p.y - 18, x: p.x + (Math.random() - 0.5) * 20, alpha: 0, delay: Math.random() * 200, duration: 600 }); } break;
-      case "JELLY": case "SLIME": { const p = P(x, y + 20, 1.5, 1.5, "orb"); p.setAlpha(0.6); T(p, { scaleX: 5, scaleY: 1.2, alpha: 0, duration: 420, ease: "Back.out" }); break; }
-      case "LICHEN": for (let i = 0; i < 6; i++) { const p = P(x + (i % 3 - 1) * 16, y + (i < 3 ? -10 : 10), 2, 2); p.setAlpha(0); T(p, { alpha: 1, duration: 160, yoyo: true, delay: i * 40 }); } break;
-      case "STINK": for (let i = 0; i < 3; i++) { const p = P(x - 20 + i * 20, y + 10, 1.2, 1.2, "orb"); p.setAlpha(0.5); T(p, { y: y - 40, x: p.x + (i - 1) * 14, scale: 3, alpha: 0, delay: i * 80, duration: 650 }); } break;
-      case "SHELF": for (let i = 0; i < 3; i++) { const p = P(x, y - 20 + i * 16, 6, 1); p.setAlpha(0); T(p, { alpha: 1, scaleX: 9, duration: 140, yoyo: true, delay: i * 60 }); } break;
-      case "EMBER": for (let i = 0; i < 12; i++) { const p = P(x - 30 + Math.random() * 60, y + 20, 1, 1.4); p.setTint(i % 2 ? 0xffc040 : 0xff6020); T(p, { y: y - 30 - Math.random() * 30, alpha: 0, delay: Math.random() * 150, duration: 520 }); } break;
-      default: break;
-    }
+  // Every move has its own animation in src/47_move_fx.js.
+  async animMove(side, mv, o = {}) {
+    if (!mv || o.noTarget) return;
+    await new MR.MoveFx(this, side, mv, o).play();
   }
   burst(x, y, col, n, up = 0) {
     for (let i = 0; i < n; i++) {
