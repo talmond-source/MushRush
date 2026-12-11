@@ -9,20 +9,32 @@ MR.UI = (() => {
   };
 
   // ---- fonts ----
+  function fontData(scene, k, texKey, f) {
+    const tex = scene.textures.get(texKey), frame = tex.get();
+    let xml = `<font><info face="${k}" size="${f.lineHeight}"/><common lineHeight="${f.lineHeight}" scaleW="${frame.width}" scaleH="${frame.height}"/><chars>`;
+    for (const [ch, [x, y, w, h, adv]] of Object.entries(f.glyphs)) xml += `<char id="${ch.codePointAt(0)}" x="${x}" y="${y}" width="${w}" height="${h}" xoffset="0" yoffset="0" xadvance="${adv}"/>`;
+    xml += "</chars></font>";
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    scene.cache.bitmapFont.add(k, { data: Phaser.GameObjects.BitmapText.ParseXMLBitmapFont(doc, frame, 0, 0, tex), texture: texKey, frame: null });
+  }
   function registerFonts(scene) {
     for (const [key, f] of Object.entries(MR.FONTS)) {
       const variants = [[key, f.png]]; if (f.shadowPng) variants.push([key + "_sh", f.shadowPng]);
-      for (const [k] of variants) {
-        const tex = scene.textures.get(k), frame = tex.get();
-        let xml = `<font><info face="${k}" size="${f.lineHeight}"/><common lineHeight="${f.lineHeight}" scaleW="${frame.width}" scaleH="${frame.height}"/><chars>`;
-        for (const [ch, [x, y, w, h, adv]] of Object.entries(f.glyphs)) xml += `<char id="${ch.codePointAt(0)}" x="${x}" y="${y}" width="${w}" height="${h}" xoffset="0" yoffset="0" xadvance="${adv}"/>`;
-        xml += "</chars></font>";
-        const doc = new DOMParser().parseFromString(xml, "text/xml");
-        const data = Phaser.GameObjects.BitmapText.ParseXMLBitmapFont(doc, frame, 0, 0, tex);
-        scene.cache.bitmapFont.add(k, { data, texture: k, frame: null });
-      }
+      for (const [k] of variants) fontData(scene, k, k, f);
     }
   }
+  // Canvas renderer (no WebGL, e.g. some locked-down Chromebooks) can't tint bitmap text, so it would all draw white.
+  // There we bake a coloured copy of the font sheet for each colour actually used.
+  const isCanvas = (scene) => scene.sys.game.renderer.type === Phaser.CANVAS;
+  function colorFont(scene, k, color) {
+    const key = k + "#" + color.toString(16);
+    if (scene.cache.bitmapFont.exists(key)) return key;
+    const src = scene.textures.get(k).getSourceImage(), ct = scene.textures.createCanvas(key, src.width, src.height), ctx = ct.getContext();
+    ctx.drawImage(src, 0, 0); ctx.globalCompositeOperation = "source-in"; ctx.fillStyle = "#" + color.toString(16).padStart(6, "0"); ctx.fillRect(0, 0, src.width, src.height); ct.refresh();
+    fontData(scene, key, key, MR.FONTS[k.replace(/_sh$/, "")]);
+    return key;
+  }
+  function paint(bt, k, color) { if (isCanvas(bt.scene)) bt.setFont(colorFont(bt.scene, k, color)); else bt.setTint(color); return bt; }
   function measure(str, font = "main") {
     const g = MR.FONTS[font].glyphs; let w = 0;
     for (const ch of String(str)) w += g[ch] ? g[ch][4] : 6;
@@ -35,15 +47,15 @@ MR.UI = (() => {
       super(scene, x, y);
       this.font = o.font || "main";
       const color = o.color !== undefined ? o.color : COL.text, sh = o.shadow !== undefined ? o.shadow : (this.font === "main" ? COL.shadow : null);
-      if (sh !== null && MR.FONTS[this.font].shadowPng) { this.sh = scene.add.bitmapText(0, 0, this.font + "_sh", str).setTint(sh); this.add(this.sh); }
-      else if (sh !== null) { this.sh = scene.add.bitmapText(1, 1, this.font, str).setTint(sh); this.add(this.sh); }
-      this.body = scene.add.bitmapText(0, 0, this.font, str).setTint(color); this.add(this.body);
+      if (sh !== null && MR.FONTS[this.font].shadowPng) { this.shKey = this.font + "_sh"; this.sh = paint(scene.add.bitmapText(0, 0, this.shKey, str), this.shKey, sh); this.add(this.sh); }
+      else if (sh !== null) { this.shKey = this.font; this.sh = paint(scene.add.bitmapText(1, 1, this.font, str), this.font, sh); this.add(this.sh); }
+      this.body = paint(scene.add.bitmapText(0, 0, this.font, str), this.font, color); this.add(this.body);
       this.str = str; scene.add.existing(this);
       if (o.align === "right") this.setOrigin1(1); else if (o.align === "center") this.setOrigin1(0.5);
     }
     setOrigin1(ox) { this._ox = ox; this.sh && this.sh.setOrigin(ox, 0); this.body.setOrigin(ox, 0); return this; }
     setText(s) { s = String(s); if (s === this.str) return this; this.str = s; this.body.setText(s); if (this.sh) this.sh.setText(s); return this; }
-    setColor(c, sh) { this.body.setTint(c); if (this.sh && sh !== undefined) this.sh.setTint(sh); return this; }
+    setColor(c, sh) { paint(this.body, this.font, c); if (this.sh && sh !== undefined) paint(this.sh, this.shKey, sh); return this; }
     get textWidth() { return measure(this.str, this.font); }
   }
   const text = (scene, x, y, str, o) => new Text(scene, x, y, str, o);
