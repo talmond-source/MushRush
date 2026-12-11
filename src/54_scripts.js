@@ -311,38 +311,57 @@ MR.Scripts = {
     if (!MR.flag("otzi_met")) {
       MR.setFlag("otzi_met");
       await MR.sayAll(["The man is wrapped in grass and fur, with a copper axe and a bow at his side.", "OTZI: You came out of the glowing stones too? Strange... I understand your words. The stones must be speaking for us.",
-        "OTZI: I am Otzi. I was crossing the high pass when the light swallowed me. I woke up here, so close to home, but my legs are weak.",
+        "OTZI: I am Otzi. I was crossing the high pass when the light swallowed me. I woke up here in the woods, so close to home, but I cannot see the path.",
         "OTZI: In my belt pouch I carry tinder fungus and flint to make fire, and birch fungus on leather strips for when I am sick. Every traveler should.",
-        "OTZI: My longhouse is just down the path. Will you walk with me?"]);
+        "OTZI: My village is just across the stream. Will you lead me home? My eyes are still full of that light."]);
     }
-    if (!(await MR.ask("Walk Otzi home to his longhouse?"))) return MR.say("OTZI: I will rest here a little longer, then.");
-    await MR.say("You walk with Otzi down the valley path...");
-    await w.walk(npc, ["down", ...Array(15).fill("left"), "up"]);
-    npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc); MR.setFlag("otzi_home");
-    await MR.say("Otzi ducks into the big longhouse. You hear a shout of joy from inside!");
+    if (!(await MR.ask("Lead Otzi home to his longhouse?"))) return MR.say("OTZI: I will rest here a little longer, then.");
+    await MR.say("OTZI: Lead the way. I will follow your steps.");
+    MR.setFlag("otzi_found"); MR.G.follower = { sprite: "otzi", id: "otzi" };
+    const f = w.makeActor("otzi", npc.x, npc.y, npc.face); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc); w.follower = f;
+  },
+  async otzi_arrive(w) {   // trigger on the step in front of the longhouse door
+    if (!w.follower || MR.G.follower?.id !== "otzi") return;
+    const f = w.follower, p = w.player;
+    await MR.say("OTZI: My longhouse! I can smell the fire from here.");
+    await w.walk(p, ["right"]); p.face = "left"; w.setFrame(p, 0); await MR.Wait.until(() => !f.moving);
+    await w.walk(f, ["up"]); f.spr.destroy(); w.follower = null; MR.G.follower = null; MR.setFlag("otzi_home");
+    await MR.say("Otzi ducks into the longhouse. You hear a shout of joy from inside!");
   },
   async otzi_wife() {
     if (!MR.flag("otzi_home")) return MR.sayAll(["WOMAN: My husband went over the high pass to trade. He should have been home long ago.", "WOMAN: The mountains are cruel in the cold season..."]);
     if (MR.flag("alpine_story")) return MR.say("WOMAN: The portal is calm now. You are always welcome at our fire.");
     MR.setFlag("alpine_story");
     await MR.sayAll(["WOMAN: You brought him home! The whole village is gathering. Come, come!", "The villagers sing and dance in a circle around the glowing stones. The portal's swirling slows... and steadies.",
-      "PROF. ALMOND (on the phone): The rift just stabilized! The network has a permanent node here now. Amazing!",
-      "The village elder raises her arms. \"Sit. I will show you the story the mushrooms tell.\" The fire flickers into pictures...",
-      "More than 400 million years ago, fungi partnered with the roots of the first land plants, helping them survive out of the water.",
-      "In Scotland, rocks called the Rhynie chert, about 407 million years old, still hold fungi preserved inside some of the earliest land plants.",
-      "Around 420 to 375 million years ago, Prototaxites towers stood up to 8 meters tall, long before the dinosaurs. Scientists still debate whether it was truly a fungus.",
-      "66 million years ago an asteroid struck. Forests died, and the fossil record shows a fungal spike: fungi boomed as they broke down the dead world.",
-      "Then came people. Otzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, penicillin.",
-      "The pictures fade. The elder smiles. \"The chief hunter will see you in the ice caves now.\""]);
+      "PROF. ALMOND (on the phone): The rift just stabilized! The network has a permanent node here now. Amazing!"]);
+    await MR.fade(1, 500);
+    try {
+      await MR.Cutscene.legend(["The village elder raises her arms. \"Sit. I will show you the story the mushrooms tell.\" The fire flickers into pictures...",
+        "More than 400 million years ago, fungi partnered with the roots of the first land plants, helping them survive out of the water.",
+        "In Scotland, rocks called the Rhynie chert, about 407 million years old, still hold fungi preserved inside some of the earliest land plants.",
+        "Around 420 to 375 million years ago, Prototaxites towers stood up to 8 meters tall, long before the dinosaurs. Scientists still debate whether it was truly a fungus.",
+        "66 million years ago an asteroid struck. Forests died, and the fossil record shows a fungal spike: fungi boomed as they broke down the dead world.",
+        "Then came people. Otzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, penicillin.",
+        "The pictures fade. The elder smiles. \"The chief hunter will see you in the ice caves now.\""]);
+    } catch (e) { console.error(e); }
+    MR.ui.fadeRect.setAlpha(1); await MR.fade(0, 500);
   },
   async otzi_home() { return MR.sayAll(["OTZI: Home, warm, and my family safe. Thank you, friend.", "OTZI: Our chief hunter guards the ice caves at the top of the valley. He respects strength... and kindness."]); },
   async alpine_gate(w) { await MR.sayAll(["A hunter blocks the ice cave: \"Only friends of the village may enter the deep ice.\""]); await MR.Scripts.stepBack(w); },
+  async arak_door(w) {   // after Chief Arak's badge: the ice behind him splits open onto the Ember Temple
+    w.cameras.main.shake(900, 0.006); MR.Audio.sfx("superhit");
+    await MR.sayAll(["CRACK! The ice wall behind Chief Arak splits open...", "Warm orange light spills out of a hidden doorway!"]);
+    await MR.fade(1, 300); const p = w.player; w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 300);
+    await MR.say("CHIEF ARAK: Go. The ember-keeper has waited a long time for someone worthy.", { face: "chief_hunter" });
+  },
+  async locked_door(w, o) { MR.Audio.sfx("bump"); await MR.say((o && o.arg) || "The door is locked."); },
+  async birch_note() { await MR.sayAll(["An old birch, rooted in a ring of stones. Its white bark peels like paper.", "Ötzi carried this fungus on his belt. Its dried flesh catches a spark and smolders for hours."]); },
   async tinder_legend(w) {
-    await MR.sayAll(["Deep in the blue ice, a hoof-shaped fungus glows like a coal. Its ember has smoldered here for ages.", "The Tinder Polypore stirs!"]);
+    await MR.sayAll(["On the old birch, a hoof-shaped bracket glows like a coal. Its ember has smoldered here for ages.", "The Tinder Polypore stirs!"]);
     const r = await w.battle({ kind: "wild", foeTeam: [MR.makeMon("tinder_polypore", 40)] }); MR.Audio.play(w.map.music);
     if (r === "lose" || r === "run") return;
     MR.setFlag("tinder_done"); MR.Scripts.removeHidden(w, "tinder_done");
-    if (r !== "caught") await MR.say("The ember dims to a quiet glow and sinks back into the ice.");
+    if (r !== "caught") await MR.say("The ember dims to a quiet glow and settles back into the birch bark.");
   },
   // ---------------- Cape Canaveral and the Moon ----------------
   async cape_gate(w) {
@@ -360,8 +379,8 @@ MR.Scripts = {
     if (!MR.flag("commander_ok")) return MR.say("A towering rocket. You should talk to the commander first.");
     if (!(await MR.ask("Board the rocket for the Moon?"))) return;
     await MR.fade(1, 400);
-    await MR.sayAll(["T-minus 10... 9... 8...", "...3... 2... 1... LIFTOFF!", "The rocket roars into the sky. Florida shrinks to a green smudge, then Earth becomes a blue marble.",
-      "Three days later, the lander touches down beside a ring of glass domes."]);
+    try { await MR.Cutscene.rocket(); } catch (e) { console.error(e); }   // never strand the player on a black screen
+    MR.ui.fadeRect.setAlpha(1);
     w.loadMap("moon", 17, 20, "up"); await MR.fade(0, 500);
     if (!MR.flag("seen_moon")) { MR.setFlag("seen_moon"); await MR.sayAll(["Grey dust. Black sky. Earth hangs over the horizon.", "Inside the domes, something glows purple and teal..."]); }
   },

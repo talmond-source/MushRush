@@ -1,7 +1,7 @@
 {
   "name": "mushrush-ios",
   "private": true,
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "iPhone/iPad app wrapper for MushRush (Zanmann Studios). The game file is bundled inside the app.",
   "scripts": {
     "web": "node prepare-web.js",

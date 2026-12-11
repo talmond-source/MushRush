@@ -19,6 +19,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
     (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
+    if (this.follower) { this.follower.spr.destroy(); this.follower = null; }
     if (this.over) this.over.destroy();
     Object.values(this.tufts || {}).forEach((t) => t.destroy()); this.tufts = {};
     const map = this.map = MR.MAPS[id];
@@ -30,6 +31,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (map.bg && this.textures.exists(map.bg)) { this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); }
     Object.assign(MR.G, { map: id, x, y, face });
     this.player = this.makeActor("player", x, y, face);
+    if (MR.G.follower) this.follower = this.makeActor(MR.G.follower.sprite, x, y, face);   // someone walking behind you (Otzi)
     this.over = this.add.image(0, 0, "tiles", 3).setOrigin(0, 0).setCrop(0, 9, 16, 7).setVisible(false);
     this.npcs = map.npcs.filter((n) => MR.flag(n.showIf) && !(n.hideIf && MR.flag(n.hideIf))).map((n) => Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
     // Separately drawn furniture, buildings and trees: scaled to their footprint width, bottom edge on the footprint's
@@ -58,7 +60,8 @@ MR.WorldScene = class extends Phaser.Scene {
         const g = this.add.graphics().setDepth(o.y * 16 + 1), cx = o.x * 16 + 8, cy = o.y * 16 + 8;
         [[0, 0, 6, 0x2f4a2a], [-3, -2, 4, 0x3f6b35], [3, 2, 4, 0x1e2b1a], [2, -3, 3, 0x6b8f4e], [-4, 3, 3, 0x2a3b24], [0, 1, 2, 0x9fbf7a]].forEach(([dx, dy, r, c]) => g.fillStyle(c, 0.9).fillCircle(cx + dx, cy + dy, r));
         spr = g;
-      } else if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
+      } else if (o.sprite && o.sprite.startsWith("ui/")) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 2, MR.Tex.ensure(this, o.sprite)).setOrigin(0.5, 1).setDepth(o.y * 16 - 1); }   // wall decor (e.g. a door that opens)
+      else if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
       return { def: o, x: o.x, y: o.y, spr };
     });
@@ -90,7 +93,7 @@ MR.WorldScene = class extends Phaser.Scene {
   setFrame(a, f = 0) { a.spr.setFrame(ROW[a.face] * 3 + f); }
   tileAt(x, y) { if (x < 0 || y < 0 || x >= this.mw || y >= this.mh) return null; return MR.TILES[this.grid[y][x]]; }
   npcAt(x, y) { return this.npcs.find((n) => (n.x === x && n.y === y) || (n.moving && n.moving.tx === x && n.moving.ty === y)); }
-  objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y); }
+  objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y && !o.def.pass); }
   propAt(x, y) { return (this.props || []).find((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.d); }
   blocked(x, y, self) {
     const t = this.tileAt(x, y); if (!t || t.solid) return true;
@@ -104,6 +107,7 @@ MR.WorldScene = class extends Phaser.Scene {
   update(time, dt) {
     MR.G.playTime += dt / 1000;
     for (const n of this.npcs) this.stepActor(n, dt);
+    if (this.follower) this.stepActor(this.follower, dt);
     const p = this.player;
     if (p.moving) { if (this.stepActor(p, dt)) { if (!this.busy) this.afterStep(); else Object.assign(MR.G, { x: p.x, y: p.y, face: p.face }); } return; }
     if (this.busy) return;
@@ -119,13 +123,20 @@ MR.WorldScene = class extends Phaser.Scene {
   tryMove(a, d, run) {
     const [dx, dy] = DIRS[d], nx = a.x + dx, ny = a.y + dy, t = this.tileAt(nx, ny);
     if (a === this.player && t && t.ledge === d && !this.blocked(nx + dx, ny + dy, a)) {
-      a.moving = { fx: a.x, fy: a.y, tx: nx + dx, ty: ny + dy, t: 0, dur: 0.38, jump: true }; MR.Audio.sfx("move"); return true;
+      a.moving = { fx: a.x, fy: a.y, tx: nx + dx, ty: ny + dy, t: 0, dur: 0.38, jump: true }; MR.Audio.sfx("move"); this.followStep(a); return true;
     }
     if (t && t.ledge && a === this.player) { this.bump(a); return false; }
     if (a === this.player && !t) { const w = this.map.warps.find((q) => q.x === a.x && q.y === a.y); if (w) { this.run(this.warp(w)); return false; } }
     if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
     a.moving = { fx: a.x, fy: a.y, tx: nx, ty: ny, t: 0, dur: a === this.player ? (run ? 0.11 : 0.2) : 0.26, run };
-    a.stepAlt ^= 1; this.rustle(nx, ny, a.moving.dur); return true;
+    a.stepAlt ^= 1; this.rustle(nx, ny, a.moving.dur); if (a === this.player) this.followStep(a); return true;
+  }
+  followStep(p) {   // the follower steps into the cell the player just left
+    const f = this.follower; if (!f) return;
+    const tx = p.moving.fx, ty = p.moving.fy; if (f.x === tx && f.y === ty) return;
+    if (Math.abs(f.x - tx) + Math.abs(f.y - ty) > 1) { f.x = tx; f.y = ty; f.spr.setPosition(tx * 16 + 8, ty * 16 + 17); return; }
+    f.face = tx > f.x ? "right" : tx < f.x ? "left" : ty > f.y ? "down" : "up";
+    f.moving = { fx: f.x, fy: f.y, tx, ty, t: 0, dur: p.moving.dur }; f.stepAlt ^= 1;
   }
   bump(a) { const now = performance.now(); if (!this._bump || now - this._bump > 400) { MR.Audio.sfx("bump"); this._bump = now; } }
   stepActor(a, dt) {
@@ -277,13 +288,14 @@ MR.WorldScene = class extends Phaser.Scene {
   async startMenu() {
     MR.Audio.sfx("select"); let start = 0;
     while (true) {
-      const items = [];
+      const items = ["OBJECTIVE"];
       if (MR.flag("got_dex")) items.push("MUSHDEX"); if (MR.G.party.length) items.push("TEAM");
       items.push("BAG", MR.G.name.toUpperCase(), "SAVE", "OPTIONS", "EXIT");
       const i = await MR.UI.menu(MR.ui, { items, x: MR.W - 110, y: 4, w: 106, start });
       if (i < 0 || items[i] === "EXIT") return;
       start = i; const ch = items[i];
-      if (ch === "MUSHDEX") await MR.Screens.dex(MR.ui);
+      if (ch === "OBJECTIVE") { await MR.say(MR.objective()); return; }
+      else if (ch === "MUSHDEX") await MR.Screens.dex(MR.ui);
       else if (ch === "TEAM") await MR.Screens.team(MR.ui, { mode: "view" });
       else if (ch === "BAG") await MR.Screens.bag(MR.ui);
       else if (ch === "SAVE") { if (await MR.ask("Would you like to save the game?")) { const ok = MR.save(); MR.Audio.sfx("save"); await MR.say(ok ? `${MR.G.name} saved the game.` : "Saving failed. Storage may be full or blocked."); } return; }

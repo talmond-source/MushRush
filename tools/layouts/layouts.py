@@ -161,6 +161,7 @@ t.fill(11, 11, 31, 13, ",", "plaza"); t.fill(6, 5, 10, 5, ",", "stone"); t.fill(
 t.fill(6, 11, 10, 11, ",", "stone"); t.fill(10, 11, 10, 19, ",", "stone"); t.fill(3, 17, 6, 17, ",", "stone"); t.fill(9, 17, 10, 17, ",", "stone")
 t.fill(11, 14, 31, 14, ",", "stone"); t.fill(10, 19, 31, 19, ",", "stone"); t.fill(29, 14, 29, 19, ",", "stone"); t.fill(14, 15, 14, 19, ",", "stone"); t.fill(20, 15, 20, 19, ",", "stone")
 t.fill(29, 4, 30, 4, ",", "stone"); t.fill(28, 11, 29, 11, ",", "stone"); t.fill(27, 18, 28, 18, ",", "stone")
+t.fill(32, 2, 33, 3, "T", "bamboo")   # sealed-off corner behind the camphor
 t.p("node_tree", 16, 2); t.objects += [f'{{ id: "qnode{i}", x: {16 + i}, y: 3, sprite: null, script: "node", arg: "qingyuan" }}' for i in range(4)]
 t.p("b_museum", 13, 8, door="museum").p("b_pharmacy", 4, 8, door="pharmacy").p("b_renewal", 4, 2, door="renewal").p("cellar_cave", 28, 2, door="cellar")
 t.p("b_qstation", 26, 8, door="station").p("b_market", 25, 15, door="market").p("b_qhouse", 12, 15, door="home").p("b_qhouse", 18, 15, door="home2").p("b_teahouse", 2, 14, door="teahouse")
@@ -196,6 +197,30 @@ for m in R.values():
     if m.heal: m.heal = (m.heal[0], m.heal[1] + dy)
 for t in T.values():
     hm, hx, hy = t.extra["heal"]; t.extra["heal"] = (hm, hx, hy + SHIFTED.get(hm, 0))
+
+# ============================== arena back walls ==============================
+# The painted arena shells have tall back walls (grow bags, station tiles, ice, cellar shelves). Make those rows solid and
+# stand each leader on the floor just in front of them, not up on the painting. (wall rows, leader y) in final coordinates.
+ARENA_FIX = {"s_arena": (4, 5), "b_arena": (6, 7), "a_arena": (6, 7), "q_arena": (5, 6)}
+for rid, (wall, ly) in ARENA_FIX.items():
+    m = R[rid]; m.wall = wall
+    m.npcs = [_re.sub(r'"y": \d+', f'"y": {ly}', t, count=1) if '_leader"' in t else t for t in m.npcs]
+# Glacier Ice Tunnels: once Chief Arak falls, an ice door opens behind him onto the ember-keeper's temple.
+m = R["a_arena"]
+m.objects = [o for o in m.objects if "tinder_legend" not in o]
+m.npcs = [t.replace('"trainer"', '"hideIf": "beat_arak", "trainer"', 1) if 'aa_leader"' in t else t for t in m.npcs]
+m.npcs.append(NPC("aa_leader_post", 5, 7, "chief_hunter", "right", show="beat_arak",
+                  talk=["CHIEF ARAK: The ice door is open. The ember-keeper waits in the temple beyond.",
+                        "My people have carried its fire across these mountains for a thousand winters."]))
+m.objects.append('{ id: "ice_door", x: 7, y: 6, sprite: "ui/ice_door", script: null, pass: true, showIf: "beat_arak" }')
+m.warps.append('{ x: 7, y: 6, to: "a_temple", tx: 6, ty: 8, face: "up", if: "beat_arak" }')
+tp = room("a_temple", "Ember Temple", 12, 10, "a_temple", music="station", style_ref="a_arena",
+          desc="a small ice temple cut from the glacier, with a lone birch tree growing from a ring of stones")
+tp.wall = 6; tp.mats = [(6, 9)]
+tp.p("ice_pillar", 2, 6).p("ice_pillar", 9, 6)   # the birch and its glowing bracket are painted into the temple art
+tp.objects.append(OBJ("tinder_legend", 6, 6, "tinder_legend", hide="tinder_done"))
+tp.objects.append(OBJ("birch_trunk", 6, 6, "birch_note"))
+tp.warps.append('{ x: 6, y: 9, to: "a_arena", tx: 7, ty: 7, face: "down" }')
 
 # ============================== link doors <-> rooms ==============================
 for t in T.values():
