@@ -24,7 +24,7 @@ MR.UIScene = class extends Phaser.Scene {
   }
 };
 MR.fade = (to, ms = 250, color = 0x000000) => { const r = MR.ui.fadeRect; r.fillColor = color; MR.ui.scene.bringToTop(); return MR.tween(MR.ui, { targets: r, alpha: to, duration: ms }); };
-MR.say = async (str, o = {}) => { const tb = MR.ui.box || (MR.ui.box = new MR.UI.TextBox(MR.ui)); if (o.style) tb.setStyle(o.style); await tb.say(str, o); if (!o.keep) tb.hide(); if (o.style) tb.setStyle("default"); };
+MR.say = async (str, o = {}) => { const tb = MR.ui.box || (MR.ui.box = new MR.UI.TextBox(MR.ui)); if (o.style) tb.setStyle(o.style); tb.c.setDepth(MR.ui.fadeRect.alpha > 0.5 || o.top ? 9600 : 1000); await tb.say(str, o); if (!o.keep) tb.hide(); if (o.style) tb.setStyle("default"); };
 MR.sayAll = async (lines, o) => { for (const l of [].concat(lines)) await MR.say(l, o); };  // o.face: whose face to show (sprite key; null for none)
 MR.ask = async (str) => { await MR.say(str, { keep: true }); const r = await MR.UI.yesNo(MR.ui); MR.ui.box.hide(); return r; };
 

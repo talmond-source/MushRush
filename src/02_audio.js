@@ -52,6 +52,8 @@ MR.Audio = (() => {
     evolve: (t) => [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, t + i * 0.1, 0.2, "triangle", 0.18)),
     save: (t) => [784, 1046].forEach((f, i) => tone(f, t + i * 0.1, 0.1, "square", 0.12)),
     rustle: (t) => noise(t, 0.07, 0.07, 2500),
+    liftoff: (t) => { noise(t, 4.5, 0.5, 90); noise(t + 0.3, 4, 0.25, 900); tone(55, t, 4, "sawtooth", 0.14, sfxGain, 0.6); },
+    crackle: (t) => { for (let i = 0; i < 6; i++) noise(t + i * 0.13 + Math.random() * 0.05, 0.03, 0.12, 2000); },
   };
   A.sfx = (name) => { if (!A.on || !ensure() || !SFX[name]) return; SFX[name](ctx.currentTime + 0.01); };
 

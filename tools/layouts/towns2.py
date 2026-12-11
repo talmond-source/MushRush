@@ -66,10 +66,11 @@ t.p("b_sstation", 4, 3, door="station").p("b_smarket", 11, 3, door="market").p("
 t.p("b_lagoon", 4, 14, door="lagoon").p("b_shouse", 11, 14, door="house").p("bunker", 21, 15, door="arena").p("b_shouse", 27, 14)
 node(t, "mangrove_node", 11, 7, "swamp")
 t.p("cape_gate", 31, 12).p("oyster_log", 3, 8).p("oyster_log", 20, 7).p("oyster_log", 29, 8).p("oyster_log", 4, 19).p("oyster_log", 14, 19).p("oyster_log", 25, 19)
-t.p("cypress", 17, 7).p("cypress", 17, 19).p("cypress", 17, 2).p("live_oak", 28, 17).p("palmetto", 3, 6).p("palmetto", 16, 9).p("palmetto", 19, 9).p("palmetto", 32, 6)
+t.p("cypress", 17, 7).p("cypress", 17, 19).p("cypress", 17, 2).p("live_oak", 21, 19).p("palmetto", 3, 6).p("palmetto", 16, 9).p("palmetto", 19, 9).p("palmetto", 32, 6)
 t.p("palmetto", 3, 17).p("palmetto", 19, 18).p("palmetto", 32, 19).p("airboat", 12, 12).p("cypress", 22, 12).p("cypress", 5, 12)
 t.warps += ['{ x: 35, y: 11, to: "cape", tx: 1, ty: 7, face: "right" }']
 t.extra = {"heal": ("s_station", 7, 5), "triggers": '[{ x: 34, y: 11, if: "!cape_open", script: "cape_gate" }]'}
+t.objects += ['{ id: "s_locked", x: 29, y: 16, sprite: null, script: "locked_door", arg: "The door is locked. A note on it reads: GONE FISHING." }']
 t.links = {"station": "s_station", "market": "s_market", "spore": "s_spore", "tissue": "s_tissue", "lagoon": "s_lagoon", "house": "s_house", "arena": "s_arena"}
 
 # ============================== Cape Canaveral ==============================
@@ -109,14 +110,14 @@ arena("b_arena", "Old T Tunnels", "b_arena", "mycelium_bed", "tile_pillar",
       "an abandoned old subway station deep underground: cracked cream tile walls, old rails along the floor edge, flickering lamps, white mycelium spreading over everything, shallow puddles")
 
 t = Town("boston", "Boston", 36, 24, style_ref="boston"); T[t.id] = t
-t.fill(0, 0, 35, 23, ".", "brick"); border(t, "trees"); t.fill(0, 21, 35, 23, "~", "harbor"); t.fill(2, 20, 33, 20, ",", "dock")
+t.fill(0, 0, 35, 23, ".", "brick"); border(t, "trees"); t.fill(0, 20, 35, 23, "~", "harbor"); t.fill(2, 19, 33, 19, ",", "dock")   # matches the painted waterfront: boardwalk row 19, harbor below
 t.fill(14, 2, 23, 8, ".", "grass"); t.fill(2, 10, 33, 11, ",", "street"); t.fill(12, 2, 13, 19, ",", "street"); t.fill(24, 2, 25, 19, ",", "street")
 t.p("b_donutshop", 3, 5, door="donut").p("b_rowhouse", 8, 4, door="house").p("b_genetitech", 26, 4, door="genetitech").p("b_hospital", 2, 14, door="hospital")
-t.p("b_bstation", 26, 13, door="station").p("b_harbor", 27, 17, door="harbor").p("subway", 18, 17, door="arena")
+t.p("b_bstation", 14, 14, door="station").p("b_harbor", 27, 16, door="harbor").p("subway", 18, 17, door="arena")
 node(t, "node_elm", 17, 3, "boston")
-t.p("market_stall", 14, 13).p("mushroom_stand", 18, 13).p("market_stall", 21, 14).p("crates", 15, 15).p("crates", 21, 16)
+t.p("market_stall", 20, 13).p("mushroom_stand", 20, 15).p("crates", 21, 17).p("park_bench", 28, 13).p("park_bench", 31, 14)
 t.p("street_tree", 2, 8).p("street_tree", 8, 8).p("street_tree", 27, 9).p("street_tree", 31, 9).p("street_tree", 14, 9).p("street_tree", 20, 9).p("street_tree", 9, 18).p("street_tree", 30, 12)
-t.p("gas_lamp", 11, 8).p("gas_lamp", 26, 2).p("gas_lamp", 11, 15).p("gas_lamp", 23, 12).p("bollard", 6, 20).p("bollard", 15, 20).p("bollard", 24, 20)
+t.p("gas_lamp", 11, 8).p("gas_lamp", 26, 2).p("gas_lamp", 11, 15).p("gas_lamp", 23, 12)
 t.extra = {"heal": ("b_station", 7, 5)}
 t.links = {"donut": "b_donut", "house": "b_house", "genetitech": "b_genetitech", "hospital": "b_hospital", "station": "b_station", "harbor": "b_harbor", "arena": "b_arena"}
 
@@ -144,7 +145,7 @@ t.fill(30, 2, 31, 21, "~", "stream"); t.fill(2, 8, 29, 8, ",", "dirt"); t.fill(3
 t.p("ice_cave", 16, 3, door="arena").p("b_longhouse", 3, 4, door="longhouse").p("b_tent", 24, 11, door="tent").p("b_healer", 3, 13, door="healer").p("b_copper", 9, 13, door="copper")
 node(t, "portal_node", 23, 5, "alpine")
 t.p("fire_circle", 20, 15).p("barter_blankets", 21, 18).p("b_hut", 3, 18).p("b_hut", 9, 18).p("fur_rack", 12, 6).p("fur_rack", 14, 16)
-t.p("larch", 2, 3).p("larch", 13, 3).p("larch", 32, 4).p("larch", 26, 19).p("birch_tree", 11, 10).p("birch_tree", 28, 15).p("birch_tree", 22, 3).p("boulder", 32, 14).p("boulder", 14, 20).p("woodpile", 7, 10)
+t.p("larch", 2, 3).p("larch", 13, 3).p("larch", 32, 2).p("larch", 26, 19).p("birch_tree", 11, 10).p("birch_tree", 28, 15).p("birch_tree", 22, 3).p("boulder", 32, 21).p("boulder", 14, 20).p("woodpile", 7, 10)
 t.extra = {"heal": ("a_tent", 5, 4)}
 t.links = {"arena": "a_arena", "longhouse": "a_longhouse", "tent": "a_tent", "healer": "a_healer", "copper": "a_copper"}
 
@@ -277,14 +278,14 @@ R["c_hall"].npcs += [
 # ---------------------------------------------- Boston ----------------------------------------------
 t = T["boston"]
 t.npcs += [
-    NPC("b_vendor", 19, 12, "newsboy", "down", script="shop", arg=["paper_bag", "wax_bag", "wicker", "trail_mix", "energy_bar", "antidote", "field_kit"]),
-    NPC("b_jogger", 10, 20, "j_jogger", "right", "wander", talk=["Boston Harbor used to be one of the dirtiest harbors in the country.",
+    NPC("b_vendor", 23, 13, "newsboy", "down", script="shop", arg=["paper_bag", "wax_bag", "wicker", "trail_mix", "energy_bar", "antidote", "field_kit"]),
+    NPC("b_jogger", 10, 19, "j_jogger", "right", "wander", talk=["Boston Harbor used to be one of the dirtiest harbors in the country.",
         "A huge cleanup started in the 1980s. Now people swim off the beaches again!"]),
     NPC("b_park", 20, 6, "b_student", "down", "wander", talk=["That old elm's roots are glowing. Is that... mycelium?"]),
     NPC("b_mm", 10, 13, "moldmaster_f", "down", trainer=TR("Agatha", "Mold Master", [("green_mold", 24), ("dog_vomit_slime", 25)], 3,
         before=["*cough* You smell that? Spores, child. Spores everywhere."], after=["*wheeze* Well fought."],
         defeated=["Molds made the first antibiotic. Respect the mold!"])),
-    NPC("b_my", 32, 16, "mycomaniac_m", "left", trainer=TR("Dev", "MycoManiac", [("green_mold", 25), ("caterpillar_club", 26)], 3,
+    NPC("b_my", 32, 13, "mycomaniac_m", "left", trainer=TR("Dev", "MycoManiac", [("green_mold", 25), ("caterpillar_club", 26)], 3,
         before=["I just got out of a lab shift. Battle me before I fall asleep!"], after=["Okay, now I'm awake."])),
     NPC("b_gt", 22, 7, "greenthumb_f", "left", trainer=TR("Rowan", "Green Thumb", [("turkey_tail", 25), ("shaggy_mane", 26)], 3,
         before=["Turkey tail grows all over the Emerald Necklace parks. Want to meet mine?"], after=["You're good!"],
@@ -335,13 +336,14 @@ r.npcs += [
 # ---------------------------------------------- Otzi's village ----------------------------------------------
 t = T["alpine"]
 t.npcs += [
-    NPC("a_otzi", 21, 7, "otzi", "down", script="otzi_meet", hide="otzi_home"),
+    NPC("a_otzi", 33, 18, "otzi", "up", script="otzi_meet", hide="otzi_found"),   # lost in the woods across the stream
     NPC("a_trader", 25, 18, "barter_trader", "left", script="shop", arg=["paper_bag", "wax_bag", "trail_mix", "energy_bar", "warm_pack", "field_kit"]),
     NPC("a_hunter", 12, 10, "hunter_beard", "down", trainer=TR("Bern", "Hunter", [("birch_polypore", 33), ("morel", 33)], 3,
         before=["You walked out of the glowing stones! Are you a spirit? Spirits still have to battle me."], after=["You are no spirit. You are a hunter."])),
     NPC("a_fire", 19, 14, "alpine_cloak", "down", script="heal_free", arg="Sit by the fire. The smoke keeps the flies away, and the warmth mends tired mushrooms."),
 ]
 gate(t, "arena", "alpine_story", "alpine_gate")
+t.trig = getattr(t, "trig", []) + ['{ x: 6, y: 7, if: "otzi_found", script: "otzi_arrive" }']
 R["a_longhouse"].npcs += [NPC("a_wife", 9, 4, "otzi_wife", "down", script="otzi_wife"),
                           NPC("a_otzi_home", 5, 4, "otzi", "down", script="otzi_home", show="otzi_home")]
 R["a_healer"].npcs.append(NPC("a_healer", 5, 3, "alpine_cloak", "down", script="heal_free",
@@ -360,7 +362,7 @@ r.npcs += [
         before=["Keep your torch close. The ice remembers everything that ever froze in it."], after=["You walk the ice well."])),
     NPC("aa_leader", 7, 3, "chief_hunter", "down", trainer=TR("Chief Arak", "Leader", [("fly_agaric", 36), ("birch_polypore", 37), ("tinder_conk", 38)], 0, 3800,
         before=["You brought Ötzi home. My people owe you a debt.", "But in these caves, only strength speaks. Show me yours!"],
-        after=["You fought like the mountain wind. Take the Ember Badge."], leader="badge_ember", flag="beat_arak",
+        after=["You fought like the mountain wind. Take the Ember Badge."], leader="badge_ember", flag="beat_arak", win="arak_door",
         defeated=["Deep in the ice lives the fungus that keeps fire alive. We call it the ember-keeper.",
                   "If you are ready, it waits beyond me."])),
 ]
