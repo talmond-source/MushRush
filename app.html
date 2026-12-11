@@ -8077,7 +8077,8 @@ window.addEventListener("load", MR.start);
       const mv = MR.MOVES[id]; if (!mv) continue;
       this.tb.set(`${mv.name || id}`); this.tb.l1.setText(mv.name || id); this.tb.l2.setText(`${mv.type || "typeless"} ${mv.cat}`);
       const row = { id, imgs: [] };
-      for (const t of at) this.time.delayedCall(t, () => this.game.renderer.snapshot((img) => row.imgs.push(img.src)));
+      const w0 = performance.now(), g0 = this.time.now; row.ts = [];
+      for (const t of at) this.time.delayedCall(t, () => { row.ts.push(Math.round(this.time.now - g0) + '/' + Math.round(performance.now() - w0)); this.game.renderer.snapshot((img) => row.imgs.push(img.src)); });
       await this.animMove(side, mv, { miss: q.has("miss"), protect: q.has("protect") });
       await MR.Wait.ms(Math.max(0, Math.max(...at) - 0) + 300);
       out.push(row);
@@ -8086,7 +8087,7 @@ window.addEventListener("load", MR.start);
     document.documentElement.style.cssText = "overflow:auto;height:auto"; document.body.style.cssText = "overflow:auto;height:auto;background:#222;color:#eee;font:12px sans-serif;margin:4px";
     const d = document.createElement("div");
     d.innerHTML = `<div>${canvasMode ? "CANVAS" : "AUTO"} renderer=${this.game.renderer.type} frames=${frames} slow(&gt;25ms)=${slow} t=${Math.round(performance.now() - t0)}ms</div>` +
-      out.map((r) => `<div style="display:flex;gap:3px;align-items:center;margin:2px 0"><div style="width:90px">${r.id}</div>${r.imgs.map((s) => `<img src="${s}" style="width:${q.get("w") || 300}px">`).join("")}</div>`).join("");
+      out.map((r) => `<div style="display:flex;gap:3px;align-items:center;margin:2px 0"><div style="width:90px">${r.id}<br>${(r.ts||[]).join(" ")}</div>${r.imgs.map((s) => `<img src="${s}" style="width:${q.get("w") || 300}px">`).join("")}</div>`).join("");
     document.body.appendChild(d); document.title = "FX DONE";
   };
   window.addEventListener("load", () => {
