@@ -253,7 +253,7 @@ MR.SPECIES = [
     habitat: "Old fruit, bread and damp buildings.", season: "Year-round", edible: "inedible",
     dex: "In 1928 Alexander Fleming saw a Penicillium mold killing bacteria. That led to penicillin, which saved many thousands of wounded soldiers in WWII.",
     stages: [
-      { name: "Blue-Green Mold", types: ["SPORE", "SLIME"], base: [50, 45, 55, 75, 70, 60], art: { shape: "slime", cap: "#5f9c8a" } },
+      { name: "Blue-Green Mold", types: ["SPORE", "TOXIN"], base: [50, 45, 55, 75, 70, 60], art: { shape: "slime", cap: "#5f9c8a" } },
     ],
     learn: [[1, "spore_puff"], [1, "engulf"], [8, "dust_screen"], [14, "toxic_spores"], [20, "spore_cloud"], [27, "slime_trail"]] },
 
@@ -265,7 +265,7 @@ MR.SPECIES = [
     ],
     learn: [[1, "conk_bash"], [1, "harden_cap"], [9, "pore_wall"], [15, "brown_rot"], [22, "conk_shield"], [30, "bracket_slam"]] },
 
-  { id: "tinder_polypore", name: "Tinder Polypore", sci: "Fomes fomentarius", catchRate: 3, xp: [250], time: "any",
+  { id: "tinder_polypore", name: "Tinder Polypore", sci: "Fomes fomentarius", catchRate: 45, xp: [250], time: "any",
     habitat: "Beech and birch in the forests of Europe and Asia.", season: "Year-round", edible: "inedible",
     dex: "Its dried inner layer, amadou, catches a spark and smolders for hours. Otzi carried it in his belt pouch with flint so he could carry fire from camp to camp.",
     stages: [
@@ -313,9 +313,9 @@ MR.SPECIES = [
     "A coconut-sized underground lump (a sclerotium) that grows on pine roots. Diggers find it by probing the soil with iron rods.",
     [["Fu Ling", ["ROT", "SOIL"], [100, 70, 95, 50, 85, 25]]],
     L(1, "tumble", 1, "litter_toss", 12, "brown_rot", 20, "harden_cap", 28, "decompose", 36, "topsoil_slam", 44, "heartrot"));
-  X("velvet_foot", "Velvet Foot", "Flammulina velutipes", 150, "any", "edible", "Dead hardwood stumps, even in winter; the long white enoki is the same species grown in the dark.", "Late fall – early spring",
+  X("velvet_foot", "Velvet Foot", "Flammulina velutipes", 150, "any", "edible", "Dead hardwood stumps, even in winter. The long white enoki sold in stores is its close East Asian cousin, Flammulina filiformis, grown in the dark.", "Late fall – early spring",
     "Wild ones have sticky orange caps and dark velvety stems. It can thaw out and keep growing after freezing solid.",
-    [["Velvet Foot", ["ROT", "LICHEN"], [60, 70, 60, 65, 60, 70]]],
+    [["Velvet Foot", ["ROT"], [60, 70, 60, 65, 60, 70]]],
     L(1, "tumble", 1, "decay", 9, "hard_frost", 16, "white_rot", 24, "quick_sprout", 31, "brown_rot", 39, "enzyme_spray"));
   X("bamboo_fungus", "Bamboo Fungus", "Phallus indusiatus", 75, "any", "edible", "Bamboo groves and rich forest soil in southern China and the tropics.", "Rainy season",
     "A stinkhorn wearing a lacy white skirt (the indusium). It can rise out of its egg in a few hours, and its smelly tip draws flies that spread its spores.",
@@ -375,7 +375,7 @@ MR.SPECIES = [
     L(1, "decay", 1, "litter_toss", 12, "enzyme_spray", 20, "white_rot", 28, "decompose", 36, "brown_rot", 44, "topsoil_slam"));
   X("brewers_yeast", "Brewer's Yeast", "Saccharomyces cerevisiae", 200, "any", "edible", "Ripe fruit, tree sap and every bakery and brewery.", "Year-round",
     "A single-celled fungus that buds off daughter cells. It turns sugar into carbon dioxide (bread's bubbles) and alcohol, and was the first organism with a nucleus to have its genome read.",
-    [["Brewer's Yeast", ["SPORE", "SLIME"], [55, 50, 55, 70, 60, 85]]],
+    [["Brewer's Yeast", ["SPORE"], [55, 50, 55, 70, 60, 85]]],
     L(1, "engulf", 1, "spore_puff", 9, "rehydrate", 16, "slime_trail", 24, "plasmodial_stream", 32, "raindrop_puff", 40, "aethalium_burst"));
   X("inky_cap", "Common Inky Cap", "Coprinopsis atramentaria", 150, "day", "caution", "Lawns, buried wood and city sidewalks after rain.", "Spring – fall",
     "A grey cap that melts into black ink within a day. It contains coprine, which makes people sick if they drink alcohol days after eating it.",
@@ -405,7 +405,7 @@ MR.SPECIES = [
     L(1, "pathogen_bite", 1, "smolder", 12, "hyphal_leech", 20, "harden_cap", 28, "tinder_flare", 36, "host_takeover", 44, "wildfire"));
   X("larch_bolete", "Larch Bolete", "Suillus grevillei", 150, "day", "edible", "Only under larch trees, which it partners with.", "Summer – fall",
     "A slimy golden-orange bolete with yellow pores and a ring on its stem. It grows only with larch, the conifer that drops its needles every fall.",
-    [["Larch Button", ["ROOT"], [50, 50, 55, 50, 55, 50], 24], ["Larch Bolete", ["ROOT", "SLIME"], [70, 70, 75, 75, 80, 70]]],
+    [["Larch Button", ["ROOT"], [50, 50, 55, 50, 55, 50], 24], ["Larch Bolete", ["ROOT"], [70, 70, 75, 75, 80, 70]]],
     L(1, "tumble", 1, "hyphal_grip", 9, "slime_trail", 16, "nutrient_swap", 23, "harden_cap", 30, "myco_web", 38, "root_network"));
   X("amethyst_deceiver", "Amethyst Deceiver", "Laccaria amethystina", 150, "day", "edible", "Mycorrhizal with beech, oak and conifers in Europe and Asia.", "Summer – fall",
     "Deep violet when wet, it fades to dull grey-tan as it dries, which is how it 'deceives' foragers. It soaks up arsenic from polluted soil.",

@@ -29,6 +29,7 @@ MR.Scripts = {
     if (!MR.flag("got_starter")) return MR.say(`PROF. ALMOND: Ah, ${MR.G.name}! Right on time.`);
     if (!MR.flag("got_dex")) return MR.Scripts.giveDex(w);
     const caught = Object.values(MR.G.dex).filter((v) => v === 2).length;
+    if (await MR.Scripts.profRewards(w, caught)) return;
     return MR.sayAll([`PROF. ALMOND: You've caught ${caught} species so far!`, caught < 10 ? "PROF. ALMOND: Keep exploring. Hemlock Hollow is full of mossy ground where mushrooms hide." : "PROF. ALMOND: Wonderful work! You're a real field mycologist."]);
   },
 
@@ -145,12 +146,13 @@ MR.Scripts = {
     if (!MR.flag("node_intro")) {
       MR.setFlag("node_intro");
       await MR.sayAll(["Your phone buzzes. It's Professor Almond!", "PROF. ALMOND: You found the great oak! Look closely at its roots.",
-        "PROF. ALMOND: Fungi wrap tree roots and link them into huge underground networks. Trees even pass sugars and chemical signals through them.",
+        "PROF. ALMOND: Fungi wrap tree roots and trade water and minerals for the tree's sugars. Their threads can link many trees together underground.",
+        "PROF. ALMOND: Scientists are still arguing about how much trees share with each other through those links. It's a big open question!",
         "PROF. ALMOND: In a real forest, those networks reach across the woods, not across the planet. But this oak's network is... special.",
         "PROF. ALMOND: Touch the roots and the mycelium will carry you to another node tree. I call it Mycorrhizal Motion!",
         "PROF. ALMOND: Start with Qingyuan, in Zhejiang, China. It's where people first learned to grow shiitake!"]);
     }
-    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Otztal ???", 24, 7]];
+    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]];
     const open = { johnston: true, qingyuan: true, swamp: MR.flag("met_lan_ying"), boston: MR.G.badges.includes("badge_native"), alpine: MR.G.badges.includes("badge_helix") };
     const dests = all.filter(([k]) => k !== def.arg && (open[k] || G.nodes.includes(k)));
     if (!dests.length) return MR.say("The roots pulse softly. No other node answers yet.");
@@ -164,18 +166,22 @@ MR.Scripts = {
     await MR.fade(1, 400, 0xc8fff0);
     w.loadMap(k, tx, ty, "down"); if (!G.nodes.includes(k)) G.nodes.push(k);
     await MR.fade(0, 500, 0xc8fff0);
-    if (MR.Scripts.arrive[k] && !MR.flag("seen_" + k)) { MR.setFlag("seen_" + k); await MR.sayAll(MR.Scripts.arrive[k]); }
+    if (MR.Scripts.arrive[k] && !MR.flag("seen_" + k)) { MR.setFlag("seen_" + k); if (k === "alpine") { w.cameras.main.shake(1200, 0.008); MR.Audio.sfx("superhit"); } await MR.sayAll(MR.Scripts.arrive[k]); }
     if (k === "qingyuan" && !MR.flag("seen_qingyuan")) { MR.setFlag("seen_qingyuan"); await MR.sayAll(["The roots of an ancient tree release you into misty mountain air.", "Stacks of oak logs, sprouting shiitake, lean beneath the trees. Welcome to Qingyuan!"]); }
+    await MR.Scripts.afterTravel(w, k);
   },
   async lan_ying() {
     if (!MR.flag("met_lan_ying")) {
       MR.setFlag("met_lan_ying");
-      return MR.sayAll(["LAN YING: A forager from the network. I felt the roots stir.", "LAN YING: I tend the logs, the cellars and this pharmacy. People here have balanced remedies for centuries, the way you balance a team.",
-        "LAN YING: You want to battle me? Not yet. A team is like a formula. You don't understand yours yet.", "LAN YING: Travel the network. Learn what fungi can do. When you have three badges, come back."]);
+      return MR.sayAll(["LAN YING: Hi! You came through the old tree? Professor Almond texted me you might show up. I'm Lan Ying. I run this pharmacy.",
+        "LAN YING: My grandmother taught me the old remedies. Pharmacy school taught me how to test them. I need both.",
+        "LAN YING: I also lead the Mycelium Cellars. You want a battle? Not yet. A team is like a prescription: the right mix, at the right strength.",
+        "LAN YING: Travel the network and learn what fungi can do. Come back with three badges. And stop by between badges. I like hearing what you find!"]);
     }
-    if (MR.Scripts.badges3() < 3) return MR.say(`LAN YING: Three badges. You have ${MR.Scripts.badges3()}. Then the cellar door opens for you.`);
-    if (MR.G.badges.includes("badge_balance")) return MR.say("LAN YING: The Moon is waiting. Balance your team before you go.");
-    return MR.say("LAN YING: You're ready. Meet me at the bottom of the Mycelium Cellars.");
+    if (await MR.Scripts.lanYingVisit()) return;
+    if (MR.Scripts.badges3() < 3) return MR.say(`LAN YING: Three badges opens the cellar door. You have ${MR.Scripts.badges3()}. You've got this!`);
+    if (MR.G.badges.includes("badge_balance")) return MR.say(MR.flag("moon_done") ? "LAN YING: You went to the Moon and came back. My grandmother wants to meet you. Seriously." : "LAN YING: The Moon is waiting. Pack some first aid, and call me when you land.");
+    return MR.say("LAN YING: Three badges! You're ready. I'll meet you at the bottom of the Mycelium Cellars.");
   },
   async cellar_door(w) {
     if (MR.Scripts.badges3() < 3) return MR.sayAll(["A round wooden door, barred and locked with bronze.", "Lan Ying keeps the key. The Cellars stay sealed until you've earned three badges."]);
@@ -184,10 +190,16 @@ MR.Scripts = {
     MR.Audio.sfx("door"); await MR.fade(1, 250); w.loadMap("q_arena", mx, my - 1, "up"); await MR.fade(0, 250);
   },
   async heal(w) {
-    const yes = await MR.ask("RANGER: Welcome to the Ranger Station! Shall we rest and restore your mushrooms?");
-    if (!yes) return MR.say("RANGER: We hope to see you again!");
-    await MR.fade(0.6, 200); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(1000); await MR.fade(0, 200);
+    const night = MR.isNight(), items = ["REST", night ? "REST TILL MORNING" : "REST TILL NIGHT", "CANCEL"];
+    await MR.say("RANGER: Welcome to the Ranger Station! Shall we rest and restore your mushrooms?", { keep: true });
+    const i = await MR.UI.menu(MR.ui, { items, x: MR.W - 166, y: 40, w: 162 }); MR.ui.box.hide();
+    if (i < 0 || i === 2) return MR.say("RANGER: We hope to see you again!");
+    await MR.fade(i === 1 ? 1 : 0.6, 250); MR.healParty(); MR.Audio.sfx("heal");
+    if (i === 1) { const real = MR.realNight(); MR.G.clock = night ? (real ? "day" : null) : (real ? null : "night"); if (w.updateTint) w.updateTint(); }
+    await MR.Wait.ms(i === 1 ? 1400 : 1000); await MR.fade(0, 250);
     MR.G.healPoint = (w.map.heal) || { map: "home", x: 6, y: 5 };
+    if (i === 1) return MR.say(night ? "RANGER: Good morning! Your mushrooms are fully restored. The day mushrooms are back out." :
+      "RANGER: The sun has set and your mushrooms are fully restored. Night mushrooms like Jack-o'-Lantern and Bitter Oyster are out now!");
     await MR.say("RANGER: Your mushrooms are fully restored. Stay safe out there!");
   },
   async shop(w, def) { await MR.Screens.shop(MR.ui, def.arg); },
@@ -204,7 +216,7 @@ MR.Scripts = {
   arrive: {
     swamp: ["Hot, wet air and the hum of insects. Spanish moss hangs from the cypress trees.", "Wait... bright yellow mushrooms are growing on every fallen log. Welcome to Cypress Landing, Florida!"],
     boston: ["The roots of an old elm release you onto a city lawn. Red brick, church bells and falling leaves.", "Welcome to Boston, Massachusetts!"],
-    alpine: ["The network twists... and keeps twisting... Your phone buzzes.", "PROF. ALMOND: Your signal's coming from the Otztal Alps, but the date stamp says about 3300 BCE. That's 5,300 years ago!",
+    alpine: ["The network twists... and keeps twisting... A blast of snow and wind! The ground shakes under your feet.", "The storm clears. Your phone buzzes.", "PROF. ALMOND: Your signal's coming from the Ötztal Alps, but the date stamp says about 3300 BCE. That's 5,300 years ago!",
              "PROF. ALMOND: That portal must be a rift in time. My field team followed your signal; they've set up a tent nearby. Stay safe!",
              "Cold mountain air. Smoke rises from thatched roofs. This is the Copper Age."],
   },
@@ -240,6 +252,7 @@ MR.Scripts = {
   },
   async swamp_gate(w) { await MR.sayAll(["The steel door is sealed. A note is taped to it:", "\"Fruiting Tunnels closed until the golden oyster logs are cleared. -M.\""]); await MR.Scripts.stepBack(w); },
   async spore_quiz() {
+    if (MR.flag("parasol_ask") && !MR.flag("parasol_print")) return MR.Scripts.parasol_print();
     await MR.sayAll(["NATURALIST: Welcome to the Spore Print Workshop!", "NATURALIST: Set a cap gills-down on paper that's half black and half white, cover it, and wait a few hours.",
       "NATURALIST: The spores drop and leave a print. Its color helps you identify the mushroom: white, cream, pink, brown, purple-brown or black."]);
     if (MR.flag("spore_quiz")) return MR.say("NATURALIST: Pink oysters drop a pale pinkish print. Write that in your field notes!");
@@ -261,7 +274,7 @@ MR.Scripts = {
   async donut_owner(w) {
     const done = [0, 1, 2].every((i) => MR.flag("bmold" + i));
     if (MR.flag("donut_clean")) return MR.say("DUNCAN: Leak fixed, walls cleaned. We reopen tomorrow! Coffee's on me.");
-    if (!done) return MR.sayAll(["DUNCAN: Sorry, we're closed. Black mold in the walls!", "DUNCAN: Mold grows wherever water collects. Could you knock it back? Check the corners."]);
+    if (!done) return MR.sayAll(["DUNCAN: Sorry, we're closed. Mold in the walls!", "DUNCAN: Mold grows wherever water collects. Could you knock it back? Check the corners."]);
     MR.setFlag("donut_clean");
     await MR.sayAll(["DUNCAN: You got it all! I found the problem, too: a leaky pipe behind the wall.", "DUNCAN: There's no medicine that fixes a moldy building. You remove the mold and fix the water that feeds it.",
       "DUNCAN: But my plumber says spores drifted into the hospital next door. Some patients there have weak immune systems. Please check on them at Commonwealth General!"]);
@@ -270,7 +283,7 @@ MR.Scripts = {
   async mold_patch(w, def) {
     if (!MR.G.party.length) return MR.say("A fuzzy patch of mold. It smells musty.");
     await MR.say("A fuzzy patch of mold spreads across the wall... and puffs out a cloud of spores!");
-    if (!(await MR.Scripts.wildSeries(w, [["green_mold", 22 + def.arg]]))) return;
+    if (!(await MR.Scripts.wildSeries(w, [[def.arg === 2 ? "citric_mold" : "green_mold", 22 + def.arg]]))) return;
     MR.setFlag("bmold" + def.arg); MR.Scripts.removeHidden(w, "bmold" + def.arg); await MR.say("You scrubbed the patch clean.");
   },
   async pharmacist() {
@@ -301,32 +314,33 @@ MR.Scripts = {
     const a = def.arg, lv = a.lv, sp = MR.G.rivalStarter || "honey_mushroom";
     await MR.sayAll(a.text);
     const team = lv < 40 ? [MR.makeMon("oyster", lv - 2), MR.makeMon("turkey_tail", lv - 2), MR.makeMon(sp, lv)] : [MR.makeMon("pink_oyster", lv - 3), MR.makeMon("lions_mane", lv - 2), MR.makeMon("hemlock_reishi", lv - 2), MR.makeMon(sp, lv)];
-    const res = await w.battle({ kind: "trainer", foeTeam: team, trainer: { name: "Fern", cls: "Rival", sprite: "rival", money: lv * 40, after: ["Argh! Again?!"], noBlackout: true } });
+    const res = await w.battle({ kind: "trainer", foeTeam: team, trainer: { name: "Fern", cls: "Rival", sprite: "rival", money: lv * 40, after: [a.after || "Argh! Again?!"], noBlackout: true } });
     MR.Audio.play(w.map.music);
-    await MR.say(res === "win" ? "FERN: You're getting really good. I'll catch up, you'll see!" : "FERN: Ha! Better luck next time!");
+    await MR.sayAll(res === "win" ? (a.win || ["FERN: You're getting really good. I'll catch up, you'll see!"]) : (a.lose || ["FERN: Ha! Better luck next time!"]));
     MR.healParty(); MR.setFlag(a.flag); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc);
+    if (a.flag === "fern_cape_done") { const lc = w.map.npcs.find((n) => n.id === "c_fern_lc"); if (lc && !w.npcs.some((n) => n.def === lc)) w.npcs.push(Object.assign(w.makeActor(lc.sprite, lc.x, lc.y, lc.dir), { def: lc, home: [lc.x, lc.y], wanderT: 9 })); }
   },
   // ---------------- Otzi's village ----------------
   async otzi_meet(w, def, npc) {
     if (!MR.flag("otzi_met")) {
       MR.setFlag("otzi_met");
-      await MR.sayAll(["The man is wrapped in grass and fur, with a copper axe and a bow at his side.", "OTZI: You came out of the glowing stones too? Strange... I understand your words. The stones must be speaking for us.",
-        "OTZI: I am Otzi. I was crossing the high pass when the light swallowed me. I woke up here in the woods, so close to home, but I cannot see the path.",
-        "OTZI: In my belt pouch I carry tinder fungus and flint to make fire, and birch fungus on leather strips for when I am sick. Every traveler should.",
-        "OTZI: My village is just across the stream. Will you lead me home? My eyes are still full of that light."]);
+      await MR.sayAll(["The man is wrapped in grass and fur, with a copper axe and a bow at his side.", "ÖTZI: You came out of the glowing stones too? Strange... I understand your words. The stones must be speaking for us.",
+        "ÖTZI: I am Ötzi. I was crossing the high pass when the light swallowed me. I woke up here in the woods, so close to home, but I cannot see the path.",
+        "ÖTZI: In my belt pouch I carry tinder fungus and flint to make fire, and birch fungus on leather strips for when I am sick. Every traveler should.",
+        "ÖTZI: My village is just across the stream. Will you lead me home? My eyes are still full of that light."]);
     }
-    if (!(await MR.ask("Lead Otzi home to his longhouse?"))) return MR.say("OTZI: I will rest here a little longer, then.");
-    await MR.say("OTZI: Lead the way. I will follow your steps.");
+    if (!(await MR.ask("Lead Ötzi home to his family's house?"))) return MR.say("ÖTZI: I will rest here a little longer, then.");
+    await MR.say("ÖTZI: Lead the way. I will follow your steps.");
     MR.setFlag("otzi_found"); MR.G.follower = { sprite: "otzi", id: "otzi" };
     const f = w.makeActor("otzi", npc.x, npc.y, npc.face); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc); w.follower = f;
   },
   async otzi_arrive(w) {   // trigger on the step in front of the longhouse door
     if (!w.follower || MR.G.follower?.id !== "otzi") return;
     const f = w.follower, p = w.player;
-    await MR.say("OTZI: My longhouse! I can smell the fire from here.");
+    await MR.say("ÖTZI: My house! I can smell the fire from here.");
     await w.walk(p, ["right"]); p.face = "left"; w.setFrame(p, 0); await MR.Wait.until(() => !f.moving);
     await w.walk(f, ["up"]); f.spr.destroy(); w.follower = null; MR.G.follower = null; MR.setFlag("otzi_home");
-    await MR.say("Otzi ducks into the longhouse. You hear a shout of joy from inside!");
+    await MR.say("Ötzi ducks into the house. You hear a shout of joy from inside!");
   },
   async otzi_wife() {
     if (!MR.flag("otzi_home")) return MR.sayAll(["WOMAN: My husband went over the high pass to trade. He should have been home long ago.", "WOMAN: The mountains are cruel in the cold season..."]);
@@ -341,27 +355,36 @@ MR.Scripts = {
         "In Scotland, rocks called the Rhynie chert, about 407 million years old, still hold fungi preserved inside some of the earliest land plants.",
         "Around 420 to 375 million years ago, Prototaxites towers stood up to 8 meters tall, long before the dinosaurs. Scientists still debate whether it was truly a fungus.",
         "66 million years ago an asteroid struck. Forests died, and the fossil record shows a fungal spike: fungi boomed as they broke down the dead world.",
-        "Then came people. Otzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, penicillin.",
+        "Then came people. Ötzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, penicillin.",
         "The pictures fade. The elder smiles. \"The chief hunter will see you in the ice caves now.\""]);
     } catch (e) { console.error(e); }
     MR.ui.fadeRect.setAlpha(1); await MR.fade(0, 500);
   },
-  async otzi_home() { return MR.sayAll(["OTZI: Home, warm, and my family safe. Thank you, friend.", "OTZI: Our chief hunter guards the ice caves at the top of the valley. He respects strength... and kindness."]); },
+  async otzi_home() {
+    if (MR.flag("alpine_story") && !MR.flag("fire_kit")) return MR.Scripts.otzi_kit();
+    return MR.sayAll(["ÖTZI: Home, warm, and my family safe. Thank you, friend.", "ÖTZI: My copper axe came from far to the south, traded hand to hand over the mountains. Our coppersmith says the ore there is the best.",
+      "ÖTZI: Our chief hunter guards the ice caves at the top of the valley. He watches how people treat the mushrooms of the mountain."]);
+  },
   async alpine_gate(w) { await MR.sayAll(["A hunter blocks the ice cave: \"Only friends of the village may enter the deep ice.\""]); await MR.Scripts.stepBack(w); },
   async arak_door(w) {   // after Chief Arak's badge: the ice behind him splits open onto the Ember Temple
     w.cameras.main.shake(900, 0.006); MR.Audio.sfx("superhit");
     await MR.sayAll(["CRACK! The ice wall behind Chief Arak splits open...", "Warm orange light spills out of a hidden doorway!"]);
     await MR.fade(1, 300); const p = w.player; w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 300);
-    await MR.say("CHIEF ARAK: Go. The ember-keeper has waited a long time for someone worthy.", { face: "chief_hunter" });
+    await MR.say("CHIEF ARAK: Go. The ember-keeper has waited a long time for someone who treats mushrooms kindly.", { face: "chief_hunter" });
+    if (!MR.flag("arak_jar")) { MR.setFlag("arak_jar"); MR.addItem("spore_jar", 1); MR.Audio.sfx("catch"); await MR.sayAll(["CHIEF ARAK: Take this too. A sealed jar that holds even the wildest spores.", `${MR.G.name} received a Spore Jar!`], { face: "chief_hunter" }); }
   },
   async locked_door(w, o) { MR.Audio.sfx("bump"); await MR.say((o && o.arg) || "The door is locked."); },
   async birch_note() { await MR.sayAll(["An old birch, rooted in a ring of stones. Its white bark peels like paper.", "Ötzi carried this fungus on his belt. Its dried flesh catches a spark and smolders for hours."]); },
   async tinder_legend(w) {
-    await MR.sayAll(["On the old birch, a hoof-shaped bracket glows like a coal. Its ember has smoldered here for ages.", "The Tinder Polypore stirs!"]);
+    if (!MR.flag("fire_kit")) return MR.sayAll(["On the old birch, a hoof-shaped bracket sits dark and cold.", "It looks like it's waiting for a spark. Ötzi always carried a fire kit..."]);
+    await MR.sayAll(["On the old birch, a hoof-shaped bracket sits dark and cold.", `${MR.G.name} strikes Ötzi's flint against the pyrite. Sparks jump onto the tinder fungus...`]);
+    for (let n = 0; n < 3; n++) { await MR.fade(0.5, 90, 0xff8a2a); await MR.fade(0, 90, 0xff8a2a); }
+    w.cameras.main.shake(700, 0.006); MR.Audio.sfx("superhit");
+    await MR.sayAll(["The ember catches! The whole bracket glows like a coal.", "The Tinder Polypore stirs!"]);
     const r = await w.battle({ kind: "wild", foeTeam: [MR.makeMon("tinder_polypore", 40)] }); MR.Audio.play(w.map.music);
     if (r === "lose" || r === "run") return;
-    MR.setFlag("tinder_done"); MR.Scripts.removeHidden(w, "tinder_done");
-    if (r !== "caught") await MR.say("The ember dims to a quiet glow and settles back into the birch bark.");
+    if (r === "caught") { MR.setFlag("tinder_done"); MR.Scripts.removeHidden(w, "tinder_done"); return; }
+    await MR.say("The ember dims to a quiet glow and settles back into the birch bark. Strike another spark when you're ready.");
   },
   // ---------------- Cape Canaveral and the Moon ----------------
   async cape_gate(w) {
@@ -380,18 +403,22 @@ MR.Scripts = {
   async commander() {
     if (!MR.flag("commander_ok")) { MR.setFlag("commander_ok"); return MR.sayAll(["COMMANDER: You must be the trainer with four badges. Professor Almond told me everything.",
       "COMMANDER: In the 1960s, a secret program built a fungal research base on the Moon. They shut it down and left the cultures behind.",
-      "COMMANDER: Fifty years later, our telescopes see the domes glowing. Something up there is still growing. We fly at your word.",
+      "COMMANDER: Those radio messages you've been hearing on your phone? Our dishes picked them up too. They're coming from the Moon.",
+      "COMMANDER: Fifty years later, our telescopes see the domes glowing. Something up there is still growing, and maybe someone. We fly at your word.",
       "COMMANDER: The rocket's on the pad. Climb aboard when you're ready."]); }
     return MR.say("COMMANDER: Rocket's fueled. Climb aboard when you're ready!");
   },
   async launch(w) {
     if (!MR.flag("commander_ok")) return MR.say("A towering rocket. You should talk to the commander first.");
     if (!(await MR.ask("Board the rocket for the Moon?"))) return;
+    if (MR.flag("fern_cape_done")) await MR.sayAll(["FERN (radio): Launch Control to rocket. Fern here. Dad says I can do the countdown!", "FERN (radio): Ten, nine, eight, seven, six, five, four, three, two, one... LIFTOFF!"]);
     await MR.fade(1, 400);
     try { await MR.Cutscene.rocket(); } catch (e) { console.error(e); }   // never strand the player on a black screen
     MR.ui.fadeRect.setAlpha(1);
     w.loadMap("moon", 17, 20, "up"); await MR.fade(0, 500);
-    if (!MR.flag("seen_moon")) { MR.setFlag("seen_moon"); await MR.sayAll(["Grey dust. Black sky. Earth hangs over the horizon.", "Inside the domes, something glows purple and teal..."]); }
+    if (!MR.flag("seen_moon")) { MR.setFlag("seen_moon"); await MR.sayAll(["Grey dust. Black sky. Earth hangs over the horizon.", "Inside the domes, something glows purple and teal..."]);
+      if (MR.flag("fern_cape_done")) await MR.say("FERN (radio): You made it! Okay, I'm officially jealous. Go find out who's been calling!"); }
+    await MR.Scripts.stowaway(w, "moon");
   },
   async commander_moon(w) {
     await MR.say("COMMANDER: I'll keep the lander warm. Rest up first.");
@@ -399,13 +426,14 @@ MR.Scripts = {
     if (await MR.ask("COMMANDER: Head back to Earth?")) { await MR.fade(1, 400); w.loadMap("cape", 17, 7, "down"); await MR.fade(0, 400); }
   },
   async core_heart(w) {
-    await MR.sayAll(["A huge black fungus wraps the old reactor, pulsing with a faint purple glow.", "It's a Radiotroph, a melanin-rich fungus living on the reactor's radiation. It senses you!"]);
+    const again = MR.flag("moon_done");
+    await MR.sayAll(again ? ["The Radiotroph pulses softly around the old reactor. It senses you again!"] : ["A huge black fungus wraps the old reactor, pulsing with a faint purple glow.",
+      "It's the Radiotroph, a melanin-rich fungus. It seems to grow better near radiation, and scientists think its dark melanin may help it use that energy. It senses you!"]);
     const r = await w.battle({ kind: "wild", foeTeam: [MR.makeMon("black_mold", 50)] }); MR.Audio.play(w.map.music);
     if (r === "lose" || r === "run") return;
-    MR.setFlag("moon_done"); MR.Scripts.removeHidden(w, "moon_done");
-    await MR.sayAll(["The fungal heart quiets. Its glow softens, steady and calm.", "Your phone crackles with static. PROF. ALMOND: ...can you hear me? You did it!",
-      "PROF. ALMOND: A fungus that survived fifty years alone on the Moon, living on radiation. Scientists are already testing fungi like it as radiation shields for astronauts.",
-      "PROF. ALMOND: Come home safe. Then keep exploring. There are more fungi out there than anyone has ever named.",
-      "Thanks for playing MushRush Build 1!", "MushRush. A Zanmann Studios game."]);
+    if (r === "caught") { MR.setFlag("radiotroph_caught"); MR.Scripts.removeHidden(w, "radiotroph_caught"); }
+    if (again) return r === "caught" ? null : MR.say("The Radiotroph settles back around the reactor. It will still be here.");
+    MR.setFlag("moon_done");
+    await MR.Scripts.ending(w, r === "caught");
   },
 };

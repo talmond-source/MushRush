@@ -27,7 +27,7 @@ MR.Touch = (() => {
     // buttons
     pad.querySelectorAll("button[data-b]").forEach((el, i) => {
       const b = el.dataset.b, id = b + i;
-      const on = (e) => { e.preventDefault(); el.classList.add("on"); MR.Input.touch(b, id, true); if (b === "a") MR.Input._touchA = true; if (navigator.vibrate) navigator.vibrate(8); };
+      const on = (e) => { e.preventDefault(); el.classList.add("on"); MR.Input.touch(b, id, true); if (b === "a") MR.Input._touchA = true; MR.haptic(); };
       const off = (e) => { e.preventDefault(); el.classList.remove("on"); MR.Input.touch(b, id, false); if (b === "a") setTimeout(() => (MR.Input._touchA = false), 50); };
       el.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => el.addEventListener(ev, off));
     });
@@ -36,7 +36,7 @@ MR.Touch = (() => {
       let cur = null, pid = null; const id = "dpad" + i;
       const set = (d) => { if (d === cur) return; if (cur) MR.Input.touch(cur, id, false); cur = d; if (d) MR.Input.touch(d, id, true); dp.dataset.d = d || ""; const k = dp.querySelector(".knob"); if (k) k.dataset.d = d || ""; };
       const from = (e) => { const r = dp.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); if (Math.hypot(x / r.width, y / r.height) < 0.1) return null; return Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : (y > 0 ? "down" : "up"); };
-      dp.addEventListener("pointerdown", (e) => { e.preventDefault(); pid = e.pointerId; dp.setPointerCapture(pid); set(from(e)); if (navigator.vibrate) navigator.vibrate(6); });
+      dp.addEventListener("pointerdown", (e) => { e.preventDefault(); pid = e.pointerId; dp.setPointerCapture(pid); set(from(e)); MR.haptic(); });
       dp.addEventListener("pointermove", (e) => { if (e.pointerId === pid) set(from(e)); });
       ["pointerup", "pointercancel"].forEach((ev) => dp.addEventListener(ev, (e) => { if (e.pointerId === pid) { pid = null; set(null); } }));
     });

@@ -6,9 +6,10 @@ MR.BootScene = class extends Phaser.Scene {
     for (const [k, uri] of Object.entries(MR.ASSETS || {})) this.load.image(k, uri);
     const g = this.add.graphics(); this.load.on("progress", (p) => { g.clear().fillStyle(0x86cf62, 1).fillRect(140, 132, 200 * p, 6); });
   }
-  create() {
+  async create() {
     MR.UI.registerFonts(this);
     MR.Tex.ensure(this, "tiles");
+    await MR.restoreSave();
     this.scene.launch("UI");
     this.scene.start("Title");
   }
@@ -45,7 +46,7 @@ MR.TitleScene = class extends Phaser.Scene {
     const title = MR.UI.text(this, MR.W / 2, 34, "MushRush", { color: 0xffe08a, shadow: 0x7a2e10, align: "center" }).setScale(4);
     this.tweens.add({ targets: title, y: 38, duration: 1400, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     MR.UI.text(this, MR.W / 2, 104, "Forage · Battle · Identify", { color: 0xffffff, shadow: 0x203020, align: "center" });
-    MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor !== "student" ? " · " + MR.BUILD.flavor : ""), { font: "small", color: 0xd0e8d0, shadow: null, align: "right" });
+    MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor === "dev" ? " · dev" : ""), { font: "small", color: 0xd0e8d0, shadow: null, align: "right" });
     this.press = MR.UI.text(this, MR.W / 2, 150, "PRESS START", { color: 0xffffff, shadow: 0x203020, align: "center" });
     this.tweens.add({ targets: this.press, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
     MR.Audio.play("title");
@@ -67,7 +68,7 @@ MR.TitleScene = class extends Phaser.Scene {
     const logo = this.add.image(MR.W / 2, -60, "ui/logo").setOrigin(0.5, 0);
     this.tweens.add({ targets: logo, y: 18, duration: 700, ease: "Back.out", onComplete: () => this.tweens.add({ targets: logo, y: 22, duration: 1600, yoyo: true, repeat: -1, ease: "Sine.inOut" }) });
     MR.UI.text(this, 4, MR.H - 12, "© Zanmann Studios", { font: "small", color: 0xd0e8d0, shadow: 0x000000 });
-    MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor !== "student" ? " · " + MR.BUILD.flavor : ""), { font: "small", color: 0xd0e8d0, shadow: 0x000000, align: "right" });
+    MR.UI.text(this, MR.W - 4, MR.H - 12, "v" + MR.VERSION + (MR.BUILD.flavor === "dev" ? " · dev" : ""), { font: "small", color: 0xd0e8d0, shadow: 0x000000, align: "right" });
     this.press = MR.UI.text(this, MR.W / 2, Math.round(MR.H * 0.874), "PRESS START", { color: 0xffffff, shadow: 0x000000, align: "center" });
     this.tweens.add({ targets: this.press, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
     MR.Audio.play("title");
@@ -83,7 +84,7 @@ MR.TitleScene = class extends Phaser.Scene {
       const ch = items[i];
       if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); break; }
       if (ch === "NEW GAME") {
-        if (has && !(await MR.ask("Start a new game? Your old save will be erased when you save."))) continue;
+        if (has && !(await MR.ask("Start a new game? The game saves by itself, so your old save will be replaced."))) continue;
         MR.G = MR.newGame(); await this.intro(); break;
       }
       if (ch === "OPTIONS") { MR.G = MR.G || MR.newGame(); await MR.Screens.options(MR.ui); }
@@ -121,7 +122,7 @@ MR.TitleScene = class extends Phaser.Scene {
     const m = this.add.image(MR.W / 2 + 90, 150 + oy, MR.Tex.ensure(this, "species/fly_agaric_1_front")).setOrigin(0.5, 1).setAlpha(0); c.add(m);
     this.tweens.add({ targets: prof, x: MR.W / 2 - 60, duration: 300 }); this.tweens.add({ targets: m, alpha: 1, duration: 400 });
     await MR.sayAll(["This world is home to amazing living things called fungi.", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood.",
-      "Foragers find mushrooms, catch them, and team up with them for battles.", "And every one of them is a real species from right here in New England!"]);
+      "Foragers find mushrooms, catch them, and team up with them for battles.", "And every one of them is a real species, from right here in New England and around the world!"]);
     this.tweens.add({ targets: m, alpha: 0, duration: 300 }); this.tweens.add({ targets: prof, x: MR.W / 2, duration: 300 });
     await MR.say("Now, tell me about yourself. Which of these looks like you?");
     MR.G.look = await this.pickLook(c);

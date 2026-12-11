@@ -10,7 +10,7 @@ MR.ZOOM = 2;           // overworld camera zoom: 16px tiles show as 32px, like t
 // Real character art (art/chars) is drawn at screen resolution, so it sits at half scale under the zoom; placeholders are 32px frames.
 MR.charScale = (key) => (MR.ASSETS && MR.ASSETS[key] ? 0.5 : 0.75);
 MR.playerSprite = () => { const k = "player_" + ((MR.G && MR.G.look) || "m"); return MR.ASSETS && MR.ASSETS["chars/" + k] ? k : "player"; };
-MR.VERSION = "0.1.0-engine";
+MR.VERSION = "1.0.2";
 MR.BUILD = MR.BUILD || { flavor: "dev", touch: true };  // build.py overrides this
 
 // ---------- random ----------

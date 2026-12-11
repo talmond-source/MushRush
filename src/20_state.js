@@ -50,9 +50,31 @@ MR.allWilted = () => MR.G.party.every((m) => m.hp <= 0);
 MR.healParty = () => MR.G.party.forEach(MR.healMon);
 
 const SAVE_KEY = "mushrush_save_v1";
+// In the iPhone app the save is also kept in Capacitor Preferences (native storage iOS doesn't clear when the phone
+// is low on space). localStorage stays the working copy; the web build only uses localStorage.
+MR.native = () => { const C = globalThis.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise ? C : null; };
+MR.nativeCall = (plugin, method, opts) => { const C = MR.native(); if (!C) return Promise.resolve(null);
+  try { return C.nativePromise(plugin, method, opts || {}).catch(() => null); } catch (e) { return Promise.resolve(null); } };
 MR.save = () => {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(MR.G)); return true; } catch (e) { return false; }
+  try { const s = JSON.stringify(MR.G); localStorage.setItem(SAVE_KEY, s); MR.nativeCall("Preferences", "set", { key: SAVE_KEY, value: s }); return true; } catch (e) { return false; }
 };
+// Autosave: after map changes, battles and badges, and when the app goes to the background. Only once a game is
+// actually being played (the World scene turns it on), so looking at OPTIONS on the title screen never overwrites a save.
+MR.autosaveOn = false;
+MR.autosave = () => { if (MR.autosaveOn && MR.G && MR.G.party) MR.save(); };
+// At boot: if iOS cleared localStorage but the native copy survived, bring it back.
+MR.restoreSave = async () => {
+  if (!MR.native()) return;
+  try { if (localStorage.getItem(SAVE_KEY)) return; } catch (e) { return; }
+  const r = await Promise.race([MR.nativeCall("Preferences", "get", { key: SAVE_KEY }), new Promise((ok) => setTimeout(() => ok(null), 1500))]);
+  if (r && r.value) { try { localStorage.setItem(SAVE_KEY, r.value); } catch (e) {} }
+};
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") MR.autosave(); });
+  addEventListener("pagehide", () => MR.autosave());
+  document.addEventListener("pause", () => MR.autosave());   // Capacitor App plugin event
+}
+MR.haptic = () => { if (MR.native()) MR.nativeCall("Haptics", "impact", { style: "LIGHT" }); else if (navigator.vibrate) navigator.vibrate(8); };
 MR.hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 MR.load = () => {
   try {
@@ -69,8 +91,14 @@ MR.load = () => {
     MR.G = g; return true;
   } catch (e) { console.warn(e); return false; }
 };
-MR.isNight = (d = new Date()) => { const h = d.getHours(); return h < 6 || h >= 19; };
-MR.timeTint = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60;
+// The device clock decides day and night, unless the player rested at a Ranger Station (MR.G.clock = "night" or "day"),
+// so students playing in class can still find the night-only mushrooms.
+MR.realNight = (d = new Date()) => { const h = d.getHours(); return h < 6 || h >= 19; };
+MR.isNight = (d) => { if (MR.G && MR.G.clock) return MR.G.clock === "night"; return MR.realNight(d); };
+MR.timeTint = (d = new Date()) => {
+  if (MR.G && MR.G.clock === "night") return { color: 0x1a2a6c, alpha: 0.38 };
+  if (MR.G && MR.G.clock === "day") return null;
+  const h = d.getHours() + d.getMinutes() / 60;
   if (h >= 19.5 || h < 5.5) return { color: 0x1a2a6c, alpha: 0.38 };
   if (h >= 17.5) return { color: 0xff7a2a, alpha: 0.16 };
   if (h < 7) return { color: 0x6a5acd, alpha: 0.16 };

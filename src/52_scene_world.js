@@ -10,6 +10,7 @@ MR.WorldScene = class extends Phaser.Scene {
     MR.world = this; this.busy = false;
     this.cameras.main.setBackgroundColor("#101018").setRoundPixels(true);
     this.tint = this.add.rectangle(-MR.W, -MR.H, MR.W * 3, MR.H * 3, 0x000000, 0).setOrigin(0).setScrollFactor(0).setDepth(5000);
+    MR.autosaveOn = true;
     this.loadMap(MR.G.map, MR.G.x, MR.G.y, MR.G.face);
     this.events.on("wake", () => { this.cameras.main.fadeIn(1); MR.Audio.play(this.map.music); this.updateTint(); });
     this.run(this.onEnter(true));
@@ -30,6 +31,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (this.bgImg) { this.bgImg.destroy(); this.bgImg = null; }
     if (map.bg && this.textures.exists(map.bg)) { this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); }
     Object.assign(MR.G, { map: id, x, y, face });
+    setTimeout(MR.autosave, 0);   // autosave on every map change
     this.player = this.makeActor("player", x, y, face);
     if (MR.G.follower) this.follower = this.makeActor(MR.G.follower.sprite, x, y, face);   // someone walking behind you (Otzi)
     this.over = this.add.image(0, 0, "tiles", 3).setOrigin(0, 0).setCrop(0, 9, 16, 7).setVisible(false);
@@ -218,7 +220,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (npc) {
       if (!npc.moving) { npc.face = OPP[p.face]; this.setFrame(npc, 0); }
       const d = npc.def;
-      if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) return MR.sayAll(d.trainer.defeated || d.trainer.after, { face: d.sprite }); return this.trainerBattle(npc); }
+      if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) { if (d.trainer.leader && MR.flag("moon_done")) return MR.Scripts.rematch(this, d); return MR.sayAll(d.trainer.defeated || d.trainer.after, { face: d.sprite }); } return this.trainerBattle(npc); }
       if (d.script) { MR.UI.npcFace = d.sprite; try { return await MR.Scripts[d.script](this, d, npc); } finally { MR.UI.npcFace = null; } }
       if (d.talk) return MR.sayAll(d.talk, { face: d.sprite });
       return;
@@ -258,9 +260,11 @@ MR.WorldScene = class extends Phaser.Scene {
     if (res === "win") {
       MR.G.defeated[this.map.id + ":" + d.id] = true;
       if (tr.flag) MR.setFlag(tr.flag);
-      if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); }
+      if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); MR.G.badgeNew = tr.leader; }
       if (tr.defeated) await MR.sayAll(tr.defeated, { face: d.sprite });
       if (tr.win && MR.Scripts[tr.win]) await MR.Scripts[tr.win](this, d, n);
+      if (MR.G.badgeNew) { const b = MR.G.badgeNew; delete MR.G.badgeNew; await MR.Scripts.afterBadge(this, b); }
+      MR.autosave();
     }
     MR.Audio.play(this.map.music);
   }
@@ -275,6 +279,7 @@ MR.WorldScene = class extends Phaser.Scene {
     opts.bgArt = MR.battleBgFor(this.map.id);   // painted backdrop (art/battle/<area>.webp) when one exists
     const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
     if (res === "lose" && !opts.noBlackout) await this.blackout();
+    MR.autosave();
     return res;
   }
   async blackout() {
