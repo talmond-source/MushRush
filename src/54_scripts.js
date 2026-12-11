@@ -202,7 +202,12 @@ MR.Scripts = {
       "RANGER: The sun has set and your mushrooms are fully restored. Night mushrooms like Jack-o'-Lantern and Bitter Oyster are out now!");
     await MR.say("RANGER: Your mushrooms are fully restored. Stay safe out there!");
   },
-  async shop(w, def) { await MR.Screens.shop(MR.ui, def.arg); },
+  async shop(w, def) {
+    const greet = { j_shop: "Welcome to Johnston Outfitters! Bags, snacks and field kits.", q_market: "Good morning! Fresh from the morning market. What do you need?",
+      s_market: "Hey there! Stock up before you head into the swamp.", boston: "Supplies! Get your foraging supplies here!",
+      alpine: "I trade goods from over the mountains. I'll take your strange coins, too. What do you want?" };
+    await MR.Screens.shop(MR.ui, def.arg, greet[w.map.id]);
+  },
   async pc(w) { MR.Audio.sfx("select"); await MR.say(`${MR.G.name} opened the Specimen Cabinet.`); await MR.Screens.box(MR.ui); },
   async gift(w, def) {
     const a = def.arg;

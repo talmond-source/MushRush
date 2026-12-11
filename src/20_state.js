@@ -36,7 +36,7 @@ MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map((
 MR.newGame = (name) => ({
   v: 1, name: name || "Forager", money: 500, map: "home2", x: 6, y: 4, face: "down", look: "m",
   party: [], box: [], bag: { trail_mix: 2 }, dex: {}, flags: {}, defeated: {}, badges: [],
-  healPoint: { map: "home", x: 6, y: 5 }, steps: 0, playTime: 0, opts: { textSpeed: 2, sound: true },
+  healPoint: { map: "home", x: 6, y: 5 }, steps: 0, playTime: 0, opts: { textSpeed: 2, sound: true, music: 2, sfx: 2, fastAnim: false },
 });
 MR.G = null;  // current game
 MR.seen = (spId) => { const d = MR.G.dex; d[spId] = Math.max(d[spId] || 0, 1); };
@@ -86,7 +86,7 @@ MR.load = () => {
     for (const k of Object.keys(g.bag)) if (!MR.ITEMS[k]) delete g.bag[k];
     if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
     if (!g.healPoint || !MR.MAPS[g.healPoint.map]) g.healPoint = { map: "home", x: 6, y: 5 };   // e.g. the cut Birchfield station
-    g.opts = Object.assign({ textSpeed: 2, sound: true }, g.opts || {});
+    g.opts = Object.assign({ textSpeed: 2, sound: true, music: 2, sfx: 2, fastAnim: false }, g.opts || {});
     if (g.flags.got_dex && !g.bag.exp_share) g.bag.exp_share = 1;   // saves from before the Exp. Share existed
     MR.G = g; return true;
   } catch (e) { console.warn(e); return false; }

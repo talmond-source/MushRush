@@ -2,17 +2,17 @@
 
 A DS-era, Pokémon-style creature collector where every creature is a real New England / Northeast mushroom (plus one slime mold and one lichen). Built on **Phaser 3**. Zanmann Studios.
 
-**Status: Build 1 (TestFlight 0.1.0).** The full first story, start to finish: Johnston (start, Professor Almond, Fern), Qingyuan (Lan Ying), then four arenas reached through the mycelium network:
+**Status: version 1.0.2 (TestFlight).** The full story, start to finish: Johnston (start, Professor Almond, Fern), Qingyuan (Lan Ying), then four arenas reached through the mycelium network:
 
 | Stop | Quest | Leader / badge |
 |---|---|---|
 | Cypress Landing, Florida | clear six logs of invasive golden oysters; clone lab (gift Pink Oyster), spore-print quiz, lagoon mycofiltration | Marisol, Native Badge |
 | Boston | moldy donut shop, hospital antifungal delivery, Genetitech tour, Fern rematch | Dr. Vale, Helix Badge |
-| Otztal village, about 3300 BCE | walk Otzi home, the village's story of fungi through deep time, Tinder Polypore legendary | Chief Arak, Ember Badge |
+| Ötztal village, about 3300 BCE | walk Ötzi home, the village's story of fungi through deep time, Tinder Polypore legendary | Chief Arak, Ember Badge |
 | Qingyuan Mycelium Cellars | (three badges open the cellar) | Lan Ying, Balance Badge |
-| Cape Canaveral, then the Moon | four badges open the gate; last Fern battle; rocket; holograms; Dr. Reyes; the Radiotroph | ending |
+| Cape Canaveral, then the Moon | four badges open the gate; last Fern battle; rocket; Dr. Reyes's film logs; the Radiotroph | ending, credits, Mushdex certificate |
 
-32 species, 45 painted maps plus the original trail/forest maps. `node test/play.js dev story` runs every quest script; `node test/play.js dev marisol` plays a real leader battle.
+75 species, 49 maps. Side stories: Fern's arc, Lan Ying's visits, the Moon signal, Dr. Reyes's notebook pages, leader rematches after the Moon. Autosave, with a native backup on iPhone. 45 painted maps plus the original trail/forest maps. `node test/play.js dev story` runs every quest script; `node test/play.js dev marisol` plays a real leader battle.
 
 ## Play
 Open `dist/student/index.html` (no touch controls, for the student GitHub site) or `dist/app/index.html` (touch controls, for the App Store build). On Chromebooks these must be opened from a hosted link (GitHub Pages), not a downloaded file.

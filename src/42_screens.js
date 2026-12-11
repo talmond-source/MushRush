@@ -207,6 +207,18 @@ MR.Screens = (() => {
   }
 
   // ---------------- MUSHDEX ----------------
+  // where a species turns up in the game world, for the Mushdex ("Found in: Memorial Park (night)")
+  MR.foundIn = (id) => {
+    const story = { tinder_polypore: "Ember Temple, Ötztal", black_mold: "Biodome Core, Moon" }, out = [];
+    if (story[id]) return story[id];
+    if (MR.STARTERS.includes(id)) return "Professor Almond's field bag";
+    for (const m of Object.values(MR.MAPS)) {
+      if (!m.enc) continue; let d = false, n = false;
+      for (const z of Object.values(m.enc)) { if (z.day.some((e) => e.sp === id)) d = true; if ((z.night || []).some((e) => e.sp === id)) n = true; }
+      if (d || n) out.push(m.name + (d && n ? "" : d ? " (day)" : " (night)"));
+    }
+    return out.length ? out.join(", ") : "Not found in the wild";
+  };
   async function dex(scene) {
     let sel = 0, top = 0; const N = MR.SPECIES.length, ROWS = 12;
     const c = panel(scene, 0xc04a3a), g = scene.add.graphics(); c.add(g);
@@ -216,7 +228,8 @@ MR.Screens = (() => {
     g.fillStyle(0xfbfbf6, 1).fillRoundedRect(8, 26, 200, 236, 8); g.fillStyle(0x2a2a30, 1).fillRoundedRect(216, 26, 256, 236, 8); g.fillStyle(0x9fd3a8, 1).fillRoundedRect(222, 32, 244, 176, 6);
     const rows = []; for (let r = 0; r < ROWS; r++) { const t = text(scene, 28, 32 + r * 19, ""); rows.push(t); c.add(t); }
     const cur = text(scene, 14, 0, "▶"), img = scene.add.image(344, 190, "__DEFAULT").setOrigin(0.5, 1).setScale(1.6), nm = text(scene, 228, 214, "", { color: COL.white, shadow: COL.darkShadow }), sci = text(scene, 228, 234, "", { font: "small", color: 0xc8e0c8 });
-    c.add([cur, img, nm, sci]);
+    const fnd = text(scene, 228, 248, "", { font: "small", color: 0xf0e0a0 });
+    c.add([cur, img, nm, sci, fnd]);
     const ball = []; for (let r = 0; r < ROWS; r++) { const b = scene.add.image(190, 40 + r * 19, MR.Tex.ensure(scene, "items/wicker")).setVisible(false); ball.push(b); c.add(b); }
     const draw = () => {
       if (sel < top) top = sel; if (sel >= top + ROWS) top = sel - ROWS + 1;
@@ -226,6 +239,7 @@ MR.Screens = (() => {
       const s = MR.SPECIES[sel], st = MR.G.dex[s.id] || 0;
       if (st) { img.setTexture(MR.Tex.ensure(scene, `species/${s.id}_${st === 2 ? s.stages.length - 1 : 0}_front`)).setVisible(true).setTintFill(0xffffff).clearTint(); if (st === 1) img.setTint(0x303030); nm.setText(s.name); sci.setText(s.sci); }
       else { img.setVisible(false); nm.setText("???"); sci.setText(""); }
+      if (st) { let f = "Found in: " + MR.foundIn(s.id); while (MR.UI.measure(f, "small") > 236) f = f.slice(0, -2) + "…"; fnd.setText(f); } else fnd.setText("");
     };
     draw(); await frame();
     while (true) {
@@ -252,8 +266,9 @@ MR.Screens = (() => {
       let y = 84;
       const put = (label, val, col) => { const lines = MR.wrap(val, 210, (q) => MR.UI.measure(q, "small")); c.add(text(scene, 176, y, label, { font: "small", color: 0x2f7a3a })); lines.forEach((ln, k) => c.add(text(scene, 250, y + k * 11, ln, { font: "small", color: col || 0x303030 }))); y += Math.max(1, lines.length) * 11 + 4; };
       put("SEASON", s.season); put("EDIBILITY", MR.EDIBLE_LABEL[s.edible], s.edible === "deadly" || s.edible === "poison" ? 0xc02020 : null);
-      if (caught) { put("HABITAT", s.habitat); let yy = 172; for (const ln of MR.wrap(s.dex, 440, (q) => MR.UI.measure(q))) { c.add(text(scene, 18, yy, ln)); yy += 17; } }
-      else c.add(text(scene, 18, 180, "Catch this mushroom to complete its field notes."));
+      const fi = MR.foundIn(s.id), fiLines = MR.wrap(fi, 210, (q) => MR.UI.measure(q, "small")).length;
+      if (caught) { put("HABITAT", s.habitat); if (y + fiLines * 11 <= 170) put("FOUND IN", fi); let yy = 172; for (const ln of MR.wrap(s.dex, 440, (q) => MR.UI.measure(q))) { c.add(text(scene, 18, yy, ln)); yy += 17; } }
+      else { put("FOUND IN", fi); c.add(text(scene, 18, 180, "Catch this mushroom to complete its field notes.")); }
       c.add(text(scene, 240, 248, "*" + MR.EDIBLE_WARNING, { font: "small", color: 0xa04040, align: "center" }));
       await frame(); let act = null;
       while (!act) { const n = nav(); if (n.b || n.a) act = "x"; else if (caught && n.left) act = -1; else if (caught && n.right) act = 1; await frame(); }
@@ -270,18 +285,22 @@ MR.Screens = (() => {
     c.add(text(scene, 60, 42, "FORAGER LICENSE", { color: 0x7a4e26 }));
     c.add(scene.add.image(390, 110, MR.Tex.ensure(scene, "trainers/player")).setScale(0.9));
     const t = Math.floor(MR.G.playTime / 60);
-    [["NAME", MR.G.name], ["MONEY", "$" + MR.G.money], ["MUSHDEX", String(Object.values(MR.G.dex).filter((v) => v === 2).length)], ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", String(MR.G.badges.length)]]
+    [["NAME", MR.G.name], ["MONEY", "$" + MR.G.money], ["MUSHDEX", String(Object.values(MR.G.dex).filter((v) => v === 2).length)], ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", String(MR.G.badges.length)], ["TYPE STAMPS", `${(MR.G.stamps || []).length}/${Object.keys(MR.TYPES).length}`]]
       .forEach(([a, b], k) => { c.add(text(scene, 60, 72 + k * 26, a)); c.add(text(scene, 300, 72 + k * 26, b, { align: "right" })); });
     await frame(); await MR.Wait.until(() => MR.Input.pressed.a || MR.Input.pressed.b || MR.UI.tapped); MR.UI.tapped = false; c.destroy(); MR.Input.clear();
   }
   async function options(scene) {
-    const SPEEDS = ["SLOW", "MID", "FAST", "INSTANT"]; let sel = 0;
+    const SPEEDS = ["SLOW", "MID", "FAST", "INSTANT"], VOL = ["OFF", "LOW", "MID", "HIGH"]; let sel = 0; const o = MR.G.opts;
     while (true) {
-      const items = [{ label: "TEXT SPEED", right: SPEEDS[MR.G.opts.textSpeed] }, { label: "SOUND", right: MR.G.opts.sound ? "ON" : "OFF" }, { label: "BACK" }];
-      const i = await MR.UI.menu(scene, { items, x: 120, y: 60, w: 240, start: sel, depth: D + 2 });
-      if (i < 0 || i === 2) return; sel = i;
-      if (i === 0) MR.G.opts.textSpeed = (MR.G.opts.textSpeed + 1) % 4;
-      if (i === 1) { MR.G.opts.sound = !MR.G.opts.sound; MR.Audio.setOn(MR.G.opts.sound); }
+      const items = [{ label: "TEXT SPEED", right: SPEEDS[o.textSpeed] }, { label: "SOUND", right: o.sound ? "ON" : "OFF" },
+        { label: "MUSIC", right: VOL[o.music] }, { label: "EFFECTS", right: VOL[o.sfx] }, { label: "BATTLE FX", right: o.fastAnim ? "FAST" : "FULL" }, { label: "BACK" }];
+      const i = await MR.UI.menu(scene, { items, x: 110, y: 40, w: 260, start: sel, depth: D + 2 });
+      if (i < 0 || i === 5) return; sel = i;
+      if (i === 0) o.textSpeed = (o.textSpeed + 1) % 4;
+      if (i === 1) { o.sound = !o.sound; MR.Audio.setOn(o.sound); }
+      if (i === 2) { o.music = (o.music + 1) % 4; MR.Audio.setVolumes(o.music, o.sfx); }
+      if (i === 3) { o.sfx = (o.sfx + 1) % 4; MR.Audio.setVolumes(o.music, o.sfx); MR.Audio.sfx("select"); }
+      if (i === 4) o.fastAnim = !o.fastAnim;
     }
   }
 
@@ -306,10 +325,10 @@ MR.Screens = (() => {
   }
 
   // ---------------- SHOP ----------------
-  async function shop(scene, stock) {
+  async function shop(scene, stock, greet) {
     stock = stock.filter((k) => !MR.isUnlimited(k));   // no point buying what Mom keeps stocked
     const tb = new MR.UI.TextBox(scene, { depth: D + 1 });
-    await tb.say("Welcome to Outfitters! How can I help?", { keep: true });
+    await tb.say(greet || "Welcome to Outfitters! How can I help?", { keep: true });
     while (true) {
       const money = scene.add.container(0, 0).setDepth(D + 2); money.add(windowG(scene, 4, 4, 120, 30)); const mt = text(scene, 116, 11, "$" + MR.G.money, { align: "right" }); money.add(mt);
       const a = await MR.UI.menu(scene, { items: ["BUY", "SELL", "QUIT"], x: 4, y: 40, w: 90, depth: D + 2 });

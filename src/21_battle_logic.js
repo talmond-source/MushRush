@@ -157,6 +157,10 @@ MR.Battle = (() => {
         if (r.crit) ev.push({ t: "msg", s: "A critical hit!" });
       }
       if (last && last.eff > 1) ev.push({ t: "msg", s: "It's super effective!" });
+      if (last && last.eff > 1 && side === "p" && mv.type && MR.G) {
+        MR.G.stamps = MR.G.stamps || [];
+        if (!MR.G.stamps.includes(mv.type)) { MR.G.stamps.push(mv.type); ev.push({ t: "msg", s: `FIELD NOTES: New ${MR.TYPES[mv.type].name} stamp! (${MR.G.stamps.length}/${Object.keys(MR.TYPES).length})` }); }
+      }
       if (last && last.eff < 1) ev.push({ t: "msg", s: "It's not very effective..." });
       if (hits > 1) ev.push({ t: "msg", s: `Hit ${n} time${n > 1 ? "s" : ""}!` });
       if (e.drain && A.hp > 0) { const amt = Math.max(1, Math.floor(total * e.drain)); if (A.hp < A.stats.hp) { A.hp = Math.min(A.stats.hp, A.hp + amt); ev.push({ t: "heal", side, hp: A.hp }); ev.push({ t: "msg", s: `${Label(B, tside)} had its energy drained!` }); } }

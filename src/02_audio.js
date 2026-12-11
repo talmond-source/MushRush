@@ -7,7 +7,7 @@ MR.Audio = (() => {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
     musicGain = ctx.createGain(); musicGain.gain.value = 0.35; musicGain.connect(master);
-    sfxGain = ctx.createGain(); sfxGain.gain.value = 0.6; sfxGain.connect(master);
+    sfxGain = ctx.createGain(); sfxGain.gain.value = 0.6; sfxGain.connect(master); A.setVolumes(A.vol.music, A.vol.sfx);
     document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
     return ctx;
   }
@@ -92,6 +92,8 @@ MR.Audio = (() => {
     A.music = m;
   };
   A.stop = (keepName) => { if (A.music) { clearInterval(A.music.timer); A.music = null; } if (!keepName) A.track = null; };
+  const LV = [0, 0.4, 0.7, 1]; A.vol = { music: 2, sfx: 2 };
+  A.setVolumes = (m, s) => { A.vol = { music: m, sfx: s }; if (musicGain) { musicGain.gain.value = 0.5 * LV[m]; sfxGain.gain.value = 0.85 * LV[s]; } };
   A.setOn = (v) => { A.on = v; if (!v) A.stop(true); else if (A.track) A.play(A.track); };
   return A;
 })();

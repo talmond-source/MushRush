@@ -82,7 +82,7 @@ MR.TitleScene = class extends Phaser.Scene {
       const has = MR.hasSave(), items = (has ? ["CONTINUE"] : []).concat(["NEW GAME", "OPTIONS"]);
       const i = await MR.UI.menu(MR.ui, { items, x: MR.W / 2 - 70, y: Math.round(MR.H * 0.5), w: 140, cancel: false });
       const ch = items[i];
-      if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); break; }
+      if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); MR.Audio.setVolumes(MR.G.opts.music, MR.G.opts.sfx); break; }
       if (ch === "NEW GAME") {
         if (has && !(await MR.ask("Start a new game? The game saves by itself, so your old save will be replaced."))) continue;
         MR.G = MR.newGame(); await this.intro(); break;

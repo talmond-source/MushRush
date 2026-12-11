@@ -108,7 +108,7 @@ MR.SPECIES = [
 
   { id: "giant_puffball", name: "Giant Puffball", sci: "Calvatia gigantea", catchRate: 120, xp: [60, 165], time: "day",
     habitat: "Meadows, field edges and open woods.", season: "Late summer – fall", edible: "caution",
-    dex: "Rhode Island's biggest mushroom. It can grow wider than a meter across and release trillions of spores.",
+    dex: "Rhode Island's biggest mushroom, with trillions of spores. Look-alike: always slice it in half. A deadly Amanita 'egg' shows a cap and stem inside; a puffball is solid white.",
     stages: [
       { name: "Young Puffball", types: ["SPORE"], base: [80, 40, 50, 55, 50, 25], evolve: 30, art: { shape: "puff", cap: "#f8f6ef", size: 0.7 } },
       { name: "Giant Puffball", types: ["SPORE"], base: [130, 55, 70, 90, 75, 35], art: { shape: "puff", cap: "#c8b48a", size: 1, cracked: true } },
@@ -209,7 +209,7 @@ MR.SPECIES = [
 
   { id: "morel", name: "Yellow Morel", sci: "Morchella americana", catchRate: 60, xp: [155], time: "day",
     habitat: "Near dying elms and ash, old apple orchards and disturbed ground.", season: "Spring", edible: "caution",
-    dex: "A honeycomb-pitted spring mushroom that is completely hollow inside. Must be cooked; beware false morels.",
+    dex: "A honeycomb-pitted spring mushroom that is completely hollow inside. Must be cooked. Look-alike: false morels have wrinkly, brain-like caps and are stuffed with cottony fibers inside.",
     stages: [
       { name: "Yellow Morel", types: ["SOIL"], base: [60, 85, 60, 70, 60, 85], art: { shape: "morel", cap: "#c9a35e", pit: "#7a5a2e", stem: "#f1e7cf" } },
     ],
@@ -430,7 +430,7 @@ MR.SPECIES = [
 
   // ===== Johnston, Memorial Park and Hemlock Hollow (New England) =====
   X("chanterelle", "Golden Chanterelle", "Cantharellus flavus", 90, "day", "choice", "Mycorrhizal with oaks and hemlocks in mossy woods.", "Summer",
-    "An egg-yolk-yellow trumpet with blunt, forking false gills that run down the stem. It smells faintly of apricots.",
+    "An egg-yolk-yellow trumpet with blunt, forking false gills that run down the stem. It smells faintly of apricots. Look-alike: the poisonous Jack-o'-Lantern has true, knife-edged gills and grows in clusters on wood.",
     [["Golden Chanterelle", ["ROOT"], [70, 75, 70, 75, 70, 70]]],
     L(1, "tumble", 1, "hyphal_grip", 8, "quick_sprout", 14, "nutrient_swap", 21, "harden_cap", 28, "myco_web", 36, "root_network", 44, "taproot_surge"));
   X("hen_of_the_woods", "Hen of the Woods", "Grifola frondosa", 60, "day", "choice", "At the base of old oaks, returning to the same tree year after year.", "Fall",
