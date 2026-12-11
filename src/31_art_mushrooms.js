@@ -829,12 +829,16 @@ MR.ArtMush = (() => {
     }
   };
   // ---- Boston ----
-  // Black Mold (Stachybotrys chartarum): slimy, sooty black-green blotches on soaked drywall paper, ringed by brown water-stain tide marks.
+  // Black Mold (Stachybotrys chartarum): slimy, sooty black-green blotches on a broken, water-soaked chunk of drywall lying on the floor,
+  // ringed by brown water-stain tide marks. (A small chunk, not a whole wall panel, so there's no big square behind the mold.)
   D.stachybotrys = (p) => {
-    for (let y = 8; y < G; y++) for (let x = 14; x < 114; x++) p.set(x, y, lit(y > 96 ? "#d8d4cc" : "#e8e6e0", 0, 0, 1, x, y), 255, 1);   // a drywall panel
-    for (let x = 14; x < 114; x++) for (let y = G; y < G + 4; y++) px(p, x, y, "#8a7a6a");   // baseboard
-    for (const [cx, cy, r] of [[50, 92, 40], [84, 86, 30]]) for (let k = 0; k < 3; k++) { const rr = r + k * 6; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = cx + Math.cos(a) * rr * 1.1, y = cy + Math.sin(a) * rr * 0.7 + Math.sin(a * 5 + k) * 2; if (y < G && p.filled(x | 0, y | 0)) px(p, x, y, tone("#b89a6a", 2 + k)); } }   // tide marks
-    for (let i = 0; i < 38; i++) { const x = 30 + hash(i, 1) * 70, y = 60 + hash(i, 2) * 54, r = 3 + hash(i, 3) * 9;
+    const top = (x) => G - 54 + Math.sin(x * 0.19) * 3 + hash(x >> 2, 7) * 6 + Math.max(0, Math.abs(x - 64) - 34) * 0.5;   // crumbled, jagged top edge, lower at the ends
+    for (let x = 18; x < 110; x++) { const t = top(x); for (let y = Math.floor(t); y < G; y++) {
+      const edge = y < t + 3, side = x < 21 || x > 106;
+      p.set(x, y, lit(edge || side ? "#c4bba8" : y > G - 6 ? "#cfc9bc" : "#dcd7cb", side ? (x < 64 ? -0.6 : 0.6) : 0, edge ? -0.7 : 0, 0.8, x, y), 255, 1); } }   // gypsum core shows at the broken edges
+    for (let x = 22; x < 106; x++) px(p, x, G, "#5a5048", 150);   // soft shadow where the chunk sits on the floor
+    for (const [cx, cy, r] of [[52, G - 22, 26], [84, G - 26, 19]]) for (let k = 0; k < 3; k++) { const rr = r + k * 5; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = cx + Math.cos(a) * rr * 1.1, y = cy + Math.sin(a) * rr * 0.6 + Math.sin(a * 5 + k) * 2; if (y < G && p.filled(x | 0, y | 0)) px(p, x, y, tone("#b89a6a", 2 + k)); } }   // tide marks
+    for (let i = 0; i < 36; i++) { const x = 28 + hash(i, 1) * 72, y = G - 44 + hash(i, 2) * 38, r = 3 + hash(i, 3) * 8;
       blob(p, x, y, r, r * 0.8, "#1c241c", { depth: 0.12, alpha: 235, clip: (xx, yy, nx, ny) => p.filled(xx, yy) && yy < G && Math.hypot(nx, ny) < 0.75 + hash(xx >> 1, yy >> 1) * 0.3, col: (xx, yy, nx, ny) => (Math.hypot(nx, ny) > 0.7 ? "#3a4a30" : hash(xx, yy) > 0.85 ? "#2e3a2a" : "#1c241c") }); }   // flat, sooty, irregular
   };
   // Citric Mold (Aspergillus niger): black powdery patches on an onion (a common place to meet it), with a magnified view of its

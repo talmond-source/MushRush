@@ -365,8 +365,17 @@ MR.Scripts = {
   },
   // ---------------- Cape Canaveral and the Moon ----------------
   async cape_gate(w) {
-    if (MR.G.badges.length >= 4) { MR.setFlag("cape_open"); MR.Audio.sfx("door"); return MR.sayAll(["The gate guard checks your four badges... and swings the gate open!", "GUARD: Cape Canaveral is right through here. The commander's expecting you."]); }
-    await MR.sayAll(["A locked chain-link gate. Rocket towers rise far beyond it.", `GUARD: Launch site's closed. Come back with all four badges. You have ${MR.G.badges.length}.`]); await MR.Scripts.stepBack(w);
+    const n = MR.G.badges.length;
+    if (n >= 4) {
+      await MR.sayAll(["A tall chain-link gate blocks the boardwalk. A speaker on the gate post crackles.", "GUARD: Hold on, let me see those badges... Native, Helix, Ember, Balance. All four!"]);
+      MR.setFlag("cape_open"); MR.Audio.sfx("door");
+      const pr = (w.props || []).find((p) => p.k === "cape_gate");
+      if (pr) { pr.spr.setTexture(MR.Tex.ensure(w, "props/cape_gate_open")); pr.spr.setScale((pr.w * 16) / pr.spr.width); pr.pass = true; }
+      return MR.sayAll(["The padlock clicks and the gate swings open!", "GUARD: Cape Canaveral is straight ahead. The commander's expecting you."]);
+    }
+    await MR.sayAll(["A tall chain-link gate blocks the boardwalk. Rocket towers rise far beyond it.", "A speaker on the gate post crackles.",
+      `GUARD: Launch site's closed to visitors. Come back with all four badges. You have ${n}.`]);
+    await MR.Scripts.stepBack(w);
   },
   async commander() {
     if (!MR.flag("commander_ok")) { MR.setFlag("commander_ok"); return MR.sayAll(["COMMANDER: You must be the trainer with four badges. Professor Almond told me everything.",

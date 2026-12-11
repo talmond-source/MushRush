@@ -36,10 +36,10 @@ MR.WorldScene = class extends Phaser.Scene {
     this.npcs = map.npcs.filter((n) => MR.flag(n.showIf) && !(n.hideIf && MR.flag(n.hideIf))).map((n) => Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
     // Separately drawn furniture, buildings and trees: scaled to their footprint width, bottom edge on the footprint's
     // bottom, depth = that bottom edge, so anything standing behind them is hidden by them.
-    this.props = (map.props || []).filter((p) => !(p.hideIf && MR.flag(p.hideIf))).map((p) => {
+    this.props = (map.props || []).filter((p) => MR.flag(p.showIf) && !(p.hideIf && MR.flag(p.hideIf))).map((p) => {
       const d = MR.PROPS[p.k], key = MR.Tex.ensure(this, "props/" + p.k), spr = this.add.image(p.x * 16, (p.y + d.d) * 16, key).setOrigin(0, 1);
       spr.setScale((d.w * 16) / spr.width).setDepth((p.y + d.d) * 16);
-      return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, spr };
+      return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, pass: !!d.pass, spr };
     });
     // Tall grass / leaf litter / moss: one tuft per encounter tile, drawn over the lower half of whoever stands in it
     if (map.tuft && MR.PROPS[map.tuft]) {
@@ -94,7 +94,7 @@ MR.WorldScene = class extends Phaser.Scene {
   tileAt(x, y) { if (x < 0 || y < 0 || x >= this.mw || y >= this.mh) return null; return MR.TILES[this.grid[y][x]]; }
   npcAt(x, y) { return this.npcs.find((n) => (n.x === x && n.y === y) || (n.moving && n.moving.tx === x && n.moving.ty === y)); }
   objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y && !o.def.pass); }
-  propAt(x, y) { return (this.props || []).find((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.d); }
+  propAt(x, y) { return (this.props || []).find((p) => !p.pass && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.d); }
   blocked(x, y, self) {
     const t = this.tileAt(x, y); if (!t || t.solid) return true;
     if (this.npcAt(x, y) && this.npcAt(x, y) !== self) return true;

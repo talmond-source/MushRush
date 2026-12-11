@@ -14,7 +14,7 @@ MR.objective = () => {
     return "The bunker door is open. Beat Leader Marisol in the Fruiting Tunnels at Cypress Landing.";
   }
   if (!B("badge_helix")) {
-    if (!f("donut_clean")) return "Travel to Boston. Patients at Commonwealth General are sick from mold spores. Find the moldy building (try Duncan's Donuts).";
+    if (!f("donut_clean")) return "Travel to Boston. Patients at Commonwealth General are sick from mold spores. Find the moldy building (try Duncan's Dough-Nuts).";
     if (!f("got_antifungal")) return "Tell the pharmacist at Commonwealth General Hospital the mold is cleaned up.";
     if (!f("boston_ready")) return "Give the antifungal medicine to both patients in the hospital beds.";
     if (!f("boston_tour")) return "The president of Genetitech wants to meet you. Visit Genetitech HQ in Boston.";
