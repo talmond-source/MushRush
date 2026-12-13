@@ -55,8 +55,11 @@ Object.assign(MR.PROPS, {
   ferris_wheel: { w: 6, d: 2, ht: 6, color: "#e8d040" }, ch_arch: { w: 6, d: 2, ht: 3, color: "#a0a8b0" },
   b_orstation: { w: 6, d: 3, ht: 2.6, color: "#4a7a4a" }, b_orpost: { w: 6, d: 3, ht: 2.6, color: "#c8a060" },
   b_ornursery: { w: 5, d: 3, ht: 2.2, color: "#7a6a4a" }, b_orlab: { w: 6, d: 3, ht: 2.6, color: "#6a9ab0" },
-  fire_lookout: { w: 3, d: 2, ht: 5, color: "#8a6a42" }, fungus_heart: { w: 4, d: 2, ht: 1.6, color: "#9a6a3a" },
-  burnt_snag: { w: 1, d: 1, ht: 2.6, color: "#2a2420" },
+  fire_lookout: { w: 3, d: 2, ht: 5, color: "#8a6a42" }, fungus_heart: { w: 8, d: 2, ht: 4, color: "#9a6a3a" },
+  burnt_snag: { w: 1, d: 1, ht: 2.6, color: "#2a2420" }, burnt_snag2: { w: 1, d: 1, ht: 2.4, color: "#2a2420" }, burnt_snag3: { w: 1, d: 1, ht: 2.6, color: "#2a2420" },
+  charred_log: { w: 2, d: 1, ht: 0.7, color: "#3a2e24" }, charred_log2: { w: 2, d: 1, ht: 0.7, color: "#3a2e24" },
+  summer_tuft: { w: 1, d: 1, ht: 0.6, color: "#6aa83a" }, seed_tuft: { w: 1, d: 1, ht: 0.7, color: "#8ab04a" },
+  fireweed_tuft: { w: 1, d: 1, ht: 0.8, color: "#c86ab0" }, arnica_tuft: { w: 1, d: 1, ht: 0.7, color: "#e8c040" },
 });
 
 // ---------------- map helpers ----------------
@@ -281,18 +284,23 @@ Object.assign(MR.PROPS, {
   }
   {
     const g = grid(24, 36, "."); border(g);
-    fill(g, 10, 34, 13, 35, "."); fill(g, 11, 2, 12, 35, ",");                           // the trail
-    fill(g, 3, 24, 9, 31, '"'); fill(g, 14, 25, 21, 31, '"');                          // the old burn: blackened litter
-    fill(g, 3, 12, 9, 18, '"'); fill(g, 14, 12, 20, 18, '"');
+    fill(g, 11, 6, 12, 35, ",");                                                         // the trail, up to the Fungus Heart clearing
+    // summer tall grass where the old burn is growing back, in rounded patches
+    const patch = (x0, y0, x1, y1) => { fill(g, x0, y0, x1, y1, '"'); for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) g[y][x] = "."; };
+    patch(3, 11, 9, 17); g[11][4] = "."; g[17][8] = ".";
+    patch(14, 10, 20, 15); g[10][19] = ".";
+    patch(3, 24, 9, 31); g[24][8] = "."; g[31][4] = ".";
+    patch(14, 25, 21, 31); g[25][15] = "."; g[31][20] = ".";
     g[21][16] = "D";
     g[30][13] = "S"; g[8][10] = "S";
-    MR.MAPS.malheur = town({ id: "malheur", name: "Malheur Forest", music: "route", bg: "ground/malheur", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a3020",
+    MR.MAPS.malheur = town({ id: "malheur", name: "Malheur Forest", music: "route", bg: "ground/malheur", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.14,
         day: [{ sp: "burn_morel", min: 55, max: 58, w: 18 }, { sp: "charcoal_cup", min: 55, max: 58, w: 12 }, { sp: "false_truffle", min: 55, max: 58, w: 12 }, { sp: "lobster", min: 55, max: 58, w: 10 },
           { sp: "honey_mushroom", min: 55, max: 58, w: 12 }, { sp: "artists_conk", min: 55, max: 58, w: 8 }, { sp: "larch_bolete", min: 55, max: 58, w: 10 }],
         night: [{ sp: "honey_mushroom", min: 55, max: 59, w: 20 }, { sp: "witchs_butter", min: 55, max: 58, w: 10 }, { sp: "false_truffle", min: 55, max: 58, w: 12 }, { sp: "birds_nest", min: 55, max: 58, w: 8 }] } },
-      props: [{ k: "fire_lookout", x: 15, y: 20 }, { k: "fungus_heart", x: 10, y: 4 }, { k: "burnt_snag", x: 4, y: 26 }, { k: "burnt_snag", x: 7, y: 29 }, { k: "burnt_snag", x: 17, y: 27 }, { k: "burnt_snag", x: 20, y: 30 },
-        { k: "pine", x: 4, y: 20 }, { k: "pine", x: 19, y: 20 }, { k: "larch", x: 5, y: 9 }, { k: "larch", x: 17, y: 9 }, { k: "burnt_snag", x: 8, y: 6 }, { k: "burnt_snag", x: 15, y: 6 }, { k: "burnt_snag", x: 6, y: 3 }, { k: "burnt_snag", x: 17, y: 3 }],
+      props: [{ k: "fire_lookout", x: 15, y: 20 }, { k: "fungus_heart", x: 8, y: 4 }, { k: "burnt_snag", x: 4, y: 26 }, { k: "burnt_snag3", x: 7, y: 29 }, { k: "burnt_snag2", x: 17, y: 27 }, { k: "burnt_snag", x: 20, y: 30 },
+        { k: "hemlock", x: 4, y: 20 }, { k: "hemlock", x: 19, y: 21 }, { k: "hemlock", x: 4, y: 8 }, { k: "hemlock", x: 18, y: 8 }, { k: "burnt_snag2", x: 3, y: 3 }, { k: "burnt_snag3", x: 20, y: 3 }, { k: "burnt_snag", x: 5, y: 14 }, { k: "burnt_snag3", x: 18, y: 12 },
+        { k: "charred_log", x: 6, y: 21 }, { k: "charred_log2", x: 18, y: 23 }, { k: "charred_log", x: 7, y: 9 }],
       warps: [{ x: 11, y: 35, to: "oregon", tx: 15, ty: 1, face: "down" }, { x: 12, y: 35, to: "oregon", tx: 16, ty: 1, face: "down" }, door(16, 21, "or_lookout")],
       objects: [10, 11, 12, 13].map((x) => ({ id: "heart" + x, x, y: 5, sprite: null, script: "fungus_heart" })),
       npcs: [{ id: "ml_partner", x: 14, y: 7, sprite: "player_f", dir: "left", move: "still", script: "partner_heart", hideIf: "or_heart" },
