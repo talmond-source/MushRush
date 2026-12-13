@@ -2661,6 +2661,7 @@ Object.assign(MR.PROPS, {
       { k: "tea_table", x: 4, y: 5 }, { k: "cat_bed", x: 1, y: 8 }, { k: "plant_pot", x: 6, y: 4 }],
     signs: [{ x: 0, y: 4, text: "A big clay stove, painted white. In Ukrainian villages one stove heats the house and cooks the soup, and the warm shelf on top is a bed in winter." },
       { x: 10, y: 4, text: "Mushrooms drying on strings. Scientists test mushrooms from the Zone because many still hold radioactive cesium. Hanna says she only keeps them for the smell." },
+      { x: 11, y: 4, text: "More mushrooms on strings, and bundles of dill and garlic from the garden." },
       { x: 4, y: 5, text: "Embroidered towels, a jar of honey and a photo of Hanna's grandchildren in Kyiv." },
       { x: 1, y: 8, text: "The cat's bed. The cat is out hunting mice." }] });
   // the town: Chornobyl, 15 km south of the power plant
@@ -2899,6 +2900,13 @@ Object.assign(MR.PROPS, {
       { x: 9, y: 7, text: "Sacks of dried fungi, wrapped tight to keep out the damp. Ötzi carried birch polypore on a leather strip, maybe as medicine." }] });
   openDoor("alpine", [11], 20, "a_hut2");
 
+  // a sign on a piece of furniture can be read from any side of it
+  for (const id of ["pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2"]) {
+    const m = MR.MAPS[id], extra = [];
+    m.signs.forEach((sg) => { const p = m.props.find((p) => { const d = MR.PROPS[p.k]; return d && sg.x >= p.x && sg.x < p.x + d.w && sg.y >= p.y && sg.y < p.y + d.d; });
+      if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
+    m.signs.push(...extra);
+  }
   for (const id of ["chernobyl", "pripyat", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
     const m = MR.MAPS[id]; m.id = id; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || []));
   }
