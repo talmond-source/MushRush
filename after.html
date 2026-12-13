@@ -7438,7 +7438,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   updateOver(x = this.player.x, y = this.player.y) {
     const t = this.tileAt(x, y);
-    if (t && t.over && !this.map.tuft) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
+    if (t && t.over && !this.map.tuft && !this.bgImg) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
     else this.over.setVisible(false);
   }
   wander(dt) {
@@ -9577,7 +9577,7 @@ window.addEventListener("load", MR.start);
   function setup() {
     const G = MR.G = MR.newGame("Tom"); G.starter = 0;
     for (const [sp, lv] of [["lingzhi", 64], ["turkey_tail", 62], ["lions_mane", 62], ["chicken_woods", 60]]) { if (MR.SP[sp]) { MR.addMon(MR.makeMon(sp, lv)); MR.caught(sp); } }
-    Object.assign(G.flags, { moon_done: true, ch_open: true }); G.clock = "day";
+    Object.assign(G.flags, { moon_done: true, ch_open: true });
     let [map, x, y, fl] = ["chernobyl", 15, 8, ""];
     if (h.startsWith("tp=")) [map, x, y, fl] = h.slice(3).split(",");
     else if (h === "double") [map, x, y] = ["trail1", 11, 32];
