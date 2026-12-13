@@ -1,6 +1,6 @@
 // Battle scene: plays the event list from MR.Battle with DS-style presentation.
 MR.BattleScene = class extends Phaser.Scene {
-  constructor() { super("Battle"); }
+  constructor(key) { super(key || "Battle"); }
   init(data) { this.opts = data.opts; this.done = data.done; }
   create() {
     const o = this.opts;

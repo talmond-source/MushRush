@@ -1127,5 +1127,6 @@ MR.ArtMush = (() => {
   }
   // back view: mirrored, larger and cropped at the bottom, slightly darker (seen against the light)
   function back(front) { const b = front.flipped().scaled(1.2, -12, 6); return b.tint(0.88); }
-  return { paint, back, size: S };
+  // D and kit let later files (59_postgame.js) add painters for their own species with the same tools.
+  return { paint, back, size: S, D, kit: { CX, G, hash, tone, px, blob, stem, poly, line, shade, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet } };
 })();

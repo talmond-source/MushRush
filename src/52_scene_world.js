@@ -277,12 +277,12 @@ MR.WorldScene = class extends Phaser.Scene {
   async battle(opts) {
     // flashy transition, then hand off to the battle scene
     MR.Audio.play(opts.kind === "trainer" ? "trainer" : "battle");
-    if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
+    if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.versusName || opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
     for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
     await MR.fade(1, 250);
     opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";
     opts.bgArt = MR.battleBgFor(this.map.id);   // painted backdrop (art/battle/<area>.webp) when one exists
-    const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
+    const res = await new Promise((done) => { this.scene.launch(opts.double ? "Battle2" : "Battle", { opts, done }); this.scene.sleep(); });
     if (res === "lose" && !opts.noBlackout) await this.blackout();
     MR.autosave();
     return res;

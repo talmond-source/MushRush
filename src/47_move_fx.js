@@ -75,9 +75,10 @@ MR.MoveFx = class {
     const S = this.s = scene;
     this.mv = mv; this.miss = !!o.miss; this.blocked = !!o.protect;
     this.k = S.fast ? 0.55 : 1;
-    this.A = S.sprOf(side); this.T = S.sprOf(side === "p" ? "f" : "p");
-    this.dir = side === "p" ? 1 : -1;
-    const base = (s) => (s === S.meSpr ? S.ME : S.FOE);
+    // o.target: which slot the move hits (the double battle has four; single battles leave it out)
+    this.A = S.sprOf(side); this.T = S.sprOf(o.target || (side[0] === "p" ? "f" : "p"));
+    this.dir = side[0] === "p" ? 1 : -1;
+    const base = (s) => (S.baseOf ? S.baseOf(s) : s === S.meSpr ? S.ME : S.FOE);
     this.baseA = { x: base(this.A).x, y: base(this.A).y, sx: this.A.scaleX || 1, sy: this.A.scaleY || 1 };
     this.baseT = { x: base(this.T).x, y: base(this.T).y, sx: this.T.scaleX || 1, sy: this.T.scaleY || 1 };
     // size and feet of the painted part of each sprite (origin is bottom-centre)
@@ -374,8 +375,9 @@ MR.MoveFx = class {
       this.anim(g, { alpha: 0, duration: 260, kill: true });
     });
   }
-  pauseSway(spr) { const t = this.s.sway && this.s.sway[spr === this.s.meSpr ? "p" : "f"]; if (t) { t.pause(); spr.angle = 0; } }
-  resumeSway(spr) { const t = this.s.sway && this.s.sway[spr === this.s.meSpr ? "p" : "f"]; if (t && t.isPaused()) t.resume(); }
+  swayOf(spr) { return this.s.sway && (this.s.swayOf ? this.s.swayOf(spr) : this.s.sway[spr === this.s.meSpr ? "p" : "f"]); }
+  pauseSway(spr) { const t = this.swayOf(spr); if (t) { t.pause(); spr.angle = 0; } }
+  resumeSway(spr) { const t = this.swayOf(spr); if (t && t.isPaused()) t.resume(); }
   // a light white band sweeping across a sprite: hardened, shiny surface
   shine(spr) {
     const isT = spr === this.T, t = isT ? this.tops.T : this.tops.A, h = isT ? this.th : this.ah, w = (isT ? this.tw : this.aw) * 2, x0 = t.x - w / 2, y0 = t.y;
