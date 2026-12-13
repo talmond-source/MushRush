@@ -6378,9 +6378,9 @@ MR.MOVE_FX = {
     const by = top + Hs * 0.46, bhh = Math.min(40, Hs * 0.15), sk = 24, sx0 = W * 0.2, tx0 = W * 0.6;
     const yt = (lx) => by - bhh + sk * (0.5 - lx / W), yb = (lx) => by + bhh + sk * (0.5 - lx / W);
     // the cut-in shows its face, so the player's own Radiotroph is drawn from the front, sized to fill the banner
-    let ck = f.A.texture.key, ch = 40, cb = { t: 0, b: 1 };
-    try { const fk = ck.replace(/_back$/, "_front"); if (fk !== ck && MR.Tex) ck = MR.Tex.ensure(S, fk) || ck; ch = S.textures.get(ck).getSourceImage().height; cb = MR.FxBounds(S, ck); } catch (e) { /* tests: keep the battle texture */ }
-    const csc = Math.min(4, (bhh * 2 + 8) / Math.max(8, ch * (cb.b - cb.t))), cdrop = ch * (1 - cb.b) * csc;
+    let ck = f.A.texture.key, ch = 40, cw = 40, cb = { l: 0, r: 1, t: 0, b: 1 };
+    try { const fk = ck.replace(/_back$/, "_front"); if (fk !== ck && MR.Tex) ck = MR.Tex.ensure(S, fk) || ck; const im = S.textures.get(ck).getSourceImage(); ch = im.height; cw = im.width; cb = MR.FxBounds(S, ck); } catch (e) { /* tests: keep the battle texture */ }
+    const ph = Math.max(8, ch * (cb.b - cb.t)), csc = Math.min(4, (bhh * 2 + 8) / ph, W * 0.3 / Math.max(8, cw * (cb.r - cb.l))), cdrop = ch * (1 - cb.b) * csc + ph * csc / 2;
     const halo = f.img("glow", G2, 0, 0, { add: true, depth: 685, scale: 2.4, alpha: 0.75 });
     const cut = S.add.image(0, 0, ck).setOrigin(0.5, 1).setDepth(686).setScale(csc); f.objs.push(cut);
     const name = MR.UI.text(S, 0, 0, "NUCLEAR REDIRECT", { color: G3, shadow: 0x041e0a, align: "center" }).setDepth(687).setAlpha(0); f.objs.push(name);
@@ -6396,7 +6396,7 @@ MR.MOVE_FX = {
       }
       g.lineStyle(3, G2, 1).lineBetween(P[0].x, P[0].y, P[1].x, P[1].y).lineBetween(P[3].x, P[3].y, P[2].x, P[2].y);
       g.lineStyle(1, G3, 0.8).lineBetween(P[0].x, P[0].y + 5, P[1].x, P[1].y + 5).lineBetween(P[3].x, P[3].y - 5, P[2].x, P[2].y - 5);
-      cut.setPosition(x + sx0 + R(0.8), yb(sx0) - 3 + cdrop); halo.setPosition(x + sx0, by + sk * (0.5 - sx0 / W));
+      cut.setPosition(x + sx0 + R(0.8), by + sk * (0.5 - sx0 / W) + cdrop); halo.setPosition(x + sx0, by + sk * (0.5 - sx0 / W));
       const tk = clamp01((k - 0.12) / 0.1), ts = 2 + 1.6 * (1 - tk), cy = by + sk * (0.5 - tx0 / W);
       name.setAlpha(k < 0.12 ? 0 : 1).setScale(ts).setPosition(x + tx0, cy - 7.5 * ts);
       if (tk >= 1 && !slammed) { slammed = true; f.shake(160, 0.008); }
@@ -6422,7 +6422,7 @@ MR.MOVE_FX = {
 
     // Size the cloud to the screen: on the short web screen the cap fills the sky over the foe, on a phone it towers.
     const G = { x: f.tf.x, y: f.tf.y }, room = G.y - top;
-    const CR = Math.max(74, Math.min(122, room * 0.55)), CY = CR * 0.42, capY = top + Math.max(bh + CY * 1.35 + 4, room * 0.3);
+    const CR = Math.max(56, Math.min(118, room * 0.42)), CY = CR * 0.4, capY = top + Math.max(bh + CY * 1.3 + 2, room * 0.3);
     const geo = (k) => {
       const rise = 1 - Math.pow(1 - clamp01(k / 0.5), 3), grow = (0.25 + 0.75 * clamp01(k / 0.4)) * (1 + k * 0.12);
       const cy = G.y - 16 + (capY - G.y + 16) * rise, rx = CR * grow, ry = CY * grow;
@@ -6439,8 +6439,8 @@ MR.MOVE_FX = {
       g.fillStyle(ramp(heat, 1, cold), a).fillCircle(x - r * 0.06, y - r * 0.05, r * 0.84);
       g.fillStyle(ramp(heat, 2, cold), a * 0.6).fillCircle(x - r * 0.34, y - r * 0.36, r * 0.3);
     };
-    const ring = []; for (let j = 0; j < 26; j++) ring.push({ a: j / 26 * Math.PI * 2 + R(0.1), s: 0.75 + Math.random() * 0.45, d: R(0.1) });
-    const dome = []; for (let j = 0; j < 16; j++) { const a = -Math.PI * (0.08 + 0.84 * Math.random()), m = Math.sqrt(Math.random()); dome.push({ x: Math.cos(a) * m * 0.78, y: Math.sin(a) * m * 0.7 - 0.05, s: 0.55 + Math.random() * 0.45 }); }
+    const ring = []; for (let j = 0; j < 24; j++) ring.push({ a: j / 24 * Math.PI * 2 + R(0.12), s: 0.6 + Math.random() * 0.65, d: R(0.18), v: R(0.25) });
+    const dome = []; for (let j = 0; j < 16; j++) { const a = -Math.PI * (0.08 + 0.84 * Math.random()), m = Math.sqrt(Math.random()); dome.push({ x: Math.cos(a) * m * 0.78, y: Math.sin(a) * m * 0.7 - 0.05, s: 0.4 + Math.random() * 0.7 }); }
     dome.sort((p, q) => p.y - q.y);
     const stemB = []; for (let j = 0; j < 18; j++) stemB.push({ u: Math.min(1, j / 17 + R(0.03)), x: R(0.5), s: 0.7 + Math.random() * 0.5, ph: Math.random() * 6 });
     const surge = []; for (let j = 0; j < 30; j++) surge.push({ side: j % 2 ? 1 : -1, u: Math.random(), s: 0.6 + Math.random() * 0.6, lift: Math.random() });
@@ -6460,7 +6460,7 @@ MR.MOVE_FX = {
       // the cap rolls like a smoke ring (back billows first) under a heaped dome
       const capHeat = cool(0.08, 1.5), roll = k * 4;
       const rs = ring.map((sd) => { const a = sd.a + roll; return { a, z: Math.sin(a), sd }; }).sort((p, q) => p.z - q.z);
-      for (const p of rs) billow(g, cx + Math.cos(p.a) * rx * 0.86 * (1 + p.sd.d), cy + p.z * ry * 0.42 + ry * 0.28, ry * 0.72 * p.sd.s, capHeat * (0.6 + 0.4 * (p.z + 1) / 2), fade);
+      for (const p of rs) billow(g, cx + Math.cos(p.a) * rx * 0.84 * (1 + p.sd.d), cy + p.z * ry * 0.42 + ry * (0.28 + p.sd.v), ry * 0.85 * p.sd.s, capHeat * (0.6 + 0.4 * (p.z + 1) / 2), fade);
       for (const d of dome) billow(g, cx + d.x * rx, cy + d.y * ry, ry * 0.68 * d.s, capHeat * (0.45 + 0.4 * (1 + d.y)), fade);
       // the first fireball, white-hot green, swallowed by the rising cloud
       const fb = clamp01(1 - k / 0.2);
@@ -6470,8 +6470,8 @@ MR.MOVE_FX = {
     const sparks = []; for (let j = 0; j < 24; j++) sparks.push({ p: Math.random(), ph: Math.random() * 6, r: Math.random() });
     f.draw(DUR, (g, k) => {
       const on = (k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1) * (0.85 + 0.15 * Math.sin(k * 50)), { cx, cy, rx, ry, sw, yT } = geo(k);
-      g.fillStyle(G1, 0.26 * on).fillEllipse(cx, cy + ry * 0.2, rx * 2.4, ry * 2.4);
-      g.fillStyle(G2, 0.24 * on).fillEllipse(cx, cy + ry * 0.35, rx * 1.4, ry * 1.1);
+      g.fillStyle(G1, 0.16 * on).fillEllipse(cx, cy + ry * 0.2, rx * 2.4, ry * 2.4);
+      g.fillStyle(G2, 0.16 * on).fillEllipse(cx, cy + ry * 0.35, rx * 1.4, ry * 1.1);
       g.fillStyle(G3, 0.3 * on).fillEllipse(cx, cy + ry * 0.55, rx * 0.75, ry * 0.4);
       g.fillStyle(G2, 0.2 * on).fillRect(cx - sw, yT, sw * 2, G.y - yT);
       g.fillStyle(G3, 0.35 * on).fillRect(cx - sw * 0.2, yT, sw * 0.4, G.y - yT);
