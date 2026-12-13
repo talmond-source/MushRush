@@ -58,7 +58,8 @@ Object.assign(MR.PROPS, {
   fire_lookout: { w: 3, d: 2, ht: 5, color: "#8a6a42" }, fungus_heart: { w: 8, d: 2, ht: 4, color: "#9a6a3a" },
   burnt_snag: { w: 1, d: 1, ht: 2.6, color: "#2a2420" }, burnt_snag2: { w: 1, d: 1, ht: 2.4, color: "#2a2420" }, burnt_snag3: { w: 1, d: 1, ht: 2.6, color: "#2a2420" },
   charred_log: { w: 2, d: 1, ht: 0.7, color: "#3a2e24" }, charred_log2: { w: 2, d: 1, ht: 0.7, color: "#3a2e24" },
-  summer_tuft: { w: 1, d: 1, ht: 0.6, color: "#6aa83a" }, seed_tuft: { w: 1, d: 1, ht: 0.7, color: "#8ab04a" },
+  summer_tuft: { w: 1, d: 1, ht: 0.6, color: "#6aa83a" }, summer_oak: { w: 4, d: 2, ht: 5.0, color: "#5a8a3a" },
+  summer_birch: { w: 2, d: 1, ht: 3.4, color: "#9ac850" }, summer_birch2: { w: 2, d: 1, ht: 3.2, color: "#9ac850" }, seed_tuft: { w: 1, d: 1, ht: 0.7, color: "#8ab04a" },
   fireweed_tuft: { w: 1, d: 1, ht: 0.8, color: "#c86ab0" }, arnica_tuft: { w: 1, d: 1, ht: 0.7, color: "#e8c040" },
 });
 
@@ -134,13 +135,13 @@ Object.assign(MR.PROPS, {
     fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
     fill(g, 18, 19, 27, 20, '"'); fill(g, 3, 19, 9, 20, '"');                          // overgrown gardens (wild)
     g[8][13] = "S"; g[13][28] = "S"; g[9][10] = "S";
-    MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a5a2a",
+    MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
         day: [{ sp: "king_bolete", min: 48, max: 52, w: 10 }, { sp: "bay_bolete", min: 48, max: 52, w: 16 }, { sp: "brown_rollrim", min: 48, max: 52, w: 14 }, { sp: "saffron_milkcap", min: 48, max: 51, w: 10 },
           { sp: "red_fly_agaric", min: 48, max: 52, w: 10 }, { sp: "birch_polypore", min: 48, max: 52, w: 12 }, { sp: "parasol", min: 48, max: 51, w: 8 }, { sp: "earthball", min: 48, max: 51, w: 8 }, { sp: "sickener", min: 48, max: 51, w: 8 }],
         night: [{ sp: "honey_mushroom", min: 48, max: 52, w: 14 }, { sp: "amethyst_deceiver", min: 48, max: 52, w: 14 }, { sp: "chaga", min: 49, max: 53, w: 8 }, { sp: "bay_bolete", min: 48, max: 52, w: 12 }, { sp: "brown_rollrim", min: 48, max: 52, w: 10 }] } },
-      props: [{ k: "b_chstation", x: 3, y: 3 }, { k: "great_oak", x: 14, y: 3 }, { k: "b_chmarket", x: 21, y: 3 }, { k: "b_chlab", x: 2, y: 15 }, { k: "bunker", x: 10, y: 15 }, { k: "b_chmemorial", x: 21, y: 15 },
-        { k: "b_chhouse", x: 25, y: 7 }, { k: "birch_tree", x: 9, y: 6 }, { k: "birch_tree", x: 12, y: 8 }, { k: "birch_tree", x: 19, y: 8 }, { k: "birch_tree", x: 27, y: 14 }, { k: "birch_tree", x: 8, y: 14 },
+      props: [{ k: "b_chstation", x: 3, y: 3 }, { k: "summer_oak", x: 14, y: 3 }, { k: "b_chmarket", x: 21, y: 3 }, { k: "b_chlab", x: 2, y: 15 }, { k: "bunker", x: 10, y: 15 }, { k: "b_chmemorial", x: 21, y: 15 },
+        { k: "b_chhouse", x: 25, y: 7 }, { k: "summer_birch", x: 9, y: 6 }, { k: "summer_birch2", x: 11, y: 8 }, { k: "summer_birch", x: 19, y: 8 }, { k: "summer_birch2", x: 27, y: 14 }, { k: "summer_birch", x: 7, y: 14 },
         { k: "lamp_post", x: 14, y: 10 }, { k: "lamp_post", x: 17, y: 13 }, { k: "fence_white", x: 25, y: 10 }],
       warps: [door(5, 5, "ch_station"), door(6, 5, "ch_station"), door(23, 5, "ch_market"), door(24, 5, "ch_market"), door(5, 17, "ch_lab"), door(23, 17, "ch_memorial"), door(24, 17, "ch_memorial"),
         Object.assign({ x: 11, y: 16, if: "ch_kit" }, into("ch_arena")), Object.assign({ x: 12, y: 16, if: "ch_kit" }, into("ch_arena")),
@@ -186,7 +187,7 @@ Object.assign(MR.PROPS, {
     fill(g, 20, 21, 32, 25, "m"); fill(g, 2, 22, 6, 25, "m");                           // moss over old car parks
     fill(g, 32, 16, 33, 25, "T");                                                       // Red Forest edge
     g[12][3] = "S"; g[15][20] = "S"; g[20][30] = "S"; g[15][25] = "S";
-    MR.MAPS.pripyat = town({ id: "pripyat", name: "Pripyat", music: "route", bg: "ground/pripyat", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a4a2a",
+    MR.MAPS.pripyat = town({ id: "pripyat", name: "Pripyat", music: "route", bg: "ground/pripyat", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
           day: [{ sp: "birch_polypore", min: 50, max: 54, w: 14 }, { sp: "chaga", min: 51, max: 55, w: 8 }, { sp: "bay_bolete", min: 50, max: 54, w: 14 }, { sp: "brown_rollrim", min: 50, max: 54, w: 14 },
             { sp: "red_fly_agaric", min: 50, max: 54, w: 10 }, { sp: "parasol", min: 50, max: 53, w: 8 }, { sp: "turkey_tail", min: 50, max: 53, w: 8 }],
@@ -195,7 +196,7 @@ Object.assign(MR.PROPS, {
           day: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "earthball", min: 50, max: 54, w: 12 }, { sp: "saffron_milkcap", min: 50, max: 54, w: 10 }, { sp: "wolfs_milk", min: 50, max: 53, w: 8 }],
           night: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 10 }, { sp: "honey_mushroom", min: 50, max: 54, w: 10 }] } },
       props: [{ k: "b_prapt", x: 4, y: 3 }, { k: "b_prapt", x: 14, y: 3 }, { k: "b_prapt", x: 24, y: 3 }, { k: "b_prschool", x: 4, y: 18 }, { k: "ferris_wheel", x: 23, y: 16 },
-        { k: "ch_arch", x: 26, y: 2 }, { k: "birch_tree", x: 12, y: 16 }, { k: "birch_tree", x: 15, y: 20 }, { k: "birch_tree", x: 21, y: 18 }, { k: "birch_tree", x: 29, y: 19 }, { k: "birch_tree", x: 3, y: 16 },
+        { k: "ch_arch", x: 26, y: 2 }, { k: "summer_birch", x: 12, y: 16 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 3, y: 16 },
         { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
       warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
         door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
@@ -263,12 +264,12 @@ Object.assign(MR.PROPS, {
     fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
     fill(g, 3, 19, 10, 20, '"'); fill(g, 19, 19, 28, 20, '"');
     g[8][14] = "S"; g[13][19] = "S";
-    MR.MAPS.oregon = town({ id: "oregon", name: "Blue Mountains", bg: "ground/oregon", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#4a5a2a",
+    MR.MAPS.oregon = town({ id: "oregon", name: "Blue Mountains", bg: "ground/oregon", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
         day: [{ sp: "burn_morel", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }, { sp: "lobster", min: 54, max: 57, w: 12 }, { sp: "larch_bolete", min: 54, max: 57, w: 12 },
           { sp: "charcoal_cup", min: 54, max: 57, w: 10 }, { sp: "turkey_tail", min: 54, max: 57, w: 10 }, { sp: "usnea", min: 54, max: 57, w: 8 }, { sp: "shaggy_mane", min: 54, max: 57, w: 8 }],
         night: [{ sp: "honey_mushroom", min: 54, max: 58, w: 16 }, { sp: "witchs_butter", min: 54, max: 57, w: 10 }, { sp: "birds_nest", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }] } },
-      props: [{ k: "b_orstation", x: 3, y: 3 }, { k: "node_tree", x: 17, y: 3 }, { k: "b_orpost", x: 21, y: 3 }, { k: "cellar_cave", x: 10, y: 4 }, { k: "b_ornursery", x: 3, y: 15 }, { k: "b_orlab", x: 21, y: 15 },
+      props: [{ k: "b_orstation", x: 3, y: 3 }, { k: "node_tree", x: 17, y: 3 }, { k: "b_orpost", x: 21, y: 3 }, { k: "cellar_cave", x: 10, y: 4 }, { k: "b_ornursery", x: 4, y: 15 }, { k: "b_orlab", x: 21, y: 15 },
         { k: "pine", x: 9, y: 8 }, { k: "pine", x: 13, y: 15 }, { k: "pine", x: 19, y: 8 }, { k: "larch", x: 27, y: 9 }, { k: "larch", x: 8, y: 14 }, { k: "pine", x: 28, y: 14 }, { k: "pine", x: 18, y: 15 }],
       warps: [door(5, 5, "or_station"), door(6, 5, "or_station"), door(23, 5, "or_post"), door(24, 5, "or_post"), door(5, 17, "or_nursery"), door(23, 17, "or_lab"), door(24, 17, "or_lab"),
         Object.assign({ x: 11, y: 5, if: "or_heart" }, into("or_arena")), Object.assign({ x: 12, y: 5, if: "or_heart" }, into("or_arena")),
