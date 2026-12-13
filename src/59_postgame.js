@@ -11,8 +11,7 @@ for (const [map, id] of [["malheur", "ml_partner"], ["trail1", "fin_partner"]]) 
 // ---------------- placeholder art until new art is made ----------------
 (() => {
   const A = MR.ASSETS || (MR.ASSETS = {});
-  const alias = { b_chstation: "b_station", b_chmarket: "b_market", b_chlab: "b_tissue", b_chmemorial: "b_mission", b_chhouse: "b_shouse", b_prapt: "b_hospital",
-    b_prschool: "b_biolab", b_orstation: "b_qstation", b_orpost: "b_store", b_ornursery: "b_renewal", b_orlab: "b_lagoon" };
+  const alias = {};   // every post-Moon building now has its own art in art/props
   for (const [k, v] of Object.entries(alias)) if (!A["props/" + k] && A["props/" + v]) A["props/" + k] = A["props/" + v];
   if (typeof document === "undefined") return;
   // A few landmarks drawn in code (simple pixel art) so they read as what they are.
