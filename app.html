@@ -6335,7 +6335,7 @@ MR.TitleScene = class extends Phaser.Scene {
     const prof = c.list.find((o) => o.texture && o.texture.key === "trainers/prof"); if (prof) prof.setVisible(false);
     const g = this.add.container(0, 0).setDepth(D);
     g.add(MR.UI.text(this, cx, 26 + oy, "Choose your skin tone", { color: 0xffffff, shadow: 0x000000, align: "center" }));
-    const fig = this.add.image(cx, 186 + oy, MR.Tex.ensure(this, "trainers/" + keys[0])).setOrigin(0.5, 1); g.add(fig);
+    const fig = this.add.image(cx, 188 + oy, MR.Tex.ensure(this, "trainers/" + keys[0])).setOrigin(0.5, 1).setScale(1.3); g.add(fig);
     const sw = this.add.graphics(); g.add(sw);
     const x0 = Math.round(cx - (n * S + (n - 1) * GAP) / 2) - 22, y0 = 200 + oy, okX = x0 + n * (S + GAP) + 6;
     let i = 0, done = false, tap = null;
