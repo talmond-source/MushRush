@@ -13,7 +13,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
     B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
     // where each mushroom stands: the painted backdrops have one dirt pad per side, so the pair shares it
-    this.POS = { f: { x: 316, y: 136 }, f2: { x: 412, y: 124 }, p: { x: 92, y: 228 }, p2: { x: 214, y: 238 } };
+    this.POS = { f: { x: 296, y: 136 }, f2: { x: 420, y: 126 }, p: { x: 96, y: 226 }, p2: { x: 224, y: 230 } };
     this.FOE = this.POS.f; this.ME = this.POS.p;
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);
     if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);

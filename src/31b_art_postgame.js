@@ -36,7 +36,7 @@
   // Burn Morel (black morel group): a dark grey-brown to black cone with long vertical ridges and pits between, on blackened ground
   // with charcoal and ash after a fire. Hollow, whitish stem.
   D.burn_morel = (p) => {
-    for (let x = 4; x < 124; x++) for (let y = 102; y < 126; y++) if (y > 106 + Math.sin(x * 0.2) * 2 + hash(x, 3) * 3) px(p, x, y, hash(x, y) > 0.8 ? "#5a5650" : hash(x, y) > 0.4 ? "#2a2622" : "#1a1816");   // ash and char
+    for (let x = 4; x < 124; x++) for (let y = 100; y < 126; y++) if (y > 106 + Math.sin(x * 0.2) * 2 + hash(x, 3) * 3 && ((x - CX) / 50) ** 2 + ((y - 112) / 13) ** 2 < 1 - hash(x, y, 7) * 0.12) px(p, x, y, hash(x, y) > 0.8 ? "#5a5650" : hash(x, y) > 0.4 ? "#2a2622" : "#1a1816");   // ash and char
     blob(p, 22, 110, 10, 4, "#141210", { depth: 0.4 }); blob(p, 104, 112, 12, 4, "#141210", { depth: 0.4 });
     line(p, 6, 106, 30, 98, "#1c1a18", { w: 3 });                                       // a burnt twig
     stem(p, CX, G - 42, G - 6, 18, 24, "#e8dcc4", { col: (x, y) => (hash(x, y) > 0.86 ? "#cdbf9e" : "#e8dcc4") });
@@ -52,7 +52,7 @@
   // half dug out of the soil among fir roots (as a squirrel would leave them).
   D.false_truffle = (p) => {
     soil(p, CX, 92, { n: 8, leaves: ["#6a8a3a", "#8a6a3a", "#4a6a2a"] });
-    for (let y = 96; y < 124; y++) for (let x = 6; x < 122; x++) if (y > 98 + Math.sin(x * 0.12) * 3) px(p, x, y, hash(x, y) > 0.75 ? "#5a4028" : "#6e5034");   // dug soil
+    for (let y = 96; y < 124; y++) for (let x = 6; x < 122; x++) if (y > 98 + Math.sin(x * 0.12) * 3 && ((x - CX) / 54) ** 2 + ((y - 108) / 14) ** 2 < 1 - hash(x, y, 7) * 0.12) px(p, x, y, hash(x, y) > 0.75 ? "#5a4028" : "#6e5034");   // dug soil
     line(p, 2, 104, 120, 96, "#8a5a32", { w: 4 }); line(p, 30, 102, 14, 124, "#7a4a2a", { w: 3 }); line(p, 90, 98, 112, 124, "#7a4a2a", { w: 3 });   // fir roots
     const tubers = [[48, 92, 20, 15], [80, 96, 16, 13], [66, 108, 13, 10], [32, 110, 10, 8]];
     for (const [x, y, rx, ry] of tubers) {
