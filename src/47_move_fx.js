@@ -778,6 +778,77 @@ MR.MOVE_FX = {
     await f.wait(110); f.hit({ k: 8, shake: 200, si: 0.008 }); f.flash(GLOWG, 0.22, 200);
     f.burst("star", 0xd8ffb0, f.t, { n: 10, r: 30, dur: 400, add: true }); await bm;
   },
+  // Radiotroph's own move. The field goes dark while radiation from every edge of the screen pours into its melanin;
+  // it hurls all of it back in one glowing arc, and the foe vanishes in a white flash, a fireball and a rolling mushroom cloud.
+  nuclear_redirect: async (f) => {
+    const PURP = 0x9a7aff, RAD = 0xb8ff60, W = MR.W, top = f.top, bot = top + MR.H;
+    const dim = f.dim(0x0a0418, 0.62, 350); f.sfx("charge");
+    // 1. it drinks in the radiation: motes stream in from all four edges while rings tighten around it
+    f.glow(f.a, PURP, { scale: 3.2, dur: 1050, alpha: 0.9 });
+    const ps = [];
+    for (let j = 0; j < 34; j++) {
+      const e = j % 4, u = Math.random(), from = e === 0 ? { x: u * W, y: top - 6 } : e === 1 ? { x: W + 6, y: top + u * MR.H } : e === 2 ? { x: u * W, y: bot + 6 } : { x: -6, y: top + u * MR.H };
+      ps.push(f.proj("soft", [RAD, PURP, 0xe8d8ff], from, { x: f.a.x + R(f.aw * 0.4), y: f.a.y + R(f.ah * 0.3) }, { dur: 520, delay: j * 18, add: true, scale: 1.3, ease: "Sine.in", swirl: { r: 26, turns: 0.35, ph: j } }));
+    }
+    f.draw(950, (g, k) => { for (let j = 0; j < 3; j++) { const kk = clamp01(k * 1.4 - j * 0.2); if (kk <= 0 || kk >= 1) continue; const r = 170 * (1 - kk) + 8;
+      g.lineStyle(2, j === 1 ? RAD : PURP, Math.sin(kk * Math.PI) * 0.8).strokeEllipse(f.a.x, f.a.y, r * 2, r * 1.1); } }, { add: true, depth: 71 });
+    f.shiver(f.A, 900, 1.5);
+    await Promise.all(ps);
+    // 2. it redirects it all: one blinding core thrown high, plunging onto the foe
+    f.squash(f.A, 1.18, 0.82, 110); f.glow(f.a, 0xffffff, { scale: 1.6, dur: 300 });
+    const peak = Math.max(40, Math.min(130, f.t.y - top - 30));
+    await f.proj("glow", 0xeaffd0, f.head(f.A), { x: f.t.x, y: f.t.y - 4 }, { dur: 480, arc: peak, scale: 0.45, toScale: 0.8, add: true, ease: "Sine.in", trail: true, trailShape: "soft", trailCol: [RAD, 0xe0ffc0], depth: 76 });
+    if (f.miss || f.blocked) { await f.hit(); await f.burst("soft", [RAD, PURP], f.t, { n: 16, r: 46, dur: 500, add: true }); f.undim(dim, 300); return; }
+    // 3. detonation
+    f.sfx("nuke");
+    const white = f.s.add.rectangle(0, top, W, MR.H, 0xffffff, 1).setOrigin(0).setDepth(700); f.objs.push(white);
+    f.anim(white, { alpha: 0, duration: 520, delay: 90, ease: "Quad.in", kill: true });
+    const heat = f.s.add.rectangle(0, top, W, MR.H, 0xff8a2a, 1).setOrigin(0).setDepth(66).setAlpha(0.5); f.objs.push(heat);
+    f.anim(heat, { alpha: 0, duration: 1100, delay: 120, ease: "Sine.out", kill: true });
+    f.hit({ k: 14, shake: 750, si: 0.02 }); f.squash(f.T, 1.22, 0.72, 170);
+    const G = { x: f.tf.x, y: f.tf.y }, H = Math.max(70, Math.min(150, G.y - top - 46)), CR = 44;
+    // the cloud is one Graphics redrawn each frame (about 45 circles), so it stays smooth on school Chromebooks
+    const seeds = []; for (let j = 0; j < 18; j++) seeds.push({ a: j / 18 * Math.PI * 2, s: 0.8 + Math.random() * 0.35 });
+    const dome = []; for (let j = 0; j < 6; j++) dome.push({ x: R(0.55), y: -0.25 - Math.random() * 0.35, s: 0.7 + Math.random() * 0.35 });
+    const FIRE = [0xfff4c8, 0xffd04a, 0xff8a24, 0xe0481a], SMOKE = 0x6c5a70, SMOKE_D = 0x3e3244;
+    f.draw(2500, (g, k) => {
+      const hot = clamp01(1 - k * 1.7), fade = k > 0.72 ? 1 - (k - 0.72) / 0.28 : 1, rise = 1 - Math.pow(1 - clamp01(k / 0.55), 3);
+      const cx = G.x, cy = G.y - 12 - H * rise, cr = CR * (0.35 + 0.65 * clamp01(k / 0.4)) * (1 + k * 0.25);
+      const tone = (deep) => mix(deep ? SMOKE_D : SMOKE, deep ? FIRE[3] : FIRE[2], hot);
+      // ground skirt of dust rolling outward
+      const sk = clamp01(k / 0.7), srx = 30 + 150 * sk;
+      g.fillStyle(mix(0x6a5a50, 0xff9a40, hot), 0.55 * fade * (1 - sk * 0.5)).fillEllipse(G.x, G.y - 2, srx * 2, srx * 0.32);
+      g.fillStyle(mix(0x8a7a70, 0xffc070, hot), 0.4 * fade).fillEllipse(G.x, G.y - 6, srx * 1.2, srx * 0.22);
+      // stem: a column of billows from the ground up into the cap
+      const M = 9;
+      for (let j = 0; j < M; j++) { const u = j / (M - 1), y = G.y - 8 + (cy - G.y + 8) * u, r = (17 - 6 * u) * (0.6 + 0.4 * rise) + Math.sin(k * 20 + j * 1.7) * 1.2;
+        g.fillStyle(tone(j % 2), fade).fillCircle(cx + Math.sin(u * 5 + k * 6) * 2.5, y, Math.max(0.5, r)); }
+      g.fillStyle(mix(SMOKE, FIRE[1], hot), 0.9 * fade).fillRect(cx - 3, cy, 6, Math.max(0, G.y - 10 - cy));
+      // the cap rolls like a smoke ring: back billows first, front billows last and brightest
+      const roll = k * 5, ring = seeds.map((sd) => { const a = sd.a + roll; return { a, z: Math.sin(a), sd }; }).sort((p, q) => p.z - q.z);
+      for (const p of ring) { const x = cx + Math.cos(p.a) * cr, y = cy + p.z * cr * 0.34, r = Math.max(0.5, cr * 0.42 * p.sd.s), front = (p.z + 1) / 2;
+        g.fillStyle(mix(tone(true), tone(false), front), fade).fillCircle(x, y, r);
+        g.fillStyle(mix(0x9a8a98, FIRE[1], hot), 0.5 * fade * front).fillCircle(x - r * 0.25, y - r * 0.3, r * 0.5); }
+      for (const d of dome) { const r = Math.max(0.5, cr * 0.5 * d.s); g.fillStyle(mix(0x86748a, FIRE[1], hot), fade).fillCircle(cx + d.x * cr, cy + d.y * cr, r); }
+      // glowing underside of the cap while it is still hot, with a faint Radiotroph-purple rim afterwards
+      g.fillStyle(FIRE[1], 0.75 * hot * fade).fillEllipse(cx, cy + cr * 0.2, cr * 1.6, cr * 0.4);
+      g.lineStyle(1.5, PURP, 0.5 * clamp01(1 - hot * 2) * fade).strokeEllipse(cx, cy, cr * 2.3, cr * 1.05);
+      // the first fireball, white-hot, swallowed by the cloud as it rises
+      const fb = clamp01(1 - k / 0.22);
+      if (fb > 0) { const R0 = 54 * (0.4 + 0.6 * clamp01(k / 0.08)); for (let j = 0; j < 4; j++) g.fillStyle(FIRE[3 - j], fb * (0.6 + j * 0.13)).fillCircle(G.x, G.y - 18 - (1 - fb) * 20, Math.max(0.5, R0 * (1 - j * 0.22))); }
+      // condensation ring flashing round the stem
+      const cn = clamp01((k - 0.12) / 0.3);
+      if (cn > 0 && cn < 1) g.lineStyle(2, 0xffffff, 0.7 * Math.sin(cn * Math.PI)).strokeEllipse(cx, G.y - H * 0.45, 40 + cn * 110, 10 + cn * 24);
+    }, { depth: 74 });
+    // shock waves: one along the ground, one through the air
+    f.ripple(G, 0xfff0d0, { r0: 10, r: 320, w: 3, flat: 0.22, dur: 650, add: true, depth: 75 });
+    f.ripple({ x: G.x, y: G.y - 30 }, 0xffffff, { r0: 20, r: 300, w: 2, dur: 560, add: true, depth: 75 });
+    f.burst("dot", [0xffd040, 0xff7020, 0xfff0b0], { x: G.x, y: G.y - 20 }, { n: 22, r: 120, grav: 50, dur: 900, add: true, depth: 76 });
+    f.wait(250).then(() => f.rise("soft", [0xffb040, PURP, RAD], { x: G.x, y: G.y - 30 }, { n: 10, w: 40, h: 14, dist: 70, dur: 900, add: true, every: 50, depth: 76 }));
+    f.jerk(f.T, 6, 520);
+    f.wait(1850).then(() => f.undim(dim, 400));
+    await f.wait(1100);
+  },
 
   // ===== SPORE: puffballs and earthstars =====
   // The puffball squeezes and a little spore puff drifts onto the foe.

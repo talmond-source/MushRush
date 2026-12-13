@@ -31,6 +31,15 @@ MR.Audio = (() => {
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t0);
   }
+  // like noise(), but low-passed: a deep rumble
+  function rumble(t0, dur, vol = 0.3, lp = 300) {
+    const len = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "lowpass"; f.frequency.setValueAtTime(lp, t0); f.frequency.exponentialRampToValueAtTime(Math.max(40, lp * 0.25), t0 + dur); s.buffer = buf;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t0);
+  }
   const SFX = {
     select: (t) => tone(1320, t, 0.05, "square", 0.12),
     move: (t) => tone(880, t, 0.03, "square", 0.08),
@@ -54,6 +63,10 @@ MR.Audio = (() => {
     rustle: (t) => noise(t, 0.07, 0.07, 2500),
     liftoff: (t) => { noise(t, 4.5, 0.5, 90); noise(t + 0.3, 4, 0.25, 900); tone(55, t, 4, "sawtooth", 0.14, sfxGain, 0.6); },
     crackle: (t) => { for (let i = 0; i < 6; i++) noise(t + i * 0.13 + Math.random() * 0.05, 0.03, 0.12, 2000); },
+    // Nuclear Redirect: a rising hum as the Radiotroph charges, then a deep boom with a long rumble and crackle
+    charge: (t) => { tone(140, t, 1.0, "triangle", 0.18, sfxGain, 5); tone(280, t + 0.1, 0.9, "sine", 0.08, sfxGain, 4); for (let i = 0; i < 6; i++) tone(1200 + i * 180, t + 0.15 * i, 0.06, "square", 0.04); },
+    nuke: (t) => { rumble(t, 2.6, 0.7, 260); rumble(t, 0.35, 0.45, 1400); noise(t, 0.25, 0.35, 900); tone(90, t, 2.2, "sawtooth", 0.22, sfxGain, 0.35); tone(55, t, 2.6, "sine", 0.3, sfxGain, 0.6);
+      for (let i = 0; i < 10; i++) noise(t + 0.6 + i * 0.16 + Math.random() * 0.08, 0.04, 0.08, 1800); },
   };
   A.sfx = (name) => { if (!A.on || !ensure() || !SFX[name]) return; SFX[name](ctx.currentTime + 0.01); };
 

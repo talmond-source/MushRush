@@ -56,6 +56,8 @@ MR.MOVES = {
   night_glow:  { name: "Night Glow",   type: "GLOW", cat: "X", acc: null, pp: 20, eff: { stat: { target: "self", spa: 1, spd: 1 } }, desc: "Glows brighter. Raises Sp. Atk and Sp. Def." },
   bioluminate: { name: "Bioluminate",  type: "GLOW", cat: "S", pow: 75, acc: 100, pp: 15, eff: { status: "PAR", chance: 10 }, desc: "A pulse of cold light. May paralyze." },
   luciferin_beam:{ name: "Luciferin Beam", type: "GLOW", cat: "S", pow: 95, acc: 100, pp: 10, desc: "Fires a beam powered by fungal luciferin." },
+  // Radiotroph only (level 65). One use per battle, so it never misses.
+  nuclear_redirect:{ name: "Nuclear Redirect", type: "GLOW", cat: "S", pow: 150, acc: null, pp: 1, desc: "Radiotroph's own move. It drinks in radiation and sends it all back at once." },
 
   // ---- SPORE ----
   spore_puff:  { name: "Spore Puff",   type: "SPORE", cat: "S", pow: 40, acc: 100, pp: 35, desc: "Puffs a small cloud of spores." },
