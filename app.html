@@ -6422,7 +6422,7 @@ MR.MOVE_FX = {
 
     // 2. the cut-in: a banner sweeps across with Radiotroph and the move's name slammed onto it
     f.sfx("whoosh");
-    const by = top + Hs * 0.46, bhh = Math.min(40, Hs * 0.15), sk = 24, sx0 = W * 0.2, tx0 = W * 0.6;
+    const by = top + Hs * 0.46, bhh = Math.min(40, Hs * 0.15), sk = 24, sx0 = W * 0.18, tx0 = W * 0.63;
     const yt = (lx) => by - bhh + sk * (0.5 - lx / W), yb = (lx) => by + bhh + sk * (0.5 - lx / W);
     // the cut-in shows its face, so the player's own Radiotroph is drawn from the front, sized to fill the banner
     let ck = f.A.texture.key, ch = 40, cw = 40, cb = { l: 0, r: 1, t: 0, b: 1 };
@@ -6489,7 +6489,7 @@ MR.MOVE_FX = {
     const ring = []; for (let j = 0; j < 24; j++) ring.push({ a: j / 24 * Math.PI * 2 + R(0.12), s: 0.6 + Math.random() * 0.65, d: R(0.18), v: R(0.25) });
     const dome = []; for (let j = 0; j < 16; j++) { const a = -Math.PI * (0.08 + 0.84 * Math.random()), m = Math.sqrt(Math.random()); dome.push({ x: Math.cos(a) * m * 0.78, y: Math.sin(a) * m * 0.7 - 0.05, s: 0.4 + Math.random() * 0.7 }); }
     dome.sort((p, q) => p.y - q.y);
-    const stemB = []; for (let j = 0; j < 18; j++) stemB.push({ u: Math.min(1, j / 17 + R(0.03)), x: R(0.5), s: 0.7 + Math.random() * 0.5, ph: Math.random() * 6 });
+    const stemB = []; for (let j = 0; j < 22; j++) stemB.push({ u: Math.min(1, j / 21 + R(0.03)), x: R(0.5), s: 0.7 + Math.random() * 0.5, ph: Math.random() * 6 });
     const surge = []; for (let j = 0; j < 30; j++) surge.push({ side: j % 2 ? 1 : -1, u: Math.random(), s: 0.6 + Math.random() * 0.6, lift: Math.random() });
     surge.sort((p, q) => p.lift - q.lift);
     const DUR = 2900;
@@ -6500,15 +6500,18 @@ MR.MOVE_FX = {
       for (const b of surge) { const d = 16 + 190 * sk2 * b.u, r = (15 - 8 * b.u) * b.s * (0.45 + 0.55 * sk2);
         billow(g, G.x + b.side * d, G.y - 2 - r * 0.55 - b.lift * 16 * (1 - b.u * 0.7), r, Math.min(0.45, cool(0, 2.5) * 0.65), 0.92 * fade * (1 - sk2 * b.u * 0.6), DST); }
       // stem
-      for (const b of stemB) { const y = G.y - 8 + (cy + ry * 0.3 - G.y + 8) * b.u, w = sw * (1 - 0.3 * b.u);
+      for (const b of stemB) { const y = G.y - 8 + (cy + ry * 0.3 - G.y + 8) * b.u, w = sw * (1 + 0.9 * Math.pow(1 - b.u, 3) - 0.25 * b.u);
         billow(g, cx + b.x * w + Math.sin(k * 9 + b.ph) * 1.5, y, w * 0.7 * b.s, cool(0.1 + b.u * 0.12, 1.6) * 0.95, fade); }
+      // the foot of the column: a heap of dust and fire that swallows the foe, then settles
+      for (let j = 0; j < 9; j++) { const a = j / 9 * Math.PI, d = (0.25 + 0.15 * Math.sin(j * 2.3)) * CR * (0.6 + 0.4 * sk2);
+        billow(g, G.x + Math.cos(a) * d * (j % 2 ? 1 : -1), G.y - 8 - Math.sin(a) * d * 0.35 - (j % 3) * 5, CR * (0.16 + 0.04 * (j % 3)) * (0.5 + 0.5 * rise), cool(0.04, 1.8) * 0.8, fade, DST); }
       // the skirt where the stem meets the cap
       for (let j = -2; j <= 2; j++) billow(g, cx + j * sw * 0.9, cy + ry * 0.62 - Math.abs(j) * 2, sw * 0.75, cool(0.18, 1.2) * 0.9, fade * rise);
       // the cap rolls like a smoke ring (back billows first) under a heaped dome
       const capHeat = cool(0.08, 1.5), roll = k * 4;
       const rs = ring.map((sd) => { const a = sd.a + roll; return { a, z: Math.sin(a), sd }; }).sort((p, q) => p.z - q.z);
       for (const p of rs) billow(g, cx + Math.cos(p.a) * rx * 0.84 * (1 + p.sd.d), cy + p.z * ry * 0.42 + ry * (0.28 + p.sd.v), ry * 0.85 * p.sd.s, capHeat * (0.6 + 0.4 * (p.z + 1) / 2), fade);
-      for (const d of dome) billow(g, cx + d.x * rx, cy + d.y * ry, ry * 0.68 * d.s, capHeat * (0.45 + 0.4 * (1 + d.y)), fade);
+      for (const d of dome) billow(g, cx + d.x * rx, cy + d.y * ry, ry * 0.68 * d.s, capHeat * (0.3 + 0.45 * (1 + d.y)), fade);
       // the first fireball, white-hot green, swallowed by the rising cloud
       const fb = clamp01(1 - k / 0.2);
       if (fb > 0) { const R0 = CR * 0.75 * (0.4 + 0.6 * clamp01(k / 0.06)), fy = G.y - 22 - (1 - fb) * 30;
