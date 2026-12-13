@@ -6335,7 +6335,7 @@ MR.MOVE_FX = {
     const S = f.s, W = MR.W, Hs = MR.H, top = f.top, bot = top + Hs, A = f.a, ad = f.A.depth, cam = S.cameras.main;
     const G1 = 0x2fe04a, G2 = 0x7cff50, G3 = 0xd2ffb0, GD = 0x07300f;
     const dim = f.dim(0x020a05, 0.84, 300); f.sfx("charge");
-    const bh = Math.round(Hs * 0.09), bars = [S.add.rectangle(0, top - bh, W, bh, 0x000000).setOrigin(0).setDepth(690), S.add.rectangle(0, bot, W, bh, 0x000000).setOrigin(0).setDepth(690)];
+    const bh = Math.round(Hs * 0.07), bars = [S.add.rectangle(0, top - bh, W, bh, 0x000000).setOrigin(0).setDepth(690), S.add.rectangle(0, bot, W, bh, 0x000000).setOrigin(0).setDepth(690)];
     bars.forEach((b) => f.objs.push(b));
     f.anim(bars[0], { y: top, duration: 260, ease: "Quad.out" }); f.anim(bars[1], { y: bot - bh, duration: 260, ease: "Quad.out" });
     const barsOut = () => { f.anim(bars[0], { y: top - bh, duration: 300, ease: "Quad.in" }); f.anim(bars[1], { y: bot, duration: 300, ease: "Quad.in" }); f.undim(dim, 400); };
@@ -6377,9 +6377,12 @@ MR.MOVE_FX = {
     f.sfx("whoosh");
     const by = top + Hs * 0.46, bhh = Math.min(40, Hs * 0.15), sk = 24, sx0 = W * 0.2, tx0 = W * 0.6;
     const yt = (lx) => by - bhh + sk * (0.5 - lx / W), yb = (lx) => by + bhh + sk * (0.5 - lx / W);
-    const halo = f.img("glow", G2, 0, 0, { add: true, depth: 685, scale: 3.2, alpha: 0.9 });
-    const cut = S.add.image(0, 0, f.A.texture.key).setOrigin(0.5, 1).setDepth(686).setFlipX(f.A.flipX); f.objs.push(cut);
-    cut.setScale(Math.min(3, (bhh * 2 + 34) / Math.max(1, f.A.displayHeight / Math.abs(f.A.scaleY || 1))));
+    // the cut-in shows its face, so the player's own Radiotroph is drawn from the front, sized to fill the banner
+    let ck = f.A.texture.key, ch = 40, cb = { t: 0, b: 1 };
+    try { const fk = ck.replace(/_back$/, "_front"); if (fk !== ck && MR.Tex) ck = MR.Tex.ensure(S, fk) || ck; ch = S.textures.get(ck).getSourceImage().height; cb = MR.FxBounds(S, ck); } catch (e) { /* tests: keep the battle texture */ }
+    const csc = Math.min(4, (bhh * 2 + 8) / Math.max(8, ch * (cb.b - cb.t))), cdrop = ch * (1 - cb.b) * csc;
+    const halo = f.img("glow", G2, 0, 0, { add: true, depth: 685, scale: 2.4, alpha: 0.75 });
+    const cut = S.add.image(0, 0, ck).setOrigin(0.5, 1).setDepth(686).setScale(csc); f.objs.push(cut);
     const name = MR.UI.text(S, 0, 0, "NUCLEAR REDIRECT", { color: G3, shadow: 0x041e0a, align: "center" }).setDepth(687).setAlpha(0); f.objs.push(name);
     const streaks = []; for (let j = 0; j < 18; j++) streaks.push({ y: R(0.85), p: Math.random(), L: 30 + Math.random() * 90 });
     let slammed = false;
@@ -6393,7 +6396,7 @@ MR.MOVE_FX = {
       }
       g.lineStyle(3, G2, 1).lineBetween(P[0].x, P[0].y, P[1].x, P[1].y).lineBetween(P[3].x, P[3].y, P[2].x, P[2].y);
       g.lineStyle(1, G3, 0.8).lineBetween(P[0].x, P[0].y + 5, P[1].x, P[1].y + 5).lineBetween(P[3].x, P[3].y - 5, P[2].x, P[2].y - 5);
-      cut.setPosition(x + sx0 + R(0.8), yb(sx0) + 10); halo.setPosition(x + sx0, by);
+      cut.setPosition(x + sx0 + R(0.8), yb(sx0) - 3 + cdrop); halo.setPosition(x + sx0, by + sk * (0.5 - sx0 / W));
       const tk = clamp01((k - 0.12) / 0.1), ts = 2 + 1.6 * (1 - tk), cy = by + sk * (0.5 - tx0 / W);
       name.setAlpha(k < 0.12 ? 0 : 1).setScale(ts).setPosition(x + tx0, cy - 7.5 * ts);
       if (tk >= 1 && !slammed) { slammed = true; f.shake(160, 0.008); }
@@ -6412,14 +6415,14 @@ MR.MOVE_FX = {
     f.sfx("nuke");
     const white = S.add.rectangle(0, top, W, Hs, 0xffffff, 1).setOrigin(0).setDepth(700); f.objs.push(white);
     f.anim(white, { alpha: 0, duration: 480, delay: 80, ease: "Quad.in", kill: true });
-    const wash = S.add.rectangle(0, top, W, Hs, G1, 1).setOrigin(0).setDepth(699).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD); f.objs.push(wash);
+    const wash = S.add.rectangle(0, top, W, Hs, G1, 1).setOrigin(0).setDepth(689).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD); f.objs.push(wash);
     f.anim(wash, { alpha: 0, duration: 1500, delay: 150, ease: "Sine.out", onUpdate: () => wash.setAlpha(wash.alpha * (0.75 + Math.random() * 0.25)), kill: true });
     f.anim(cam, { zoom: 1.07, duration: 110, yoyo: true, hold: 280, ease: "Quad.out" });
     f.hit({ k: 16, shake: 950, si: 0.024 }); f.squash(f.T, 1.25, 0.7, 180);
 
     // Size the cloud to the screen: on the short web screen the cap fills the sky over the foe, on a phone it towers.
     const G = { x: f.tf.x, y: f.tf.y }, room = G.y - top;
-    const CR = Math.max(92, Math.min(124, room * 0.38)), CY = CR * 0.42, capY = top + Math.max(CY + 8, room * 0.24);
+    const CR = Math.max(74, Math.min(122, room * 0.55)), CY = CR * 0.42, capY = top + Math.max(bh + CY * 1.35 + 4, room * 0.3);
     const geo = (k) => {
       const rise = 1 - Math.pow(1 - clamp01(k / 0.5), 3), grow = (0.25 + 0.75 * clamp01(k / 0.4)) * (1 + k * 0.12);
       const cy = G.y - 16 + (capY - G.y + 16) * rise, rx = CR * grow, ry = CY * grow;
@@ -6428,7 +6431,7 @@ MR.MOVE_FX = {
     // The cloud is one Graphics redrawn every frame (about 200 circles, no particles), so school Chromebooks keep up.
     // Each billow is shadow, body and highlight, cooling from white-hot green energy to dark toxic smoke; the energy keeps
     // glowing longest inside the cap and the stem. A second, additive layer adds the gamma glow, sparks and lightning.
-    const HOT = [0x5cf040, 0xe6ffd2, 0xffffff], EN = [0x0b7a24, 0x2fd84a, 0xaaff80], SMK = [0x06221a, 0x123f2c, 0x2b6a45], DST = [0x262c22, 0x3e4a38, 0x63705a];
+    const HOT = [0x3cc838, 0xc8ff9a, 0xffffff], EN = [0x07501c, 0x1c9e36, 0x6ee860], SMK = [0x04140e, 0x0c2e1e, 0x1f5236], DST = [0x262c22, 0x3e4a38, 0x63705a];
     const ramp = (heat, i, cold) => heat > 0.5 ? mix(EN[i], HOT[i], (heat - 0.5) * 2) : mix((cold || SMK)[i], EN[i], heat * 2);
     const billow = (g, x, y, r, heat, a, cold) => {
       if (r < 0.6) return;
@@ -6437,7 +6440,7 @@ MR.MOVE_FX = {
       g.fillStyle(ramp(heat, 2, cold), a * 0.6).fillCircle(x - r * 0.34, y - r * 0.36, r * 0.3);
     };
     const ring = []; for (let j = 0; j < 26; j++) ring.push({ a: j / 26 * Math.PI * 2 + R(0.1), s: 0.75 + Math.random() * 0.45, d: R(0.1) });
-    const dome = []; for (let j = 0; j < 16; j++) { const a = -Math.PI * (0.08 + 0.84 * Math.random()), m = Math.sqrt(Math.random()); dome.push({ x: Math.cos(a) * m * 0.75, y: Math.sin(a) * m * 0.95 - 0.05, s: 0.55 + Math.random() * 0.45 }); }
+    const dome = []; for (let j = 0; j < 16; j++) { const a = -Math.PI * (0.08 + 0.84 * Math.random()), m = Math.sqrt(Math.random()); dome.push({ x: Math.cos(a) * m * 0.78, y: Math.sin(a) * m * 0.7 - 0.05, s: 0.55 + Math.random() * 0.45 }); }
     dome.sort((p, q) => p.y - q.y);
     const stemB = []; for (let j = 0; j < 18; j++) stemB.push({ u: Math.min(1, j / 17 + R(0.03)), x: R(0.5), s: 0.7 + Math.random() * 0.5, ph: Math.random() * 6 });
     const surge = []; for (let j = 0; j < 30; j++) surge.push({ side: j % 2 ? 1 : -1, u: Math.random(), s: 0.6 + Math.random() * 0.6, lift: Math.random() });
@@ -6451,11 +6454,11 @@ MR.MOVE_FX = {
         billow(g, G.x + b.side * d, G.y - 2 - r * 0.55 - b.lift * 16 * (1 - b.u * 0.7), r, Math.min(0.45, cool(0, 2.5) * 0.65), 0.92 * fade * (1 - sk2 * b.u * 0.6), DST); }
       // stem
       for (const b of stemB) { const y = G.y - 8 + (cy + ry * 0.3 - G.y + 8) * b.u, w = sw * (1 - 0.3 * b.u);
-        billow(g, cx + b.x * w + Math.sin(k * 9 + b.ph) * 1.5, y, w * 0.7 * b.s, cool(0.1 + b.u * 0.15, 1.3) * 0.95, fade); }
+        billow(g, cx + b.x * w + Math.sin(k * 9 + b.ph) * 1.5, y, w * 0.7 * b.s, cool(0.1 + b.u * 0.12, 1.6) * 0.95, fade); }
       // the skirt where the stem meets the cap
       for (let j = -2; j <= 2; j++) billow(g, cx + j * sw * 0.9, cy + ry * 0.62 - Math.abs(j) * 2, sw * 0.75, cool(0.18, 1.2) * 0.9, fade * rise);
       // the cap rolls like a smoke ring (back billows first) under a heaped dome
-      const capHeat = cool(0.16, 1.05), roll = k * 4;
+      const capHeat = cool(0.08, 1.5), roll = k * 4;
       const rs = ring.map((sd) => { const a = sd.a + roll; return { a, z: Math.sin(a), sd }; }).sort((p, q) => p.z - q.z);
       for (const p of rs) billow(g, cx + Math.cos(p.a) * rx * 0.86 * (1 + p.sd.d), cy + p.z * ry * 0.42 + ry * 0.28, ry * 0.72 * p.sd.s, capHeat * (0.6 + 0.4 * (p.z + 1) / 2), fade);
       for (const d of dome) billow(g, cx + d.x * rx, cy + d.y * ry, ry * 0.68 * d.s, capHeat * (0.45 + 0.4 * (1 + d.y)), fade);
