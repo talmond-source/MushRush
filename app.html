@@ -9272,7 +9272,7 @@ window.addEventListener("load", MR.start);
     MR.BattleScene.prototype.flow = async function () {
       if (slow > 1) { this.time.timeScale = 1 / slow; this.tweens.timeScale = 1 / slow; }
       await MR.fade(0, 50); await this.sendOut("f"); await this.sendOut("p"); await MR.Wait.ms(1200 * slow);
-      const mv = MR.MOVES.nuclear_redirect, side = q.get("side") || "p";
+      const mv = MR.MOVES[q.get("move") || "nuclear_redirect"], side = q.get("side") || "p";
       let runs = 0;
       for (;;) {
         this.tb.l1.setText("Radiotroph used"); this.tb.l2.setText("Nuclear Redirect!");
