@@ -8131,6 +8131,7 @@ window.addEventListener("load", MR.start);
 <script>// Preview harness (not part of the game). ?m=rooms | room&id=..&x=..&y= | vsall | vs&t=.. | pick&look=m&sel=0 | tones&look=m
 (function () {
   const Q = new URLSearchParams(location.search), M = Q.get("m"); if (!M) return;
+  if (Q.get("canvas")) Phaser.AUTO = Phaser.CANVAS;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const until = async (f) => { while (!f()) await wait(50); };
   const key = async (code) => { window.dispatchEvent(new KeyboardEvent("keydown", { code })); await wait(80); window.dispatchEvent(new KeyboardEvent("keyup", { code })); await wait(80); };
@@ -8153,6 +8154,7 @@ window.addEventListener("load", MR.start);
         const m = MR.MAPS[id], w0 = m.warps[0] || { x: 5, y: 5 };
         const px = Q.has("x") ? +Q.get("x") : w0.x, py = Q.has("y") ? +Q.get("y") : Math.max(1, w0.y - 1);
         MR.world.loadMap(id, px, py, "up"); await wait(500);
+        if (Q.get("nobg") && MR.world.bgImg) { MR.world.bgImg.setVisible(false); MR.world.layer.setVisible(true); }
         if (M === "rooms") { const cam = MR.world.cameras.main, W = MR.world.mw * 16, H = MR.world.mh * 16; cam.stopFollow(); cam.removeBounds(); cam.setZoom(Math.min(cam.width / W, cam.height / H)); cam.centerOn(W / 2, H / 2); await wait(300); await snap(id + " (whole room)"); }
         else { await wait(400); MR.game.loop.sleep(); }
       }
