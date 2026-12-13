@@ -2462,6 +2462,334 @@ for (const m of Object.values(MR.MAPS)) {
 })();
 
 })();
+// ===== 18_data_postgame.js =====
+(function(){ const MR = globalThis.MR;
+// After the Moon: Chornobyl (with Pripyat), the Blue Mountains of Oregon, and the finale in Johnston's Memorial Park.
+// Everything for this chapter lives here, in 31b_art_postgame.js (mushroom painters) and 59_postgame.js (scripts), so the
+// rest of the game only needed tiny hooks: MR.NODE_EXTRA in the node menu and the "Battle2" double-battle scene.
+// Outdoor maps have no painted ground yet: until art/ground/<id>.webp exists they draw with the tile set.
+
+// ---------------- new species (real fungi from the new places) ----------------
+MR.SPECIES.push(
+  { id: "bay_bolete", name: "Bay Bolete", sci: "Imleria badia", catchRate: 60, xp: [70, 180], time: "day",
+    habitat: "Mycorrhizal with pine and spruce, also oak and beech, in sandy acid soil.", season: "Late summer – fall", edible: "edible",
+    dex: "A chestnut-capped bolete whose yellow pores bruise blue. Its brown pigments hold on to cesium, so after 1986 it carried more radioactive cesium than most mushrooms. In affected parts of Europe, foragers are still told to have them tested.",
+    stages: [
+      { name: "Bay Button", types: ["ROOT"], base: [55, 60, 55, 45, 55, 45], evolve: 24, art: { shape: "bolete", cap: "#7a4424" } },
+      { name: "Bay Bolete", types: ["ROOT", "SOIL"], base: [80, 90, 85, 70, 85, 65], art: { shape: "bolete", cap: "#6a3a1e" } },
+    ],
+    learn: [[1, "tumble"], [1, "hyphal_grip"], [8, "litter_toss"], [14, "nutrient_swap"], [20, "humus_blast"], [28, "myco_web"], [36, "root_network"], [44, "taproot_surge"], [52, "topsoil_slam"], [58, "hyphae_hammer"]] },
+  { id: "brown_rollrim", name: "Brown Rollrim", sci: "Paxillus involutus", catchRate: 70, xp: [66, 172], time: "any",
+    habitat: "Mycorrhizal with birch and many other trees, in woods, parks and heaths.", season: "Summer – fall", edible: "poison",
+    dex: "Its rim stays rolled under like a cuff, and its gills bruise brown. People in Eastern Europe ate it for generations, until doctors found it can trigger a rare immune reaction that destroys red blood cells, sometimes fatally, even after years of safe meals.",
+    stages: [
+      { name: "Rollrim Cuff", types: ["TOXIN"], base: [55, 55, 55, 55, 55, 45], evolve: 26, art: { shape: "funnel", cap: "#8a6a3a" } },
+      { name: "Brown Rollrim", types: ["TOXIN", "ROOT"], base: [80, 85, 80, 85, 80, 70], art: { shape: "funnel", cap: "#7a5a30" } },
+    ],
+    learn: [[1, "bristle"], [1, "toxic_spores"], [10, "hyphal_grip"], [18, "poison_cap"], [26, "nutrient_swap"], [34, "toxin_wave"], [42, "root_network"], [50, "angels_toll"]] },
+  { id: "burn_morel", name: "Burn Morel", sci: "Morchella sextelata (group)", catchRate: 50, xp: [170], time: "day",
+    habitat: "Burned conifer forest, the first spring or two after a wildfire.", season: "Spring after a fire", edible: "caution",
+    dex: "A dark, ridged morel that fruits by the thousands the spring after a forest fire in the American West. Pickers follow the burns. Like every morel it is hollow inside and must be cooked; false morels are stuffed with cotton-like fibers.",
+    stages: [
+      { name: "Burn Morel", types: ["EMBER", "SOIL"], base: [70, 95, 70, 80, 70, 95], art: { shape: "morel", cap: "#4a4038" } },
+    ],
+    learn: [[1, "smolder"], [1, "litter_toss"], [10, "tinder_flare"], [18, "humus_blast"], [26, "dry_spell"], [34, "decompose"], [44, "topsoil_slam"], [52, "wildfire"]] },
+  { id: "false_truffle", name: "False Truffle", sci: "Rhizopogon vinicolor", catchRate: 55, xp: [168], time: "any",
+    habitat: "Underground among Douglas-fir roots; dug up and spread by squirrels and voles.", season: "Spring – fall", edible: "inedible",
+    dex: "A lumpy underground fungus that partners with Douglas-fir. In British Columbia, scientists traced its threads and found one big tree linked to 47 others through it. Squirrels dig it up, eat it and spread its spores.",
+    stages: [
+      { name: "False Truffle", types: ["ROOT", "SPORE"], base: [80, 70, 90, 80, 90, 65], art: { shape: "truffle", cap: "#8a4a2a" } },
+    ],
+    learn: [[1, "spore_puff"], [1, "hyphal_grip"], [10, "dust_screen"], [18, "nutrient_swap"], [26, "spore_cloud"], [34, "myco_web"], [44, "root_network"], [52, "spore_storm"]] },
+  { id: "humongous_fungus", name: "Humongous Fungus", sci: "Armillaria ostoyae", catchRate: 3, xp: [300], time: "any",
+    habitat: "Under the Malheur National Forest, Oregon, spreading root to root through the soil.", season: "Fruits in fall; alive all year",
+    edible: "caution",
+    dex: "One individual under Oregon's Blue Mountains covers about 965 hectares and may be 2,400 to 8,650 years old, one of the largest living things on Earth. It kills conifers by rotting their roots. From the air you can spot it by the patches of dead firs.",
+    stages: [
+      { name: "Humongous Fungus", types: ["PARASITE", "ROT"], base: [130, 110, 105, 85, 105, 60], art: { shape: "cluster", cap: "#9a6a3a" } },
+    ],
+    learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"]] },
+);
+MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
+
+// ---------------- buildings and big props (placeholder art is borrowed in 59_postgame.js until new art exists) ----------------
+Object.assign(MR.PROPS, {
+  b_chstation: { w: 6, d: 3, ht: 2.6, color: "#4a7a4a" }, b_chmarket: { w: 6, d: 3, ht: 2.4, color: "#8a6a4a" },
+  b_chlab: { w: 6, d: 3, ht: 2.8, color: "#d8dce0" }, b_chmemorial: { w: 6, d: 3, ht: 2.6, color: "#d8d8d0" },
+  b_chhouse: { w: 5, d: 3, ht: 2.6, color: "#a8c8c0" },
+  b_prapt: { w: 8, d: 3, ht: 3.6, color: "#d8d0c0" }, b_prschool: { w: 10, d: 3, ht: 3.4, color: "#c8b8a0" },
+  ferris_wheel: { w: 6, d: 2, ht: 6, color: "#e8d040" }, ch_arch: { w: 6, d: 2, ht: 3, color: "#a0a8b0" },
+  b_orstation: { w: 6, d: 3, ht: 2.6, color: "#4a7a4a" }, b_orpost: { w: 6, d: 3, ht: 2.6, color: "#c8a060" },
+  b_ornursery: { w: 5, d: 3, ht: 2.2, color: "#7a6a4a" }, b_orlab: { w: 6, d: 3, ht: 2.6, color: "#6a9ab0" },
+  fire_lookout: { w: 3, d: 2, ht: 5, color: "#8a6a42" }, fungus_heart: { w: 4, d: 2, ht: 1.6, color: "#9a6a3a" },
+  burnt_snag: { w: 1, d: 1, ht: 2.6, color: "#2a2420" },
+});
+
+// ---------------- map helpers ----------------
+(() => {
+  const grid = (w, h, ch) => Array.from({ length: h }, () => Array(w).fill(ch));
+  const fill = (g, x0, y0, x1, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = ch; };
+  const border = (g) => { const h = g.length, w = g[0].length; fill(g, 0, 0, w - 1, 1, "T"); fill(g, 0, h - 2, w - 1, h - 1, "T"); fill(g, 0, 0, 1, h - 1, "T"); fill(g, w - 2, 0, w - 1, h - 1, "T"); };
+  const rows = (g) => g.map((r) => r.join(""));
+  const town = (o) => Object.assign({ outdoor: true, music: "town", warps: [], npcs: [], signs: [], triggers: [], objects: [], props: [] }, o);
+  // A room built on an existing empty shell: same walls, floor and exits, new furniture and people.
+  const room = (id, shell, o) => {
+    const s = MR.MAPS[shell], r = JSON.parse(JSON.stringify({ rows: s.rows, bg: s.bg }));
+    const exits = []; r.rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "E") exits.push([x, y]); }));
+    const m = Object.assign({ outdoor: false, music: "station", props: [], npcs: [], signs: [], triggers: [], objects: [] }, r, o);
+    m.warps = exits.map(([x, y]) => ({ x, y, to: o.out[0], tx: o.out[1], ty: o.out[2], face: "down" })).concat(o.warps || []);
+    m.entry = [exits[0][0], exits[0][1] - 1];
+    delete m.out; m.id = id; MR.MAPS[id] = m; return m;
+  };
+  const into = (id) => { const m = MR.MAPS[id]; return { to: id, tx: m.entry[0], ty: m.entry[1], face: "up" }; };
+  const door = (x, y, id) => Object.assign({ x, y }, into(id));
+
+  // ================= CHORNOBYL =================
+  room("ch_station", "s_station", { name: "Chornobyl Ranger Station", heal: { map: "ch_station", x: 7, y: 7 }, out: ["chernobyl", 5, 6],
+    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "trail_map", x: 11, y: 9 }],
+    npcs: [{ id: "ch_nurse", x: 7, y: 4, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
+      { id: "ch_st_worker", x: 10, y: 7, sprite: "subway_worker", dir: "left", move: "still", talk: ["I drive the bus for the scientists who work in the Zone. Every visitor gets scanned before they leave.",
+        "Dust on your boots is the main thing. That's why the rule is simple: stay on the paths, and don't sit on the moss."] }],
+    objects: [{ id: "ch_pc", x: 13, y: 4, sprite: null, script: "pc" }] });
+  room("ch_market", "s_market", { name: "Chornobyl Supply Shop", music: "town", out: ["chernobyl", 23, 6],
+    props: [{ k: "shop_counter", x: 6, y: 4 }, { k: "snack_shelf", x: 0, y: 3 }, { k: "snack_shelf", x: 2, y: 3 }, { k: "drink_cooler", x: 13, y: 3 }, { k: "crates", x: 1, y: 7 }, { k: "crates", x: 11, y: 7 }],
+    npcs: [{ id: "ch_vendor", x: 7, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] },
+      { id: "ch_mk_bio", x: 10, y: 6, sprite: "astro_bio", dir: "left", move: "still", talk: ["Everything here is shipped in from outside the Zone. Nobody sells food grown here.",
+        "Cesium-137 from 1986 is still in the soil. It takes about 30 years for half of it to decay, so a lot of it is still here."] }] });
+  room("ch_lab", "s_tissue", { name: "Zone Fungi Lab", out: ["chernobyl", 5, 18],
+    props: [{ k: "flow_hood", x: 1, y: 3 }, { k: "flow_hood", x: 4, y: 3 }, { k: "agar_shelf", x: 9, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "plant_pot", x: 11, y: 6 }],
+    npcs: [{ id: "ch_bondar", x: 7, y: 4, sprite: "fruit_tech", dir: "down", move: "still", script: "bondar_lab", hideIf: "ch_kit" },
+      { id: "ch_lab_student", x: 9, y: 6, sprite: "b_student", dir: "left", move: "still", talk: ["Fungi soak up cesium into their mushrooms. Some people hoped we could use them to clean the soil.",
+        "But a fungus can't destroy cesium. It only moves it. You'd have to pick every mushroom and store them safely, forever. So far, nature mostly just holds it in place."] }] });
+  room("ch_memorial", "q_museum", { name: "Memorial Hall", music: "town", out: ["chernobyl", 23, 18],
+    props: [{ k: "museum_case", x: 3, y: 6 }, { k: "museum_case", x: 13, y: 6 }, { k: "display_case", x: 8, y: 6 }, { k: "park_bench", x: 3, y: 10 }, { k: "park_bench", x: 13, y: 10 }, { k: "curator_desk", x: 15, y: 3 }, { k: "plant_big", x: 0, y: 3 }, { k: "plant_big", x: 17, y: 3 }],
+    npcs: [{ id: "ch_curator", x: 16, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Welcome. This hall remembers the people of 26 April 1986.",
+      "That night Reactor 4 exploded during a safety test. Firefighters climbed onto the burning roof without knowing how deadly the radiation was.",
+      "Two plant workers died that night. Within months, 28 more firefighters and workers died of radiation sickness.",
+      "Afterward, hundreds of thousands of people, called liquidators, came to clean up and build a shelter over the reactor. Many of their names are on these walls.",
+      "Over 100,000 people had to leave their homes for good. Please walk quietly here."] },
+      { id: "ch_mem_kid", x: 6, y: 9, sprite: "j_kid", dir: "up", move: "still", talk: ["My great-grandpa was a liquidator. He drove a truck here for three months.", "His name is on the wall. I came to find it."] }],
+    signs: [{ x: 4, y: 6, text: "A firefighter's helmet and a photo of the crew from the plant's fire station, 1986." }, { x: 9, y: 6, text: "A model of the New Safe Confinement: a steel arch taller than the Statue of Liberty, slid over the old reactor shelter in 2016." },
+      { x: 14, y: 6, text: "Hand-drawn signs from Pripyat's evacuation, 27 April 1986: \"Take documents and food for three days.\" No one went back." }] });
+  room("ch_arena", "s_arena", { name: "Polissya Root Tunnels", out: ["chernobyl", 11, 18],
+    props: [{ k: "mycelium_bed", x: 0, y: 18 }, { k: "mycelium_bed", x: 3, y: 18 }, { k: "mycelium_bed", x: 6, y: 18 }, { k: "mycelium_bed", x: 9, y: 18 }, { k: "boulder", x: 12, y: 18 },
+      { k: "mycelium_bed", x: 3, y: 13 }, { k: "mycelium_bed", x: 6, y: 13 }, { k: "mycelium_bed", x: 9, y: 13 }, { k: "mycelium_bed", x: 12, y: 13 }, { k: "boulder", x: 14, y: 13 },
+      { k: "mycelium_bed", x: 0, y: 8 }, { k: "mycelium_bed", x: 3, y: 8 }, { k: "mycelium_bed", x: 6, y: 8 }, { k: "mycelium_bed", x: 9, y: 8 }, { k: "boulder", x: 12, y: 8 }],
+    npcs: [{ id: "cha_t1", x: 12, y: 17, sprite: "cavediver_m", dir: "left", move: "still", trainer: { name: "Andriy", cls: "Cave Diver", team: [["birch_polypore", 52], ["larch_bolete", 53]], sight: 3, money: 1060,
+        before: ["These tunnels follow old roots under the town. Dr. Bondar maps the fungi down here."], after: ["You find your way in the dark just fine."] } },
+      { id: "cha_t2", x: 3, y: 12, sprite: "cavediver_f", dir: "right", move: "still", trainer: { name: "Yulia", cls: "Cave Diver", team: [["chaga", 53], ["green_mold", 53], ["earthball", 54]], sight: 3, money: 1080,
+        before: ["Down here the walls are black with fungi. Want to see what they can do?"], after: ["Not bad. The leader's just ahead."] } },
+      { id: "cha_t3", x: 12, y: 7, sprite: "moldmaster_m", dir: "left", move: "still", trainer: { name: "Taras", cls: "Radioecologist", team: [["sickener", 54], ["amethyst_deceiver", 54]], sight: 3, money: 1100,
+        before: ["I measure how radiation moves through soil, mushrooms and animals. Battling helps me think."], after: ["Data says: you win."] } },
+      { id: "cha_leader", x: 7, y: 5, sprite: "fruit_tech", dir: "down", move: "still", showIf: "ch_kit", hideIf: "beat_bondar",
+        trainer: { name: "Dr. Bondar", cls: "Leader", team: [["brown_rollrim", 56], ["bay_bolete", 57], ["black_mold", 58]], sight: 0, money: 5800, leader: "badge_shield", flag: "beat_bondar", win: "bondar_win",
+          before: ["DR. BONDAR: These fungi grew back in a place people had to leave. They are tougher than they look.", "DR. BONDAR: My last partner is a culture from the reactor shelter walls. The same kind of fungus your Moon friend is. Let's begin!"],
+          after: ["DR. BONDAR: Strong and careful. Take the Shield Badge."] } },
+      { id: "cha_leader_post", x: 7, y: 5, sprite: "fruit_tech", dir: "down", move: "still", showIf: "beat_bondar", script: "bondar_post" }] });
+
+  // the town: Chornobyl, 15 km south of the power plant
+  {
+    const g = grid(32, 24, "."); border(g);
+    fill(g, 30, 10, 31, 13, "."); fill(g, 2, 11, 31, 12, ",");                         // main road east toward Pripyat
+    fill(g, 15, 5, 16, 20, ",");                                                       // north-south street
+    fill(g, 5, 6, 6, 10, ","); fill(g, 23, 6, 24, 10, ",");                            // station, shop
+    fill(g, 5, 13, 5, 17, ","); fill(g, 23, 13, 24, 17, ","); fill(g, 11, 13, 12, 17, ",");   // lab, memorial, tunnels
+    fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
+    fill(g, 18, 19, 27, 20, '"'); fill(g, 3, 19, 9, 20, '"');                          // overgrown gardens (wild)
+    g[8][13] = "S"; g[13][28] = "S"; g[9][10] = "S";
+    MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a5a2a",
+      enc: { litter: { rate: 0.12,
+        day: [{ sp: "king_bolete", min: 48, max: 52, w: 10 }, { sp: "bay_bolete", min: 48, max: 52, w: 16 }, { sp: "brown_rollrim", min: 48, max: 52, w: 14 }, { sp: "saffron_milkcap", min: 48, max: 51, w: 10 },
+          { sp: "red_fly_agaric", min: 48, max: 52, w: 10 }, { sp: "birch_polypore", min: 48, max: 52, w: 12 }, { sp: "parasol", min: 48, max: 51, w: 8 }, { sp: "earthball", min: 48, max: 51, w: 8 }, { sp: "sickener", min: 48, max: 51, w: 8 }],
+        night: [{ sp: "honey_mushroom", min: 48, max: 52, w: 14 }, { sp: "amethyst_deceiver", min: 48, max: 52, w: 14 }, { sp: "chaga", min: 49, max: 53, w: 8 }, { sp: "bay_bolete", min: 48, max: 52, w: 12 }, { sp: "brown_rollrim", min: 48, max: 52, w: 10 }] } },
+      props: [{ k: "b_chstation", x: 3, y: 3 }, { k: "great_oak", x: 14, y: 3 }, { k: "b_chmarket", x: 21, y: 3 }, { k: "b_chlab", x: 2, y: 15 }, { k: "bunker", x: 10, y: 15 }, { k: "b_chmemorial", x: 21, y: 15 },
+        { k: "b_chhouse", x: 25, y: 7 }, { k: "birch_tree", x: 9, y: 6 }, { k: "birch_tree", x: 12, y: 8 }, { k: "birch_tree", x: 19, y: 8 }, { k: "birch_tree", x: 27, y: 14 }, { k: "birch_tree", x: 8, y: 14 },
+        { k: "lamp_post", x: 14, y: 10 }, { k: "lamp_post", x: 17, y: 13 }, { k: "fence_white", x: 25, y: 10 }],
+      warps: [door(5, 5, "ch_station"), door(6, 5, "ch_station"), door(23, 5, "ch_market"), door(24, 5, "ch_market"), door(5, 17, "ch_lab"), door(23, 17, "ch_memorial"), door(24, 17, "ch_memorial"),
+        Object.assign({ x: 11, y: 16, if: "ch_kit" }, into("ch_arena")), Object.assign({ x: 12, y: 16, if: "ch_kit" }, into("ch_arena")),
+        { x: 31, y: 11, to: "pripyat", tx: 2, ty: 13, face: "right" }, { x: 31, y: 12, to: "pripyat", tx: 2, ty: 14, face: "right" }],
+      objects: [0, 1, 2, 3].map((i) => ({ id: "chnode" + i, x: 14 + i, y: 4, sprite: null, script: "node", arg: "chernobyl" }))
+        .concat([11, 12].map((x) => ({ id: "ch_hatch" + x, x, y: 16, sprite: null, script: "locked_door", arg: "A steel hatch, sealed shut. A note says: ROOT TUNNELS CLOSED. ASK DR. BONDAR AT THE FUNGI LAB.", hideIf: "ch_kit" }))),
+      npcs: [{ id: "ch_guide", x: 18, y: 6, sprite: "ranger_boston", dir: "left", move: "still", script: "ch_guide" },
+        { id: "ch_hanna", x: 27, y: 11, sprite: "s_grandma", dir: "down", move: "still", talk: ["I'm Hanna. They moved us all out in 1986. In 1987 I walked back. This is my home.",
+          "A few hundred of us old ones came back to our villages. The government let us stay in the end.", "I'd give you an apple, but your guide would scold both of us. Ha!"] },
+          { id: "ch_dog", x: 8, y: 12, sprite: "j_jogger", dir: "right", move: "wander", talk: ["I volunteer with a group that cares for the stray dogs here. Their families had to leave them behind in 1986.", "These are their great-great-grandpups. Friendly, but no petting. Dust in their fur."] },
+          { id: "ch_tr1", x: 20, y: 12, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: { name: "Oksana", cls: "Mycologist", team: [["saffron_milkcap", 50], ["bay_bolete", 51]], sight: 3, money: 1020,
+            before: ["I count mushrooms here every autumn and test them for cesium. Want to see my favorites?"], after: ["Look all you like. Just don't eat them!"] } }],
+      signs: [{ x: 13, y: 8, text: "CHORNOBYL. A town since the 1100s, 15 km south of the power plant. Today scientists, rangers and a few returning residents live here." },
+        { x: 28, y: 13, text: "EAST: PRIPYAT, 3 km from the power plant. Stay on marked roads." },
+        { x: 10, y: 9, text: "EXCLUSION ZONE RULES: Stay on paths. Don't pick or eat anything that grows here. Don't sit on moss. Get scanned before you leave." }] });
+  }
+
+  // Pripyat: the city built for the power plant's workers, evacuated the day after the explosion
+  room("pr_school", "b_hospital", { name: "Pripyat School No. 3", music: "station", dark: 0.25, out: ["pripyat", 9, 21],
+    props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "bookshelf", x: 13, y: 4 }, { k: "picnic_table", x: 2, y: 6 }, { k: "picnic_table", x: 6, y: 6 }, { k: "picnic_table", x: 10, y: 6 },
+      { k: "picnic_table", x: 2, y: 9 }, { k: "picnic_table", x: 10, y: 9 }],
+    rows: (() => { const r = MR.MAPS.b_hospital.rows.slice(); r[8] = "______mmm______"; r[9] = "____mmmmm______"; return r; })(),
+    enc: { moss: { rate: 0.12, day: [{ sp: "green_mold", min: 50, max: 53, w: 20 }, { sp: "wolfs_milk", min: 50, max: 53, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 14 }, { sp: "turkey_tail", min: 50, max: 52, w: 8 }],
+      night: [{ sp: "green_mold", min: 50, max: 53, w: 16 }, { sp: "wolfs_milk", min: 50, max: 53, w: 12 }, { sp: "chocolate_tube", min: 50, max: 53, w: 12 }] } },
+    tuft: "moss_tuft",
+    objects: [{ id: "pr_kit", x: 12, y: 6, sprite: "field_kit", script: "pr_kit", hideIf: "ch_kit_found" }],
+    signs: [{ x: 3, y: 4, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." }],
+    npcs: [{ id: "pr_sch_t", x: 7, y: 5, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
+      before: ["Slime molds love this old wood floor. Careful where you step!"], after: ["The sample kit? It's by the window. Dr. Bondar's student dropped it during the storm."] } }] });
+  room("pr_flat", "b_house", { name: "Apartment, 4th Floor", music: "station", dark: 0.2, out: ["pripyat", 7, 6],
+    props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "couch_green", x: 4, y: 6 }, { k: "tv_stand", x: 5, y: 4 }, { k: "dining_set", x: 8, y: 7 }],
+    signs: [{ x: 6, y: 4, text: "An old television. On the table, a family photo and a note: \"Back in three days.\"" }],
+    npcs: [{ id: "pr_flat_n", x: 2, y: 7, sprite: "lab_tech", dir: "right", move: "still", talk: ["I document the apartments for a history project. Each one is somebody's home, frozen on one morning in 1986.",
+      "Families were told to pack for three days. Almost nobody ever came back to live here.", "Look at the balcony: a birch tree is growing out of it now. Nature took the city back in under 40 years."] }] });
+  {
+    const g = grid(36, 28, "."); border(g);
+    fill(g, 0, 12, 1, 15, "."); fill(g, 0, 13, 33, 14, ",");                            // Lenin Avenue... now "the main avenue"
+    fill(g, 17, 6, 18, 24, ",");                                                        // north-south street
+    fill(g, 7, 6, 8, 12, ","); fill(g, 27, 6, 28, 12, ",");
+    fill(g, 8, 15, 9, 20, ",");
+    fill(g, 7, 5, 8, 5, "D"); fill(g, 8, 20, 9, 20, "D");
+    fill(g, 4, 8, 6, 11, '"'); fill(g, 9, 8, 15, 11, '"'); fill(g, 20, 8, 26, 11, '"'); fill(g, 29, 8, 32, 11, '"');      // overgrown courtyards
+    fill(g, 20, 21, 32, 25, "m"); fill(g, 2, 22, 6, 25, "m");                           // moss over old car parks
+    fill(g, 32, 16, 33, 25, "T");                                                       // Red Forest edge
+    g[12][3] = "S"; g[15][20] = "S"; g[20][30] = "S"; g[15][25] = "S";
+    MR.MAPS.pripyat = town({ id: "pripyat", name: "Pripyat", music: "route", bg: "ground/pripyat", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a4a2a",
+      enc: { litter: { rate: 0.12,
+          day: [{ sp: "birch_polypore", min: 50, max: 54, w: 14 }, { sp: "chaga", min: 51, max: 55, w: 8 }, { sp: "bay_bolete", min: 50, max: 54, w: 14 }, { sp: "brown_rollrim", min: 50, max: 54, w: 14 },
+            { sp: "red_fly_agaric", min: 50, max: 54, w: 10 }, { sp: "parasol", min: 50, max: 53, w: 8 }, { sp: "turkey_tail", min: 50, max: 53, w: 8 }],
+          night: [{ sp: "honey_mushroom", min: 50, max: 54, w: 16 }, { sp: "amethyst_deceiver", min: 50, max: 54, w: 12 }, { sp: "brown_rollrim", min: 50, max: 54, w: 10 }] },
+        moss: { rate: 0.12,
+          day: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "earthball", min: 50, max: 54, w: 12 }, { sp: "saffron_milkcap", min: 50, max: 54, w: 10 }, { sp: "wolfs_milk", min: 50, max: 53, w: 8 }],
+          night: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 10 }, { sp: "honey_mushroom", min: 50, max: 54, w: 10 }] } },
+      props: [{ k: "b_prapt", x: 4, y: 3 }, { k: "b_prapt", x: 14, y: 3 }, { k: "b_prapt", x: 24, y: 3 }, { k: "b_prschool", x: 4, y: 18 }, { k: "ferris_wheel", x: 23, y: 16 },
+        { k: "ch_arch", x: 26, y: 2 }, { k: "birch_tree", x: 12, y: 16 }, { k: "birch_tree", x: 15, y: 20 }, { k: "birch_tree", x: 21, y: 18 }, { k: "birch_tree", x: 29, y: 19 }, { k: "birch_tree", x: 3, y: 16 },
+        { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
+      warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
+        door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
+      npcs: [{ id: "pr_t1", x: 12, y: 13, sprite: "moldmaster_f", dir: "down", move: "still", trainer: { name: "Iryna", cls: "Radioecologist", team: [["birch_polypore", 52], ["chaga", 53]], sight: 3, money: 1060,
+          before: ["Wolves, lynx, elk, even wild Przewalski's horses live in the Zone now. Fewer people, more animals."], after: ["The animals aren't all healthy, mind you. We're still studying how radiation affects them."] } },
+        { id: "pr_t2", x: 27, y: 14, sprite: "greenthumb_m", dir: "left", move: "still", trainer: { name: "Mykola", cls: "Tree Planter", team: [["bay_bolete", 52], ["brown_rollrim", 53], ["king_bolete", 53]], sight: 3, money: 1060,
+          before: ["After 1986, planters put pines all over the sandy soil here to hold it in place. Their roots and fungi keep the dust down."], after: ["Trees and fungi make a good team. Like us!"] } },
+        { id: "pr_t3", x: 18, y: 22, sprite: "greenthumb_f", dir: "up", move: "still", trainer: { name: "Svitlana", cls: "Tree Planter", team: [["saffron_milkcap", 53], ["earthball", 53], ["honey_mushroom", 54]], sight: 3, money: 1080,
+          before: ["The pines over in the Red Forest died in 1986. Want to battle where the new ones grow?"], after: ["Okay, okay! You're strong."] } },
+        { id: "pr_guide", x: 4, y: 14, sprite: "ranger_boston", dir: "right", move: "still", talk: ["Welcome to Pripyat. It was built in 1970 for the families who worked at the power plant. Almost 50,000 people lived here.",
+          "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
+      signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated 27 April 1986. The silver arch on the skyline covers the old reactor, 3 km away." },
+        { x: 20, y: 15, text: "The apartment doors are sealed for safety. One stairwell to the east block is open for a history project." },
+        { x: 25, y: 15, text: "AMUSEMENT PARK. The Ferris wheel was due to open on 1 May 1986. It never did." },
+        { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
+  }
+
+  // ================= BLUE MOUNTAINS, OREGON =================
+  room("or_station", "j_station", { name: "Blue Mountains Ranger Station", heal: { map: "or_station", x: 7, y: 7 }, out: ["oregon", 5, 6],
+    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "trail_map", x: 11, y: 9 }],
+    npcs: [{ id: "or_nurse", x: 7, y: 4, sprite: "ranger_johnston", dir: "down", move: "still", script: "heal" },
+      { id: "or_st_hiker", x: 10, y: 7, sprite: "j_jogger", dir: "left", move: "still", talk: ["See all those dead firs up north, in rings? That's not drought. That's the Humongous Fungus eating their roots.",
+        "Most of it is underground. You'd walk right over it and never know."] }],
+    objects: [{ id: "or_pc", x: 13, y: 4, sprite: null, script: "pc" }] });
+  room("or_post", "j_shop", { name: "Blue Mountain Trading Post", music: "town", out: ["oregon", 23, 6],
+    props: [{ k: "shop_counter", x: 0, y: 3 }, { k: "drink_cooler", x: 9, y: 2 }, { k: "snack_shelf", x: 5, y: 3 }, { k: "snack_shelf", x: 5, y: 5 }, { k: "apple_barrel", x: 11, y: 5 }, { k: "bag_rack", x: 11, y: 6 }],
+    npcs: [{ id: "or_clerk", x: 1, y: 2, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
+      { id: "or_picker", x: 9, y: 4, sprite: "farmhand", dir: "left", move: "still", talk: ["I pick morels every spring. After a big fire, the burn fills up with them.", "You need a permit to pick in a National Forest. And always cook them! Raw morels make people sick."] }] });
+  room("or_nursery", "s_spore", { name: "Fire Recovery Nursery", music: "town", out: ["oregon", 5, 18],
+    props: [{ k: "seedling_table", x: 1, y: 5 }, { k: "seedling_table", x: 7, y: 5 }, { k: "grow_rack", x: 0, y: 3 }, { k: "grow_rack", x: 10, y: 3 }, { k: "plant_pot", x: 11, y: 8 }],
+    npcs: [{ id: "or_nurse2", x: 5, y: 4, sprite: "greenthumb_f", dir: "down", move: "still", talk: ["After a hot wildfire, the soil can lose most of its living fungi. Tree seedlings struggle without their fungal partners.",
+      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees. That's how a forest heals. Slowly, over many years."] }] });
+  room("or_lab", "lab", { name: "Forest Science Center", out: ["oregon", 23, 18],
+    props: [{ k: "specimen_shelf", x: 0, y: 3 }, { k: "specimen_shelf", x: 2, y: 3 }, { k: "computer_desk", x: 11, y: 3 }, { k: "grow_rack", x: 14, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "lab_bench", x: 14, y: 6 },
+      { k: "display_case", x: 7, y: 9 }, { k: "plant_big", x: 0, y: 12 }, { k: "plant_big", x: 17, y: 12 }],
+    npcs: [{ id: "or_sci", x: 10, y: 6, sprite: "lab_tech", dir: "down", move: "still", talk: ["In 1998, scientists took samples from dying trees all over the Malheur National Forest and compared their DNA.",
+      "Sample after sample matched. It was one single fungus, spread over about 965 hectares. That's bigger than 1,600 football fields!",
+      "From how fast it grows, they guessed it's somewhere between 2,400 and 8,650 years old."] },
+      { id: "or_sci2", x: 15, y: 9, sprite: "b_student", dir: "left", move: "still", talk: ["Lots of trees here also trade with helpful fungi, like false truffles under the Douglas-firs.",
+        "Scientists still argue about how much trees really share through those links. That's what makes it fun to study!"] }],
+    signs: [{ x: 8, y: 9, text: "A cross-section of a fir root, wrapped in black bootlace rhizomorphs. A note: \"Armillaria ostoyae, Malheur N.F.\"" }] });
+  room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", out: ["oregon", 12, 6],
+    props: [{ k: "mossy_log", x: 0, y: 19 }, { k: "mossy_log", x: 2, y: 19 }, { k: "mossy_log", x: 4, y: 19 }, { k: "mossy_log", x: 6, y: 19 }, { k: "mossy_log", x: 8, y: 19 }, { k: "mossy_log", x: 10, y: 19 }, { k: "boulder", x: 12, y: 19 },
+      { k: "mossy_log", x: 3, y: 14 }, { k: "mossy_log", x: 5, y: 14 }, { k: "mossy_log", x: 7, y: 14 }, { k: "mossy_log", x: 9, y: 14 }, { k: "mossy_log", x: 11, y: 14 }, { k: "mossy_log", x: 13, y: 14 },
+      { k: "mossy_log", x: 0, y: 9 }, { k: "mossy_log", x: 2, y: 9 }, { k: "mossy_log", x: 4, y: 9 }, { k: "mossy_log", x: 6, y: 9 }, { k: "mossy_log", x: 8, y: 9 }, { k: "mossy_log", x: 10, y: 9 }, { k: "boulder", x: 12, y: 9 }],
+    npcs: [{ id: "ora_t1", x: 12, y: 18, sprite: "cavediver_f", dir: "left", move: "still", trainer: { name: "June", cls: "Cave Diver", team: [["honey_mushroom", 56], ["false_truffle", 57]], sight: 3, money: 1140,
+        before: ["See the black cords on the walls? Rhizomorphs. They're how the big fungus travels from root to root."], after: ["Okay, you can pass."] } },
+      { id: "ora_t2", x: 3, y: 13, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: { name: "Wes", cls: "Mycologist", team: [["lobster", 57], ["charcoal_cup", 57], ["larch_bolete", 57]], sight: 3, money: 1140,
+        before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it."] } },
+      { id: "ora_leader", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", hideIf: "beat_calder",
+        trainer: { name: "Dr. Calder", cls: "Leader", team: [["false_truffle", 59], ["honey_mushroom", 60], ["artists_conk", 60], ["burn_morel", 61]], sight: 0, money: 6100, leader: "badge_rhizo", flag: "beat_calder", win: "calder_win",
+          before: ["DR. CALDER: Forty years I've studied what lives under these mountains. Root rot, fire, the fungi that come back after.", "DR. CALDER: You met the big one up north. Now meet my team!"],
+          after: ["DR. CALDER: Ha! Well played. The Rhizomorph Badge is yours."] } },
+      { id: "ora_leader_post", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", showIf: "beat_calder", script: "calder_post" }] });
+  room("or_lookout", "b_house", { name: "Fire Lookout", music: "route", out: ["malheur", 16, 22],
+    props: [{ k: "computer_desk", x: 5, y: 4 }, { k: "bookshelf", x: 0, y: 4 }, { k: "side_lamp", x: 10, y: 6 }],
+    npcs: [{ id: "or_watcher", x: 7, y: 6, sprite: "ranger_johnston", dir: "down", move: "still", talk: ["I watch for smoke all summer from up here. When a fire starts, I call it in with the exact direction.",
+      "Fire is part of this forest. Some pinecones and some fungi even wait for it. Burn morels pop up by the thousands the spring after.", "But giant, super-hot fires are getting more common. Those are much harder for the forest to recover from."] }] });
+  {
+    const g = grid(32, 24, "."); border(g);
+    fill(g, 14, 0, 17, 1, "."); fill(g, 15, 0, 16, 5, ",");                             // north to the Malheur Forest
+    fill(g, 2, 11, 29, 12, ","); fill(g, 15, 5, 16, 20, ",");
+    fill(g, 5, 6, 6, 10, ","); fill(g, 23, 6, 24, 10, ","); fill(g, 11, 6, 12, 10, ",");
+    fill(g, 5, 13, 5, 17, ","); fill(g, 23, 13, 24, 17, ",");
+    fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
+    fill(g, 3, 19, 10, 20, '"'); fill(g, 19, 19, 28, 20, '"');
+    g[8][14] = "S"; g[13][19] = "S";
+    MR.MAPS.oregon = town({ id: "oregon", name: "Blue Mountains", bg: "ground/oregon", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#4a5a2a",
+      enc: { litter: { rate: 0.12,
+        day: [{ sp: "burn_morel", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }, { sp: "lobster", min: 54, max: 57, w: 12 }, { sp: "larch_bolete", min: 54, max: 57, w: 12 },
+          { sp: "charcoal_cup", min: 54, max: 57, w: 10 }, { sp: "turkey_tail", min: 54, max: 57, w: 10 }, { sp: "usnea", min: 54, max: 57, w: 8 }, { sp: "shaggy_mane", min: 54, max: 57, w: 8 }],
+        night: [{ sp: "honey_mushroom", min: 54, max: 58, w: 16 }, { sp: "witchs_butter", min: 54, max: 57, w: 10 }, { sp: "birds_nest", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }] } },
+      props: [{ k: "b_orstation", x: 3, y: 3 }, { k: "node_tree", x: 17, y: 3 }, { k: "b_orpost", x: 21, y: 3 }, { k: "cellar_cave", x: 10, y: 4 }, { k: "b_ornursery", x: 3, y: 15 }, { k: "b_orlab", x: 21, y: 15 },
+        { k: "pine", x: 9, y: 8 }, { k: "pine", x: 13, y: 15 }, { k: "pine", x: 19, y: 8 }, { k: "larch", x: 27, y: 9 }, { k: "larch", x: 8, y: 14 }, { k: "pine", x: 28, y: 14 }, { k: "pine", x: 18, y: 15 }],
+      warps: [door(5, 5, "or_station"), door(6, 5, "or_station"), door(23, 5, "or_post"), door(24, 5, "or_post"), door(5, 17, "or_nursery"), door(23, 17, "or_lab"), door(24, 17, "or_lab"),
+        Object.assign({ x: 11, y: 5, if: "or_heart" }, into("or_arena")), Object.assign({ x: 12, y: 5, if: "or_heart" }, into("or_arena")),
+        { x: 15, y: 0, to: "malheur", tx: 11, ty: 33, face: "up" }, { x: 16, y: 0, to: "malheur", tx: 12, ty: 33, face: "up" }],
+      objects: [0, 1, 2, 3].map((i) => ({ id: "ornode" + i, x: 17 + i, y: 4, sprite: null, script: "node", arg: "oregon" }))
+        .concat([11, 12].map((x) => ({ id: "or_cave" + x, x, y: 5, sprite: null, script: "locked_door", arg: "A cave mouth wrapped in black root cords, roped off. A sign: TUNNELS CLOSED WHILE THE CREW SURVEYS THE FUNGUS HEART, NORTH OF TOWN.", hideIf: "or_heart" }))),
+      npcs: [{ id: "or_ranger", x: 20, y: 7, sprite: "ranger_johnston", dir: "left", move: "still", script: "or_ranger" },
+        { id: "or_kid", x: 9, y: 12, sprite: "j_kid", dir: "right", move: "wander", talk: ["Squirrels dig up false truffles, eat them, and poop out the spores somewhere new. That's how the fungus gets planted!", "I think that's the grossest, coolest thing I've ever heard."] },
+        { id: "or_tr1", x: 26, y: 12, sprite: "greenthumb_f", dir: "left", move: "still", trainer: { name: "Willa", cls: "Tree Planter", team: [["larch_bolete", 55], ["false_truffle", 56]], sight: 3, money: 1120,
+          before: ["Western larch is a conifer that drops its needles every fall. Bet you didn't know that!"], after: ["You know your stuff."] } }],
+      signs: [{ x: 14, y: 8, text: "BLUE MOUNTAINS, OREGON. These mountains are part of the homelands of the Cayuse, Umatilla, Walla Walla, Nez Perce and Northern Paiute peoples, whose nations still care for this land today." },
+        { x: 19, y: 13, text: "NORTH: MALHEUR NATIONAL FOREST and the Fungus Heart. Please stay on the trail." }] });
+  }
+  {
+    const g = grid(24, 36, "."); border(g);
+    fill(g, 10, 34, 13, 35, "."); fill(g, 11, 2, 12, 35, ",");                           // the trail
+    fill(g, 3, 24, 9, 31, '"'); fill(g, 14, 25, 21, 31, '"');                          // the old burn: blackened litter
+    fill(g, 3, 12, 9, 18, '"'); fill(g, 14, 12, 20, 18, '"');
+    g[21][16] = "D";
+    g[30][13] = "S"; g[8][10] = "S";
+    MR.MAPS.malheur = town({ id: "malheur", name: "Malheur Forest", music: "route", bg: "ground/malheur", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "litter_tuft", tuftBed: "#3a3020",
+      enc: { litter: { rate: 0.14,
+        day: [{ sp: "burn_morel", min: 55, max: 58, w: 18 }, { sp: "charcoal_cup", min: 55, max: 58, w: 12 }, { sp: "false_truffle", min: 55, max: 58, w: 12 }, { sp: "lobster", min: 55, max: 58, w: 10 },
+          { sp: "honey_mushroom", min: 55, max: 58, w: 12 }, { sp: "artists_conk", min: 55, max: 58, w: 8 }, { sp: "larch_bolete", min: 55, max: 58, w: 10 }],
+        night: [{ sp: "honey_mushroom", min: 55, max: 59, w: 20 }, { sp: "witchs_butter", min: 55, max: 58, w: 10 }, { sp: "false_truffle", min: 55, max: 58, w: 12 }, { sp: "birds_nest", min: 55, max: 58, w: 8 }] } },
+      props: [{ k: "fire_lookout", x: 15, y: 20 }, { k: "fungus_heart", x: 10, y: 4 }, { k: "burnt_snag", x: 4, y: 26 }, { k: "burnt_snag", x: 7, y: 29 }, { k: "burnt_snag", x: 17, y: 27 }, { k: "burnt_snag", x: 20, y: 30 },
+        { k: "pine", x: 4, y: 20 }, { k: "pine", x: 19, y: 20 }, { k: "larch", x: 5, y: 9 }, { k: "larch", x: 17, y: 9 }, { k: "burnt_snag", x: 8, y: 6 }, { k: "burnt_snag", x: 15, y: 6 }, { k: "burnt_snag", x: 6, y: 3 }, { k: "burnt_snag", x: 17, y: 3 }],
+      warps: [{ x: 11, y: 35, to: "oregon", tx: 15, ty: 1, face: "down" }, { x: 12, y: 35, to: "oregon", tx: 16, ty: 1, face: "down" }, door(16, 21, "or_lookout")],
+      objects: [10, 11, 12, 13].map((x) => ({ id: "heart" + x, x, y: 5, sprite: null, script: "fungus_heart" })),
+      npcs: [{ id: "ml_partner", x: 14, y: 7, sprite: "player_f", dir: "left", move: "still", script: "partner_heart", hideIf: "or_heart" },
+        { id: "ml_t1", x: 10, y: 27, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: { name: "Rosa", cls: "Mycologist", team: [["burn_morel", 56], ["charcoal_cup", 56], ["lobster", 57]], sight: 3, money: 1140,
+          before: ["This burn is two springs old. The morels were everywhere last year!"], after: ["The black stumps look sad, but the forest is already coming back."] } },
+        { id: "ml_t2", x: 13, y: 15, sprite: "greenthumb_m", dir: "left", move: "still", trainer: { name: "Eli", cls: "Tree Planter", team: [["false_truffle", 57], ["honey_mushroom", 57], ["turkey_tail", 58]], sight: 3, money: 1160,
+          before: ["I plant seedlings in the burn every spring. Want to see what grows back?"], after: ["You're headed for the Fungus Heart? It's just up the trail."] } }],
+      signs: [{ x: 13, y: 30, text: "This forest burned two summers ago. Fire is natural here, but the hottest fires can take decades to heal from." },
+        { x: 10, y: 8, text: "Look for rings of dead and dying firs. Beneath them, the Humongous Fungus spreads from root to root." }] });
+  }
+
+  // ---------------- the finale in Memorial Park ----------------
+  MR.MAPS.trail1.npcs.push(
+    { id: "fin_prof", x: 11, y: 30, sprite: "prof", dir: "down", move: "still", script: "finale", showIf: "finale_ready", hideIf: "finale_done" },
+    { id: "fin_partner", x: 12, y: 30, sprite: "player_f", dir: "down", move: "still", script: "finale", showIf: "finale_ready", hideIf: "finale_done" });
+
+  for (const id of ["chernobyl", "pripyat", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
+    const m = MR.MAPS[id]; m.id = id; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || []));
+  }
+})();
+
+Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "boston", ch_arena: "s_arena", oregon: "alpine", malheur: "hollow", or_arena: "a_arena",
+  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+
+// Node trees in the new towns: [id, menu name, arrival x, arrival y, open?]
+MR.NODE_EXTRA = [
+  ["chernobyl", "Chornobyl", 15, 5, () => MR.flag("ch_open")],
+  ["oregon", "Blue Mountains", 18, 5, () => MR.G.badges.includes("badge_shield")],
+];
+
+})();
 // ===== 20_state.js =====
 (function(){ const MR = globalThis.MR;
 // Game state, creature model, saving.
@@ -2594,9 +2922,12 @@ MR.Battle = (() => {
     B.participants.add(B.meIdx);
     return B;
   }
-  const mon = (B, side) => (side === "p" ? B.party[B.meIdx] : B.foeTeam[B.foeIdx]);
-  const other = (side) => (side === "p" ? "f" : "p");
-  const label = (B, side) => (side === "p" ? MR.monName(mon(B, "p")) : (B.kind === "wild" ? "the wild " : "the foe's ") + MR.monName(mon(B, "f")));
+  // Sides are "p" and "f". The finale's double battle (53b_scene_double.js) adds "p2" and "f2": a second player mushroom
+  // and the second foe trainer's mushroom. B._tgt[side] picks which slot a move hits; single battles never set it.
+  const mon = (B, side) => (side === "p" ? B.party[B.meIdx] : side === "f" ? B.foeTeam[B.foeIdx] : side === "p2" ? B.party[B.meIdx2] : B.foeTeam2[B.foeIdx2]);
+  const other = (side) => (side[0] === "p" ? "f" : "p");
+  const tgtOf = (B, side) => (B._tgt && B._tgt[side]) || other(side);
+  const label = (B, side) => (side[0] === "p" ? MR.monName(mon(B, side)) : (B.kind === "wild" ? "the wild " : "the foe's ") + MR.monName(mon(B, side)));
   const Label = (B, side) => MR.cap(label(B, side));  // sentence-start form
 
   function effSpeed(B, side) {
@@ -2607,7 +2938,7 @@ MR.Battle = (() => {
 
   // ---- damage ----
   function calcDamage(B, side, move, opts = {}) {
-    const A = mon(B, side), D = mon(B, other(side)), va = B.vol[side], vd = B.vol[other(side)];
+    const ts = opts.target || tgtOf(B, side), A = mon(B, side), D = mon(B, ts), va = B.vol[side], vd = B.vol[ts];
     const phys = move.cat === "P";
     let crit = !opts.noCrit && Math.random() < (opts.critRate || 1 / 16);
     let atkS = phys ? va.st.atk : va.st.spa, defS = phys ? vd.st.def : vd.st.spd;
@@ -2673,7 +3004,7 @@ MR.Battle = (() => {
 
   // ---- using a move ----
   function useMove(B, side, mi, ev) {
-    const A = mon(B, side), tside = other(side), D = mon(B, tside), va = B.vol[side];
+    const A = mon(B, side), tside = tgtOf(B, side), D = mon(B, tside), va = B.vol[side];
     if (A.hp <= 0) return;
     // can it act?
     if (A.status === "SLP") {
@@ -2715,7 +3046,7 @@ MR.Battle = (() => {
     // accuracy
     // Wild and trainer mushrooms hit only half as often as their move's accuracy (MR.BAL.foeAcc): MushRush is a
     // learning game first, so battles stay forgiving. This also applies to the foe's never-miss moves.
-    const accMul = side === "f" ? MR.BAL.foeAcc : 1;
+    const accMul = side[0] === "f" ? MR.BAL.foeAcc : 1;
     if (targetsFoe && (mv.acc || accMul < 1)) {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
@@ -2733,7 +3064,7 @@ MR.Battle = (() => {
         if (r.crit) ev.push({ t: "msg", s: "A critical hit!" });
       }
       if (last && last.eff > 1) ev.push({ t: "msg", s: "It's super effective!" });
-      if (last && last.eff > 1 && side === "p" && mv.type && MR.G) {
+      if (last && last.eff > 1 && side[0] === "p" && mv.type && MR.G) {
         MR.G.stamps = MR.G.stamps || [];
         if (!MR.G.stamps.includes(mv.type)) { MR.G.stamps.push(mv.type); ev.push({ t: "msg", s: `FIELD NOTES: New ${MR.TYPES[mv.type].name} stamp! (${MR.G.stamps.length}/${Object.keys(MR.TYPES).length})` }); }
       }
@@ -2747,7 +3078,7 @@ MR.Battle = (() => {
           const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance;
           statChange(B, e.stat.target === "self" ? side : tside, ch, ev, true);
         }
-        if (e.flinch && Math.random() * 100 < e.flinch && side === B._first) B.vol[tside].flinch = true;
+        if (e.flinch && Math.random() * 100 < e.flinch && (B._acted ? !B._acted.has(tside) : side === B._first)) B.vol[tside].flinch = true;
         if (e.confuse && Math.random() * 100 < e.confuse && !B.vol[tside].confuse) { B.vol[tside].confuse = MR.rint(2, 5); ev.push({ t: "msg", s: `${Label(B, tside)} became confused!` }); }
       } else if (e.stat && e.stat.target === "self" && Math.random() * 100 < (e.stat.chance || 100)) {
         const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance; statChange(B, side, ch, ev, true);
@@ -2772,7 +3103,7 @@ MR.Battle = (() => {
     }
     if (e.leech) {
       if (B.vol[tside].leech) ev.push({ t: "msg", s: "But it failed!" });
-      else { B.vol[tside].leech = true; ev.push({ t: "msg", s: `Hyphae spread into ${label(B, tside)}!` }); }
+      else { B.vol[tside].leech = true; B.vol[tside].leechBy = side; ev.push({ t: "msg", s: `Hyphae spread into ${label(B, tside)}!` }); }
     }
     if (e.confuse) {
       if (B.vol[tside].confuse) ev.push({ t: "msg", s: `${Label(B, tside)} is already confused!` });
@@ -2807,7 +3138,7 @@ MR.Battle = (() => {
   // pAct/fAct: {type:'move', idx} or {type:'none'}
   function runTurn(B, pAct, fAct) {
     const ev = []; B.turn++;
-    B.vol.p.protect = false; B.vol.f.protect = false;
+    for (const k in B.vol) if (B.vol[k]) B.vol[k].protect = false;
     const acts = order(B, pAct, fAct);
     B._first = acts[0].side;
     for (const a of acts) {
@@ -2828,15 +3159,15 @@ MR.Battle = (() => {
       if (B.weather.turns <= 0) { ev.push({ t: "msg", s: W.end }); B.weather = null; ev.push({ t: "weather", w: null }); }
       else {
         ev.push({ t: "msg", s: W.tick });
-        if (B.weather.w === "FROST") for (const side of ["p", "f"]) {
-          const m = mon(B, side); if (m.hp <= 0 || MR.monTypes(m).some((t) => W.chipImmune.includes(t))) continue;
+        if (B.weather.w === "FROST") for (const side of B.slots || ["p", "f"]) {
+          const m = mon(B, side); if (!m || m.hp <= 0 || MR.monTypes(m).some((t) => W.chipImmune.includes(t))) continue;
           ev.push({ t: "msg", s: `${Label(B, side)} is stung by the frost!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev);
           if (m.hp <= 0) faint(B, side, ev);
         }
       }
     }
-    for (const side of ["p", "f"]) {
-      const m = mon(B, side), v = B.vol[side]; if (m.hp <= 0) continue;
+    for (const side of B.slots || ["p", "f"]) {
+      const m = mon(B, side), v = B.vol[side]; if (!m || m.hp <= 0) continue;
       if (m.status === "PSN") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 8)), ev); }
       if (m.status === "TOX") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor((m.stats.hp * v.toxN) / 16)), ev); v.toxN = Math.min(15, v.toxN + 1); }
       if (v.haunt > 0) {
@@ -2845,9 +3176,9 @@ MR.Battle = (() => {
       }
       if (m.status === "DRY") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by drying out!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev); }
       if (m.hp > 0 && v.leech) {
-        const o = mon(B, other(side)); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
+        const ls = v.leechBy && mon(B, v.leechBy) && mon(B, v.leechBy).hp > 0 ? v.leechBy : other(side), o = mon(B, ls); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
         ev.push({ t: "msg", s: `${Label(B, side)}'s health is sapped by hyphae!` }); damage(B, side, Math.min(amt, m.hp), ev);
-        if (o.hp > 0 && o.hp < o.stats.hp) { o.hp = Math.min(o.stats.hp, o.hp + amt); ev.push({ t: "heal", side: other(side), hp: o.hp }); }
+        if (o.hp > 0 && o.hp < o.stats.hp) { o.hp = Math.min(o.stats.hp, o.hp + amt); ev.push({ t: "heal", side: ls, hp: o.hp }); }
       }
       if (m.hp <= 0) faint(B, side, ev);
     }
@@ -2907,10 +3238,11 @@ MR.Battle = (() => {
     return Math.max(1, Math.floor(((base * foe.lvl) / 7) * (B.kind === "trainer" ? 1.5 : 1) * MR.BAL.xpMult));
   }
   function switchIn(B, side, idx) {
-    if (side === "p") { B.meIdx = idx; B.participants.add(idx); } else { B.foeIdx = idx; B.participants = new Set([B.meIdx]); }
+    if (side === "p") { B.meIdx = idx; B.participants.add(idx); } else if (side === "p2") { B.meIdx2 = idx; B.participants.add(idx); }
+    else if (side === "f2") B.foeIdx2 = idx; else { B.foeIdx = idx; if (!B.slots) B.participants = new Set([B.meIdx]); }
     B.vol[side] = newVol();
   }
-  return { create, runTurn, chooseFoeMove, tryCatch, tryRun, xpGain, switchIn, calcDamage, mon, label, canStatus, inflict, newVol };
+  return { create, runTurn, chooseFoeMove, tryCatch, tryRun, xpGain, switchIn, calcDamage, mon, label, canStatus, inflict, newVol, useMove, endOfTurn, effSpeed };
 })();
 
 })();
@@ -4169,7 +4501,101 @@ MR.ArtMush = (() => {
   }
   // back view: mirrored, larger and cropped at the bottom, slightly darker (seen against the light)
   function back(front) { const b = front.flipped().scaled(1.2, -12, 6); return b.tint(0.88); }
-  return { paint, back, size: S };
+  // D and kit let later files (59_postgame.js) add painters for their own species with the same tools.
+  return { paint, back, size: S, D, kit: { CX, G, hash, tone, px, blob, stem, poly, line, shade, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet } };
+})();
+
+})();
+// ===== 31b_art_postgame.js =====
+(function(){ const MR = globalThis.MR;
+// Battle sprites for the after-the-Moon species, painted with the same kit as 31_art_mushrooms.js.
+(() => {
+  const { D, kit } = MR.ArtMush;
+  const { CX, G, hash, tone, px, blob, stem, poly, line, soil, moss, lyingLog, gills, pores, cap, sheen } = kit;
+
+  // Bay Bolete (Imleria badia): smooth chestnut-to-bay cap, slightly tacky; pale yellow pores that bruise blue-green; slim, streaky
+  // brownish stem with no net. Under pines in sandy soil.
+  D.bay_bolete = (p, st) => {
+    soil(p, CX, 100, { leaves: ["#8a5a2a", "#b07a3a", "#5a7a2a"] });
+    for (let i = 0; i < 10; i++) line(p, 14 + i * 10, 118, 20 + i * 10 + hash(i, 3) * 4, 112, "#6a8a3a");   // pine needles
+    const capRx = st ? 40 : 26, capH = st ? 20 : 17, stemH = st ? 46 : 32, rimY = G - stemH;
+    stem(p, CX + 2, rimY - 2, G - 1, st ? 15 : 13, st ? 19 : 17, "#c8a26a", { occTop: 0.25,
+      col: (x, y, nx, t) => (((x + y * 0.3) | 0) % 5 === 0 ? "#a8804a" : t > 0.85 ? "#e8d8b0" : "#c8a26a") });   // streaky, darker than the pores
+    pores(p, CX, rimY, capRx * 0.92, 5 + st * 2, "#e6d870");
+    if (st) { blob(p, CX + 18, rimY + 3, 6, 2.4, "#4a8a7a", { depth: 0.2 }); blob(p, CX + 14, rimY + 3, 3, 1.4, "#3a6a6a", { depth: 0.2 }); }   // blue bruise
+    cap(p, CX, rimY, capRx, capH, st ? "#6a3a1e" : "#7a4424", { depth: 0.85, spec: 0.7,
+      col: (x, y, nx, ny) => (Math.hypot(nx, ny) > 0.9 ? "#8a5230" : st ? "#6a3a1e" : "#7a4424") });
+    sheen(p, CX - capRx * 0.55, rimY - capH * 0.7, CX - capRx * 0.1, rimY - capH * 0.95, 150);
+  };
+
+  // Brown Rollrim (Paxillus involutus): olive-brown cap, flat then funnel-shaped, with a felty rim rolled under like a cuff; soft
+  // yellowish decurrent gills that bruise dark brown; short stem. With birch.
+  D.brown_rollrim = (p, st) => {
+    soil(p, CX, 98, { leaves: ["#d0b040", "#a88a30", "#8a5a2a"] });
+    const rx = st ? 42 : 28, rimY = G - (st ? 40 : 28);
+    stem(p, CX, rimY + 2, G - 1, st ? 13 : 11, st ? 15 : 13, "#a8885a", { occTop: 0.3, col: (x, y) => (hash(x, y) > 0.8 ? "#8a6a40" : "#a8885a") });
+    gills(p, CX, rimY, rx * 0.95, st ? 9 : 6, "#c8b070");
+    if (st) for (let i = 0; i < 5; i++) blob(p, CX - 20 + i * 10, rimY + 4 + hash(i, 1) * 3, 2.4, 1.6, "#5a3a1e", { depth: 0.1 });   // brown bruises on the gills
+    // funnel: the centre dips, the rim curls down and under
+    cap(p, CX, rimY, rx, st ? 12 : 10, "#7a5a30", { depth: 0.6, spec: 0.3,
+      col: (x, y, nx, ny) => { const r = Math.hypot(nx, ny); return r < 0.35 ? "#5a4020" : r > 0.86 ? "#9a7a48" : hash(x, y) > 0.92 ? "#6a4a26" : "#7a5a30"; } });
+    blob(p, CX, rimY - (st ? 9 : 7), rx * 0.42, 3, "#4a3418", { depth: 0.3 });           // the dip in the middle
+    for (let x = CX - rx + 3; x < CX + rx - 2; x += 2) blob(p, x, rimY + 1.5, 2.2, 2, "#8a6a3a", { depth: 0.5 });   // rolled-under rim
+  };
+
+  // Burn Morel (black morel group): a dark grey-brown to black cone with long vertical ridges and pits between, on blackened ground
+  // with charcoal and ash after a fire. Hollow, whitish stem.
+  D.burn_morel = (p) => {
+    for (let x = 4; x < 124; x++) for (let y = 100; y < 126; y++) if (y > 106 + Math.sin(x * 0.2) * 2 + hash(x, 3) * 3 && ((x - CX) / 50) ** 2 + ((y - 112) / 13) ** 2 < 1 - hash(x, y, 7) * 0.12) px(p, x, y, hash(x, y) > 0.8 ? "#5a5650" : hash(x, y) > 0.4 ? "#2a2622" : "#1a1816");   // ash and char
+    blob(p, 22, 110, 10, 4, "#141210", { depth: 0.4 }); blob(p, 104, 112, 12, 4, "#141210", { depth: 0.4 });
+    line(p, 6, 106, 30, 98, "#1c1a18", { w: 3 });                                       // a burnt twig
+    stem(p, CX, G - 42, G - 6, 18, 24, "#e8dcc4", { col: (x, y) => (hash(x, y) > 0.86 ? "#cdbf9e" : "#e8dcc4") });
+    const outline = [[CX - 18, G - 38], [CX - 20, G - 64], [CX - 12, G - 94], [CX, G - 110], [CX + 12, G - 94], [CX + 20, G - 64], [CX + 18, G - 38]];
+    poly(p, outline, "#5a5048", { curve: 0.9 });
+    for (let c = 0; c < 7; c++) for (let y = G - 104 + (c % 2) * 5; y < G - 40; y += 8 + hash(c, y) * 4) { const xx = CX - 18 + c * 6 + (hash(c, y, 2) - 0.5) * 2;   // elongated pits between ridges
+      if (p.filled(xx | 0, y | 0) && p.filled((xx + 3) | 0, (y + 6) | 0)) blob(p, xx + 2, y + 4, 2 + hash(y, c) * 0.8, 3 + hash(c, y, 5) * 2, "#231e1a", { depth: 0.4, bias: -0.8 }); }
+    for (let c = 0; c < 6; c++) { const x = CX - 16 + c * 6.4; for (let y = G - 98 + Math.abs(x - CX) * 0.8; y < G - 42; y++) if (p.filled(x | 0, y | 0) && hash(c, y) > 0.35) px(p, x + Math.sin(y * 0.3 + c) * 0.8, y, "#7a6e62"); }   // pale, wavy ridge edges
+    sheen(p, CX - 14, G - 90, CX - 8, G - 100, 70);
+  };
+
+  // False truffle (Rhizopogon): lumpy, potato-like tubers, whitish turning reddish-brown, with dark root-like strands on the skin,
+  // half dug out of the soil among fir roots (as a squirrel would leave them).
+  D.false_truffle = (p) => {
+    soil(p, CX, 92, { n: 8, leaves: ["#6a8a3a", "#8a6a3a", "#4a6a2a"] });
+    for (let y = 96; y < 124; y++) for (let x = 6; x < 122; x++) if (y > 98 + Math.sin(x * 0.12) * 3 && ((x - CX) / 54) ** 2 + ((y - 108) / 14) ** 2 < 1 - hash(x, y, 7) * 0.12) px(p, x, y, hash(x, y) > 0.75 ? "#5a4028" : "#6e5034");   // dug soil
+    line(p, 2, 104, 120, 96, "#8a5a32", { w: 4 }); line(p, 30, 102, 14, 124, "#7a4a2a", { w: 3 }); line(p, 90, 98, 112, 124, "#7a4a2a", { w: 3 });   // fir roots
+    const tubers = [[48, 92, 20, 15], [80, 96, 16, 13], [66, 108, 13, 10], [32, 110, 10, 8]];
+    for (const [x, y, rx, ry] of tubers) {
+      blob(p, x, y, rx, ry, "#a8603a", { depth: 1, spec: 0.3, col: (xx, yy, nx, ny) => (ny < -0.3 ? "#c88a5a" : hash(xx, yy) > 0.9 ? "#7a4026" : "#a8603a") });
+      for (let k = 0; k < 4; k++) { const a = hash(k, x) * 6.28, r = 0.6; line(p, x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r, x + Math.cos(a + 0.6) * rx * 0.95, y + Math.sin(a + 0.6) * ry * 0.95, "#4a2a18"); }   // rhizomorph strands
+    }
+    blob(p, 50, 88, 6, 3, "#e8d0b0", { depth: 0.5 });   // a pale, freshly exposed patch
+  };
+
+  // Humongous Fungus (Armillaria ostoyae): what you can see of it. A fir stump wrapped in black bootlace rhizomorphs, white mycelial
+  // fans under the bark, and a big tuft of honey-brown caps with dark scales and a ring, fruiting in fall.
+  D.humongous_fungus = (p) => {
+    soil(p, CX, 120, { n: 6, leaves: ["#8a5a2a", "#6a8a3a", "#a87a3a"] });
+    poly(p, [[18, 122], [22, 78], [30, 70], [96, 70], [104, 78], [110, 122]], "#6a4a30", { curve: 0.2 });   // fir stump
+    for (let y = 74; y < 120; y++) for (let x = 20; x < 108; x++) if (p.filled(x, y)) { if ((x * 5 + y) % 13 === 0) px(p, x, y, "#4a3220"); }
+    blob(p, 63, 72, 34, 5, "#b89060", { depth: 0.3 });                                   // cut top
+    for (let k = 0; k < 5; k++) { const x = 30 + k * 16, y = 92 + hash(k, 2) * 14; for (let j = -3; j <= 3; j++) line(p, x, y + 10, x + j * 2.2, y - 4, "#efe6d0"); }   // white mycelial fans under loose bark
+    const lace = (x, y, a, len, d) => { if (d > 5 || len < 4) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+      line(p, x, y, x2, y2, "#14100c", { w: d < 2 ? 3 : 2 }); lace(x2, y2, a - 0.5, len * 0.75, d + 1); lace(x2, y2, a + 0.45, len * 0.7, d + 1); };
+    lace(24, 116, -1.2, 18, 0); lace(104, 116, -1.9, 18, 0); lace(60, 120, 3.0, 20, 1); lace(70, 120, 0.1, 22, 1);
+    // the tuft, fused at the base on the stump top
+    const q = []; for (let i = 0; i < 9; i++) { const t = i / 8 - 0.5; q.push({ x: CX + t * 84 + (hash(i, 9) - 0.5) * 6, h: 18 + (1 - Math.abs(t) * 1.6) * 16 + hash(i, 3) * 5, r: 12 + hash(i, 4) * 5 }); }
+    q.sort((a, b) => a.h - b.h);
+    for (const m of q) {
+      const top = 70 - m.h;
+      stem(p, m.x, top, 72, 4, 7, "#d8b880", { lean: (CX - m.x) * 0.15, occTop: 0.18, col: (x, y, nx, t) => (t > 0.55 ? "#8a6a42" : "#d8b880") });
+      gills(p, m.x, top, m.r * 0.9, m.r * 0.2, "#ecdcb4");
+      cap(p, m.x, top, m.r, m.r * 0.45, "#a8743a", { depth: 0.8, spec: 0.2, col: (x, y, nx, ny) => (Math.hypot(nx, ny) < 0.3 ? "#6a4220" : "#a8743a") });
+      for (let k = 0; k < 18; k++) { const a = 0.2 + hash(k, m.x | 0) * 2.7, rr = Math.sqrt(hash(k, m.h | 0)) * 0.75, x = m.x + Math.cos(a) * m.r * rr, y = top - Math.sin(a) * m.r * 0.45 * rr - 1;
+        if (p.filled(x | 0, y | 0)) px(p, x, y, tone("#4a2e18", rr < 0.35 ? 0 : 1)); }
+    }
+    moss(p, 26, 122, "#5a8a3a");
+  };
 })();
 
 })();
@@ -5179,9 +5605,10 @@ MR.MoveFx = class {
     const S = this.s = scene;
     this.mv = mv; this.miss = !!o.miss; this.blocked = !!o.protect;
     this.k = S.fast ? 0.55 : 1;
-    this.A = S.sprOf(side); this.T = S.sprOf(side === "p" ? "f" : "p");
-    this.dir = side === "p" ? 1 : -1;
-    const base = (s) => (s === S.meSpr ? S.ME : S.FOE);
+    // o.target: which slot the move hits (the double battle has four; single battles leave it out)
+    this.A = S.sprOf(side); this.T = S.sprOf(o.target || (side[0] === "p" ? "f" : "p"));
+    this.dir = side[0] === "p" ? 1 : -1;
+    const base = (s) => (S.baseOf ? S.baseOf(s) : s === S.meSpr ? S.ME : S.FOE);
     this.baseA = { x: base(this.A).x, y: base(this.A).y, sx: this.A.scaleX || 1, sy: this.A.scaleY || 1 };
     this.baseT = { x: base(this.T).x, y: base(this.T).y, sx: this.T.scaleX || 1, sy: this.T.scaleY || 1 };
     // size and feet of the painted part of each sprite (origin is bottom-centre)
@@ -5478,8 +5905,9 @@ MR.MoveFx = class {
       this.anim(g, { alpha: 0, duration: 260, kill: true });
     });
   }
-  pauseSway(spr) { const t = this.s.sway && this.s.sway[spr === this.s.meSpr ? "p" : "f"]; if (t) { t.pause(); spr.angle = 0; } }
-  resumeSway(spr) { const t = this.s.sway && this.s.sway[spr === this.s.meSpr ? "p" : "f"]; if (t && t.isPaused()) t.resume(); }
+  swayOf(spr) { return this.s.sway && (this.s.swayOf ? this.s.swayOf(spr) : this.s.sway[spr === this.s.meSpr ? "p" : "f"]); }
+  pauseSway(spr) { const t = this.swayOf(spr); if (t) { t.pause(); spr.angle = 0; } }
+  resumeSway(spr) { const t = this.swayOf(spr); if (t && t.isPaused()) t.resume(); }
   // a light white band sweeping across a sprite: hardened, shiny surface
   shine(spr) {
     const isT = spr === this.T, t = isT ? this.tops.T : this.tops.A, h = isT ? this.th : this.ah, w = (isT ? this.tw : this.aw) * 2, x0 = t.x - w / 2, y0 = t.y;
@@ -6622,12 +7050,12 @@ MR.WorldScene = class extends Phaser.Scene {
   async battle(opts) {
     // flashy transition, then hand off to the battle scene
     MR.Audio.play(opts.kind === "trainer" ? "trainer" : "battle");
-    if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
+    if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.versusName || opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
     for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
     await MR.fade(1, 250);
     opts.bg = this.map.id === "hollow" ? "forest" : this.map.outdoor ? "meadow" : "indoor";
     opts.bgArt = MR.battleBgFor(this.map.id);   // painted backdrop (art/battle/<area>.webp) when one exists
-    const res = await new Promise((done) => { this.scene.launch("Battle", { opts, done }); this.scene.sleep(); });
+    const res = await new Promise((done) => { this.scene.launch(opts.double ? "Battle2" : "Battle", { opts, done }); this.scene.sleep(); });
     if (res === "lose" && !opts.noBlackout) await this.blackout();
     MR.autosave();
     return res;
@@ -6667,7 +7095,7 @@ MR.WorldScene = class extends Phaser.Scene {
 (function(){ const MR = globalThis.MR;
 // Battle scene: plays the event list from MR.Battle with DS-style presentation.
 MR.BattleScene = class extends Phaser.Scene {
-  constructor() { super("Battle"); }
+  constructor(key) { super(key || "Battle"); }
   init(data) { this.opts = data.opts; this.done = data.done; }
   create() {
     const o = this.opts;
@@ -7048,6 +7476,331 @@ MR.BattleScene = class extends Phaser.Scene {
 };
 
 })();
+// ===== 53b_scene_double.js =====
+(function(){ const MR = globalThis.MR;
+// The finale's double battle: two of your mushrooms against Professor Almond and the forager you didn't choose to be.
+// It is the only double battle in MushRush. It reuses the single battle scene (53_scene_battle.js) for messages, HP
+// animation, level-ups and evolution, and the battle rules in 21_battle_logic.js, which know the slots "p2" and "f2".
+// opts: { kind: "trainer", double: true, foeTeam, foeTeam2, trainer: {name, cls, sprite, money, after}, trainer2: {name, sprite} }
+MR.DoubleBattleScene = class extends MR.BattleScene {
+  constructor() { super("Battle2"); }
+  create() {
+    const o = this.opts, party = MR.G.party;
+    this.B = MR.Battle.create({ kind: "trainer", foeTeam: o.foeTeam, trainer: o.trainer, party });
+    const B = this.B;
+    B.foeTeam2 = o.foeTeam2; B.foeIdx2 = 0;
+    const second = party.findIndex((m, i) => m.hp > 0 && i !== B.meIdx);
+    B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
+    B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
+    // where each mushroom stands: the painted backdrops have one dirt pad per side, so the pair shares it
+    this.POS = { f: { x: 296, y: 136 }, f2: { x: 420, y: 126 }, p: { x: 96, y: 226 }, p2: { x: 224, y: 230 } };
+    this.FOE = this.POS.f; this.ME = this.POS.p;
+    this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);
+    if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);
+    if (o.bgArt && this.textures.exists(o.bgArt)) this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(this.POS.f2.x, this.POS.f2.y - 1, 96, 18);
+    if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
+    this.spr = {}; this.sway = {};
+    for (const [k, d] of [["f2", 18], ["f", 20], ["p", 30], ["p2", 31]]) {
+      this.spr[k] = this.add.image(this.POS[k].x, this.POS[k].y, "__DEFAULT").setOrigin(0.5, 1).setVisible(false).setDepth(d);
+      const foe = k[0] === "f";
+      this.sway[k] = this.tweens.add({ targets: this.spr[k], angle: { from: foe ? 1.4 : -1.2, to: foe ? -1.4 : 1.2 }, duration: 1500 + (k.length - 1) * 260 + (foe ? 300 : 0), yoyo: true, repeat: -1, ease: "Sine.inOut" });
+    }
+    this.meSpr = this.spr.p; this.foeSpr = this.spr.f;
+    this.weatherFx = []; this.weatherTint = this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x000000, 0).setOrigin(0).setDepth(60);
+    this.fast = !!(MR.G && MR.G.opts && MR.G.opts.fastAnim);
+    this.info = { f: this.makeInfo("f"), f2: this.makeInfo("f2"), p: this.makeInfo("p"), p2: this.makeInfo("p2") };
+    this.disp = { p: 0, p2: 0, f: 0, f2: 0 };
+    this.tb = new MR.UI.TextBox(this, { y: MR.H - 56, h: 52, depth: 500, noFace: true });
+    this.leveled = new Set();
+    this.events.once("shutdown", () => { this.tb.destroy(); });
+    this.flow().catch((e) => { console.error(e); this.finish("lose"); });
+  }
+  // ---------- slots ----------
+  slotMon(side) { return MR.Battle.mon(this.B, side); }
+  alive(side) { const m = this.slotMon(side); return !!(m && m.hp > 0 && this.spr[side].visible); }
+  foeSlots() { return ["f", "f2"].filter((s) => this.alive(s)); }
+  mySlots() { return ["p", "p2"].filter((s) => this.alive(s)); }
+  sprOf(side) { return this.spr[side]; }
+  baseOf(spr) { const k = Object.keys(this.spr).find((s) => this.spr[s] === spr); return this.POS[k || "p"]; }
+  swayOf(spr) { const k = Object.keys(this.spr).find((s) => this.spr[s] === spr); return this.sway[k]; }
+  teamOf(side) { return side === "f2" ? this.B.foeTeam2 : this.B.foeTeam; }
+  trainerOf(side) { return side === "f2" ? this.opts.trainer2 : this.opts.trainer; }
+  // ---------- info boxes: four small ones ----------
+  makeInfo(side) {
+    const P = side[0] === "p", two = side.length > 1, x = P ? 300 : 6, y = P ? (two ? 172 : 128) : (two ? 44 : 4), w = 174, h = 38;
+    const c = this.add.container(0, 0).setDepth(400).setVisible(false), g = this.add.graphics(); c.add(g);
+    MR.UI.windowG(this, x, y, w, h, "default", g);
+    const name = MR.UI.text(this, x + 8, y + 4, ""), lv = MR.UI.text(this, x + w - 8, y + 6, "", { font: "small", align: "right" });
+    const st = MR.UI.text(this, x + 8, y + 22, "", { font: "small", color: 0xc03030 }), hpTxt = MR.UI.text(this, x + w - 8, y + 21, "", { font: "small", align: "right" });
+    const bar = this.add.graphics(); c.add([name, lv, st, hpTxt, bar]);
+    return { c, x, y, w, h, name, lv, st, hpTxt, bar, side };
+  }
+  refreshInfo(side) {
+    const I = this.info[side], m = this.slotMon(side); if (!I || !m) return;
+    I.name.setText(MR.monName(m)); I.lv.setText("Lv" + m.lvl); I.st.setText(m.status ? MR.STATUS[m.status].name : "");
+    I.bar.clear(); const bw = side[0] === "p" ? 84 : 128;
+    MR.UI.hpBar(I.bar, I.x + 38, I.y + 24, bw, Math.max(0, this.disp[side]) / m.stats.hp);
+    I.bar.fillStyle(0x303030, 1).fillRect(I.x + 22, I.y + 22, 16, 10);
+    I.hpTxt.setText(side[0] === "p" ? `${Math.round(this.disp[side])}/${m.stats.hp}` : "");
+  }
+  // ---------- sending out ----------
+  async sendOut(side, idx) {
+    if (idx !== undefined) MR.Battle.switchIn(this.B, side, idx);
+    const m = this.slotMon(side), spr = this.spr[side], P = side[0] === "p", pos = this.POS[side];
+    const sc = P ? 0.9 : 0.86;
+    spr.setTexture(MR.Tex.species(this, m, P ? "back" : "front")).setVisible(true).setAlpha(1).clearTint().setPosition(pos.x, pos.y);
+    if (!P) MR.seen(m.sp);
+    spr.setScale(0.1); spr.setTintFill(0xffffff); MR.Audio.sfx("throw");
+    await MR.tween(this, { targets: spr, scale: sc, duration: 260, ease: "Back.out" }); spr.clearTint();
+    this.disp[side] = m.hp; this.refreshInfo(side); this.info[side].c.setVisible(true);
+    this.B.vol[side] = this.B.vol[side] || MR.Battle.newVol();
+    this.setWeatherFx();
+  }
+  async recall(side) {
+    const spr = this.spr[side]; spr.setTintFill(0xffffff);
+    await MR.tween(this, { targets: spr, scale: 0.05, duration: 220 }); spr.setVisible(false).clearTint(); this.info[side].c.setVisible(false);
+  }
+  // ---------- main flow ----------
+  async flow() {
+    const B = this.B, o = this.opts;
+    const t1 = this.add.image(560, this.POS.f.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "prof"))).setOrigin(0.5, 1).setDepth(25);
+    const t2 = this.add.image(620, this.POS.f2.y, MR.Tex.ensure(this, "trainers/" + (o.trainer2.sprite || "rival"))).setOrigin(0.5, 1).setDepth(24);
+    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 4, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
+    this.trainerImgs = [t1, t2];
+    await MR.fade(0, 200);
+    await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 10, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: t2, x: this.POS.f2.x + 6, duration: 760, ease: "Quad.out" }),
+      MR.tween(this, { targets: back, x: this.POS.p.x + 40, duration: 700, ease: "Quad.out" })]);
+    await this.say(`${o.trainer.cls} ${o.trainer.name} and ${o.trainer2.name} would like to battle!`, 0);
+    await this.say("It's a DOUBLE BATTLE! Two mushrooms on each side.", 0);
+    await Promise.all([MR.tween(this, { targets: t1, x: 600, duration: 400 }), MR.tween(this, { targets: t2, x: 640, duration: 400 })]);
+    await this.say(`${o.trainer.name} sent out ${MR.monName(B.foeTeam[0])}! ${o.trainer2.name} sent out ${MR.monName(B.foeTeam2[0])}!`, 600);
+    await Promise.all([this.sendOut("f"), this.sendOut("f2")]);
+    const n2 = B.meIdx2 !== null ? MR.monName(MR.G.party[B.meIdx2]) : null;
+    await this.say(n2 ? `Go! ${MR.monName(this.slotMon("p"))} and ${n2}!` : `Go! ${MR.monName(this.slotMon("p"))}!`, 400);
+    await MR.tween(this, { targets: back, x: -90, duration: 350 }); back.destroy();
+    await Promise.all([this.sendOut("p"), n2 ? this.sendOut("p2") : null]);
+    let result = null;
+    while (!result) result = await this.turn();
+    await this.finish(result);
+  }
+  // ---------- choosing actions ----------
+  async chooseFor(side, taken) {
+    const B = this.B, me = this.slotMon(side);
+    while (true) {
+      this.tb.set(`What will ${MR.monName(me)} do?`); this.tb.l1.setText("What will"); this.tb.l2.setText(`${MR.monName(me)} do?`);
+      const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", side === "p2" ? "BACK" : "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: side === "p2", start: 0 });
+      if (cmd === -1 || (cmd === 3 && side === "p2")) return "back";
+      if (cmd === 0) {
+        if (!me.moves.some((s) => s.pp > 0)) { await this.say(`${MR.monName(me)} has no moves left!`); return { type: "move", idx: "struggle", target: this.foeSlots()[0] }; }
+        const mi = await this.moveMenu(me, side); if (mi < 0) continue;
+        if (me.moves[mi].pp <= 0) { await this.say("There's no PP left for this move!", 0); continue; }
+        const mv = MR.MOVES[me.moves[mi].id], e = mv.eff;
+        const hitsFoe = mv.cat !== "X" || !!(e.status || e.leech || e.confuse || e.haunt || (e.stat && e.stat.target === "foe"));
+        let target = this.foeSlots()[0];
+        if (hitsFoe && this.foeSlots().length > 1) {
+          this.tb.set("Which one?");
+          const opts = this.foeSlots(), i = await MR.UI.menu(this, { items: opts.map((s) => `${MR.monName(this.slotMon(s))} (${this.trainerOf(s).name})`), x: MR.W - 300, y: MR.H - 56 - 60, w: 296, depth: 620 });
+          if (i < 0) continue; target = opts[i];
+        }
+        return { type: "move", idx: mi, target };
+      }
+      if (cmd === 1) {
+        this.tb.hide(); const r = await MR.Screens.bag(MR.ui, { battle: true }); this.tb.show();
+        if (r === -1 || !r) continue;
+        const it = MR.ITEMS[r.item];
+        if (it.kind === "catch") { await this.say("You can't catch another forager's mushroom!", 0); continue; }
+        MR.addItem(r.item, -1); MR.Audio.sfx("heal");
+        for (const s of ["p", "p2"]) if (r.target === (s === "p" ? B.meIdx : B.meIdx2) && this.alive(s)) await this.animHp(s, this.slotMon(s).hp);
+        await this.say(`${MR.G.name} used the ${it.name}.`, 700); await this.say(r.msg, 900);
+        return { type: "none" };
+      }
+      if (cmd === 2) {
+        this.tb.hide(); const i = await MR.Screens.team(MR.ui, { mode: "switch", active: side === "p" ? B.meIdx : B.meIdx2 }); this.tb.show();
+        if (i < 0) continue;
+        const otherIdx = side === "p" ? B.meIdx2 : B.meIdx;
+        if (i === otherIdx || taken.includes(i)) { await this.say(`${MR.monName(MR.G.party[i])} is already out!`, 0); continue; }
+        await this.say(`Come back, ${MR.monName(me)}!`, 500); await this.recall(side);
+        MR.Battle.switchIn(B, side, i); await this.say(`Go! ${MR.monName(this.slotMon(side))}!`, 400); await this.sendOut(side);
+        return { type: "none", switched: i };
+      }
+      await this.say("No! There's no running from a forager battle!", 0);
+    }
+  }
+  async moveMenu(me, side) {
+    const items = me.moves.map((s) => MR.MOVES[s.id].name);
+    while (items.length < 4) items.push({ label: "-", disabled: true });
+    const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 74, 136, 70); info.add(g);
+    const pp = MR.UI.text(this, MR.W - 128, MR.BH - 66, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ef = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty, ef]);
+    // effectiveness against the foe it would hit best, so the hint stays honest with two foes out
+    const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id];
+      pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
+      ty.setText(mv.type ? MR.TYPES[mv.type].name : "Normal");
+      if (mv.cat === "X") ef.setText("Status").setColor(0x707070);
+      else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
+      else { const e = Math.max(...this.foeSlots().map((f) => (mv.type ? MR.typeEff(mv.type, MR.monTypes(this.slotMon(f))) : 1)), 0);
+        if (e === 0) ef.setText("No effect").setColor(0x808080);
+        else if (e > 1) ef.setText("SE  Super eff.").setColor(0x2a8a2a);
+        else if (e < 1) ef.setText("NVE  Not very").setColor(0xc03030);
+        else ef.setText("E  Effective").setColor(MR.UI.COL.text); } };
+    const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: 0 });
+    info.destroy(); return i;
+  }
+  // the foe pair picks moves and targets like the single-battle trainer AI, but weighs both of your mushrooms
+  foeAction(side) {
+    const B = this.B, F = this.slotMon(side), targets = this.mySlots();
+    const usable = F.moves.map((s, i) => ({ s, i })).filter((o) => o.s.pp > 0);
+    if (!usable.length) return { side, type: "move", idx: "struggle", target: MR.pick(targets) };
+    let best = null, bestScore = -1;
+    for (const { s, i } of usable) for (const t of targets) {
+      const mv = MR.MOVES[s.id], P = this.slotMon(t); let score;
+      if (mv.cat === "X") {
+        const e = mv.eff; score = 22;
+        if (e.status && (P.status || !MR.Battle.canStatus(B, t, e.status))) score = 0;
+        if (e.heal) score = F.hp < F.stats.hp * 0.45 ? 90 : 0;
+        if (e.weather && B.weather && B.weather.w === e.weather) score = 0;
+        if (e.leech && B.vol[t].leech) score = 0;
+        if (e.confuse && B.vol[t].confuse) score = 0;
+        if (e.protect) score = 8;
+      } else {
+        const r = MR.Battle.calcDamage(B, side, mv, { noCrit: true, noRandom: true, target: t });
+        score = (r.dmg / Math.max(1, P.hp)) * 100 * ((mv.acc || 100) / 100);
+        if (r.dmg >= P.hp) score += 60;
+      }
+      score *= 0.8 + Math.random() * 0.4;
+      if (score > bestScore) { bestScore = score; best = { side, type: "move", idx: i, target: t }; }
+    }
+    return best;
+  }
+  // ---------- one turn ----------
+  async turn() {
+    const B = this.B, acts = [], slots = this.mySlots();
+    for (let k = 0; k < slots.length; k++) {
+      const a = await this.chooseFor(slots[k], acts.filter((x) => x.switched !== undefined).map((x) => x.switched));
+      if (a === "back") { if (k > 0 && acts[k - 1].type === "move") { k -= 2; acts.pop(); } else k--; continue; }
+      acts.push(Object.assign({ side: slots[k] }, a));
+    }
+    for (const s of this.foeSlots()) acts.push(this.foeAction(s));
+    const ev = this.runDouble(acts);
+    await this.play(ev);
+    return this.afterTurn();
+  }
+  runDouble(acts) {
+    const B = this.B, ev = [];
+    B.turn++; B.slots = ["p", "f", "p2", "f2"].filter((s) => this.slotMon(s));
+    for (const s of B.slots) B.vol[s].protect = false;
+    const pri = (a) => (a.type === "move" ? (a.idx === "struggle" ? 0 : MR.MOVES[this.slotMon(a.side).moves[a.idx].id].pri) : 6);
+    acts.forEach((a) => { a.r = Math.random(); a.p = pri(a); a.s = this.alive(a.side) ? MR.Battle.effSpeed(B, a.side) : 0; });
+    acts.sort((a, b) => b.p - a.p || b.s - a.s || a.r - b.r);
+    B._acted = new Set(); B._first = acts.length ? acts[0].side : "p";
+    for (const a of acts) {
+      const m = this.slotMon(a.side);
+      if (a.type === "move" && m && m.hp > 0) {
+        let t = a.target, opp = (a.side[0] === "p" ? ["f", "f2"] : ["p", "p2"]).filter((s) => { const x = this.slotMon(s); return x && x.hp > 0; });
+        if (!opp.includes(t)) t = opp[0] || a.target || (a.side[0] === "p" ? "f" : "p");
+        if (!this.slotMon(t)) t = a.side[0] === "p" ? "f" : "p";
+        B._tgt = { [a.side]: t };
+        const from = ev.length;
+        MR.Battle.useMove(B, a.side, a.idx, ev);
+        for (let j = from; j < ev.length; j++) if (ev[j].t === "use") ev[j].target = t;
+      }
+      B._acted.add(a.side);
+      if (!this.anyLeft("f") || !this.anyLeft("p")) break;
+    }
+    B._tgt = null; B._acted = null;
+    for (const s of B.slots) B.vol[s].flinch = false;
+    MR.Battle.endOfTurn(B, ev);
+    return ev;
+  }
+  anyLeft(team) { return (team === "f" ? ["f", "f2"] : ["p", "p2"]).some((s) => { const m = this.slotMon(s); return m && m.hp > 0; }); }
+  async animMove(side, mv, o = {}) {
+    if (!mv || o.noTarget) return;
+    await new MR.MoveFx(this, side, mv, o).play();
+  }
+  async play(ev) {
+    // the move animation needs to know which of the two foes it aims at
+    const orig = this.animMove.bind(this); let k = 0;
+    const uses = ev.filter((e) => e.t === "use");
+    this.animMove = (side, mv, o = {}) => orig(side, mv, Object.assign({}, o, { target: (uses[k++] || {}).target }));
+    try { await super.play(ev); } finally { this.animMove = orig; }
+  }
+  // ---------- after a turn ----------
+  async afterTurn() {
+    const B = this.B;
+    for (const s of ["f", "f2"]) {
+      const m = this.slotMon(s); if (!m || m.hp > 0) continue;
+      if (!m._expGiven) { m._expGiven = true; await this.giveExp(m); }
+      const team = this.teamOf(s), next = team.findIndex((x) => x.hp > 0 && x !== this.slotMon(s === "f" ? "f2" : "f"));
+      if (next >= 0) {
+        await this.say(`${this.trainerOf(s).name} sent out ${MR.monName(team[next])}!`, 600);
+        this.spr[s].setY(this.POS[s].y); await this.sendOut(s, next);
+      }
+    }
+    if (!this.anyLeft("f")) return "win";
+    for (const s of ["p", "p2"]) {
+      const m = this.slotMon(s); if (!m || m.hp > 0) continue;
+      if (this.spr[s].visible) { this.spr[s].setVisible(false); this.info[s].c.setVisible(false); }
+      const otherIdx = s === "p" ? B.meIdx2 : B.meIdx, bench = MR.G.party.some((x, i) => x.hp > 0 && i !== otherIdx);
+      if (!bench) continue;
+      let i;
+      while (true) {
+        this.tb.hide(); i = await MR.Screens.team(MR.ui, { mode: "force", prompt: "Choose the next mushroom.", active: s === "p" ? B.meIdx : B.meIdx2 }); this.tb.show();
+        if (i !== otherIdx) break;
+        await this.say(`${MR.monName(MR.G.party[i])} is already out!`, 0);
+      }
+      MR.Battle.switchIn(B, s, i); this.spr[s].setY(this.POS[s].y);
+      await this.say(`Go! ${MR.monName(this.slotMon(s))}!`, 400); await this.sendOut(s);
+    }
+    if (!MR.G.party.some((m) => m.hp > 0)) { await this.say(`${MR.G.name} has no more mushrooms that can battle!`, 0); return "lose"; }
+    return null;
+  }
+  async giveExp(foe) {
+    const B = this.B, gain = MR.Battle.xpGain(B, foe), share = MR.expShareOn();
+    const who = share ? MR.G.party.map((m, i) => i).filter((i) => MR.G.party[i].hp > 0) : [...B.participants].filter((i) => MR.G.party[i] && MR.G.party[i].hp > 0);
+    if (!who.length) return;
+    const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
+    for (const i of who) {
+      const m = MR.G.party[i]; if (m.lvl >= 100) continue;
+      await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);
+      let left = each;
+      while (left > 0) {
+        const need = MR.xpForLevel(m.lvl + 1) - m.xp, step = Math.min(left, need);
+        m.xp += step; left -= step;
+        if (m.xp >= MR.xpForLevel(m.lvl + 1)) await this.levelUp(m, i);
+        if (m.lvl >= 100) break;
+      }
+    }
+  }
+  async levelUp(m, idx) {
+    await super.levelUp(m, idx);
+    for (const s of ["p", "p2"]) if (this.slotMon(s) === m && this.alive(s)) { this.disp[s] = m.hp; this.refreshInfo(s); }
+  }
+  async evolve(m) {
+    Object.values(this.info).forEach((I) => I.c.setVisible(false)); Object.values(this.spr).forEach((s) => s.setVisible(false));
+    return super.evolve(m);
+  }
+  async finish(result) {
+    const o = this.opts;
+    if (result === "win") {
+      MR.Audio.play("victory");
+      const [t1, t2] = this.trainerImgs || [];
+      if (t1) { t1.setX(600); t2.setX(640); await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 10, duration: 500 }), MR.tween(this, { targets: t2, x: this.POS.f2.x + 6, duration: 560 })]); }
+      await this.say(`You defeated ${o.trainer.cls} ${o.trainer.name} and ${o.trainer2.name}!`, 0);
+      for (const l of o.trainer.after || []) await this.say(`${o.trainer.name.toUpperCase()}: ${l}`, 0);
+      for (const l of o.trainer2.after || []) await this.say(`${o.trainer2.name.toUpperCase()}: ${l}`, 0);
+      MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0);
+    }
+    if (result === "lose" && o.noBlackout) result = "lost-ok";
+    if (result !== "lose") await this.evolutions();
+    await MR.fade(1, 300);
+    MR.G.party.forEach((m) => { if (m.status === "FRZ") m.status = null; });
+    [...this.B.foeTeam, ...this.B.foeTeam2].forEach((m) => delete m._expGiven);
+    const done = this.done; this.scene.stop(); this.scene.wake("World");
+    await MR.fade(0, 300);
+    done(result);
+  }
+};
+
+})();
 // ===== 54_scripts.js =====
 (function(){ const MR = globalThis.MR;
 // Event scripts referenced by maps (npc.script / object.script / trigger.script).
@@ -7204,8 +7957,9 @@ MR.Scripts = {
         "PROF. ALMOND: Touch the roots and the mycelium will carry you to another node tree. I call it Mycorrhizal Motion!",
         "PROF. ALMOND: Start with Qingyuan, in Zhejiang, China. It's where people first learned to grow shiitake!"]);
     }
-    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]];
+    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]].concat((MR.NODE_EXTRA || []).map((d) => d.slice(0, 4)));   // later chapters add towns in MR.NODE_EXTRA
     const open = { johnston: true, qingyuan: true, swamp: MR.flag("met_lan_ying"), boston: MR.G.badges.includes("badge_native"), alpine: MR.G.badges.includes("badge_helix") };
+    (MR.NODE_EXTRA || []).forEach((d) => { open[d[0]] = !!d[4](); });
     const dests = all.filter(([k]) => k !== def.arg && (open[k] || G.nodes.includes(k)));
     if (!dests.length) return MR.say("The roots pulse softly. No other node answers yet.");
     await MR.say("The roots pulse with light. Where will the network carry you?", { keep: true });
@@ -8020,6 +8774,253 @@ Object.assign(MR.Scripts, {
 });
 
 })();
+// ===== 59_postgame.js =====
+(function(){ const MR = globalThis.MR;
+// After the Moon: the Biodome tape, Chornobyl and Pripyat, the Blue Mountains of Oregon, and the final double battle with
+// Professor Almond and the forager of the other gender in Memorial Park. Maps and species: 18_data_postgame.js.
+Object.assign(MR.BADGES, { badge_shield: "Shield", badge_rhizo: "Rhizomorph" });
+
+// The other forager: whoever the player didn't pick on the title screen.
+MR.partner = () => (MR.G && MR.G.look === "f" ? { name: "Jonah", sprite: "player_m" } : { name: "Nora", sprite: "player_f" });
+for (const [map, id] of [["malheur", "ml_partner"], ["trail1", "fin_partner"]]) {
+  const n = MR.MAPS[map].npcs.find((q) => q.id === id); if (n) Object.defineProperty(n, "sprite", { get: () => MR.partner().sprite, enumerable: true });
+}
+
+// ---------------- placeholder art until new art is made ----------------
+(() => {
+  const A = MR.ASSETS || (MR.ASSETS = {});
+  const alias = { b_chstation: "b_station", b_chmarket: "b_market", b_chlab: "b_tissue", b_chmemorial: "b_mission", b_chhouse: "b_shouse", b_prapt: "b_hospital",
+    b_prschool: "b_biolab", b_orstation: "b_qstation", b_orpost: "b_store", b_ornursery: "b_renewal", b_orlab: "b_lagoon" };
+  for (const [k, v] of Object.entries(alias)) if (!A["props/" + k] && A["props/" + v]) A["props/" + k] = A["props/" + v];
+  if (typeof document === "undefined") return;
+  // A few landmarks drawn in code (simple pixel art) so they read as what they are.
+  const paint = (key, w, h, fn) => { if (A["props/" + key]) return; const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    const r = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(ww), Math.round(hh)); };
+    const ln = (x0, y0, x1, y1, col, t = 2) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) r(x0 + (x1 - x0) * i / n - t / 2, y0 + (y1 - y0) * i / n - t / 2, t, t, col); };
+    fn(r, ln, g); A["props/" + key] = c.toDataURL(); };
+  paint("ferris_wheel", 192, 200, (r, ln) => {          // Pripyat's yellow Ferris wheel, rusting
+    const cx = 96, cy = 88, R = 78;
+    ln(cx, cy, 40, 196, "#6a5a4a", 5); ln(cx, cy, 152, 196, "#6a5a4a", 5); ln(56, 150, 136, 150, "#6a5a4a", 3);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ln(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, "#b8a040", 2); }
+    for (let i = 0; i < 360; i += 1) { const a = i / 180 * Math.PI; r(cx + Math.cos(a) * R - 2, cy + Math.sin(a) * R - 2, 4, 4, i % 40 < 6 ? "#8a5a2a" : "#d8c040"); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; r(x - 7, y, 14, 12, "#e8d040"); r(x - 7, y, 14, 3, "#a87a2a"); r(x - 5, y + 4, 10, 4, "#4a4a3a"); }
+    r(cx - 6, cy - 6, 12, 12, "#8a6a3a"); r(30, 194, 132, 6, "#5a5a52");
+  });
+  paint("ch_arch", 192, 96, (r) => {                     // the New Safe Confinement arch, far away on the skyline
+    for (let x = 0; x < 192; x++) { const t = (x - 96) / 96, h = 86 * Math.sqrt(Math.max(0, 1 - t * t)); r(x, 96 - h, 1, h, x % 16 < 2 ? "#8a96a4" : "#c8d0da"); r(x, 96 - h, 1, 3, "#eef2f6"); }
+  });
+  paint("fire_lookout", 96, 176, (r, ln) => {            // a Forest Service fire lookout tower
+    ln(14, 174, 30, 60, "#6a4a2a", 4); ln(82, 174, 66, 60, "#6a4a2a", 4);
+    for (let y = 70; y < 170; y += 24) { ln(17 + (170 - y) * -0.0, y, 79, y + 22, "#7a5a32", 2); ln(79, y, 17, y + 22, "#7a5a32", 2); r(16, y, 64, 3, "#7a5a32"); }
+    r(18, 36, 60, 26, "#c8a870"); for (let x = 22; x < 76; x += 12) r(x, 40, 9, 12, "#8ab0c8");
+    r(12, 60, 72, 4, "#6a4a2a"); for (let i = 0; i < 14; i++) r(48 - i * 3.4, 22 + i, 6.8 * i, 1.4, "#5a3a22"); r(10, 34, 76, 4, "#4a2a18");
+  });
+  paint("fungus_heart", 128, 72, (r, ln) => {            // a fir stump wrapped in black rhizomorphs, honey mushrooms on top
+    r(14, 30, 100, 42, "#6a4a30"); r(14, 28, 100, 6, "#b89060"); for (let x = 16; x < 112; x += 7) r(x, 36, 2, 34, "#4a3220");
+    for (let i = 0; i < 8; i++) ln(18 + i * 13, 72, 10 + i * 15 + (i % 2 ? 10 : -6), 36, "#14100c", 2);
+    for (let i = 0; i < 9; i++) { const x = 24 + i * 10 + (i % 2) * 3, h = 10 + (i % 3) * 5; r(x + 3, 28 - h, 3, h, "#d8b880"); r(x - 3, 24 - h, 14, 6, "#a8743a"); r(x, 23 - h, 6, 2, "#6a4220"); }
+  });
+  paint("burnt_snag", 32, 96, (r, ln) => {               // a tree killed by fire, still standing
+    r(12, 6, 8, 90, "#221c18"); r(14, 6, 2, 88, "#3a302a"); ln(16, 30, 4, 20, "#221c18", 3); ln(16, 46, 28, 36, "#221c18", 3); ln(16, 62, 6, 56, "#221c18", 2);
+  });
+})();
+
+// ---------------- the Biodome tape: opens Chornobyl ----------------
+Object.assign(MR.Scripts.arrive, {
+  chernobyl: ["The roots let go of you in a quiet birch wood. Old houses peek through the trees, some with their windows boarded up.",
+    "It's very still. A bird calls somewhere. A ranger in a green jacket waves you over."],
+  oregon: ["The roots release you under tall pines. The air smells like warm bark and pine needles.", "Blue-gray ridges roll away to the horizon. Welcome to the Blue Mountains of eastern Oregon!"],
+});
+
+Object.assign(MR.Scripts, {
+  async postMoonCall(w) {
+    if (MR.flag("ch_open")) return false;
+    await MR.sayAll(["PROF. ALMOND: Oh, one more thing! Dr. Reyes left me the old Biodome tape reels. I've been listening to them all week.", "PROF. ALMOND: Listen to this one."]);
+    MR.Audio.sfx("select");
+    await MR.sayAll(["TAPE: \"Biodome log, day 211. Houston relayed a rumor today. A Soviet team is testing dark, melanin-rich fungi as radiation shielding too.\"",
+      "TAPE: \"If they're right, black fungi could protect a crew someday. Note to self: compare cultures with them, if we're ever allowed to talk.\"",
+      "PROF. ALMOND: Dark fungi turned up again years later, in a place nobody expected.",
+      "PROF. ALMOND: In 1986, a reactor exploded at the Chornobyl power plant in Ukraine. You may know it as Chernobyl. Over 100,000 people had to leave their homes.",
+      "PROF. ALMOND: Years later, scientists found black, melanin-rich fungi growing on the walls inside the ruined reactor building. Some even seemed to grow toward the radiation.",
+      "PROF. ALMOND: Do they actually use radiation for energy? That's still an open question. A radiobiologist there, Dr. Olena Bondar, is trying to find out.",
+      "PROF. ALMOND: And here's the strange part. The network has started pulling toward Chornobyl. Touch the great oak's roots and see for yourself.",
+      "PROF. ALMOND: The Zone is safe to visit on the marked paths with the rangers. Listen to them, and don't eat ANYTHING that grows there. I mean it!"]);
+    MR.setFlag("ch_open"); MR.autosave();
+    return true;
+  },
+  async ch_guide() {
+    if (!MR.flag("ch_met_guide")) {
+      MR.setFlag("ch_met_guide");
+      return MR.sayAll(["RANGER KATERYNA: You came out of the old oak? Professor Almond said you might. Welcome to Chornobyl!",
+        "RANGER KATERYNA: Most of the world says Chernobyl, the Russian way. In Ukrainian we say Chornobyl.",
+        "RANGER KATERYNA: This town is inside the Exclusion Zone, the land around the power plant. Scientists, rangers and firefighters work here in shifts.",
+        "RANGER KATERYNA: Three rules. Stay on the paths. Don't eat anything that grows here, not mushrooms, not berries. And don't sit on the moss.",
+        "RANGER KATERYNA: Mushrooms are some of the worst for cesium. They pull it up out of the soil into their caps.",
+        "RANGER KATERYNA: Battling the wild mushrooms is fine. Just no snacking! Dr. Bondar is waiting for you at the Fungi Lab, on the south side of town."]);
+    }
+    return MR.sayAll(["RANGER KATERYNA: Paths, no snacking, no moss naps. The Fungi Lab is on the south side of town.", "RANGER KATERYNA: Pripyat is down the road to the east, 3 km from the power plant."]);
+  },
+  async bondar_lab(w) {
+    if (MR.flag("ch_kit_found")) {
+      MR.setFlag("ch_kit"); MR.Scripts.removeHidden(w, "ch_kit"); MR.Audio.sfx("catch");
+      return MR.sayAll([`${MR.G.name} handed over the sample kit.`, "DR. BONDAR: The kit! And every vial still sealed. Thank you!",
+        "DR. BONDAR: I've opened the hatch to the Root Tunnels. It's by the road, south of the great oak. Meet me at the bottom, and bring your best team!"]);
+    }
+    if (MR.flag("ch_quest")) return MR.say("DR. BONDAR: The school is in Pripyat, east of town. The kit should still be in one of the classrooms.");
+    MR.setFlag("ch_quest");
+    return MR.sayAll(["DR. BONDAR: You must be Professor Almond's forager! I'm Olena Bondar. Welcome to my lab.",
+      "DR. BONDAR: In the 1990s, Ukrainian scientists led by Nelli Zhdanova found black fungi growing on the walls inside the ruined reactor building.",
+      "DR. BONDAR: Their dark pigment is melanin, the same pigment that colors your skin and hair. Some of them even grew toward the radiation.",
+      "DR. BONDAR: In 2007, a lab in New York found that some melanin-rich fungi grew faster under radiation. Do they feed on it? Maybe. We're still testing that.",
+      "DR. BONDAR: And in 2018, a fungus like these, Cladosporium, flew on the International Space Station to see if it could block radiation. It blocked a little!",
+      "DR. BONDAR: Now, a favor. My student left our sample kit in the old school in Pripyat when a storm rolled in. Could you bring it back?",
+      "DR. BONDAR: Pripyat is east of town. Bring the kit back, and I'll open the Root Tunnels so we can battle."]);
+  },
+  async pr_kit(w) {
+    MR.setFlag("ch_kit_found"); MR.Scripts.removeHidden(w, "ch_kit_found"); MR.Audio.sfx("catch");
+    await MR.say(`${MR.G.name} found Dr. Bondar's sample kit! The vials of fungus cultures are all sealed tight.`);
+    return MR.say(MR.flag("ch_quest") ? "Better bring it back to the Fungi Lab in Chornobyl." : "A label reads: ZONE FUNGI LAB, CHORNOBYL. DR. O. BONDAR.");
+  },
+  async bondar_win() {
+    await MR.sayAll(["DR. BONDAR: Fungi can't undo what happened here. But they show us how life comes back, slowly, in its own way.",
+      "DR. BONDAR: Your network is humming toward the west now. Toward a forest in Oregon with a fungus so big, you can spot it from an airplane."]);
+  },
+  async bondar_post() {
+    return MR.sayAll(["DR. BONDAR: Thank you for the kit. My student is very embarrassed.", "DR. BONDAR: Say hello to Professor Almond. And to your Moon fungus, from its cousins on the reactor walls."]);
+  },
+  async or_ranger() {
+    const P = MR.partner();
+    if (!MR.flag("or_met_ranger")) {
+      MR.setFlag("or_met_ranger");
+      return MR.sayAll(["RANGER DALE: Well, look at that. Somebody just stepped out of the old tree. Welcome to the Blue Mountains!",
+        "RANGER DALE: You here for the Humongous Fungus too? Everybody is, sooner or later.",
+        "RANGER DALE: Most of it is underground, under the Malheur National Forest north of town. Up top you just see rings of dead firs, and honey-colored mushrooms in the fall.",
+        `RANGER DALE: Another young forager, ${P.name}, went up the trail this morning. Said the roots were glowing up at the Fungus Heart.`,
+        "RANGER DALE: Dr. Calder closed the Rhizomorph Tunnels until somebody checks on that. Maybe you can help."]);
+    }
+    return MR.say("RANGER DALE: The Malheur Forest trail starts at the north edge of town. The Fungus Heart is at the very top.");
+  },
+  async partner_heart(w) {
+    const P = MR.partner();
+    if (MR.flag("or_partner")) return MR.say(`${P.name.toUpperCase()}: Go on, touch the Fungus Heart! I'll be right here.`);
+    MR.setFlag("or_partner");
+    await MR.sayAll(["???: Oh! Did you come through the network too? I knew it!",
+      `${P.name.toUpperCase()}: I'm ${P.name}. I started out on the West Coast, with a professor's field notes and a map of glowing roots.`,
+      `${P.name.toUpperCase()}: Everywhere I went, I found node trees. And they all seem to lead here. Look at the cords on that stump. They're pulsing!`,
+      `${P.name.toUpperCase()}: I think this is the oldest node of all. Go on, touch it. I'll watch your back.`]);
+  },
+  async fungus_heart(w) {
+    if (!MR.flag("or_partner")) await MR.Scripts.partner_heart(w);
+    if (MR.flag("humongous_caught")) return MR.say("The old stump is quiet. Under your feet, the Humongous Fungus keeps growing, a few inches a year, like it has for thousands of years.");
+    await MR.say("The black root cords around the stump pulse with light. Deep under your feet, something enormous stirs.");
+    for (let n = 0; n < 2; n++) { await MR.fade(0.5, 110, 0xe8c070); await MR.fade(0, 110, 0xe8c070); }
+    w.cameras.main.shake(900, 0.007); MR.Audio.sfx("superhit");
+    await MR.say("The Humongous Fungus rises!");
+    const r = await w.battle({ kind: "wild", foeTeam: [MR.makeMon("humongous_fungus", 60)] }); MR.Audio.play(w.map.music);
+    if (r === "lose") return;
+    if (r === "caught") MR.setFlag("humongous_caught");
+    else await MR.say(r === "run" ? "You back away. The cords keep pulsing softly." : "The cords sink back into the soil. A fungus this big never really goes anywhere. You could try again.");
+    if (MR.flag("or_heart") || r === "run") return;
+    MR.setFlag("or_heart");
+    const P = MR.partner(), n = w.npcs.find((q) => q.def.id === "ml_partner");
+    await MR.sayAll([`${P.name.toUpperCase()}: Did you feel that? Every node we've touched connects to this one. Johnston, Qingyuan, Florida, Boston, the Alps, Chornobyl...`,
+      `${P.name.toUpperCase()}: Real fungi can't carry people around the world, of course. But this network is special. It's like a map of everywhere fungi matter.`,
+      `${P.name.toUpperCase()}: I have to tell my professor! See you around, ${MR.G.name}!`]);
+    if (n) { await MR.fade(1, 300); n.spr.destroy(); w.npcs = w.npcs.filter((q) => q !== n); await MR.fade(0, 300); }
+    MR.Audio.sfx("select"); await MR.say("Your phone buzzes. A text from Ranger Dale: TUNNELS ARE OPEN. DR. CALDER IS WAITING FOR YOU.");
+    MR.autosave();
+  },
+  async calder_win() {
+    await MR.say("DR. CALDER: That old fungus up north was growing here thousands of years before any of us showed up. Treat it with respect, and it'll outlast us all.");
+  },
+  async calder_post() {
+    return MR.sayAll(["DR. CALDER: Fire, root rot, recovery. Out here it's all one cycle, and fungi are in every part of it.", "DR. CALDER: Professor Almond called. Sounds like you've got somewhere to be!"]);
+  },
+
+  // ---------------- the finale ----------------
+  async finale(w) {
+    const P = MR.partner(), G = MR.G, Pn = P.name.toUpperCase();
+    if (!MR.flag("finale_intro")) {
+      MR.setFlag("finale_intro");
+      await MR.sayAll(["PROF. ALMOND: There you are! I'd like you to meet my other student.", `${Pn}: Hi again!`,
+        `PROF. ALMOND: While you traveled the network from the east, ${P.name} traveled it from the west. You two mapped it from both ends!`,
+        "PROF. ALMOND: Every node tree, every tunnel, every town. One network, and it comes back here, to Memorial Park, where you saved me from a slime mold.",
+        "PROF. ALMOND: So here's my last lesson. Fungi almost never work alone. They partner with trees, with algae, with bacteria, with each other.",
+        `PROF. ALMOND: So let's battle the way fungi live: two at a time! ${P.name} and I, against you and your team.`, `${Pn}: Don't hold back. We won't!`]);
+    }
+    const ready = G.party.filter((m) => m.hp > 0).length;
+    if (ready < 2) return MR.say("PROF. ALMOND: A double battle needs at least two mushrooms that can still battle. Rest up first!");
+    if (!(await MR.ask("PROF. ALMOND: Ready for the final battle?"))) return MR.say("PROF. ALMOND: Take your time. We'll be right here.");
+    const mine = MR.STARTERS[G.starter || 0], left = MR.STARTERS.find((s) => s !== mine && s !== G.rivalStarter) || "king_bolete";
+    MR.Audio.play("trainer");
+    const res = await w.battle({ kind: "trainer", double: true, noBlackout: true, versusName: `Almond & ${P.name}`,
+      foeTeam: [MR.makeMon("turkey_tail", 62), MR.makeMon("lions_mane", 63), MR.makeMon("artists_conk", 64)],
+      foeTeam2: [MR.makeMon("burn_morel", 62), MR.makeMon("false_truffle", 63), MR.makeMon(left, 65)],
+      trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Wonderful. Simply wonderful."] },
+      trainer2: { name: P.name, sprite: P.sprite, after: ["You two make a great team. I mean you and ALL your mushrooms."] } });
+    MR.Audio.play(w.map.music);
+    if (res !== "win") { MR.healParty(); return MR.sayAll(["PROF. ALMOND: Ha! A good try. Partners take practice.", "PROF. ALMOND: I patched up your team. Come back when you're ready."]); }
+    await MR.sayAll(["PROF. ALMOND: When I was young, I read Dr. Reyes's notes and dreamed of a world where people understood fungi. Now look at you two.",
+      "PROF. ALMOND: You've seen fungi feed forests, heal patients, start fires, clean water, shield astronauts, and help a hurt place slowly come back to life.",
+      `${Pn}: And we only met because a fungus connected us. That's kind of perfect.`,
+      "PROF. ALMOND: Never stop being curious. And never eat a wild mushroom unless an expert checks it!"]);
+    MR.setFlag("finale_done");
+    await MR.fade(1, 600);
+    w.npcs.filter((q) => /^fin_/.test(q.def.id)).forEach((q) => q.spr.destroy()); w.npcs = w.npcs.filter((q) => !/^fin_/.test(q.def.id));
+    await MR.fade(0, 1);
+    await MR.Scripts.credits();
+    MR.healParty(); G.healPoint = { map: "home", x: 6, y: 5 }; MR.autosave();
+    await MR.say("PROF. ALMOND (phone): There are still species out there to catch, you know. The network will always be there.");
+  },
+});
+
+// ---------------- hooks into the main story ----------------
+(() => {
+  const S = MR.Scripts;
+  const credits = S.credits, ending = S.ending, prof = S.prof, afterBadge = S.afterBadge, shop = S.shop;
+  S.credits = async function () { if (!MR.flag("finale_done")) return; return credits.apply(this, arguments); };   // the credits roll after the finale now
+  S.ending = async function (w) { await ending.apply(this, arguments); await S.postMoonCall(w); };
+  S.prof = async function (w) { if (MR.flag("moon_done") && !MR.flag("ch_open")) return S.postMoonCall(w); return prof.apply(this, arguments); };
+  S.afterBadge = async function (w, b) {
+    const calls = {
+      badge_shield: { prof: ["PROF. ALMOND: The Shield Badge! Dark fungi as a shield... the Biodome team would be thrilled.",
+          "PROF. ALMOND: Something new just lit up on my network map. A huge signal under the Blue Mountains of eastern Oregon. Huge! The network should take you there now."],
+        mom: ["MOM: Honey, were you really in Chornobyl? Did you eat anything you found?", "MOM: Not one mushroom? Good. ESPECIALLY there. Grandma says she's proud of you."] },
+      badge_rhizo: { prof: ["PROF. ALMOND: The Rhizomorph Badge! You've done it all.", "PROF. ALMOND: I can finally see the whole map. Every town you visited is on one network.",
+          "PROF. ALMOND: Meet me in Memorial Park, north of Johnston, by the war memorial. Where we first met. I'm bringing someone."],
+        mom: ["MOM: Oregon! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
+    }, c = calls[b];
+    if (!c) return afterBadge.apply(this, arguments);
+    if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
+    if (b === "badge_rhizo") MR.setFlag("finale_ready");
+    MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!"); await MR.sayAll(c.prof);
+    MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Mom."); await MR.sayAll(c.mom);
+  };
+  const greet = { ch_market: "Dobryi den! Good day! Everything here comes from outside the Zone.", or_post: "Howdy! Heading up the mountain? You'll want supplies." };
+  S.shop = async function (w, def) { if (greet[w.map.id]) return MR.Screens.shop(MR.ui, def.arg, greet[w.map.id]); return shop.apply(this, arguments); };
+
+  const objective = MR.objective;
+  MR.objective = () => {
+    const f = MR.flag, B = (b) => MR.G.badges.includes(b);
+    if (!f("moon_done") || f("finale_done")) return objective();
+    if (!f("ch_open")) return "Talk to Professor Almond at the BioLab in Johnston.";
+    if (!B("badge_shield")) {
+      if (!f("seen_chernobyl")) return "Touch the great oak's roots in Johnston and travel the network to Chornobyl, Ukraine.";
+      if (!f("ch_quest")) return "In Chornobyl, visit Dr. Bondar at the Zone Fungi Lab on the south side of town.";
+      if (!f("ch_kit_found")) return "Find Dr. Bondar's sample kit in the old school in Pripyat, east of Chornobyl.";
+      if (!f("ch_kit")) return "Bring the sample kit back to Dr. Bondar at the Zone Fungi Lab in Chornobyl.";
+      return "Beat Dr. Bondar in the Polissya Root Tunnels. The hatch is by the road, south of the great oak in Chornobyl.";
+    }
+    if (!B("badge_rhizo")) {
+      if (!f("seen_oregon")) return "Travel the fungal network to the Blue Mountains of Oregon.";
+      if (!f("or_heart")) return "Hike north through the Malheur Forest to the Fungus Heart.";
+      return "Beat Dr. Calder in the Rhizomorph Tunnels in the Blue Mountains. The cave is north of the ranger station.";
+    }
+    return "Meet Professor Almond by the war memorial in Memorial Park, north of Johnston.";
+  };
+})();
+
+})();
 // ===== 99_main.js =====
 (function(){ const MR = globalThis.MR;
 // Entry point.
@@ -8027,7 +9028,7 @@ MR.start = () => {
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent: "game", width: MR.W, height: MR.H, pixelArt: true, roundPixels: true, backgroundColor: "#000000",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [MR.BootScene, MR.TitleScene, MR.WorldScene, MR.BattleScene, MR.UIScene],
+    scene: [MR.BootScene, MR.TitleScene, MR.WorldScene, MR.BattleScene, MR.DoubleBattleScene, MR.UIScene],
     fps: { target: 60 }, disableContextMenu: true, banner: false,
   });
   game.events.on("prestep", (time) => { MR.Input.poll(time); MR.Wait.tick(); });
