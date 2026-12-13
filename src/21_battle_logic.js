@@ -18,9 +18,12 @@ MR.Battle = (() => {
     B.participants.add(B.meIdx);
     return B;
   }
-  const mon = (B, side) => (side === "p" ? B.party[B.meIdx] : B.foeTeam[B.foeIdx]);
-  const other = (side) => (side === "p" ? "f" : "p");
-  const label = (B, side) => (side === "p" ? MR.monName(mon(B, "p")) : (B.kind === "wild" ? "the wild " : "the foe's ") + MR.monName(mon(B, "f")));
+  // Sides are "p" and "f". The finale's double battle (53b_scene_double.js) adds "p2" and "f2": a second player mushroom
+  // and the second foe trainer's mushroom. B._tgt[side] picks which slot a move hits; single battles never set it.
+  const mon = (B, side) => (side === "p" ? B.party[B.meIdx] : side === "f" ? B.foeTeam[B.foeIdx] : side === "p2" ? B.party[B.meIdx2] : B.foeTeam2[B.foeIdx2]);
+  const other = (side) => (side[0] === "p" ? "f" : "p");
+  const tgtOf = (B, side) => (B._tgt && B._tgt[side]) || other(side);
+  const label = (B, side) => (side[0] === "p" ? MR.monName(mon(B, side)) : (B.kind === "wild" ? "the wild " : "the foe's ") + MR.monName(mon(B, side)));
   const Label = (B, side) => MR.cap(label(B, side));  // sentence-start form
 
   function effSpeed(B, side) {
@@ -31,7 +34,7 @@ MR.Battle = (() => {
 
   // ---- damage ----
   function calcDamage(B, side, move, opts = {}) {
-    const A = mon(B, side), D = mon(B, other(side)), va = B.vol[side], vd = B.vol[other(side)];
+    const ts = opts.target || tgtOf(B, side), A = mon(B, side), D = mon(B, ts), va = B.vol[side], vd = B.vol[ts];
     const phys = move.cat === "P";
     let crit = !opts.noCrit && Math.random() < (opts.critRate || 1 / 16);
     let atkS = phys ? va.st.atk : va.st.spa, defS = phys ? vd.st.def : vd.st.spd;
@@ -97,7 +100,7 @@ MR.Battle = (() => {
 
   // ---- using a move ----
   function useMove(B, side, mi, ev) {
-    const A = mon(B, side), tside = other(side), D = mon(B, tside), va = B.vol[side];
+    const A = mon(B, side), tside = tgtOf(B, side), D = mon(B, tside), va = B.vol[side];
     if (A.hp <= 0) return;
     // can it act?
     if (A.status === "SLP") {
@@ -139,7 +142,7 @@ MR.Battle = (() => {
     // accuracy
     // Wild and trainer mushrooms hit only half as often as their move's accuracy (MR.BAL.foeAcc): MushRush is a
     // learning game first, so battles stay forgiving. This also applies to the foe's never-miss moves.
-    const accMul = side === "f" ? MR.BAL.foeAcc : 1;
+    const accMul = side[0] === "f" ? MR.BAL.foeAcc : 1;
     if (targetsFoe && (mv.acc || accMul < 1)) {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
@@ -157,7 +160,7 @@ MR.Battle = (() => {
         if (r.crit) ev.push({ t: "msg", s: "A critical hit!" });
       }
       if (last && last.eff > 1) ev.push({ t: "msg", s: "It's super effective!" });
-      if (last && last.eff > 1 && side === "p" && mv.type && MR.G) {
+      if (last && last.eff > 1 && side[0] === "p" && mv.type && MR.G) {
         MR.G.stamps = MR.G.stamps || [];
         if (!MR.G.stamps.includes(mv.type)) { MR.G.stamps.push(mv.type); ev.push({ t: "msg", s: `FIELD NOTES: New ${MR.TYPES[mv.type].name} stamp! (${MR.G.stamps.length}/${Object.keys(MR.TYPES).length})` }); }
       }
@@ -171,7 +174,7 @@ MR.Battle = (() => {
           const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance;
           statChange(B, e.stat.target === "self" ? side : tside, ch, ev, true);
         }
-        if (e.flinch && Math.random() * 100 < e.flinch && side === B._first) B.vol[tside].flinch = true;
+        if (e.flinch && Math.random() * 100 < e.flinch && (B._acted ? !B._acted.has(tside) : side === B._first)) B.vol[tside].flinch = true;
         if (e.confuse && Math.random() * 100 < e.confuse && !B.vol[tside].confuse) { B.vol[tside].confuse = MR.rint(2, 5); ev.push({ t: "msg", s: `${Label(B, tside)} became confused!` }); }
       } else if (e.stat && e.stat.target === "self" && Math.random() * 100 < (e.stat.chance || 100)) {
         const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance; statChange(B, side, ch, ev, true);
@@ -196,7 +199,7 @@ MR.Battle = (() => {
     }
     if (e.leech) {
       if (B.vol[tside].leech) ev.push({ t: "msg", s: "But it failed!" });
-      else { B.vol[tside].leech = true; ev.push({ t: "msg", s: `Hyphae spread into ${label(B, tside)}!` }); }
+      else { B.vol[tside].leech = true; B.vol[tside].leechBy = side; ev.push({ t: "msg", s: `Hyphae spread into ${label(B, tside)}!` }); }
     }
     if (e.confuse) {
       if (B.vol[tside].confuse) ev.push({ t: "msg", s: `${Label(B, tside)} is already confused!` });
@@ -231,7 +234,7 @@ MR.Battle = (() => {
   // pAct/fAct: {type:'move', idx} or {type:'none'}
   function runTurn(B, pAct, fAct) {
     const ev = []; B.turn++;
-    B.vol.p.protect = false; B.vol.f.protect = false;
+    for (const k in B.vol) if (B.vol[k]) B.vol[k].protect = false;
     const acts = order(B, pAct, fAct);
     B._first = acts[0].side;
     for (const a of acts) {
@@ -252,15 +255,15 @@ MR.Battle = (() => {
       if (B.weather.turns <= 0) { ev.push({ t: "msg", s: W.end }); B.weather = null; ev.push({ t: "weather", w: null }); }
       else {
         ev.push({ t: "msg", s: W.tick });
-        if (B.weather.w === "FROST") for (const side of ["p", "f"]) {
-          const m = mon(B, side); if (m.hp <= 0 || MR.monTypes(m).some((t) => W.chipImmune.includes(t))) continue;
+        if (B.weather.w === "FROST") for (const side of B.slots || ["p", "f"]) {
+          const m = mon(B, side); if (!m || m.hp <= 0 || MR.monTypes(m).some((t) => W.chipImmune.includes(t))) continue;
           ev.push({ t: "msg", s: `${Label(B, side)} is stung by the frost!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev);
           if (m.hp <= 0) faint(B, side, ev);
         }
       }
     }
-    for (const side of ["p", "f"]) {
-      const m = mon(B, side), v = B.vol[side]; if (m.hp <= 0) continue;
+    for (const side of B.slots || ["p", "f"]) {
+      const m = mon(B, side), v = B.vol[side]; if (!m || m.hp <= 0) continue;
       if (m.status === "PSN") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 8)), ev); }
       if (m.status === "TOX") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by poison!` }); damage(B, side, Math.max(1, Math.floor((m.stats.hp * v.toxN) / 16)), ev); v.toxN = Math.min(15, v.toxN + 1); }
       if (v.haunt > 0) {
@@ -269,9 +272,9 @@ MR.Battle = (() => {
       }
       if (m.status === "DRY") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by drying out!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev); }
       if (m.hp > 0 && v.leech) {
-        const o = mon(B, other(side)); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
+        const ls = v.leechBy && mon(B, v.leechBy) && mon(B, v.leechBy).hp > 0 ? v.leechBy : other(side), o = mon(B, ls); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
         ev.push({ t: "msg", s: `${Label(B, side)}'s health is sapped by hyphae!` }); damage(B, side, Math.min(amt, m.hp), ev);
-        if (o.hp > 0 && o.hp < o.stats.hp) { o.hp = Math.min(o.stats.hp, o.hp + amt); ev.push({ t: "heal", side: other(side), hp: o.hp }); }
+        if (o.hp > 0 && o.hp < o.stats.hp) { o.hp = Math.min(o.stats.hp, o.hp + amt); ev.push({ t: "heal", side: ls, hp: o.hp }); }
       }
       if (m.hp <= 0) faint(B, side, ev);
     }
@@ -331,8 +334,9 @@ MR.Battle = (() => {
     return Math.max(1, Math.floor(((base * foe.lvl) / 7) * (B.kind === "trainer" ? 1.5 : 1) * MR.BAL.xpMult));
   }
   function switchIn(B, side, idx) {
-    if (side === "p") { B.meIdx = idx; B.participants.add(idx); } else { B.foeIdx = idx; B.participants = new Set([B.meIdx]); }
+    if (side === "p") { B.meIdx = idx; B.participants.add(idx); } else if (side === "p2") { B.meIdx2 = idx; B.participants.add(idx); }
+    else if (side === "f2") B.foeIdx2 = idx; else { B.foeIdx = idx; if (!B.slots) B.participants = new Set([B.meIdx]); }
     B.vol[side] = newVol();
   }
-  return { create, runTurn, chooseFoeMove, tryCatch, tryRun, xpGain, switchIn, calcDamage, mon, label, canStatus, inflict, newVol };
+  return { create, runTurn, chooseFoeMove, tryCatch, tryRun, xpGain, switchIn, calcDamage, mon, label, canStatus, inflict, newVol, useMove, endOfTurn, effSpeed };
 })();

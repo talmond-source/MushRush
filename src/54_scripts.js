@@ -152,8 +152,9 @@ MR.Scripts = {
         "PROF. ALMOND: Touch the roots and the mycelium will carry you to another node tree. I call it Mycorrhizal Motion!",
         "PROF. ALMOND: Start with Qingyuan, in Zhejiang, China. It's where people first learned to grow shiitake!"]);
     }
-    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]];
+    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]].concat((MR.NODE_EXTRA || []).map((d) => d.slice(0, 4)));   // later chapters add towns in MR.NODE_EXTRA
     const open = { johnston: true, qingyuan: true, swamp: MR.flag("met_lan_ying"), boston: MR.G.badges.includes("badge_native"), alpine: MR.G.badges.includes("badge_helix") };
+    (MR.NODE_EXTRA || []).forEach((d) => { open[d[0]] = !!d[4](); });
     const dests = all.filter(([k]) => k !== def.arg && (open[k] || G.nodes.includes(k)));
     if (!dests.length) return MR.say("The roots pulse softly. No other node answers yet.");
     await MR.say("The roots pulse with light. Where will the network carry you?", { keep: true });

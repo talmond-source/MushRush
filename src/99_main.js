@@ -3,7 +3,7 @@ MR.start = () => {
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent: "game", width: MR.W, height: MR.H, pixelArt: true, roundPixels: true, backgroundColor: "#000000",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [MR.BootScene, MR.TitleScene, MR.WorldScene, MR.BattleScene, MR.UIScene],
+    scene: [MR.BootScene, MR.TitleScene, MR.WorldScene, MR.BattleScene, MR.DoubleBattleScene, MR.UIScene],
     fps: { target: 60 }, disableContextMenu: true, banner: false,
   });
   game.events.on("prestep", (time) => { MR.Input.poll(time); MR.Wait.tick(); });

@@ -1,3 +1,4 @@
+const ART_SRC = require("fs").readdirSync(__dirname + "/../src").filter((f) => f.startsWith("31")).map((f) => require("fs").readFileSync(__dirname + "/../src/" + f, "utf8")).join("\n");   // painters can live in 31b_* files too
 // node test/logic.test.js : validates all game data and simulates thousands of battles.
 const MR = require("./load")();
 let fails = 0;
@@ -20,7 +21,7 @@ for (const s of MR.SPECIES) {
     st.types.forEach((t) => ok(MR.TYPES[t], `${s.id} type ${t}`));
     if (i < s.stages.length - 1) ok(st.evolve > 1, `${s.id} stage ${i} needs evolve level`);
     else ok(!st.evolve, `${s.id} last stage should not evolve`);
-    ok(st.art && typeof st.art === "object" && require("fs").readFileSync(__dirname + "/../src/31_art_mushrooms.js", "utf8").includes(`D.${s.id} = `), `${s.id} stage ${i} art`);   // every species has its own painter
+    ok(st.art && typeof st.art === "object" && ART_SRC.includes(`D.${s.id} = `), `${s.id} stage ${i} art`);   // every species has its own painter
   });
   ok(s.learn.filter(([l]) => l === 1).length >= 1, `${s.id} needs level-1 moves`);
   s.learn.forEach(([l, mv]) => ok(MR.MOVES[mv], `${s.id} learns unknown move ${mv}`));
