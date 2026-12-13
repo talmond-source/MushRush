@@ -9,7 +9,25 @@ MR.TILE = 16;
 MR.ZOOM = 2;           // overworld camera zoom: 16px tiles show as 32px, like the DS games
 // Real character art (art/chars) is drawn at screen resolution, so it sits at half scale under the zoom; placeholders are 32px frames.
 MR.charScale = (key) => (MR.ASSETS && MR.ASSETS[key] ? 0.5 : 0.75);
-MR.playerSprite = () => { const k = "player_" + ((MR.G && MR.G.look) || "m"); return MR.ASSETS && MR.ASSETS["chars/" + k] ? k : "player"; };
+// look is "m" or "f"; skin is 0-5 (0 = the original art, 1-5 recolored by tools/skin_tones.py, light to deep)
+MR.SKIN_TONES = 6;
+MR.SKIN_SWATCH = ["#fecc9a", "#e8b284", "#cc9264", "#aa7048", "#825234", "#5c3824"];  // lit-skin color of each tone, for the picker
+MR.playerSpriteFor = (look, skin) => { const base = "player_" + (look || "m"); if (!(MR.ASSETS && MR.ASSETS["chars/" + base])) return "player";
+  const k = skin ? base + "_s" + skin : base; return MR.ASSETS["chars/" + k] ? k : base; };
+MR.playerSprite = () => MR.playerSpriteFor(MR.G && MR.G.look, (MR.G && MR.G.skin) | 0);
+
+// Art that the loader dropped (an image that failed to decode at startup, which some phones do when hundreds load at once)
+// is loaded again on its own, one at a time. cb runs once the texture exists (or right away if it already does).
+MR.reloadArt = (scene, key, cb) => {
+  const T = scene.textures; if (T.exists(key)) { if (cb) cb(); return; }
+  const uri = MR.ASSETS && MR.ASSETS[key]; if (!uri) return;
+  MR._reload = MR._reload || {}; const q = MR._reload[key];
+  if (q) { if (cb) q.push(cb); return; }
+  const cbs = MR._reload[key] = cb ? [cb] : [], img = new Image(), tries = { n: 0 };
+  img.onload = () => { if (!T.exists(key)) T.addImage(key, img); delete MR._reload[key]; cbs.forEach((f) => f()); };
+  img.onerror = () => { if (++tries.n < 3) setTimeout(() => { img.src = ""; img.src = uri; }, 300 * tries.n); else delete MR._reload[key]; };
+  img.src = uri;
+};
 MR.VERSION = "1.0.2";
 MR.BUILD = MR.BUILD || { flavor: "dev", touch: true };  // build.py overrides this
 

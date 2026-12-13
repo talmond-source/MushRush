@@ -34,7 +34,7 @@ MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map((
 
 // ---------- the save ----------
 MR.newGame = (name) => ({
-  v: 1, name: name || "Forager", money: 500, map: "home2", x: 6, y: 4, face: "down", look: "m",
+  v: 1, name: name || "Forager", money: 500, map: "home2", x: 6, y: 4, face: "down", look: "m", skin: 0,
   party: [], box: [], bag: { trail_mix: 2 }, dex: {}, flags: {}, defeated: {}, badges: [],
   healPoint: { map: "home", x: 6, y: 5 }, steps: 0, playTime: 0, opts: { textSpeed: 2, sound: true, music: 2, sfx: 2, fastAnim: false },
 });

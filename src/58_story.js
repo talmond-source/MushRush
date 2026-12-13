@@ -206,7 +206,7 @@ Object.assign(MR.Scripts, {
   },
   async reyes_last_log() {
     await MR.sayAll(["An old film reel is tucked behind a panel. You thread it into the projector.", "[FILM LOG, 1971, DR. REYES] They're bringing everyone home tomorrow. I'm staying with the cultures.",
-      "[FILM LOG] If anyone ever finds my notebook... she isn't dangerous. She's just doing what fungi always do. She's surviving.", "The film flaps off the reel."]);
+      "[FILM LOG] If anyone ever finds my notebook... the Radiotroph isn't dangerous. She's just doing what fungi always do. She's surviving.", "The film flaps off the reel."]);
   },
 
   // ---------------- Professor Almond's rewards ----------------
@@ -229,8 +229,8 @@ Object.assign(MR.Scripts, {
 
   // ---------------- the ending ----------------
   async ending(w, caught) {
-    await MR.sayAll(["The Radiotroph's glow softens, steady and calm.", "DR. REYES: She's calm. I haven't seen her calm in years.",
-      "Your phone crackles with static. PROF. ALMOND: ...can you hear me? You did it!", "PROF. ALMOND: Wait, who's there with you? ...Dr. Reyes? Dr. Elena Reyes?",
+    await MR.sayAll(["The Radiotroph's glow softens, steady and calm.", "DR. REYES: She's calm. My Radiotroph. I haven't seen her calm in years.",
+      "Your phone crackles with static. PROF. ALMOND: ...can you hear me? You did it!", "PROF. ALMOND: Wait, who's there with you? ...Dr. Reyes? Dr. Elias Reyes?",
       "PROF. ALMOND: I studied your declassified 1969 notes in grad school! They're the reason I became a mycologist!", "DR. REYES: Someone read my notes? ...Then maybe it's time I came home.",
       "PROF. ALMOND: A fungus that kept growing alone on the Moon. Scientists have even tested a fungus like it on the International Space Station as a radiation shield.",
       caught ? "COMMANDER (radio): Pack up, everyone. We're bringing Dr. Reyes home, and a very special mushroom too." :
@@ -240,9 +240,9 @@ Object.assign(MR.Scripts, {
     const p2 = w.npcs.find((n) => n.def.id === "prof"); if (p2) { p2.face = "down"; w.setFrame(p2, 0); }
     await MR.fade(0, 600);
     await MR.sayAll(["A few weeks later, back at the BioLab in Johnston...", "A sealed dish of Radiotroph sits on the bench, growing slowly in the dark.",
-      "PROF. ALMOND: Dr. Reyes is teaching at the university now. She says hi, and she wants her notebook back.", "PROF. ALMOND: And this is for you."]);
+      "PROF. ALMOND: Dr. Reyes is teaching at the university now. He says hi, and he wants his notebook back.", "PROF. ALMOND: And this is for you."]);
     MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received a Field Mycologist Certificate!`);
-    await MR.sayAll(["FERN (phone): Did you hear? Dr. Reyes is letting me help in her lab after school! Mycologist AND doctor. I'm doing both.",
+    await MR.sayAll(["FERN (phone): Did you hear? Dr. Reyes is letting me help in his lab after school! Mycologist AND doctor. I'm doing both.",
       "FERN (phone): Oh, and I grew a new partner from a kit. A Lion's Mane. A NATIVE one. Don't laugh.",
       "A box arrives from Boston: a dozen dough-nuts and a coffee. The card says: NO MOLD, I PROMISE. -DUNCAN",
       "A postcard from Rookie Sam on the Moon: \"STILL A LITTLE SCARED. THE FUNGI ARE NICE THOUGH.\"",

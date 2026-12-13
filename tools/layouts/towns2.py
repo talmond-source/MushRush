@@ -410,7 +410,7 @@ r.npcs += [NPC("m_holo_d", 3, 4, "holo_director", "down", talk=["[HOLOGRAM LOG, 
 r.objects += objs_on(r, "holo_projector", 7, 5, "heal_free", "The old projector hums. A soft blue light washes over your team. They feel rested!")
 r = R["m_core"]
 r.npcs.append(NPC("m_last", 7, 5, "last_scientist", "down", trainer=TR("Dr. Reyes", "Last Scientist", [("destroying_angel", 49), ("tinder_conk", 49), ("titan_mushroom", 50)], 0, 6000,
-    before=["You... you're real. After fifty years, a real person.", "They told us to leave. I couldn't leave the cultures. I couldn't leave HER.",
+    before=["You... you're real. After fifty years, a real person.", "They told us to leave. I couldn't leave the cultures. I couldn't leave HER, my Radiotroph.",
             "The heart has grown around the old reactor. It drinks the radiation and it is still growing. I won't let you hurt it!"],
     after=["...You're right. It was never mine to keep."], flag="beat_reyes",
     defeated=["Go on. Meet the heart. Treat it gently. It's only doing what fungi have always done: surviving."])))

@@ -29,7 +29,12 @@ MR.WorldScene = class extends Phaser.Scene {
     const ts = this.tmap.addTilesetImage("tiles", "tiles", 16, 16, 0, 0);
     this.layer = this.tmap.createLayer(0, ts, 0, 0).setDepth(0);
     if (this.bgImg) { this.bgImg.destroy(); this.bgImg = null; }
-    if (map.bg && this.textures.exists(map.bg)) { this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); }
+    // Painted rooms and towns: the painting replaces the tile layer. If the painting isn't loaded yet, load it now and keep the
+    // tiles hidden indoors (their wall rows would show as one back wall stacked on another until the painting arrives).
+    const showBg = () => { if (this.map !== map || this.bgImg) return; this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); };
+    if (map.bg && this.textures.exists(map.bg)) showBg();
+    else if (map.bg && MR.ASSETS && MR.ASSETS[map.bg]) { if (!map.outdoor) this.layer.setVisible(false); MR.reloadArt(this, map.bg, showBg);
+      setTimeout(() => { if (this.map === map && !this.bgImg) this.layer.setVisible(true); }, 4000); }   // never leave a room dark
     Object.assign(MR.G, { map: id, x, y, face });
     setTimeout(MR.autosave, 0);   // autosave on every map change
     this.player = this.makeActor("player", x, y, face);

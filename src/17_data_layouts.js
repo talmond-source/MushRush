@@ -898,7 +898,7 @@ MR.MAPS.m_core = {
     props: [{ k: "core_fungus", x: 6, y: 4 }, { k: "black_fungus", x: 1, y: 5 }, { k: "black_fungus", x: 12, y: 5 }, { k: "glow_fungus", x: 1, y: 9 }, { k: "glow_fungus", x: 12, y: 9 }],
     warps: [{ x: 7, y: 11, to: "moon", tx: 28, ty: 17, face: "down" }],
     npcs: [
-      {"id": "m_last", "x": 7, "y": 7, "sprite": "last_scientist", "dir": "down", "move": "still", "trainer": {"name": "Dr. Reyes", "cls": "Last Scientist", "team": [["destroying_angel", 49], ["tinder_conk", 49], ["titan_mushroom", 50]], "sight": 0, "money": 6000, "before": ["You... you're real. After fifty years, a real person.", "They told us to leave. I couldn't leave the cultures. I couldn't leave HER.", "The heart has grown around the old reactor. It drinks the radiation and it is still growing. I won't let you hurt it!"], "after": ["...You're right. It was never mine to keep."], "defeated": ["Go on. Meet the heart. Treat it gently. It's only doing what fungi have always done: surviving."], "flag": "beat_reyes"}},
+      {"id": "m_last", "x": 7, "y": 7, "sprite": "last_scientist", "dir": "down", "move": "still", "trainer": {"name": "Dr. Reyes", "cls": "Last Scientist", "team": [["destroying_angel", 49], ["tinder_conk", 49], ["titan_mushroom", 50]], "sight": 0, "money": 6000, "before": ["You... you're real. After fifty years, a real person.", "They told us to leave. I couldn't leave the cultures. I couldn't leave HER, my Radiotroph.", "The heart has grown around the old reactor. It drinks the radiation and it is still growing. I won't let you hurt it!"], "after": ["...You're right. It was never mine to keep."], "defeated": ["Go on. Meet the heart. Treat it gently. It's only doing what fungi have always done: surviving."], "flag": "beat_reyes"}},
     ],
     objects: [{"id": "core_fungus_6_2_0", "x": 6, "y": 5, "sprite": null, "script": "core_heart", "showIf": "beat_reyes", "hideIf": "moon_done"}, {"id": "core_fungus_6_2_1", "x": 7, "y": 5, "sprite": null, "script": "core_heart", "showIf": "beat_reyes", "hideIf": "moon_done"}], signs: [], triggers: [],
 };
@@ -1400,9 +1400,9 @@ for (const m of Object.values(MR.MAPS)) {
     talk: ["[FILM LOG, 1971, LAST REEL] I TOLD them about the black mold in the reactor room.", "Nobody ever listens to the assistant."] });
   M.m_core.objects.forEach((o) => { if (o.script === "core_heart") o.hideIf = "radiotroph_caught"; });
   // Dr. Reyes clues
-  obj("b_genetitech", { id: "gt_reyes_photo", x: 9, y: 4, sprite: null, script: "exhibit", arg: "An old photo on the wall: a young scientist holding a petri dish, 1965. The label reads: DR. ELENA REYES, FUNGAL GENETICS. LEFT FOR A GOVERNMENT PROJECT IN 1966." });
+  obj("b_genetitech", { id: "gt_reyes_photo", x: 9, y: 4, sprite: null, script: "exhibit", arg: "An old photo on the wall: a young scientist holding a petri dish, 1965. The label reads: DR. ELIAS REYES, FUNGAL GENETICS. LEFT FOR A GOVERNMENT PROJECT IN 1966." });
   obj("c_hall", { id: "ch_patches", x: 11, y: 1, sprite: null, script: "exhibit", arg: "A case of dusty mission patches. One shows a mushroom under a glass dome with the Moon behind it: PROJECT BIODOME, 1966. The names stitched on it include E. REYES." });
-  // Dr. Reyes's lost notebook pages, one in each place she worked, plus her last film log
+  // Dr. Reyes's lost notebook pages, one in each place he worked, plus his last film log
   [["lab", 2, 11], ["qingyuan", 33, 5], ["swamp", 31, 13], ["boston", 33, 12], ["alpine", 33, 3], ["cape", 19, 12]].forEach(([m, x, y], i) =>
     obj(m, { id: "note" + i, x, y, sprite: "note_page", script: "note_page", arg: i, hideIf: "note" + i }));
   obj("m_lab", { id: "reyes_last_log", x: 8, y: 4, sprite: null, script: "reyes_last_log", showIf: "notes_all" });

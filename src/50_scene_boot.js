@@ -9,6 +9,10 @@ MR.BootScene = class extends Phaser.Scene {
   async create() {
     MR.UI.registerFonts(this);
     MR.Tex.ensure(this, "tiles");
+    // anything the loader dropped gets a second try, one image at a time (room paintings above all: without them a room
+    // falls back to plain wall tiles, which look like the same back wall stacked several times)
+    const missing = Object.keys(MR.ASSETS || {}).filter((k) => !this.textures.exists(k)).sort((a, b) => b.startsWith("shells/") - a.startsWith("shells/"));
+    for (const k of missing) if (k.startsWith("shells/")) await new Promise((r) => { MR.reloadArt(this, k, r); setTimeout(r, 1500); }); else MR.reloadArt(this, k);
     await MR.restoreSave();
     this.scene.launch("UI");
     this.scene.start("Title");
@@ -116,6 +120,43 @@ MR.TitleScene = class extends Phaser.Scene {
     MR.Audio.sfx("select"); MR.Input.clear(); imgs.forEach((im) => im.destroy()); arrow.destroy(); if (prof) prof.setVisible(true);
     return opts[i];
   }
+  // skin tone: the same two designs, recolored skin only (tools/skin_tones.py). Swatches light to deep; tap one, then OK.
+  async pickSkin(c, look) {
+    const keys = [...Array(MR.SKIN_TONES)].map((_, i) => MR.playerSpriteFor(look, i));
+    if (new Set(keys).size < 2) return 0;
+    const oy = Math.round((MR.H - 270) / 2), cx = MR.W / 2, D = 110, S = 18, GAP = 6, n = keys.length;
+    const prof = c.list.find((o) => o.texture && o.texture.key === "trainers/prof"); if (prof) prof.setVisible(false);
+    const g = this.add.container(0, 0).setDepth(D);
+    g.add(MR.UI.text(this, cx, 26 + oy, "Choose your skin tone", { color: 0xffffff, shadow: 0x000000, align: "center" }));
+    const fig = this.add.image(cx, 188 + oy, MR.Tex.ensure(this, "trainers/" + keys[0])).setOrigin(0.5, 1).setScale(1.3); g.add(fig);
+    const sw = this.add.graphics(); g.add(sw);
+    const x0 = Math.round(cx - (n * S + (n - 1) * GAP) / 2) - 22, y0 = 200 + oy, okX = x0 + n * (S + GAP) + 6;
+    let i = 0, done = false, tap = null;
+    const draw = () => {
+      sw.clear();
+      MR.SKIN_SWATCH.forEach((col, k) => { const x = x0 + k * (S + GAP), lift = k === i ? 3 : 0;
+        sw.fillStyle(0x000000, 0.5).fillRect(x + 1, y0 + 2 - lift, S, S);
+        sw.fillStyle(Phaser.Display.Color.HexStringToColor(col).color, 1).fillRect(x, y0 - lift, S, S);
+        sw.lineStyle(k === i ? 2 : 1, k === i ? 0xffffff : 0x000000, 1).strokeRect(x, y0 - lift, S, S); });
+      sw.fillStyle(0x3a8a4a, 1).fillRoundedRect(okX, y0 - 2, 34, S + 4, 4).lineStyle(1, 0xffffff, 0.8).strokeRoundedRect(okX, y0 - 2, 34, S + 4, 4);
+      fig.setTexture(MR.Tex.ensure(this, "trainers/" + keys[i]));
+    };
+    g.add(MR.UI.text(this, okX + 17, y0 + 3, "OK", { color: 0xffffff, shadow: 0x000000, align: "center" }));
+    keys.forEach((_, k) => { const z = this.add.zone(x0 + k * (S + GAP) - 2, y0 - 6, S + 4, S + 10).setOrigin(0).setInteractive(); z.on("pointerdown", () => { tap = k; }); g.add(z); });
+    const okZ = this.add.zone(okX - 2, y0 - 6, 38, S + 10).setOrigin(0).setInteractive(); okZ.on("pointerdown", () => { done = true; }); g.add(okZ);
+    draw(); MR.Input.clear(); MR.UI.tapped = false;
+    while (!done) {
+      await MR.Wait.frame();
+      const P = MR.Input.pressed;
+      if (P.left) { i = (i + n - 1) % n; MR.Audio.sfx("move"); draw(); }
+      if (P.right) { i = (i + 1) % n; MR.Audio.sfx("move"); draw(); }
+      if (tap !== null) { if (tap === i) done = true; else { i = tap; MR.Audio.sfx("move"); draw(); } tap = null; }
+      if (P.a || P.start) done = true;
+      MR.UI.tapped = false;
+    }
+    MR.Audio.sfx("select"); MR.Input.clear(); g.destroy(); if (prof) prof.setVisible(true);
+    return i;
+  }
   async intro() {
     await MR.fade(1, 300);
     const c = this.add.container(0, 0).setDepth(100);
@@ -130,6 +171,7 @@ MR.TitleScene = class extends Phaser.Scene {
     this.tweens.add({ targets: m, alpha: 0, duration: 300 }); this.tweens.add({ targets: prof, x: MR.W / 2, duration: 300 });
     await MR.say("Now, tell me about yourself. Which of these looks like you?");
     MR.G.look = await this.pickLook(c);
+    MR.G.skin = await this.pickSkin(c, MR.G.look);
     await MR.say("And what's your name?");
     const name = await MR.Screens.nameEntry(MR.ui, { title: "Your name?" });
     MR.G.name = name || "Forager";
