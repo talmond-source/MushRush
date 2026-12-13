@@ -67,6 +67,9 @@ MR.Audio = (() => {
     charge: (t) => { tone(140, t, 1.0, "triangle", 0.18, sfxGain, 5); tone(280, t + 0.1, 0.9, "sine", 0.08, sfxGain, 4); for (let i = 0; i < 6; i++) tone(1200 + i * 180, t + 0.15 * i, 0.06, "square", 0.04); },
     nuke: (t) => { rumble(t, 2.6, 0.7, 260); rumble(t, 0.35, 0.45, 1400); noise(t, 0.25, 0.35, 900); tone(90, t, 2.2, "sawtooth", 0.22, sfxGain, 0.35); tone(55, t, 2.6, "sine", 0.3, sfxGain, 0.6);
       for (let i = 0; i < 10; i++) noise(t + 0.6 + i * 0.16 + Math.random() * 0.08, 0.04, 0.08, 1800); },
+    whoosh: (t) => { noise(t, 0.4, 0.28, 1600); noise(t + 0.05, 0.3, 0.16, 4000); tone(180, t, 0.35, "sawtooth", 0.07, sfxGain, 4); },
+    skybeam: (t) => { tone(300, t, 0.45, "square", 0.08, sfxGain, 4); tone(600, t + 0.05, 0.4, "sine", 0.06, sfxGain, 3); noise(t, 0.4, 0.18, 2500); },
+    fallwhistle: (t) => tone(1700, t, 0.34, "sine", 0.1, sfxGain, 0.3),
   };
   A.sfx = (name) => { if (!A.on || !ensure() || !SFX[name]) return; SFX[name](ctx.currentTime + 0.01); };
 

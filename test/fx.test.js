@@ -32,7 +32,7 @@ function mockScene() {
       graphics: () => { const g = go(); const self = g; g.arc = (x, y, r) => { if (!(r >= 0)) errors.push(`negative arc radius ${r}`); return self; }; g.slice = (x, y, r) => { if (!(r >= 0)) errors.push(`negative slice radius ${r}`); return self; };
         g.fillCircle = (x, y, r) => g.arc(x, y, r); g.strokeCircle = (x, y, r) => g.arc(x, y, r); return g; } },
     time: { delayedCall: (t, fn) => { if (!Number.isFinite(t)) errors.push("bad delay"); Promise.resolve().then(fn); } },
-    cameras: { main: { shake: () => {} } },
+    cameras: { main: { zoom: 1, shake: () => {}, setZoom() {} } },
     tweens: { add(c) {
       const ts = [].concat(c.targets), steps = [0.25, 0.5, 0.75, 1];
       if (!Number.isFinite(c.duration)) errors.push("bad duration");
@@ -54,7 +54,7 @@ function mockScene() {
 }
 // the vm context needs Phaser for colours and blend modes, plus MR.Audio and MR.W/H
 (async () => {
-  MR.Audio = { sfx: () => {} }; MR.W = MR.W || 480; MR.H = MR.H || 432; MR.BH = MR.BH || 270;
+  MR.Audio = { sfx: () => {} }; MR.UI = MR.UI || { text: () => go() }; MR.W = MR.W || 480; MR.H = MR.H || 432; MR.BH = MR.BH || 270;
   const realErr = console.error; console.error = (...a) => errors.push(a.map(String).join(" "));
   let n = 0;
   for (const id of Object.keys(MR.MOVES)) for (const side of ["p", "f"]) for (const o of [{}, { miss: true }, { protect: true }]) {
