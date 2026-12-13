@@ -2827,7 +2827,7 @@ MR.NODE_EXTRA = [
   // ---- Tea Terraces (west of Qingyuan) ----
   MR.MAPS.tea_terraces = {
     id: "tea_terraces", name: "Tea Terraces", music: "route", outdoor: true, bg: "ground/tea_terraces", heal: { map: "q_station", x: 7, y: 7 },
-    route: true, tuft: "summer_tuft", tuftBed: "#3f6a2c",
+    route: true,   // the painted tea rows mark the wild area: no grass tufts on top
     enc: { litter: { rate: 0.12,
       day: [{ sp: "shiitake", min: 12, max: 15, w: 14 }, { sp: "wood_ear", min: 12, max: 15, w: 14 }, { sp: "bamboo_fungus", min: 12, max: 15, w: 12 }, { sp: "snow_fungus", min: 12, max: 15, w: 12 },
             { sp: "straw_mushroom", min: 12, max: 15, w: 10 }, { sp: "lingzhi", min: 13, max: 16, w: 10 }, { sp: "fu_ling", min: 13, max: 16, w: 8 }, { sp: "velvet_foot", min: 12, max: 15, w: 8 }, { sp: "matsutake", min: 14, max: 16, w: 6 }],
@@ -2892,7 +2892,7 @@ MR.NODE_EXTRA = [
   // ---- Boardwalk Trail (west of Cypress Landing) ----
   MR.MAPS.boardwalk_trail = {
     id: "boardwalk_trail", name: "Boardwalk Trail", music: "route", outdoor: true, bg: "ground/boardwalk_trail", heal: { map: "s_station", x: 7, y: 7 },
-    route: true, tuft: "sawgrass_tuft", tuftBed: "#4f6228",
+    route: true,   // the painted fern islands mark the wild area
     enc: { litter: { rate: 0.12,
       day: [{ sp: "indigo_milkcap", min: 16, max: 19, w: 14 }, { sp: "pink_oyster", min: 16, max: 19, w: 14 }, { sp: "american_caesars", min: 16, max: 19, w: 12 }, { sp: "lobster", min: 17, max: 20, w: 12 },
             { sp: "titan_mushroom", min: 17, max: 20, w: 12 }, { sp: "green_parasol", min: 16, max: 19, w: 10 }, { sp: "cinnabar_polypore", min: 16, max: 19, w: 10 }, { sp: "zombie_ant", min: 17, max: 20, w: 8 }, { sp: "golden_oyster", min: 16, max: 18, w: 8 }],
@@ -2958,7 +2958,7 @@ MR.NODE_EXTRA = [
   // ---- Alpine Pass (south of Ötztal Village) ----
   MR.MAPS.alpine_pass = {
     id: "alpine_pass", name: "Alpine Pass", music: "route", outdoor: true, bg: "ground/alpine_pass", heal: { map: "a_tent", x: 5, y: 6 },
-    route: true, tuft: "alpine_tuft", tuftBed: "#4a7a30",
+    route: true,   // the painted heath patches mark the wild area
     enc: { litter: { rate: 0.12,
       day: [{ sp: "larch_bolete", min: 34, max: 37, w: 14 }, { sp: "red_fly_agaric", min: 34, max: 37, w: 12 }, { sp: "morel", min: 35, max: 38, w: 12 }, { sp: "chaga", min: 35, max: 38, w: 10 }, { sp: "saffron_milkcap", min: 34, max: 37, w: 10 },
             { sp: "amethyst_deceiver", min: 34, max: 37, w: 10 }, { sp: "giant_puffball", min: 34, max: 37, w: 10 }, { sp: "birch_polypore", min: 34, max: 37, w: 8 }, { sp: "ergot", min: 35, max: 38, w: 8 }, { sp: "lions_mane", min: 36, max: 38, w: 6 }],
@@ -9577,7 +9577,7 @@ window.addEventListener("load", MR.start);
   function setup() {
     const G = MR.G = MR.newGame("Tom"); G.starter = 0;
     for (const [sp, lv] of [["lingzhi", 64], ["turkey_tail", 62], ["lions_mane", 62], ["chicken_woods", 60]]) { if (MR.SP[sp]) { MR.addMon(MR.makeMon(sp, lv)); MR.caught(sp); } }
-    Object.assign(G.flags, { moon_done: true, ch_open: true });
+    Object.assign(G.flags, { moon_done: true, ch_open: true }); G.clock = "day";
     let [map, x, y, fl] = ["chernobyl", 15, 8, ""];
     if (h.startsWith("tp=")) [map, x, y, fl] = h.slice(3).split(",");
     else if (h === "double") [map, x, y] = ["trail1", 11, 32];
