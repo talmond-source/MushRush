@@ -86,6 +86,19 @@ MR.SKIN_SWATCH = ["#fecc9a", "#e8b284", "#cc9264", "#aa7048", "#825234", "#5c382
 MR.playerSpriteFor = (look, skin) => { const base = "player_" + (look || "m"); if (!(MR.ASSETS && MR.ASSETS["chars/" + base])) return "player";
   const k = skin ? base + "_s" + skin : base; return MR.ASSETS["chars/" + k] ? k : base; };
 MR.playerSprite = () => MR.playerSpriteFor(MR.G && MR.G.look, (MR.G && MR.G.skin) | 0);
+
+// Art that the loader dropped (an image that failed to decode at startup, which some phones do when hundreds load at once)
+// is loaded again on its own, one at a time. cb runs once the texture exists (or right away if it already does).
+MR.reloadArt = (scene, key, cb) => {
+  const T = scene.textures; if (T.exists(key)) { if (cb) cb(); return; }
+  const uri = MR.ASSETS && MR.ASSETS[key]; if (!uri) return;
+  MR._reload = MR._reload || {}; const q = MR._reload[key];
+  if (q) { if (cb) q.push(cb); return; }
+  const cbs = MR._reload[key] = cb ? [cb] : [], img = new Image(), tries = { n: 0 };
+  img.onload = () => { if (!T.exists(key)) T.addImage(key, img); delete MR._reload[key]; cbs.forEach((f) => f()); };
+  img.onerror = () => { if (++tries.n < 3) setTimeout(() => { img.src = ""; img.src = uri; }, 300 * tries.n); else delete MR._reload[key]; };
+  img.src = uri;
+};
 MR.VERSION = "1.0.2";
 MR.BUILD = MR.BUILD || { flavor: "dev", touch: true };  // build.py overrides this
 
@@ -6203,6 +6216,10 @@ MR.BootScene = class extends Phaser.Scene {
   async create() {
     MR.UI.registerFonts(this);
     MR.Tex.ensure(this, "tiles");
+    // anything the loader dropped gets a second try, one image at a time (room paintings above all: without them a room
+    // falls back to plain wall tiles, which look like the same back wall stacked several times)
+    const missing = Object.keys(MR.ASSETS || {}).filter((k) => !this.textures.exists(k)).sort((a, b) => b.startsWith("shells/") - a.startsWith("shells/"));
+    for (const k of missing) if (k.startsWith("shells/")) await new Promise((r) => { MR.reloadArt(this, k, r); setTimeout(r, 1500); }); else MR.reloadArt(this, k);
     await MR.restoreSave();
     this.scene.launch("UI");
     this.scene.start("Title");
@@ -6404,7 +6421,12 @@ MR.WorldScene = class extends Phaser.Scene {
     const ts = this.tmap.addTilesetImage("tiles", "tiles", 16, 16, 0, 0);
     this.layer = this.tmap.createLayer(0, ts, 0, 0).setDepth(0);
     if (this.bgImg) { this.bgImg.destroy(); this.bgImg = null; }
-    if (map.bg && this.textures.exists(map.bg)) { this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); }
+    // Painted rooms and towns: the painting replaces the tile layer. If the painting isn't loaded yet, load it now and keep the
+    // tiles hidden indoors (their wall rows would show as one back wall stacked on another until the painting arrives).
+    const showBg = () => { if (this.map !== map || this.bgImg) return; this.layer.setVisible(false); this.bgImg = this.add.image(0, 0, map.bg).setOrigin(0, 0).setScale(0.5).setDepth(-1); };
+    if (map.bg && this.textures.exists(map.bg)) showBg();
+    else if (map.bg && MR.ASSETS && MR.ASSETS[map.bg]) { if (!map.outdoor) this.layer.setVisible(false); MR.reloadArt(this, map.bg, showBg);
+      setTimeout(() => { if (this.map === map && !this.bgImg) this.layer.setVisible(true); }, 4000); }   // never leave a room dark
     Object.assign(MR.G, { map: id, x, y, face });
     setTimeout(MR.autosave, 0);   // autosave on every map change
     this.player = this.makeActor("player", x, y, face);
@@ -8153,6 +8175,7 @@ window.addEventListener("load", MR.start);
       for (const id of ids) {
         const m = MR.MAPS[id], w0 = m.warps[0] || { x: 5, y: 5 };
         const px = Q.has("x") ? +Q.get("x") : w0.x, py = Q.has("y") ? +Q.get("y") : Math.max(1, w0.y - 1);
+        if (Q.get("drop")) MR.game.textures.remove(Q.get("drop"));
         MR.world.loadMap(id, px, py, "up"); await wait(500);
         if (Q.get("nobg") && MR.world.bgImg) { MR.world.bgImg.setVisible(false); MR.world.layer.setVisible(true); }
         if (M === "rooms") { const cam = MR.world.cameras.main, W = MR.world.mw * 16, H = MR.world.mh * 16; cam.stopFollow(); cam.removeBounds(); cam.setZoom(Math.min(cam.width / W, cam.height / H)); cam.centerOn(W / 2, H / 2); await wait(300); await snap(id + " (whole room)"); }
