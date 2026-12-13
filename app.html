@@ -6406,8 +6406,8 @@ MR.MOVE_FX = {
     // longest inside the cap and the stem, the way real fireballs glow through their own smoke.
     const seeds = []; for (let j = 0; j < 22; j++) seeds.push({ a: j / 22 * Math.PI * 2 + R(0.12), s: 0.75 + Math.random() * 0.45, d: R(0.12) });
     const dome = []; for (let j = 0; j < 11; j++) { const a = -Math.PI * (0.1 + 0.8 * Math.random()); dome.push({ x: Math.cos(a) * (0.25 + Math.random() * 0.5), y: Math.sin(a) * (0.35 + Math.random() * 0.45) - 0.1, s: 0.45 + Math.random() * 0.4 }); }
-    const stemB = []; for (let j = 0; j < 12; j++) stemB.push({ u: j / 11, x: R(0.35), s: 0.8 + Math.random() * 0.35, ph: Math.random() * 6 });
-    const surge = []; for (let j = 0; j < 22; j++) surge.push({ side: j % 2 ? 1 : -1, u: Math.random(), s: 0.6 + Math.random() * 0.6, lift: Math.random() });
+    const stemB = []; for (let j = 0; j < 15; j++) stemB.push({ u: Math.min(1, j / 14 + R(0.03)), x: R(0.55), s: 0.65 + Math.random() * 0.55, ph: Math.random() * 6 });
+    const surge = []; for (let j = 0; j < 28; j++) surge.push({ side: j % 2 ? 1 : -1, u: Math.random(), s: 0.6 + Math.random() * 0.6, lift: Math.random() });
     surge.sort((p, q) => p.lift - q.lift);
     // colour ramps: [shadow, body, highlight] for fire and for smoke
     const FIRE_R = [0xb8320e, 0xff7a1c, 0xffe27a], WHITE_R = [0xffb040, 0xfff0b0, 0xffffff], SMOKE_R = [0x2e2232, 0x5e4c62, 0x9a88a0], DUST_R = [0x4a3a30, 0x7a6656, 0xa89482];
@@ -6425,7 +6425,7 @@ MR.MOVE_FX = {
       // base surge: dust billows rolling out along the ground both ways
       const sk = 1 - Math.pow(1 - clamp01(k / 0.75), 2);
       for (const b of surge) { const d = 14 + 150 * sk * b.u, r = (13 - 7 * b.u) * b.s * (0.45 + 0.55 * sk);
-        billow(g, G.x + b.side * d, G.y - 2 - r * 0.6 - b.lift * 8 * (1 - b.u), r, Math.min(0.42, cool(0, 3) * 0.6), 0.9 * fade * (1 - sk * b.u * 0.6), DUST_R); }
+        billow(g, G.x + b.side * d, G.y - 2 - r * 0.55 - b.lift * 14 * (1 - b.u * 0.7), r, Math.min(0.42, cool(0, 3) * 0.6), 0.9 * fade * (1 - sk * b.u * 0.6), DUST_R); }
       // stem: billows climbing from the ground into the cap, hottest at its core
       for (const b of stemB) { const y = G.y - 8 + (cy + cr * 0.2 - G.y + 8) * b.u, w = (18 - 7 * b.u) * (0.55 + 0.45 * rise);
         billow(g, cx + b.x * w + Math.sin(k * 9 + b.ph) * 1.5, y, w * 0.62 * b.s, cool(0.05 + b.u * 0.1, 1.7) * 0.9, fade); }
