@@ -63,26 +63,17 @@ def save(im, rel, webp=False):
 
 def fit_shell(im, r):
     """Fit a painted room to its grid: the painted back wall becomes exactly r['wall'] rows and the floor exactly the rest.
-    The floor is never stretched much: if the painted floor is short, a band of plain floor just above the doormat row is
-    repeated to make up the missing rows (floors are repeating planks or stones, so this reads naturally)."""
+    A short painted floor is stretched to fit (the doormat strip at the bottom keeps its size). Never repeat bands of
+    floor to pad it out: the band under the wall carries the wall's shadow and baseboard, and repeating it showed up in
+    game as back walls that stack on top of each other."""
     W, H, wall = r["w"] * 32, r["h"] * 32, r["wall"]
     if not r.get("wall_px"): return im.resize((W, H), Image.LANCZOS)
     s = W / im.width; we = r["wall_px"]
     top = im.crop((0, 0, im.width, we)).resize((W, wall * 32), Image.LANCZOS)
     fl = im.crop((0, we, im.width, im.height)); fh = round(fl.height * s); fl = fl.resize((W, fh), Image.LANCZOS)
-    need = H - wall * 32
-    if fh < need:
-        miss = need - fh
-        # repeat bare floor from just below the back wall (stop before a rug or anything else starts)
-        g = np.asarray(fl, float).mean(1); ref = g[12:20].mean(0); b0 = 12
-        end = next((y for y in range(20, fh - 34) if np.abs(g[y] - ref).max() > 14), fh - 34)
-        band_h = max(8, min(miss, 48, end - b0 - 2)); cut = b0 + band_h
-        out = Image.new("RGB", (W, need)); out.paste(fl.crop((0, 0, W, cut)), (0, 0)); y = cut
-        while y < cut + miss:
-            out.paste(fl.crop((0, cut - band_h, W, cut)), (0, y)); y += band_h
-        out.paste(fl.crop((0, cut, W, fh)), (0, cut + miss)); fl = out
-    else:
-        fl = fl.resize((W, need), Image.LANCZOS)
+    need = H - wall * 32; keep = min(40, fh // 4)
+    body = fl.crop((0, 0, W, fh - keep)).resize((W, need - keep), Image.LANCZOS)
+    out = Image.new("RGB", (W, need)); out.paste(body, (0, 0)); out.paste(fl.crop((0, fh - keep, W, fh)), (0, need - keep)); fl = out
     res = Image.new("RGB", (W, H)); res.paste(top, (0, 0)); res.paste(fl, (0, wall * 32)); return res
 
 if __name__ == "__main__":
