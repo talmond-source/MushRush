@@ -125,6 +125,14 @@ Object.assign(MR.PROPS, {
           after: ["DR. BONDAR: Strong and careful. Take the Shield Badge."] } },
       { id: "cha_leader_post", x: 7, y: 5, sprite: "fruit_tech", dir: "down", move: "still", showIf: "beat_bondar", script: "bondar_post" }] });
 
+  room("ch_house", "a_healer", { name: "Hanna's House", music: "station", out: ["chernobyl", 27, 10],
+    props: [{ k: "brick_stove", x: 0, y: 4 }, { k: "drying_rack", x: 10, y: 4 }, { k: "drying_rack", x: 11, y: 4 }, { k: "bed_green", x: 9, y: 7 },
+      { k: "tea_table", x: 4, y: 5 }, { k: "cat_bed", x: 1, y: 8 }, { k: "plant_pot", x: 6, y: 4 }],
+    signs: [{ x: 0, y: 4, text: "A big brick stove. In Ukrainian villages one stove heats the house and cooks the soup, and the warm shelf on top is a bed in winter." },
+      { x: 10, y: 4, text: "Mushrooms drying on strings. Scientists test mushrooms from the Zone because many still hold radioactive cesium. Hanna says she only keeps them for the smell." },
+      { x: 11, y: 4, text: "More mushrooms on strings, and bundles of dill and garlic from the garden." },
+      { x: 4, y: 5, text: "Embroidered towels, a jar of honey and a photo of Hanna's grandchildren in Kyiv." },
+      { x: 1, y: 8, text: "The cat is fast asleep. It keeps the mice out of the cellar." }] });
   // the town: Chornobyl, 15 km south of the power plant
   {
     const g = grid(32, 24, "."); border(g);
@@ -132,7 +140,7 @@ Object.assign(MR.PROPS, {
     fill(g, 15, 5, 16, 20, ",");                                                       // north-south street
     fill(g, 5, 6, 6, 10, ","); fill(g, 23, 6, 24, 10, ",");                            // station, shop
     fill(g, 5, 13, 5, 17, ","); fill(g, 23, 13, 24, 17, ","); fill(g, 11, 13, 12, 17, ",");   // lab, memorial, tunnels
-    fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
+    fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D"); g[9][27] = "D";
     fill(g, 18, 19, 27, 20, '"'); fill(g, 3, 19, 9, 20, '"');                          // overgrown gardens (wild)
     g[8][13] = "S"; g[13][28] = "S"; g[9][10] = "S";
     MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
@@ -142,15 +150,15 @@ Object.assign(MR.PROPS, {
         night: [{ sp: "honey_mushroom", min: 48, max: 52, w: 14 }, { sp: "amethyst_deceiver", min: 48, max: 52, w: 14 }, { sp: "chaga", min: 49, max: 53, w: 8 }, { sp: "bay_bolete", min: 48, max: 52, w: 12 }, { sp: "brown_rollrim", min: 48, max: 52, w: 10 }] } },
       props: [{ k: "b_chstation", x: 3, y: 3 }, { k: "summer_oak", x: 14, y: 3 }, { k: "b_chmarket", x: 21, y: 3 }, { k: "b_chlab", x: 2, y: 15 }, { k: "bunker", x: 10, y: 15 }, { k: "b_chmemorial", x: 21, y: 15 },
         { k: "b_chhouse", x: 25, y: 7 }, { k: "summer_birch", x: 9, y: 6 }, { k: "summer_birch2", x: 11, y: 8 }, { k: "summer_birch", x: 19, y: 8 }, { k: "summer_birch2", x: 27, y: 14 }, { k: "summer_birch", x: 7, y: 14 },
-        { k: "lamp_post", x: 14, y: 10 }, { k: "lamp_post", x: 17, y: 13 }, { k: "fence_white", x: 25, y: 10 }],
-      warps: [door(5, 5, "ch_station"), door(6, 5, "ch_station"), door(23, 5, "ch_market"), door(24, 5, "ch_market"), door(5, 17, "ch_lab"), door(23, 17, "ch_memorial"), door(24, 17, "ch_memorial"),
+        { k: "lamp_post", x: 14, y: 10 }, { k: "lamp_post", x: 17, y: 13 }, { k: "fence_white_short", x: 25, y: 10 }],
+      warps: [door(5, 5, "ch_station"), door(6, 5, "ch_station"), door(23, 5, "ch_market"), door(24, 5, "ch_market"), door(5, 17, "ch_lab"), door(23, 17, "ch_memorial"), door(24, 17, "ch_memorial"), door(27, 9, "ch_house"),
         Object.assign({ x: 11, y: 16, if: "ch_kit" }, into("ch_arena")), Object.assign({ x: 12, y: 16, if: "ch_kit" }, into("ch_arena")),
         { x: 31, y: 11, to: "pripyat", tx: 2, ty: 13, face: "right" }, { x: 31, y: 12, to: "pripyat", tx: 2, ty: 14, face: "right" }],
       objects: [0, 1, 2, 3].map((i) => ({ id: "chnode" + i, x: 14 + i, y: 4, sprite: null, script: "node", arg: "chernobyl" }))
         .concat([11, 12].map((x) => ({ id: "ch_hatch" + x, x, y: 16, sprite: null, script: "locked_door", arg: "A steel hatch, sealed shut. A note says: ROOT TUNNELS CLOSED. ASK DR. BONDAR AT THE FUNGI LAB.", hideIf: "ch_kit" }))),
       npcs: [{ id: "ch_guide", x: 18, y: 6, sprite: "ranger_boston", dir: "left", move: "still", script: "ch_guide" },
-        { id: "ch_hanna", x: 27, y: 11, sprite: "s_grandma", dir: "down", move: "still", talk: ["I'm Hanna. They moved us all out in 1986. In 1987 I walked back. This is my home.",
-          "A few hundred of us old ones came back to our villages. The government let us stay in the end.", "I'd give you an apple, but your guide would scold both of us. Ha!"] },
+        { id: "ch_hanna", x: 28, y: 11, sprite: "s_grandma", dir: "left", move: "still", talk: ["I'm Hanna. They moved us all out in 1986. In 1987 I walked back. This is my home.",
+          "A few hundred of us old ones came back to our villages. The government let us stay in the end.", "I'd give you an apple, but your guide would scold both of us. Ha!", "Come in and look around my house, if you like. Wipe your feet!"] },
           { id: "ch_dog", x: 8, y: 12, sprite: "j_jogger", dir: "right", move: "wander", talk: ["I volunteer with a group that cares for the stray dogs here. Their families had to leave them behind in 1986.", "These are their great-great-grandpups. Friendly, but no petting. Dust in their fur."] },
           { id: "ch_tr1", x: 20, y: 12, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: { name: "Oksana", cls: "Mycologist", team: [["saffron_milkcap", 50], ["bay_bolete", 51]], sight: 3, money: 1020,
             before: ["I count mushrooms here every autumn and test them for cesium. Want to see my favorites?"], after: ["Look all you like. Just don't eat them!"] } }],
@@ -171,18 +179,28 @@ Object.assign(MR.PROPS, {
     signs: [{ x: 3, y: 4, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." }],
     npcs: [{ id: "pr_sch_t", x: 7, y: 5, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
       before: ["Slime molds love this old wood floor. Careful where you step!"], after: ["The sample kit? It's by the window. Dr. Bondar's student dropped it during the storm."] } }] });
-  room("pr_flat", "b_house", { name: "Apartment, 4th Floor", music: "station", dark: 0.2, out: ["pripyat", 7, 6],
+  room("pr_flat", "b_house", { name: "Apartment, 4th Floor", bg: "shells/pr_flat", music: "station", dark: 0.2, out: ["pripyat", 7, 6],
     props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "couch_green", x: 4, y: 6 }, { k: "tv_stand", x: 5, y: 4 }, { k: "dining_set", x: 8, y: 7 }],
     signs: [{ x: 6, y: 4, text: "An old television. On the table, a family photo and a note: \"Back in three days.\"" }],
     npcs: [{ id: "pr_flat_n", x: 2, y: 7, sprite: "lab_tech", dir: "right", move: "still", talk: ["I document the apartments for a history project. Each one is somebody's home, frozen on one morning in 1986.",
       "Families were told to pack for three days. Almost nobody ever came back to live here.", "Look at the balcony: a birch tree is growing out of it now. Nature took the city back in under 40 years."] }] });
+  room("pr_flat2", "b_house", { name: "Apartment, 2nd Floor", bg: "shells/pr_flat", music: "station", dark: 0.3, out: ["pripyat", 17, 6],
+    props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "side_lamp", x: 8, y: 4 }, { k: "bed_green", x: 9, y: 4 }, { k: "dining_set", x: 1, y: 7 }],
+    signs: [{ x: 0, y: 4, text: "Children's books, and a crayon drawing of a yellow Ferris wheel. Someone wrote on it: \"Opening 1 May!\"" },
+      { x: 9, y: 4, text: "A neatly made bed under a layer of dust. Nobody has slept here since April 1986." },
+      { x: 2, y: 7, text: "The table legs have dry rot. A fungus, Serpula lacrymans, ate the cellulose in the damp wood and left brown lignin behind, so the wood cracks into little cubes." }] });
+  room("pr_flat3", "b_house", { name: "Apartment, 3rd Floor", bg: "shells/pr_flat", music: "station", dark: 0.3, out: ["pripyat", 27, 6],
+    props: [{ k: "bed_green", x: 0, y: 4 }, { k: "tv_stand", x: 4, y: 4 }, { k: "kitchen_counter", x: 9, y: 4 }, { k: "couch_green", x: 3, y: 7 }],
+    signs: [{ x: 0, y: 4, text: "From this bed you can see the yellow Ferris wheel through the window. It was due to open five days after the evacuation." },
+      { x: 4, y: 4, text: "A wall calendar still turned to April 1986." },
+      { x: 9, y: 4, text: "Dark mold spots the kitchen wall. Scientists found melanin-rich fungi like this growing on the walls of the ruined reactor. Some seemed to grow toward the radiation." }] });
   {
     const g = grid(36, 28, "."); border(g);
     fill(g, 0, 12, 1, 15, "."); fill(g, 0, 13, 33, 14, ",");                            // Lenin Avenue... now "the main avenue"
     fill(g, 17, 6, 18, 24, ",");                                                        // north-south street
     fill(g, 7, 6, 8, 12, ","); fill(g, 27, 6, 28, 12, ",");
     fill(g, 8, 15, 9, 20, ",");
-    fill(g, 7, 5, 8, 5, "D"); fill(g, 8, 20, 9, 20, "D");
+    fill(g, 7, 5, 8, 5, "D"); fill(g, 8, 20, 9, 20, "D"); fill(g, 17, 5, 18, 5, "D"); fill(g, 27, 5, 28, 5, "D");
     fill(g, 4, 8, 6, 11, '"'); fill(g, 9, 8, 15, 11, '"'); fill(g, 20, 8, 26, 11, '"'); fill(g, 29, 8, 32, 11, '"');      // overgrown courtyards
     fill(g, 20, 21, 32, 25, "m"); fill(g, 2, 22, 6, 25, "m");                           // moss over old car parks
     fill(g, 32, 16, 33, 25, "T");                                                       // Red Forest edge
@@ -199,7 +217,7 @@ Object.assign(MR.PROPS, {
         { k: "ch_arch", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 16 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 3, y: 16 },
         { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
       warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
-        door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
+        door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(17, 5, "pr_flat2"), door(18, 5, "pr_flat2"), door(27, 5, "pr_flat3"), door(28, 5, "pr_flat3"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
       npcs: [{ id: "pr_t1", x: 12, y: 13, sprite: "moldmaster_f", dir: "down", move: "still", trainer: { name: "Iryna", cls: "Radioecologist", team: [["birch_polypore", 52], ["chaga", 53]], sight: 3, money: 1060,
           before: ["Wolves, lynx, elk, even wild Przewalski's horses live in the Zone now. Fewer people, more animals."], after: ["The animals aren't all healthy, mind you. We're still studying how radiation affects them."] } },
         { id: "pr_t2", x: 31, y: 14, sprite: "greenthumb_m", dir: "left", move: "still", trainer: { name: "Mykola", cls: "Tree Planter", team: [["bay_bolete", 52], ["brown_rollrim", 53], ["king_bolete", 53]], sight: 3, money: 1060,
@@ -209,7 +227,7 @@ Object.assign(MR.PROPS, {
         { id: "pr_guide", x: 4, y: 14, sprite: "ranger_boston", dir: "right", move: "still", talk: ["Welcome to Pripyat. It was built in 1970 for the families who worked at the power plant. Almost 50,000 people lived here.",
           "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
       signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated 27 April 1986. The silver arch on the skyline covers the old reactor, 3 km away." },
-        { x: 20, y: 15, text: "The apartment doors are sealed for safety. One stairwell to the east block is open for a history project." },
+        { x: 20, y: 15, text: "A few apartment stairwells are open for a history project. Please be respectful. These were people's homes." },
         { x: 25, y: 15, text: "AMUSEMENT PARK. The Ferris wheel was due to open on 1 May 1986. It never did." },
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
   }
@@ -318,13 +336,56 @@ Object.assign(MR.PROPS, {
     { id: "fin_prof", x: 11, y: 30, sprite: "prof", dir: "down", move: "still", script: "finale", showIf: "finale_ready", hideIf: "finale_done" },
     { id: "fin_partner", x: 12, y: 30, sprite: "player_f", dir: "down", move: "still", script: "finale", showIf: "finale_ready", hideIf: "finale_done" });
 
-  for (const id of ["chernobyl", "pripyat", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
+  // ---------------- painted doors that now open ----------------
+  const setTile = (id, x, y, c) => { const r = MR.MAPS[id].rows; r[y] = r[y].slice(0, x) + c + r[y].slice(x + 1); };
+  const openDoor = (id, xs, y, rm) => xs.forEach((x) => { setTile(id, x, y, "D"); MR.MAPS[id].warps.push(door(x, y, rm)); });
+  room("m_dome2", "m_dome", { name: "Seed Vault Dome", music: "station", out: ["moon", 28, 7],
+    rows: MR.MAPS.m_dome.rows.map((r) => r.replace(/"/g, "_")),
+    props: [{ k: "specimen_tank", x: 1, y: 5 }, { k: "specimen_tank", x: 4, y: 5 }, { k: "console", x: 7, y: 5 }, { k: "specimen_tank", x: 12, y: 5 }, { k: "specimen_tank", x: 15, y: 5 },
+      { k: "specimen_shelf", x: 1, y: 9 }, { k: "specimen_shelf", x: 15, y: 9 }, { k: "plant_pot", x: 0, y: 12 }, { k: "plant_pot", x: 17, y: 12 }],
+    npcs: [{ id: "m_holo_v", x: 9, y: 8, sprite: "holo_botanist", dir: "down", move: "still", talk: ["[FILM LOG, 1969] This dome is our backup. A frozen copy of every seed, spore and culture we brought from Earth.",
+      "[FILM LOG, 1969] The cultures sleep in liquid nitrogen at minus 196 degrees. If the greenhouse fails, we can start over.", "[FILM LOG, 1971] The freezers still run on the reactor. I hope someone comes back for them."] }],
+    signs: [{ x: 1, y: 5, text: "Frozen seed and spore samples, each in a labeled vial. The frost on the glass never melts." },
+      { x: 7, y: 5, text: "The freezer console still reads minus 196 degrees. All systems normal." },
+      { x: 15, y: 5, text: "On Earth, the Svalbard Global Seed Vault in Norway keeps over a million seed samples frozen inside a mountain, as a backup for the world's crops." }] });
+  openDoor("moon", [27, 28], 6, "m_dome2");
+  room("s_house2", "s_house", { name: "Fishing Cabin", music: "station", out: ["swamp", 29, 17],
+    props: [{ k: "crates", x: 0, y: 3 }, { k: "bed_green", x: 10, y: 3 }, { k: "oyster_log", x: 1, y: 6 }, { k: "cafe_table", x: 6, y: 4 }],
+    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
+      "It's fungi in the rotting wood, making their own light. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
+    signs: [{ x: 1, y: 6, text: "A log of oyster mushrooms, grown at home. Oysters can catch and digest tiny worms in the wood for extra nitrogen!" },
+      { x: 0, y: 3, text: "Crates of tomatoes and watermelons from the farm stand down the road." }] });
+  MR.MAPS.swamp.objects = MR.MAPS.swamp.objects.filter((o) => o.id !== "s_locked");   // the "gone fishing" note: he's home now
+  openDoor("swamp", [29], 16, "s_house2");
+  room("a_hut1", "a_longhouse", { name: "Herder's Hut", music: "station", out: ["alpine", 5, 21],
+    props: [{ k: "fur_rack", x: 1, y: 5 }, { k: "fur_bed", x: 12, y: 5 }, { k: "hearth", x: 6, y: 7 }, { k: "woodpile", x: 12, y: 10 }, { k: "store_basket", x: 1, y: 10 }],
+    npcs: [{ id: "a_herder", x: 4, y: 8, sprite: "alpine_cloak", dir: "right", move: "still", talk: ["I bring the sheep and goats up to the high meadows every summer, like my grandparents did.",
+      "Ötzi lived up here 5,300 years ago. He wore leather and fur from the same kinds of animals."] }],
+    signs: [{ x: 1, y: 5, text: "A sheepskin coat, goatskin leggings and a brown-bear-fur hat. Ötzi's clothes were made from the very same animals." },
+      { x: 1, y: 10, text: "A birch-bark basket. Ötzi carried two of these, and one may have held embers wrapped in maple leaves to start a fire." }] });
+  openDoor("alpine", [4, 5], 20, "a_hut1");
+  room("a_hut2", "a_copper", { name: "Storage Hut", music: "station", out: ["alpine", 11, 21],
+    props: [{ k: "store_basket", x: 0, y: 4 }, { k: "store_basket", x: 1, y: 4 }, { k: "store_basket", x: 10, y: 4 }, { k: "woodpile", x: 0, y: 7 }, { k: "sack_pile", x: 9, y: 7 }],
+    signs: [{ x: 0, y: 4, text: "Baskets of einkorn, one of the first kinds of wheat people grew. Ötzi's last meal included einkorn and ibex meat." },
+      { x: 9, y: 7, text: "Sacks of dried fungi, wrapped tight to keep out the damp. Ötzi carried birch polypore on a leather strip, maybe as medicine." }] });
+  openDoor("alpine", [10, 11], 20, "a_hut2");
+
+  // a sign on a piece of furniture can be read from any side of it
+  for (const id of ["pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2"]) {
+    const m = MR.MAPS[id], extra = [];
+    m.signs.forEach((sg) => { const p = m.props.find((p) => { const d = MR.PROPS[p.k]; return d && sg.x >= p.x && sg.x < p.x + d.w && sg.y >= p.y && sg.y < p.y + d.d; });
+      if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
+    m.signs.push(...extra);
+  }
+  for (const id of ["chernobyl", "pripyat", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
     const m = MR.MAPS[id]; m.id = id; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || []));
   }
 })();
 
 Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "boston", ch_arena: "s_arena", oregon: "alpine", malheur: "hollow", or_arena: "a_arena",
-  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", pr_flat2: "lab", pr_flat3: "lab", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+
+MR.PROPS.fence_white_short = { w: 2, d: 1, ht: 0.8, color: "#f0f0f0", counter: false };
 
 // Node trees in the new towns: [id, menu name, arrival x, arrival y, open?]
 MR.NODE_EXTRA = [
