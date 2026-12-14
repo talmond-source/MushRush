@@ -109,7 +109,7 @@ Object.assign(MR.PROPS, {
       { id: "ch_mem_kid", x: 6, y: 9, sprite: "j_kid", dir: "up", move: "still", talk: ["My great-grandpa was a liquidator. He drove a truck here for three months.", "His name is on the wall. I came to find it."] }],
     signs: [{ x: 4, y: 6, text: "A firefighter's helmet and a photo of the crew from the plant's fire station, 1986." }, { x: 9, y: 6, text: "A model of the New Safe Confinement: a steel arch taller than the Statue of Liberty, slid over the old reactor shelter in 2016." },
       { x: 14, y: 6, text: "Hand-drawn signs from Pripyat's evacuation, 27 April 1986: \"Take documents and food for three days.\" No one went back." }] });
-  room("ch_arena", "s_arena", { name: "Polissya Root Tunnels", out: ["chernobyl", 11, 18],
+  room("ch_arena", "s_arena", { name: "Polissya Root Tunnels", bg: "shells/ch_arena", out: ["chernobyl", 11, 18],
     props: [{ k: "mycelium_bed", x: 0, y: 18 }, { k: "mycelium_bed", x: 3, y: 18 }, { k: "mycelium_bed", x: 6, y: 18 }, { k: "mycelium_bed", x: 9, y: 18 }, { k: "boulder", x: 12, y: 18 },
       { k: "mycelium_bed", x: 3, y: 13 }, { k: "mycelium_bed", x: 6, y: 13 }, { k: "mycelium_bed", x: 9, y: 13 }, { k: "mycelium_bed", x: 12, y: 13 }, { k: "boulder", x: 14, y: 13 },
       { k: "mycelium_bed", x: 0, y: 8 }, { k: "mycelium_bed", x: 3, y: 8 }, { k: "mycelium_bed", x: 6, y: 8 }, { k: "mycelium_bed", x: 9, y: 8 }, { k: "boulder", x: 12, y: 8 }],
@@ -256,7 +256,7 @@ Object.assign(MR.PROPS, {
       { id: "or_sci2", x: 15, y: 9, sprite: "b_student", dir: "left", move: "still", talk: ["Lots of trees here also trade with helpful fungi, like false truffles under the Douglas-firs.",
         "Scientists still argue about how much trees really share through those links. That's what makes it fun to study!"] }],
     signs: [{ x: 8, y: 9, text: "A cross-section of a fir root, wrapped in black bootlace rhizomorphs. A note: \"Armillaria ostoyae, Malheur N.F.\"" }] });
-  room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", out: ["oregon", 12, 6],
+  room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", bg: "shells/or_arena", out: ["oregon", 12, 6],
     props: [{ k: "mossy_log", x: 0, y: 19 }, { k: "mossy_log", x: 2, y: 19 }, { k: "mossy_log", x: 4, y: 19 }, { k: "mossy_log", x: 6, y: 19 }, { k: "mossy_log", x: 8, y: 19 }, { k: "mossy_log", x: 10, y: 19 }, { k: "boulder", x: 12, y: 19 },
       { k: "mossy_log", x: 3, y: 14 }, { k: "mossy_log", x: 5, y: 14 }, { k: "mossy_log", x: 7, y: 14 }, { k: "mossy_log", x: 9, y: 14 }, { k: "mossy_log", x: 11, y: 14 }, { k: "mossy_log", x: 13, y: 14 },
       { k: "mossy_log", x: 0, y: 9 }, { k: "mossy_log", x: 2, y: 9 }, { k: "mossy_log", x: 4, y: 9 }, { k: "mossy_log", x: 6, y: 9 }, { k: "mossy_log", x: 8, y: 9 }, { k: "mossy_log", x: 10, y: 9 }, { k: "boulder", x: 12, y: 9 }],
@@ -382,8 +382,12 @@ Object.assign(MR.PROPS, {
   }
 })();
 
-Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "boston", ch_arena: "s_arena", oregon: "alpine", malheur: "hollow", or_arena: "a_arena",
-  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", pr_flat2: "lab", pr_flat3: "lab", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+// Battle backdrops for the post-Moon chapter. The two root-tunnel gyms have their own (art/battle/ch_arena, or_arena).
+// The other places borrow the closest existing scene that is not another town's gym: forest for the Zone, Pripyat's streets
+// and the Blue Mountains, and the abandoned Old Mission Wing for Pripyat's empty school and flats.
+Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "hollow", oregon: "hollow", malheur: "hollow",
+  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "c_hall", pr_flat: "c_hall", pr_flat2: "c_hall", pr_flat3: "c_hall", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+MR.BATTLE_BG_INDOOR.push("ch_arena", "or_arena");
 
 MR.PROPS.fence_white_short = { w: 2, d: 1, ht: 0.8, color: "#f0f0f0", counter: false };
 
