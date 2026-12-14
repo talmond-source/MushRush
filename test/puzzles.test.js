@@ -23,5 +23,20 @@ const run = async (gym, mapId, order) => {
   ok(await run("ora", "or_arena", [2, 1, 3, 2, 3]), "or_arena: retrying in the right order works");
   for (const m of ["s_arena", "q_arena", "b_arena", "ch_arena", "or_arena", "a_arena"]) for (const o of MR.MAPS[m].objects)
     if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${m}: art for ${o.sprite}`);
+  // No puzzle line leaves a scrap (one short line alone on its own text box page), measured like the game's text box.
+  const g = MR.FONTS.main.glyphs, measure = (t) => { let n = 0; for (const c of String(t)) n += g[c] ? g[c][4] : 6; return n; };
+  for (const [id, map] of Object.entries(MR.MAPS)) for (const o of map.objects || []) {
+    if (!/^pz_/.test(o.script || "")) continue;
+    const a = o.arg, lines = [].concat(typeof a === "string" ? a : [], Array.isArray(a) ? a : [], (a && a.text) || [], (a && a.doneText) || [], (a && a.notYet) || []);
+    for (const t of lines.filter((t) => typeof t === "string")) {
+      const L = MR.wrap(t, MR.W - 8 - 30, measure);
+      ok(!(L.length > 1 && L.length % 2 === 1 && L[L.length - 1].length < 25), `${id} ${o.id}: "${L[L.length - 1]}" alone on its own text box`);
+    }
+  }
+  // Every open gate's raised arm is drawn behind someone walking through the gap (two rows up and below).
+  for (const [id, map] of Object.entries(MR.MAPS)) for (const o of map.objects || []) if (/_gate_open$/.test(o.id)) {
+    const arm = map.objects.find((q) => q.id === o.id.replace(/_open$/, "_arm"));
+    ok(arm && arm.depth < (o.y - 2) * 16 + 16 && arm.showIf === o.showIf && arm.pass, `${id}: ${o.id} has its arm drawn behind the player`);
+  }
   console.log(fails ? `${fails} FAILED` : "puzzles: ALL PASSED"); process.exit(fails ? 1 : 0);
 })();

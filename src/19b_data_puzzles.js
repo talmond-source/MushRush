@@ -6,7 +6,7 @@
     pz_node: { w: 1, d: 1, ht: 0.3, color: "#4a3a2a" }, pz_node_on: { w: 1, d: 1, ht: 0.3, color: "#40e0c0" },
     pz_ice: { w: 1, d: 1, ht: 0, color: "#a0d0f0" }, pz_snow: { w: 1, d: 1, ht: 0, color: "#f0f4ff" }, pz_ice_crack: { w: 1, d: 1, ht: 0, color: "#90c0e8" },
     pz_ice_block: { w: 1, d: 1, ht: 1, color: "#b0e0ff" }, pz_door: { w: 1, d: 1, ht: 1.2, color: "#c8b898" }, pz_door_open: { w: 1, d: 1, ht: 1.2, color: "#303030" },
-    pz_gate: { w: 3, d: 1, ht: 0.8, color: "#d8b020" }, pz_gate_open: { w: 3, d: 1, ht: 1.5, color: "#707070" },
+    pz_gate: { w: 3, d: 1, ht: 0.8, color: "#d8b020" }, pz_gate_open: { w: 3, d: 1, ht: 1.5, color: "#707070" }, pz_gate_arm: { w: 3, d: 1, ht: 1.5, color: "#d8b020" },
     // post-Moon gyms (drawn by tools/art/gym_puzzles.py)
     pz_hot: { w: 1, d: 1, ht: 0.2, color: "#9a9ea0" }, pz_hot_on: { w: 1, d: 1, ht: 0.5, color: "#2a2030" },
     pz_stump: { w: 1, d: 1, ht: 0.8, color: "#7a5a3a" }, pz_stump_food: { w: 1, d: 1, ht: 0.8, color: "#c8923a" }, pz_stump_on: { w: 1, d: 1, ht: 0.8, color: "#c8923a" },
@@ -21,7 +21,9 @@
     { id: gym + "_gate", x, y, sprite: "pz_gate", w: 3, oy: 15, script: "pz_say", arg: locked, hideIf: gym + "_open" },
     { id: gym + "_gate1", x: x + 1, y, sprite: null, script: "pz_say", arg: locked, hideIf: gym + "_open" },
     { id: gym + "_gate2", x: x + 2, y, sprite: null, script: "pz_say", arg: locked, hideIf: gym + "_open" },
-    { id: gym + "_gate_open", x, y, sprite: "pz_gate_open", w: 3, oy: 15, pass: true, showIf: gym + "_open" }];
+    { id: gym + "_gate_open", x, y, sprite: "pz_gate_open", w: 3, oy: 15, pass: true, showIf: gym + "_open" },
+    // the raised arm reaches up over the lane, so it is drawn behind anyone walking through (tools/art/gate_arm.py)
+    { id: gym + "_gate_arm", x, y, sprite: "pz_gate_arm", w: 3, oy: 15, pass: true, depth: (y - 2) * 16 + 8, showIf: gym + "_open" }];
 
   // Cypress Landing: Fruiting Tunnels. Wake three oyster logs.
   MR.MAPS.s_arena.objects.push(
@@ -62,11 +64,11 @@
     "A real layer of fungus only blocks a little radiation. Scientists are still testing it as a shield for astronauts."];
   MR.MAPS.ch_arena.objects.push(
     ...sw("cha", 1, 5, 15, "pz_hot", "pz_hot_on", ["A steel plate in the floor. The Geiger counter beside it clicks fast: this spot is still a little radioactive.",
-      "A tray of black fungus sits nearby. You slide it over the plate. Its dark melanin soaks up some of the radiation, and the clicking slows."],
+      "A tray of black fungus sits nearby. You slide it over the plate. Its dark melanin soaks up some radiation. The clicks slow."],
       "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
-    ...sw("cha", 2, 9, 10, "pz_hot", "pz_hot_on", ["Another hot spot. Click, click, click.", "You cover it with a tray of black fungus. The clicks slow down."],
+    ...sw("cha", 2, 9, 10, "pz_hot", "pz_hot_on", ["A hot spot near the middle of the room. Click, click, click.", "You cover it with a tray of black fungus. The clicks slow down."],
       "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
-    ...sw("cha", 3, 15, 11, "pz_hot", "pz_hot_on", ["The last hot spot. A note by the counter says: black fungi were found growing on the walls of the wrecked reactor.",
+    ...sw("cha", 3, 15, 11, "pz_hot", "pz_hot_on", ["A hot spot by the counter. A note there says: black fungi were found growing on the walls of the wrecked reactor.",
       "You set a tray of the black fungus over the plate. Click... click..."], "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
     ...gate("cha", 13, 8, ["A heavy shutter with yellow and black stripes. Its sign says: RADIATION TOO HIGH.", "Shield the three hot spots in this tunnel to open it."]));
 
@@ -81,7 +83,7 @@
     ...sw("ora", 1, 2, 16, "pz_stump_food", "pz_stump_on", ["Honey mushrooms crowd the base of this stump. The fungus already lives in this wood.",
       "You rake away the dead needles. Black cords called rhizomorphs push out through the soil, toward the next stump!"], "Black rhizomorph cords run out from this stump.", orDone),
     ...sw("ora", 2, 6, 11, "pz_stump", "pz_stump_on", ["A rhizomorph from the first stump has reached this one.",
-      "You clear the needles. The black cord wraps around the old roots, and honey mushrooms pop up. The cord grows on toward the next stump."],
+      "You clear the needles. The black cord wraps the old roots, and honey mushrooms pop up. It grows on toward the next stump."],
       "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw1", notYet: orNot }),
     ...sw("ora", 3, 12, 11, "pz_stump", "pz_stump_on", ["Another cord has made it here.", "You clear the way. Honey mushrooms sprout, and the rhizomorph pushes on toward the dead roots blocking the tunnel!"],
       "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw2", notYet: orNot }),

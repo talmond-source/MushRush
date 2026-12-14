@@ -253,7 +253,7 @@ MR.WorldScene = class extends Phaser.Scene {
         spr = g;
       } else if (o.sprite && o.sprite.startsWith("ui/")) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 2, MR.Tex.ensure(this, o.sprite)).setOrigin(0.5, 1).setDepth(o.y * 16 - 1); }   // wall decor (e.g. a door that opens)
       else if (o.sprite && MR.PROPS[o.sprite] && o.floor) { spr = this.add.image(o.x * 16, o.y * 16, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(1); }   // floor panel (gym puzzles: ice, snow)
-      else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.y * 16 + 17); }
+      else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.depth ?? o.y * 16 + 17); }
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
       return { def: o, x: o.x, y: o.y, spr };
   }
