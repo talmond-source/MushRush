@@ -53,7 +53,7 @@ node test/phone.js              # touch controls on portrait/landscape phone vie
 Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). iPhones are locked upright; iPads can turn and get floating buttons sideways. `node test/phone.js` and `node test/padmove.js` check them.
 
 ## Music
-The soundtrack is in `music/` (one looping mp3 per area and battle type, composed in code; see `music/README.md`). The build copies it to `dist/<flavor>/music/`, and the game loads each track when it's first needed. After a build, also copy `dist/student/music/` to `docs/music/` with the index.html. Opened from a file (file://) the game can't load the mp3s, so it falls back to the old chiptune tunes. MUSIC in Options sets the volume (OFF, LOW, MID, HIGH).
+The soundtrack is in `music/` (one looping mp3 per area and battle type, composed in code; see `music/README.md`). The build copies it to `dist/<flavor>/music/`, and the game loads each track when it's first needed. After a build, also copy `dist/student/music/` to `docs/music/` with the index.html. Each track loads into Web Audio for seamless loops; if a device can't load or decode it that way (or the game is opened from a file), the browser's own audio player plays the same file instead. There is no chiptune music any more. MUSIC in Options sets the volume (OFF, LOW, MID, HIGH), and the box under the Options menu says which player is in use and, if the main one failed, why.
 
 ## Art (ChatGPT)
 `docs/ART_PROMPTS.md` has a ready prompt for every species stage, character, trainer, item and tile, including the field-ID features each sprite must show.
@@ -71,7 +71,7 @@ Run each image through `tools/prep_art.py` (it removes the magenta background, t
 | `src/21_battle_logic.js` | Gen 3-lite battle rules (pure logic, tested in Node) |
 | `src/30–32_*.js` | Placeholder pixel-art painter |
 | `src/40_ui.js`, `42_screens.js` | Text boxes, menus, Team/Summary/Bag/Mushdex/Shop/Storage/Name entry |
-| `src/02_audio.js` | Sound effects and the music player (map to theme, battle music, looping, chiptune fallback) |
+| `src/02_audio.js` | Sound effects and the music player (map to theme, battle music, looping, backup audio player, status for Options) |
 | `src/50–53_*.js` | Boot/title, overworld, battle scenes |
 | `src/54_scripts.js` | Story events (placeholder story) |
 | `src/55_touch.js` | Touch controls; **left out of the student build** |

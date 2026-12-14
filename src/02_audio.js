@@ -1,5 +1,5 @@
 // Sound effects (tiny chiptune synth) and music. Music is the original MushRush soundtrack: looping mp3s in music/
-// (one per area and battle type), with the old chiptune tunes as a fallback when a file can't be loaded (for example file://).
+// (one per area and battle type). If Web Audio can't load a track, the browser's own audio player plays it instead.
 MR.Audio = (() => {
   let ctx = null, master = null, musicGain = null, sfxGain = null;
   const A = { on: true, music: null, track: null };
@@ -9,11 +9,12 @@ MR.Audio = (() => {
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
     musicGain = ctx.createGain(); musicGain.gain.value = 0.35; musicGain.connect(master);
     sfxGain = ctx.createGain(); sfxGain.gain.value = 0.6; sfxGain.connect(master); A.setVolumes(A.vol.music, A.vol.sfx);
-    document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+    document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume();
+      const el = A.music && A.music.el; if (el) { if (document.hidden) el.pause(); else resumeElem(A.music); } });
     return ctx;
   }
   if (typeof window !== "undefined") {
-    const unlock = () => { ensure(); if (A.track && !A.music) A.play(A.track); };
+    const unlock = () => { ensure(); if (A.track && !A.music) A.play(A.track); else if (A.music && A.music.el && A.music.el.paused) resumeElem(A.music); };
     ["pointerdown", "keydown", "touchstart"].forEach((e) => window.addEventListener(e, unlock, { passive: true }));
   }
   function tone(freq, t0, dur, type = "square", vol = 0.2, dest = sfxGain, slide = 0) {
@@ -74,47 +75,18 @@ MR.Audio = (() => {
   };
   A.sfx = (name) => { if (!A.on || !ensure() || !SFX[name]) return; SFX[name](ctx.currentTime + 0.01); };
 
-  // ---- music: each track is [bpm, lead, bass] in note-letter strings; "-" holds, "." rests ----
-  const TRACKS = {
-    title: [112, "e5 - g5 - a5 - g5 e5 d5 - e5 - - - . . c5 d5 e5 - g5 - e5 d5 c5 - d5 - - - . . . .", "a2 . a3 . a2 . a3 . f2 . f3 . f2 . f3 . c3 . c4 . c3 . c4 . g2 . g3 . g2 . g3 ."],
-    town: [100, "c5 - e5 g5 - e5 d5 - c5 - a4 - g4 - - - a4 - c5 e5 - d5 c5 - d5 - - - - - . .", "c3 . g3 . c3 . g3 . f2 . c3 . f2 . c3 . a2 . e3 . a2 . e3 . g2 . d3 . g2 . d3 ."],
-    route: [126, "g4 a4 b4 - d5 - b4 a4 g4 - e4 - d4 - - - e4 g4 a4 - b4 - d5 e5 d5 - b4 - a4 - - -", "g2 . d3 . g2 . d3 . e2 . b2 . e2 . b2 . c3 . g3 . c3 . g3 . d3 . a3 . d3 . a3 ."],
-    woods: [92, "e4 - g4 - b4 - a4 g4 e4 - - - d4 - e4 - g4 - f#4 - e4 - d4 - b3 - - - . . . .", "e2 . . . b2 . . . c3 . . . g2 . . . a2 . . . e2 . . . b2 . . . b2 . . ."],
-    battle: [160, "e5 e5 . e5 . c5 e5 . g5 - - - g4 - - - c5 . g4 . e4 . a4 b4 a#4 a4 g4 e5 g5 a5 f5 g5", "c3 c3 c3 c3 c3 c3 c3 c3 g2 g2 g2 g2 g2 g2 g2 g2 a2 a2 a2 a2 a2 a2 a2 a2 f2 f2 g2 g2 a2 a2 b2 b2"],
-    trainer: [168, "a4 c5 e5 a5 g5 e5 c5 e5 g4 b4 d5 g5 f5 d5 b4 d5 f4 a4 c5 f5 e5 c5 a4 c5 e4 g#4 b4 e5 d5 b4 g#4 b4", "a2 . a2 a2 . a2 a2 . g2 . g2 g2 . g2 g2 . f2 . f2 f2 . f2 f2 . e2 . e2 e2 . e2 e2 ."],
-    victory: [120, "c5 e5 g5 c6 - - b5 - a5 - g5 - - - - - f5 a5 c6 - b5 - g5 - c6 - - - - - . .", "c3 . g3 . c3 . g3 . f2 . c3 . f2 . c3 . g2 . d3 . g2 . d3 . c3 . . . . . . ."],
-    station: [96, "e5 - d5 c5 d5 - g4 - c5 - e5 - d5 - - - e5 - d5 c5 d5 - g5 - c6 - - - - - . .", "c3 . . . g2 . . . a2 . . . g2 . . . c3 . . . g2 . . . c3 . . . . . . ."],
-  };
-  const NOTE = { c: 0, "c#": 1, d: 2, "d#": 3, e: 4, f: 5, "f#": 6, g: 7, "g#": 8, a: 9, "a#": 10, b: 11 };
-  const freq = (n) => { const m = n.match(/^([a-g]#?)(\d)$/); if (!m) return 0; return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
-  function parse(str) { return str.trim().split(/\s+/); }
-  function playChip(name) {
-    if (!TRACKS[name]) { A.stop(true); return; }
-    if (A.music && A.music.name === name && !A.music.id) return;
-    A.stop(true);
-    const [bpm, lead, bass] = TRACKS[name]; const L = parse(lead), B = parse(bass);
-    const step = 60 / bpm / 2; const n = Math.max(L.length, B.length);
-    const m = { name, i: 0, next: ctx.currentTime + 0.1, timer: null };
-    const lenOf = (arr, i) => { let k = 1; while (arr[(i + k) % arr.length] === "-" && k < 8) k++; return k; };
-    m.timer = setInterval(() => {
-      if (!ctx || ctx.state !== "running") return;
-      while (m.next < ctx.currentTime + 0.25) {
-        const i = m.i % n, l = L[i % L.length], b = B[i % B.length];
-        if (l && l !== "-" && l !== ".") tone(freq(l), m.next, step * lenOf(L, i % L.length) * 0.95, "square", 0.07, musicGain);
-        if (b && b !== "-" && b !== ".") tone(freq(b), m.next, step * lenOf(B, i % B.length) * 0.9, "triangle", 0.16, musicGain);
-        m.next += step; m.i++;
-      }
-    }, 50);
-    A.music = m;
-  }
-
-  // ---- the soundtrack: each file is [0.5 s of the loop's end] + loop + [0.5 s of its start], so looping between
-  // PAD and PAD + loop length stays seamless even if a decoder adds a few milliseconds of delay at the front ----
+  // ---- music: the original MushRush soundtrack, looping mp3s in music/ (one per area and battle type).
+  // Each file is [0.5 s of the loop's end] + loop + [0.5 s of its start], so looping between PAD and PAD + loop
+  // length stays seamless even if a decoder adds a few milliseconds of delay at the front.
+  // First choice: fetch + decode into Web Audio (sample-exact loops). If that fails on a device, the same file
+  // plays through an <audio> element instead (the browser's own player). A.status says which, and why. ----
   const SR = 44100, PAD = 0.5, TRIM = 0.8, KEEP = 3;
   const LOOPS = { johnston: 4233600, cypress: 3256615, otztal: 3247364, qingyuan: 3681391, cape: 3307500, moon: 4233600,
     chornobyl: 3207273, pripyat: 3528000, blue_mountains: 3528000, malheur: 4233600,
     battle_wild: 2257920, battle_trainer: 2171077, battle_gym: 2581463, battle_final: 2910600, boston: 2646000,
     victory: [672000, 168000] };   // [loop, intro]: the fanfare plays once, then the loop (file has no 0.5 s lead-in)
+  const span = (id) => { const [len, intro] = Array.isArray(LOOPS[id]) ? LOOPS[id] : [LOOPS[id], null];
+    const from = intro === null ? PAD : intro / SR; return { from, to: from + len / SR, len: len / SR, startAt: intro === null ? PAD : 0 }; };
   // which theme each map uses (the Johnston trails share the Johnston theme)
   A.areaOf = (id) => {
     if (/^(malheur|or_lookout)$/.test(id)) return "malheur";
@@ -132,7 +104,6 @@ MR.Audio = (() => {
   A.area = null;
   A.setArea = (mapId) => { A.area = A.areaOf(mapId); };
   const BATTLE = { battle: "battle_wild", trainer: "battle_trainer", gym: "battle_gym", final: "battle_final" };
-  const CHIP = { gym: "trainer", final: "trainer" };   // fallback chiptune for names that only the soundtrack has
   function resolve(name) {
     if (BATTLE[name]) return BATTLE[name];
     if (name === "title") return "johnston";
@@ -140,41 +111,106 @@ MR.Audio = (() => {
     if (name === "town" || name === "route" || name === "station" || name === "woods") return A.area || "johnston";
     return null;
   }
-  const files = {}, decoded = new Map(), failedAt = {};
+
+  // what the music is doing, for the line in Options
+  A.status = { mode: "idle", track: null, why: "" };
+  const setStatus = (mode, track, why = "") => { A.status = { mode, track, why }; };
+  A.statusText = () => {
+    const s = A.status, t = s.track ? s.track.replace(/_/g, " ") : "";
+    if (!A.on) return "Music: sound is off";
+    if (A.vol.music === 0) return "Music: volume is off";
+    switch (s.mode) {
+      case "loading": return `Music: loading ${t}`;
+      case "soundtrack": return `Music: ${t} (soundtrack)`;
+      case "backup": return `Music: ${t} (backup player). Main player: ${s.why}`;
+      case "tap": return `Music: tap the screen to start ${t}`;
+      case "none": return `Music: ${t} could not play. ${s.why}`;
+      default: return "Music: none on this screen";
+    }
+  };
+  const errText = (step, e) => {
+    const name = e && e.name && e.name !== "Error" ? e.name : "", msg = e && e.message ? e.message : "";
+    return `${step} failed${name || msg ? ": " : ""}${[name, msg].filter(Boolean).join(" ")}`.slice(0, 90);
+  };
+
+  const files = {}, decoded = new Map(), failed = {};
   const canFetch = () => typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:";
   function fetchFile(id) {
-    if (!files[id]) files[id] = fetch("music/" + id + ".mp3").then((r) => { if (!r.ok) throw new Error("music " + r.status); return r.arrayBuffer(); })
-      .catch((e) => { delete files[id]; failedAt[id] = Date.now(); throw e; });
+    if (!files[id]) files[id] = fetch("music/" + id + ".mp3").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .catch((e) => { delete files[id]; throw e; });
     return files[id];
   }
-  function decode(bytes) {   // callback form too, for older Safari
-    return new Promise((res, rej) => { const p = ctx.decodeAudioData(bytes.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+  function decode(bytes) {   // callback form too, for older Safari (whose error callback may pass nothing)
+    return new Promise((res, rej) => {
+      const no = (e) => rej(e || new Error("could not decode"));
+      const p = ctx.decodeAudioData(bytes.slice(0), res, no); if (p && p.then) p.then(res, no);
+    });
   }
   async function buffer(id) {
     if (decoded.has(id)) { const b = decoded.get(id); decoded.delete(id); decoded.set(id, b); return b; }
-    const b = await decode(await fetchFile(id));
+    let bytes, b;
+    try { bytes = await fetchFile(id); } catch (e) { throw errText("load", e); }
+    try { b = await decode(bytes); } catch (e) { throw errText("decode", e); }
     decoded.set(id, b);
     while (decoded.size > KEEP) decoded.delete(decoded.keys().next().value);   // a playing track keeps its own copy
     return b;
   }
-  const usable = (id) => LOOPS[id] && canFetch() && !(failedAt[id] && Date.now() - failedAt[id] < 60000);
-  function playReal(id, name) {
+  function playReal(id) {
     if (A.music && A.music.id === id) return;
     A.stop(true);
-    const m = { id, name, src: null, gain: null };
-    A.music = m;
+    const m = { id, src: null, gain: null, el: null, timer: null };
+    A.music = m; setStatus("loading", id);
+    // a track that already failed the main way goes straight to the backup player (load failures retry after a minute)
+    const f = failed[id];
+    if (!canFetch()) { playElem(m, "not available here"); return; }
+    if (f && (f.decode || Date.now() - f.at < 60000)) { playElem(m, f.why); return; }
     buffer(id).then((buf) => {
       if (A.music !== m || !ctx) return;
-      const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02;
-      src.buffer = buf; src.loop = true;
-      const [len, intro] = Array.isArray(LOOPS[id]) ? LOOPS[id] : [LOOPS[id], null];
-      const from = intro === null ? PAD : intro / SR;
-      src.loopStart = from; src.loopEnd = Math.min(from + len / SR, buf.duration);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TRIM, t + 0.06);
-      src.connect(g); g.connect(musicGain); src.start(t, intro === null ? PAD : 0);
-      m.src = src; m.gain = g;
-    }).catch(() => { if (A.music === m) { A.music = null; playChip(CHIP[name] || name); } });
+      try {
+        const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02, sp = span(id);
+        src.buffer = buf; src.loop = true;
+        src.loopStart = sp.from; src.loopEnd = Math.min(sp.to, buf.duration);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TRIM, t + 0.06);
+        src.connect(g); g.connect(musicGain); src.start(t, sp.startAt);
+        m.src = src; m.gain = g; setStatus("soundtrack", id);
+      } catch (e) { throw errText("start", e); }
+    }).catch((why) => {
+      why = typeof why === "string" ? why : errText("play", why);
+      failed[id] = { why, at: Date.now(), decode: !/^load/.test(why) };
+      if (A.music === m) playElem(m, why);
+    });
   }
+  // the backup: the browser's own audio player, looped by jumping back one loop length near the end
+  function playElem(m, why) {
+    if (A.music !== m) return;
+    const id = m.id, sp = span(id);
+    if (typeof Audio === "undefined") { setStatus("none", id, why + "; no backup player"); return; }
+    const el = new Audio(); m.el = el; m.why = why;
+    el.preload = "auto"; el.setAttribute && el.setAttribute("playsinline", ""); el.playsInline = true;
+    try {   // through Web Audio so the MUSIC volume works (iPhones ignore an audio element's own volume)
+      const node = ctx.createMediaElementSource(el), g = ctx.createGain(); g.gain.value = TRIM;
+      node.connect(g); g.connect(musicGain); m.gain = g;
+    } catch (e) { m.direct = true; }
+    applyElemVolume(m);
+    let placed = false;
+    const place = () => { if (placed) return; try { el.currentTime = sp.startAt; placed = true; } catch (e) { /* not seekable yet */ } };
+    el.addEventListener("loadedmetadata", place);
+    el.addEventListener("ended", () => { if (A.music === m) { el.currentTime = sp.from; el.play().catch(() => {}); } });
+    el.addEventListener("error", () => { if (A.music === m) setStatus("none", id, why + "; backup could not load the file"); });
+    el.src = "music/" + id + ".mp3";
+    m.timer = setInterval(() => { if (A.music === m && !el.paused && el.currentTime >= sp.to - 0.03) el.currentTime -= sp.len; }, 20);
+    resumeElem(m);
+  }
+  function resumeElem(m) {
+    const el = m.el; if (!el) return;
+    const p = el.play();
+    const ok = () => { if (A.music === m) setStatus("backup", m.id, m.why); };
+    if (p && p.then) p.then(ok, (e) => { if (A.music !== m) return;
+      if (e && e.name === "NotAllowedError") setStatus("tap", m.id, m.why);   // needs a touch first; the unlock listener retries
+      else setStatus("none", m.id, m.why + "; " + errText("backup", e)); });
+    else ok();
+  }
+  function applyElemVolume(m) { if (m && m.el && m.direct) { const v = 0.5 * LV[A.vol.music] * TRIM; m.el.volume = Math.min(1, v * 2); m.el.muted = v === 0; } }
   function prefetch() { if (canFetch()) ["battle_wild", "battle_trainer", "victory"].forEach((id) => fetchFile(id).catch(() => {})); }
   let prefetched = false;
   A.play = (name) => {
@@ -182,12 +218,13 @@ MR.Audio = (() => {
     if (!A.on || !ensure()) return;
     if (!prefetched && ctx.state === "running") { prefetched = true; prefetch(); }
     const id = resolve(name);
-    if (id && usable(id)) playReal(id, name); else playChip(CHIP[name] || name);
+    if (id && LOOPS[id]) playReal(id); else { A.stop(true); setStatus("idle", null); }
   };
   A.stop = (keepName, fade = 0.3) => {
     const m = A.music;
     if (m) {
       if (m.timer) clearInterval(m.timer);
+      if (m.el) { try { m.el.pause(); m.el.removeAttribute && m.el.removeAttribute("src"); } catch (e) { /* gone */ } }
       if (m.src && ctx) {
         const t = ctx.currentTime, g = m.gain.gain;
         g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
@@ -198,7 +235,7 @@ MR.Audio = (() => {
     if (!keepName) A.track = null;
   };
   const LV = [0, 0.4, 0.7, 1]; A.vol = { music: 2, sfx: 2 };
-  A.setVolumes = (m, s) => { A.vol = { music: m, sfx: s }; if (musicGain) { musicGain.gain.value = 0.5 * LV[m]; sfxGain.gain.value = 0.85 * LV[s]; } };
+  A.setVolumes = (m, s) => { A.vol = { music: m, sfx: s }; if (musicGain) { musicGain.gain.value = 0.5 * LV[m]; sfxGain.gain.value = 0.85 * LV[s]; } applyElemVolume(A.music); };
   A.setOn = (v) => { A.on = v; if (!v) A.stop(true); else if (A.track) A.play(A.track); };
   return A;
 })();

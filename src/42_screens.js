@@ -292,11 +292,18 @@ MR.Screens = (() => {
   }
   async function options(scene) {
     const SPEEDS = ["SLOW", "MID", "FAST", "INSTANT"], VOL = ["OFF", "LOW", "MID", "HIGH"]; let sel = 0; const o = MR.G.opts;
+    // a small box under the menu saying which music is playing (and, if the main player failed, why)
+    const st = scene.add.container(0, 0).setDepth(D + 2).setScrollFactor(0); st.add(windowG(scene, 110, 168, 260, 58));
+    const lines = [0, 1, 2].map((k) => { const t = text(scene, 120, 176 + k * 14, "", { font: "small" }); st.add(t); return t; });
+    const showStatus = () => { const w = MR.wrap(MR.Audio.statusText(), 240, (q) => MR.UI.measure(q, "small"));
+      lines.forEach((t, k) => t.setText(k === 2 && w.length > 3 ? w[2] + "..." : w[k] || "")); };
+    showStatus(); const tick = scene.time.addEvent({ delay: 400, loop: true, callback: showStatus });
+    const done = () => { tick.remove(); st.destroy(); };
     while (true) {
       const items = [{ label: "TEXT SPEED", right: SPEEDS[o.textSpeed] }, { label: "SOUND", right: o.sound ? "ON" : "OFF" },
         { label: "MUSIC", right: VOL[o.music] }, { label: "EFFECTS", right: VOL[o.sfx] }, { label: "BATTLE FX", right: o.fastAnim ? "FAST" : "FULL" }, { label: "BACK" }];
       const i = await MR.UI.menu(scene, { items, x: 110, y: 40, w: 260, start: sel, depth: D + 2 });
-      if (i < 0 || i === 5) return; sel = i;
+      if (i < 0 || i === 5) { done(); return; } sel = i;
       if (i === 0) o.textSpeed = (o.textSpeed + 1) % 4;
       if (i === 1) { o.sound = !o.sound; MR.Audio.setOn(o.sound); }
       if (i === 2) { o.music = (o.music + 1) % 4; MR.Audio.setVolumes(o.music, o.sfx); }

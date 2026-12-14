@@ -1,7 +1,8 @@
 // Checks the soundtrack player without a browser: a fake Web Audio context and fetch.
 //   node test/music.test.js
 // Covers which theme each map gets, battle music choice, loop points, the decoded-track cache,
-// a track change while a file is still loading, and the chiptune fallback when a file can't load.
+// a track change while a file is still loading, the backup <audio> player when Web Audio can't load or decode
+// a track, the status line for Options, and that no chiptune music is left.
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
 const ROOT = path.join(__dirname, "..");
 
@@ -24,8 +25,20 @@ class Ctx {
   createBuffer(c, n) { return { getChannelData: () => new Float32Array(n) }; }
   resume() { return Promise.resolve(); }
   suspend() { return Promise.resolve(); }
-  decodeAudioData(bytes) { decodes++; return Promise.resolve({ id: Buffer.from(bytes).toString(), duration: 200 }); }
+  decodeAudioData(bytes) { decodes++; const id = Buffer.from(bytes).toString(); decodeIds.push(id);
+    return badDecode.has(id) ? Promise.reject(Object.assign(new Error("Decoding failed"), { name: "EncodingError" })) : Promise.resolve({ id, duration: 200 }); }
+  createMediaElementSource(el) { el.routed = true; return new Node(); }
 }
+const elems = [];
+let playRule = () => Promise.resolve();
+class FakeAudio {
+  constructor() { this.paused = true; this.currentTime = 0; this.on = {}; elems.push(this); }
+  setAttribute() {} removeAttribute(k) { if (k === "src") this.src = ""; }
+  addEventListener(k, f) { this.on[k] = f; }
+  play() { return playRule(this).then(() => { this.paused = false; }); }
+  pause() { this.paused = true; }
+}
+const badDecode = new Set(), decodeIds = [];
 let decodes = 0, fetches = [], failing = new Set(), slow = {};
 const fakeFetch = (url) => {
   fetches.push(url);
@@ -38,10 +51,11 @@ const intervals = [];
 const ctx = {
   console, Math, Date, JSON, Promise, Map, Error, Float32Array, Buffer,
   setTimeout, setInterval: (f) => { intervals.push(f); return intervals.length; }, clearInterval: () => {},
-  fetch: fakeFetch, location: { protocol: "https:" },
+  fetch: fakeFetch, location: { protocol: "https:" }, Audio: FakeAudio,
   document: { addEventListener() {}, hidden: false },
 };
-ctx.window = { AudioContext: Ctx, addEventListener() {} };
+const winListeners = {};
+ctx.window = { AudioContext: Ctx, addEventListener(k, f) { winListeners[k] = f; } };
 ctx.globalThis = ctx; vm.createContext(ctx);
 vm.runInContext("globalThis.MR = { BUILD: {flavor:'test'} };", ctx);
 vm.runInContext(`(function(){ const MR = globalThis.MR;\n${fs.readFileSync(path.join(ROOT, "src/02_audio.js"), "utf8")}\n})();`, ctx);
@@ -82,10 +96,33 @@ const lastStart = () => log.filter((e) => e[0] === "start").pop();
   A.play("victory"); await tick(); s = lastStart(); assert.strictEqual(s[1], "victory"); assert.strictEqual(s[2], 0);
   assert(Math.abs(s[3] - 168000 / 44100) < 1e-9 && Math.abs(s[4] - 840000 / 44100) < 1e-9, "victory loop points");
 
-  // a file that fails to load falls back to the chiptune version
-  failing.add("pripyat"); A.setArea("pripyat"); const c0 = intervals.length; A.play("route"); await tick();
-  assert.strictEqual(intervals.length, c0 + 1, "chiptune fallback"); assert.strictEqual(A.music.name, "route");
-  A.play("victory"); await tick(); assert.strictEqual(A.music.name, "victory");
+  // a file that won't load plays through the backup <audio> player, and Options says why
+  const oscBefore = log.filter((e) => e[0] === "chip").length;
+  failing.add("pripyat"); A.setArea("pripyat"); A.play("route"); await tick();
+  let el = elems[elems.length - 1];
+  assert.strictEqual(el.src, "music/pripyat.mp3"); assert(el.routed, "backup goes through the music volume");
+  assert.strictEqual(A.status.mode, "backup"); assert(/load failed/.test(A.status.why), A.status.why);
+  assert(/pripyat \(backup player\)/.test(A.statusText()), A.statusText());
+  el.on.loadedmetadata(); assert.strictEqual(el.currentTime, 0.5, "backup starts past the lead-in");
+  // looping: near the loop end it jumps back exactly one loop length
+  const endP = 0.5 + 3528000 / 44100; el.currentTime = endP - 0.01; intervals[intervals.length - 1]();
+  assert(Math.abs(el.currentTime - (0.5 - 0.01)) < 1e-9, "backup loops");
+  // a file that won't decode does the same, and the next time skips straight to the backup
+  badDecode.add("malheur"); A.setArea("malheur"); A.play("town"); await tick();
+  assert.strictEqual(A.status.mode, "backup"); assert(/decode failed: EncodingError/.test(A.status.why), A.status.why);
+  A.play("battle"); await tick(); A.play("town"); await tick(); assert.strictEqual(decodeIds.filter((d) => d === "malheur").length, 1, "no second decode of a bad file");
+  assert.strictEqual(elems[elems.length - 1].src, "music/malheur.mp3");
+  // backup blocked until a touch: Options says so, and the first tap starts it
+  badDecode.add("qingyuan"); playRule = () => Promise.reject(Object.assign(new Error("no gesture"), { name: "NotAllowedError" }));
+  A.setArea("qingyuan"); A.play("town"); await tick(); assert.strictEqual(A.status.mode, "tap"); assert(/tap the screen/.test(A.statusText()));
+  playRule = () => Promise.resolve(); winListeners.pointerdown(); await tick(); assert.strictEqual(A.status.mode, "backup");
+  // if the backup fails too, there is no music (no chiptune) and Options says why
+  badDecode.add("otztal"); A.setArea("alpine"); A.play("town"); await tick(); el = elems[elems.length - 1]; el.on.error();
+  assert.strictEqual(A.status.mode, "none"); assert(/could not play/.test(A.statusText()));
+  assert.strictEqual(log.filter((e) => e[0] === "chip").length, oscBefore, "no chiptune music");
+  // switching away stops the backup player
+  A.play("victory"); await tick(); assert(el.paused, "old backup paused"); assert.strictEqual(A.status.mode, "soundtrack");
+  assert(!/TRACKS|playChip/.test(fs.readFileSync(path.join(ROOT, "src/02_audio.js"), "utf8")), "chiptune music removed");
 
   // volume steps and sound off
   A.play("battle"); await tick(); A.setOn(false); assert.strictEqual(A.music, null); A.setOn(true); await tick(); assert.strictEqual(lastStart()[1], "battle_wild");
