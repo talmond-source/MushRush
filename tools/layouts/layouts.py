@@ -166,8 +166,8 @@ t.p("node_tree", 16, 2); t.objects += [f'{{ id: "qnode{i}", x: {16 + i}, y: 3, s
 t.p("b_museum", 13, 8, door="museum").p("b_pharmacy", 4, 8, door="pharmacy").p("b_renewal", 4, 2, door="renewal").p("cellar_cave", 28, 2, door="cellar")
 t.p("b_qstation", 26, 8, door="station").p("b_market", 25, 15, door="market").p("b_qhouse", 12, 15, door="home").p("b_qhouse", 18, 15, door="home2").p("b_teahouse", 2, 14, door="teahouse")
 t.p("a_frame_logs", 10, 2).p("a_frame_logs", 12, 2).p("a_frame_logs", 21, 2).p("a_frame_logs", 23, 2).p("a_frame_logs", 25, 2)
-t.p("stone_lantern", 15, 4).p("stone_lantern", 20, 4).p("bonsai_pot", 14, 11).p("bonsai_pot", 21, 11)
-t.p("cherry_tree", 2, 20).p("camphor", 32, 4).p("camphor", 12, 20).p("camphor", 22, 20).p("cherry_tree", 32, 9)
+t.p("tea_bush", 15, 4).p("tea_bush", 20, 4).p("penjing", 14, 11).p("penjing", 21, 11)
+t.p("osmanthus_tree", 2, 20).p("camphor", 32, 4).p("camphor", 12, 20).p("camphor", 22, 20).p("osmanthus_tree", 32, 9)
 # put the museum steps in front of its doors and the plaza in front of the station
 t.npcs += ['{ id: "q_logfarmer", x: 11, y: 3, sprite: "apprentice_log", dir: "down", move: "still", talk: ["These oak logs are stacked in an A-frame so air flows through them.", "In the 1200s, Wu Sangong learned to cut slits in fallen logs so shiitake would grow. That\'s how cultivation began, right here in Qingyuan!"] }',
            '{ id: "q_student", x: 18, y: 12, sprite: "q_student", dir: "left", move: "wander", talk: ["The museum up the steps tells the whole shiitake story.", "The UN named our forest-mushroom farming a Globally Important Agricultural Heritage System!"] }',

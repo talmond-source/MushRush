@@ -1,6 +1,6 @@
 // Load MushRush source files into Node (no Phaser) for logic/data tests.
 const fs = require("fs"), path = require("path"), vm = require("vm");
-module.exports = function load(filter = (f) => /^(00|05|1\d|2\d)_/.test(f), extra = {}) {
+module.exports = function load(filter = (f) => /^(00|05|1\d|2\d)[a-z]?_/.test(f), extra = {}) {
   const ctx = { console, Math, Date, JSON, performance: { now: () => Date.now() }, setTimeout, localStorage: { _: {}, getItem(k) { return this._[k] || null; }, setItem(k, v) { this._[k] = v; } } };
   Object.assign(ctx, extra);
   ctx.globalThis = ctx; vm.createContext(ctx);

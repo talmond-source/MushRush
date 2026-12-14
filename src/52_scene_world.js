@@ -69,7 +69,8 @@ MR.WorldScene = class extends Phaser.Scene {
         [[0, 0, 6, 0x2f4a2a], [-3, -2, 4, 0x3f6b35], [3, 2, 4, 0x1e2b1a], [2, -3, 3, 0x6b8f4e], [-4, 3, 3, 0x2a3b24], [0, 1, 2, 0x9fbf7a]].forEach(([dx, dy, r, c]) => g.fillStyle(c, 0.9).fillCircle(cx + dx, cy + dy, r));
         spr = g;
       } else if (o.sprite && o.sprite.startsWith("ui/")) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 2, MR.Tex.ensure(this, o.sprite)).setOrigin(0.5, 1).setDepth(o.y * 16 - 1); }   // wall decor (e.g. a door that opens)
-      else if (o.sprite && MR.PROPS[o.sprite]) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale(16 / spr.width).setDepth(o.y * 16 + 17); }
+      else if (o.sprite && MR.PROPS[o.sprite] && o.floor) { spr = this.add.image(o.x * 16, o.y * 16, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(1); }   // floor panel (gym puzzles: ice, snow)
+      else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.y * 16 + 17); }
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
       return { def: o, x: o.x, y: o.y, spr };
     });
@@ -102,6 +103,7 @@ MR.WorldScene = class extends Phaser.Scene {
   tileAt(x, y) { if (x < 0 || y < 0 || x >= this.mw || y >= this.mh) return null; return MR.TILES[this.grid[y][x]]; }
   npcAt(x, y) { return this.npcs.find((n) => (n.x === x && n.y === y) || (n.moving && n.moving.tx === x && n.moving.ty === y)); }
   objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y && !o.def.pass); }
+  iceAt(x, y) { return this.map.ice && this.objs.some((o) => o.x === x && o.y === y && o.def.ice); }
   propAt(x, y) { return (this.props || []).find((p) => !p.pass && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.d); }
   blocked(x, y, self) {
     const t = this.tileAt(x, y); if (!t || t.solid) return true;
@@ -153,7 +155,7 @@ MR.WorldScene = class extends Phaser.Scene {
     const px = (m.fx + (m.tx - m.fx) * k) * 16 + 8, py = (m.fy + (m.ty - m.fy) * k) * 16 + 17;
     a.spr.setPosition(Math.round(px), Math.round(py - (m.jump ? Math.sin(k * Math.PI) * 10 : 0)));
     a.spr.setDepth(py);
-    this.setFrame(a, k < 0.5 ? 1 + a.stepAlt : 0);
+    this.setFrame(a, m.slide ? 0 : k < 0.5 ? 1 + a.stepAlt : 0);
     if (a === this.player && k > 0.5) this.updateOver(m.tx, m.ty);
     if (k >= 1) { a.x = m.tx; a.y = m.ty; a.moving = null; if (a === this.player) a.cont = true; return true; }
     return false;
@@ -172,7 +174,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   updateOver(x = this.player.x, y = this.player.y) {
     const t = this.tileAt(x, y);
-    if (t && t.over && !this.map.tuft) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
+    if (t && t.over && !this.map.tuft && !this.bgImg) { this.over.setTexture("tiles", this.grid[y][x]).setCrop(0, 9, 16, 7).setPosition(x * 16, y * 16).setDepth(y * 16 + 40).setVisible(true); }
     else this.over.setVisible(false);
   }
   wander(dt) {
@@ -192,6 +194,10 @@ MR.WorldScene = class extends Phaser.Scene {
     if (w) return this.run(this.warp(w));
     const tr = this.map.triggers.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
     if (tr) return this.run(MR.Scripts[tr.script](this, tr));
+    if (this.iceAt(p.x, p.y)) {   // ice floor: keep sliding until something stops you
+      const [dx, dy] = DIRS[p.face], nx = p.x + dx, ny = p.y + dy;
+      if (this.tileAt(nx, ny) && !this.blocked(nx, ny, p)) { p.moving = { fx: p.x, fy: p.y, tx: nx, ty: ny, t: 0, dur: 0.09, slide: true }; this.followStep(p); return; }
+    }
     const spotter = this.checkSight(); if (spotter) return this.run(this.trainerSpot(spotter));
     const t = this.tileAt(p.x, p.y);
     if (t.enc && this.map.enc && this.map.enc[t.enc]) {
