@@ -2659,11 +2659,11 @@ Object.assign(MR.PROPS, {
   room("ch_house", "a_healer", { name: "Hanna's House", music: "station", out: ["chernobyl", 27, 10],
     props: [{ k: "brick_stove", x: 0, y: 4 }, { k: "drying_rack", x: 10, y: 4 }, { k: "drying_rack", x: 11, y: 4 }, { k: "bed_green", x: 9, y: 7 },
       { k: "tea_table", x: 4, y: 5 }, { k: "cat_bed", x: 1, y: 8 }, { k: "plant_pot", x: 6, y: 4 }],
-    signs: [{ x: 0, y: 4, text: "A big clay stove, painted white. In Ukrainian villages one stove heats the house and cooks the soup, and the warm shelf on top is a bed in winter." },
+    signs: [{ x: 0, y: 4, text: "A big brick stove. In Ukrainian villages one stove heats the house and cooks the soup, and the warm shelf on top is a bed in winter." },
       { x: 10, y: 4, text: "Mushrooms drying on strings. Scientists test mushrooms from the Zone because many still hold radioactive cesium. Hanna says she only keeps them for the smell." },
       { x: 11, y: 4, text: "More mushrooms on strings, and bundles of dill and garlic from the garden." },
       { x: 4, y: 5, text: "Embroidered towels, a jar of honey and a photo of Hanna's grandchildren in Kyiv." },
-      { x: 1, y: 8, text: "The cat's bed. The cat is out hunting mice." }] });
+      { x: 1, y: 8, text: "The cat is fast asleep. It keeps the mice out of the cellar." }] });
   // the town: Chornobyl, 15 km south of the power plant
   {
     const g = grid(32, 24, "."); border(g);
@@ -2882,10 +2882,11 @@ Object.assign(MR.PROPS, {
   openDoor("moon", [27, 28], 6, "m_dome2");
   room("s_house2", "s_house", { name: "Fishing Cabin", music: "station", out: ["swamp", 29, 17],
     props: [{ k: "crates", x: 0, y: 3 }, { k: "bed_green", x: 10, y: 3 }, { k: "oyster_log", x: 1, y: 6 }, { k: "cafe_table", x: 6, y: 4 }],
-    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
+    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
       "It's fungi in the rotting wood, making their own light. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
     signs: [{ x: 1, y: 6, text: "A log of oyster mushrooms, grown at home. Oysters can catch and digest tiny worms in the wood for extra nitrogen!" },
       { x: 0, y: 3, text: "Crab traps, a cast net and a tackle box." }] });
+  MR.MAPS.swamp.objects = MR.MAPS.swamp.objects.filter((o) => o.id !== "s_locked");   // the "gone fishing" note: he's home now
   openDoor("swamp", [29], 16, "s_house2");
   room("a_hut1", "a_longhouse", { name: "Herder's Hut", music: "station", out: ["alpine", 5, 21],
     props: [{ k: "fur_rack", x: 1, y: 5 }, { k: "fur_bed", x: 12, y: 5 }, { k: "hearth", x: 6, y: 7 }, { k: "woodpile", x: 12, y: 10 }, { k: "store_basket", x: 1, y: 10 }],
@@ -9422,8 +9423,7 @@ MR.start = () => {
 window.addEventListener("load", MR.start);
 
 })();</script>
-<script>// preview-only: keep this preview's save apart from other previews on the same site
-(function(){ const P="pvdoors_", g=Storage.prototype.getItem, s=Storage.prototype.setItem, r=Storage.prototype.removeItem;
+<script>(function(){ const P="pvdoors_", g=Storage.prototype.getItem, s=Storage.prototype.setItem, r=Storage.prototype.removeItem;
   Storage.prototype.getItem=function(k){return g.call(this,P+k)}; Storage.prototype.setItem=function(k,v){return s.call(this,P+k,v)}; Storage.prototype.removeItem=function(k){return r.call(this,P+k)}; })();
 </script>
 <script>// Preview-only helper (not in the game source): #tp=map,x,y[,flag+flag] or #double
