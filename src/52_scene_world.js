@@ -257,9 +257,14 @@ MR.WorldScene = class extends Phaser.Scene {
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
       return { def: o, x: o.x, y: o.y, spr };
   }
-  // A flag just changed mid-map (a trainer beaten, a quest step done): show the people and objects that were waiting on it.
+  // A flag just changed mid-map (a trainer beaten, a quest step done): swap out what it hides for what was waiting on it.
+  // Runs after the trainer's own win script, so a scripted moment (Chief Arak's door cracking open) happens first.
   showFlag(flag) {
     if (!flag) return;
+    for (const q of this.objs.filter((q) => q.def.hideIf === flag)) q.spr && q.spr.destroy();
+    this.objs = this.objs.filter((q) => q.def.hideIf !== flag);
+    for (const q of this.npcs.filter((q) => q.def && q.def.hideIf === flag)) q.spr.destroy();
+    this.npcs = this.npcs.filter((q) => !(q.def && q.def.hideIf === flag));
     for (const o of this.map.objects) if (o.showIf === flag && !(o.hideIf && MR.flag(o.hideIf)) && !this.objs.some((q) => q.def === o)) this.objs.push(this.makeObj(o));
     for (const n of this.map.npcs) if (n.showIf === flag && !(n.hideIf && MR.flag(n.hideIf)) && !this.npcs.some((q) => q.def === n || (q.x === n.x && q.y === n.y))) this.npcs.push(Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
   }
@@ -279,10 +284,11 @@ MR.WorldScene = class extends Phaser.Scene {
     const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
     if (res === "win") {
       MR.G.defeated[this.map.id + ":" + d.id] = true;
-      if (tr.flag) { MR.setFlag(tr.flag); this.showFlag(tr.flag); }
+      if (tr.flag) MR.setFlag(tr.flag);
       if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); MR.G.badgeNew = tr.leader; }
       if (tr.defeated) await MR.sayAll(tr.defeated, { face: d.sprite });
       if (tr.win && MR.Scripts[tr.win]) await MR.Scripts[tr.win](this, d, n);
+      if (tr.flag) this.showFlag(tr.flag);
       if (MR.G.badgeNew) { const b = MR.G.badgeNew; delete MR.G.badgeNew; await MR.Scripts.afterBadge(this, b); }
       MR.autosave();
     }

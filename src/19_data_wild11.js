@@ -200,11 +200,13 @@
   MR.MAPS.alpine.warps.push({ x: 17, y: 23, to: "alpine_pass", tx: 13, ty: 2, face: "down" }, { x: 18, y: 23, to: "alpine_pass", tx: 14, ty: 2, face: "down" });
 
   // ---- Grow-kit warehouse (end of the Boardwalk Trail) ----
+  // The pile is a heap of spent grow-kit bags with golden oysters fruiting out of them (art/props/kit_heap.png, built by tools/art/kit_heap.py from the grow-shelf bags and oyster-log clusters).
+  MR.PROPS.kit_heap = { w: 4, d: 1, ht: 1.4, color: "#d8c890" };
   MR.MAPS.s_warehouse = {
     id: "s_warehouse", name: "Old Grow-Kit Warehouse", banner: true, music: "station", outdoor: false, bg: "shells/s_warehouse",
     rows: ["XXXXXXXXXXXXXXXXXX", "XXXXXXXXXXXXXXXXXX", "XXXXXXXXXXXXXXX__X"].concat(Array(9).fill("__________________"), ["________EE________"]),
     props: [{ k: "grow_shelf", x: 1, y: 3 }, { k: "grow_shelf", x: 4, y: 3 }, { k: "bag_rack", x: 7, y: 3 }, { k: "crates", x: 1, y: 10 }, { k: "field_crate", x: 3, y: 10 },
-            { k: "handcart", x: 14, y: 9 }, { k: "crates", x: 15, y: 6 }, { k: "oyster_log", x: 8, y: 6, hideIf: "wh_cleared" }, { k: "oyster_log", x: 10, y: 6, hideIf: "wh_cleared" }],
+            { k: "handcart", x: 14, y: 9 }, { k: "crates", x: 15, y: 6 }, { k: "kit_heap", x: 8, y: 6, hideIf: "wh_cleared" }],
     warps: [{ x: 15, y: 2, to: "boardwalk_trail", tx: 13, ty: 39, face: "up" }, { x: 16, y: 2, to: "boardwalk_trail", tx: 14, ty: 39, face: "up" },
             { x: 8, y: 12, to: "boardwalk_trail", tx: 13, ty: 39, face: "up" }, { x: 9, y: 12, to: "boardwalk_trail", tx: 14, ty: 39, face: "up" }],
     npcs: [

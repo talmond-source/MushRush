@@ -3,9 +3,10 @@ Object.assign(MR.Scripts, {
   async pz_say(w, def) { await MR.sayAll([].concat(def.arg)); },
   async pz_switch(w, def) {
     const a = def.arg; if (MR.flag(a.flag)) return;
+    if (a.needs && !MR.flag(a.needs)) return MR.sayAll([].concat(a.notYet));   // a step that has to wait for the one before it
     await MR.sayAll([].concat(a.text)); MR.Audio.sfx("heal"); MR.setFlag(a.flag);
     const n = a.group.filter((f) => MR.flag(f)).length;
-    if (n === a.group.length) { MR.setFlag(a.done); MR.Audio.sfx("catch"); await MR.say(a.doneText); }
+    if (n === a.group.length) { MR.setFlag(a.done); MR.Audio.sfx("catch"); await MR.sayAll([].concat(a.doneText)); }
     else await MR.say(`(${n} of ${a.group.length} done.)`);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },

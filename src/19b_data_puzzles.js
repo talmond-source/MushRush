@@ -7,9 +7,13 @@
     pz_ice: { w: 1, d: 1, ht: 0, color: "#a0d0f0" }, pz_snow: { w: 1, d: 1, ht: 0, color: "#f0f4ff" }, pz_ice_crack: { w: 1, d: 1, ht: 0, color: "#90c0e8" },
     pz_ice_block: { w: 1, d: 1, ht: 1, color: "#b0e0ff" }, pz_door: { w: 1, d: 1, ht: 1.2, color: "#c8b898" }, pz_door_open: { w: 1, d: 1, ht: 1.2, color: "#303030" },
     pz_gate: { w: 3, d: 1, ht: 0.8, color: "#d8b020" }, pz_gate_open: { w: 3, d: 1, ht: 1.5, color: "#707070" },
+    // post-Moon gyms (drawn by tools/art/gym_puzzles.py)
+    pz_hot: { w: 1, d: 1, ht: 0.2, color: "#9a9ea0" }, pz_hot_on: { w: 1, d: 1, ht: 0.5, color: "#2a2030" },
+    pz_stump: { w: 1, d: 1, ht: 0.8, color: "#7a5a3a" }, pz_stump_food: { w: 1, d: 1, ht: 0.8, color: "#c8923a" }, pz_stump_on: { w: 1, d: 1, ht: 0.8, color: "#c8923a" },
+    ...Object.fromEntries(["h", "v", "lu", "ld", "ru", "rd"].map((k) => ["pz_cords_" + k, { w: 1, d: 1, ht: 0, color: "#20140c" }])), pz_roots: { w: 2, d: 1, ht: 1.2, color: "#8a6a4a" },
   });
-  const sw = (gym, n, x, y, off, on, text, onText, doneText) => {
-    const flag = gym + "_sw" + n, arg = { flag, group: [1, 2, 3].map((i) => gym + "_sw" + i), done: gym + "_open", text, doneText };
+  const sw = (gym, n, x, y, off, on, text, onText, doneText, more) => {
+    const flag = gym + "_sw" + n, arg = Object.assign({ flag, group: [1, 2, 3].map((i) => gym + "_sw" + i), done: gym + "_open", text, doneText }, more);
     return [{ id: flag, x, y, sprite: off, script: "pz_switch", arg, hideIf: flag },
             { id: flag + "_on", x, y, sprite: on, script: "pz_say", arg: onText, showIf: flag }];
   };
@@ -23,7 +27,7 @@
   MR.MAPS.s_arena.objects.push(
     ...sw("sa", 1, 1, 9, "pz_log", "pz_log_on", ["A bare log, full of oyster mycelium. You splash cold water over it.", "Growers 'shock' logs like this to wake them up. Oyster mushrooms burst out!"], "Oyster mushrooms are fruiting from this log.", "All three logs are fruiting! Up ahead, the gate swings open."),
     ...sw("sa", 2, 8, 10, "pz_log", "pz_log_on", ["Another sleepy log. You give it a cold splash.", "Pop! A cluster of oysters fans out from the bark."], "Oyster mushrooms are fruiting from this log.", "All three logs are fruiting! Up ahead, the gate swings open."),
-    ...sw("sa", 3, 15, 12, "pz_log", "pz_log_on", ["One more log. You splash it with cold water.", "Oyster mushrooms burst out of the holes!"], "Oyster mushrooms are fruiting from this log.", "All three logs are fruiting! Up ahead, the gate swings open."),
+    ...sw("sa", 3, 15, 11, "pz_log", "pz_log_on", ["One more log. You splash it with cold water.", "Oyster mushrooms burst out of the holes!"], "Oyster mushrooms are fruiting from this log.", "All three logs are fruiting! Up ahead, the gate swings open."),
     ...gate("sa", 13, 8, "A gate blocks the way. The sign says: STAFF ONLY. Get all three logs fruiting first."));
 
   // Qingyuan: Mycelium Cellars. Light three patches of the network.
@@ -50,4 +54,47 @@
     else A.objects.push({ id: `ai_${x}_${y}`, x, y, sprite: (x * 7 + y * 3) % 5 === 0 ? "pz_ice_crack" : "pz_ice", floor: true, pass: true, ice: true });
   }
   for (let x = 0; x < 16; x++) A.objects.push({ id: `as_${x}`, x, y: 13, sprite: "pz_snow", floor: true, pass: true });
+
+  // Chornobyl: Polissya Root Tunnels. Shield three hot spots with trays of melanized (black) fungus. Melanin soaks up some
+  // radiation: the black fungi that grew on the reactor walls seem to use it, and a thin layer of one was tested as a shield
+  // on the International Space Station. Any order, like the first gyms.
+  const chDone = ["All three hot spots are covered. The Geiger counter on the shutter drops to safe, and the shutter rolls open!",
+    "A real layer of fungus only blocks a little radiation. Scientists are still testing it as a shield for astronauts."];
+  MR.MAPS.ch_arena.objects.push(
+    ...sw("cha", 1, 5, 15, "pz_hot", "pz_hot_on", ["A steel plate in the floor. The Geiger counter beside it clicks fast: this spot is still a little radioactive.",
+      "A tray of black fungus sits nearby. You slide it over the plate. Its dark melanin soaks up some of the radiation, and the clicking slows."],
+      "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
+    ...sw("cha", 2, 9, 10, "pz_hot", "pz_hot_on", ["Another hot spot. Click, click, click.", "You cover it with a tray of black fungus. The clicks slow down."],
+      "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
+    ...sw("cha", 3, 15, 11, "pz_hot", "pz_hot_on", ["The last hot spot. A note by the counter says: black fungi were found growing on the walls of the wrecked reactor.",
+      "You set a tray of the black fungus over the plate. Click... click..."], "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
+    ...gate("cha", 13, 8, ["A heavy shutter with yellow and black stripes. Its sign says: RADIATION TOO HIGH.", "Shield the three hot spots in this tunnel to open it."]));
+
+  // Oregon: Rhizomorph Tunnels. Grow the honey fungus's network stump to stump, in order, until it reaches the dead roots
+  // plugging the tunnel and rots them away. Armillaria spreads through the soil by black "bootlace" cords called
+  // rhizomorphs, from wood it already lives in to the next root. That is how one fungus here covers a whole mountainside.
+  const O = MR.MAPS.or_arena;
+  const orDone = ["The rhizomorphs reach the plug of dead roots. The honey fungus rots the old wood soft, and it crumbles away!",
+    "That's how the Humongous Fungus grew so big: cord by cord, root by root."];
+  const orNot = "An old stump. No rhizomorph reaches it yet. Rhizomorphs grow out from wood the fungus already lives in.";
+  O.objects.push(
+    ...sw("ora", 1, 2, 16, "pz_stump_food", "pz_stump_on", ["Honey mushrooms crowd the base of this stump. The fungus already lives in this wood.",
+      "You rake away the dead needles. Black cords called rhizomorphs push out through the soil, toward the next stump!"], "Black rhizomorph cords run out from this stump.", orDone),
+    ...sw("ora", 2, 6, 11, "pz_stump", "pz_stump_on", ["A rhizomorph from the first stump has reached this one.",
+      "You clear the needles. The black cord wraps around the old roots, and honey mushrooms pop up. The cord grows on toward the next stump."],
+      "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw1", notYet: orNot }),
+    ...sw("ora", 3, 12, 11, "pz_stump", "pz_stump_on", ["Another cord has made it here.", "You clear the way. Honey mushrooms sprout, and the rhizomorph pushes on toward the dead roots blocking the tunnel!"],
+      "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw2", notYet: orNot }),
+    { id: "ora_roots", x: 14, y: 9, sprite: "pz_roots", w: 2, oy: 16, script: "pz_say", hideIf: "ora_open",
+      arg: ["A plug of old dead roots fills the tunnel.", "Honey fungus can rot dead roots soft, but its rhizomorphs don't reach this far yet. They grow out stump to stump."] },
+    { id: "ora_roots1", x: 15, y: 9, sprite: null, script: "pz_say", hideIf: "ora_open", arg: "A plug of old dead roots fills the tunnel." });
+  // the network you grew shows on the floor: a trail of cords from each stump to the next, and from the last one to the gap
+  // path runs from one stump (first cell) to the next stump or the gap (last cell); the cells between get cord tiles that join up
+  const side = ([x, y], [nx, ny]) => (nx < x ? "l" : nx > x ? "r" : ny < y ? "u" : "d");
+  const TILE = { lr: "h", rl: "h", ud: "v", du: "v", lu: "lu", ul: "lu", ld: "ld", dl: "ld", ru: "ru", ur: "ru", rd: "rd", dr: "rd" };
+  const trail = (flag, path) => path.slice(1, -1).forEach((c, i) => O.objects.push({ id: `ora_c_${c[0]}_${c[1]}`, x: c[0], y: c[1], floor: true, pass: true, showIf: flag,
+    sprite: "pz_cords_" + TILE[side(c, path[i]) + side(c, path[i + 2])] }));
+  trail("ora_sw1", [[2, 16], [2, 15], [2, 14], [2, 13], [2, 12], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11]]);
+  trail("ora_sw2", [[6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [11, 11], [12, 11]]);
+  trail("ora_sw3", [[12, 11], [13, 11], [14, 11], [14, 10], [14, 9], [14, 8]]);
 })();
