@@ -84,23 +84,8 @@ def eye_mask(a, key):
     r0, r1 = EYE_ROWS[key]; rows = np.arange(a.shape[0]) % FH
     return hole & ~sk & (al > 0) & ((rows >= r0) & (rows <= r1))[:, None]
 
-# Her overworld eyes were a dark red-brown that matched the deeper tones, so they vanished there. Each eye now has a near-black
-# lash (it reads on light skin) over an amber iris (the amber of her portrait) whose top pixel is a bright catchlight (it reads on
-# deep skin), like the light glint in his grey eyes. The same eyes on every tone, light one included.
-F_IRIS, F_GLINT, F_LASH = "c8642c", "f0a050", "1c0a0c"
-
-def fix_female_eyes(a):
-    hx = hexes(a[..., :3]); eye = eye_mask(a, "player_f")
-    iris = eye & np.isin(hx, ["a0443e", F_IRIS, F_GLINT])
-    above = np.zeros_like(iris); above[:-1] = iris[1:]
-    lash = eye & ~iris & (np.isin(hx, ["6d2324", F_LASH]) | above)
-    glint = iris & lash_above(lash)
-    b = a.copy()
-    for m, c in ((iris, F_IRIS), (glint, F_GLINT), (lash, F_LASH)): b[m, :3] = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
-    return b
-
-def lash_above(lash):
-    m = np.zeros_like(lash); m[1:] = lash[:-1]; return m
+# Her overworld eyes are drawn in chars/player_f.png itself: each eye is a near-black lash over an amber iris and a near-white
+# catchlight, side by side. The lash reads on light skin and the catchlight on deep skin; the same eyes on every tone.
 
 def recolor(path, tones, write=True, maskdir=None):
     im = Image.open(path).convert("RGBA"); a = np.array(im); rgb = a[..., :3]; al = a[..., 3]
@@ -150,9 +135,6 @@ if __name__ == "__main__":
         for pat in FILES:
             p = os.path.join(ART, pat.format(k=k))
             if not os.path.exists(p): continue
-            if pat == "chars/{k}.png" and k == "player_f":           # her eyes first, so tone 0 has the same eyes as the rest
-                a = np.array(Image.open(p).convert("RGBA")); b = fix_female_eyes(a)
-                if (a != b).any(): Image.fromarray(b).save(p, optimize=True)
             vs = recolor(p, TONES[1:], maskdir=maskdir)
             for i, v in enumerate(vs, 1):
                 q = os.path.join(ART, pat.format(k=f"{k}_s{i}")); v.save(q, optimize=True)
