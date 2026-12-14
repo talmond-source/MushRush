@@ -39,6 +39,7 @@ Each build is a single self-contained HTML file (Phaser, code, fonts and art all
 node test/logic.test.js         # validates all data + simulates 3,000 battles
 node test/music.test.js         # soundtrack player: map themes, battle music, loop points, fallback
 node test/reach.test.js         # walks every map from a new save: every door, warp, person and object must be reachable
+node test/skin_eyes.test.js     # every skin tone keeps the same eyes on both protagonists, clear of the skin
 node test/play.js dev opening   # headless playthrough: intro, name, starter, rival battle (screenshots in /tmp/shots)
 node test/play.js dev explore   # wild battle + catch, trainer, menus
 node test/play.js dev leader    # heal station, trial hall, blackout

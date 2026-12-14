@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Skin tone variants of both protagonists, recolored from the original art (no new drawing).
 Writes <dir>/player_{m,f}_s{1..5}[...].png next to each original for chars/, trainers/ (front + back) and faces/.
-Tone 0 is the original art. Only skin pixels change: hair, eyes, clothes and outlines keep their colors.
+Tone 0 is the original art. Only skin pixels change: hair, eyes, clothes and outlines keep their colors, so every tone has
+the same eyes (test/skin_eyes.test.js checks that, and that the eyes stand out from every tone's skin).
   python3 tools/skin_tones.py            -> write all variants
   python3 tools/skin_tones.py --mask     -> also write /tmp/skin_masks/*.png (skin painted magenta) for checking"""
-import os, sys, colorsys
+import os, sys, json, colorsys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -58,12 +59,58 @@ def boots_cut(path, H):
     """Rows (from the bottom of each figure) where boots live; skin never reaches them."""
     return None
 
+# The overworld sheets are flat pixel art with a handful of exact colors, so their skin is picked by exact color.
+# (The hue-based mask also grabbed the grey-brown eye pixels next to the face and turned them into skin, so the
+# eyes vanished on the deeper tones.)
+CHAR_SKIN = {"player_m": ["f9c590", "d9ac7d", "b48866"], "player_f": ["f7c39a", "d49676"]}
+
+def hexes(rgb):
+    return np.array(["%02x%02x%02x" % tuple(p) for p in rgb.reshape(-1, 3)]).reshape(rgb.shape[:2])
+
+# Eyes on the overworld sheets (12 frames of 40x58). The eye pixels are the non-skin pixels inside the face: close and fill the
+# skin of each frame's head, then keep the holes in the rows where the eyes sit. They are never recolored, so every tone
+# has the very same eyes. tools/player_eyes.json lists them for test/skin_eyes.test.js.
+EYE_ROWS = {"player_m": (20, 28), "player_f": (15, 23)}
+FW, FH = 40, 58
+
+def eye_mask(a, key):
+    rgb, al = a[..., :3], a[..., 3]
+    sk = np.isin(hexes(rgb), CHAR_SKIN[key]) & (al > 0)
+    hole = np.zeros_like(sk)
+    for y0 in range(0, a.shape[0], FH):
+        for x0 in range(0, a.shape[1], FW):
+            S = sk[y0:y0 + 34, x0:x0 + FW]
+            hole[y0:y0 + 34, x0:x0 + FW] = ndimage.binary_fill_holes(ndimage.binary_closing(S, np.ones((5, 5)), border_value=0))
+    r0, r1 = EYE_ROWS[key]; rows = np.arange(a.shape[0]) % FH
+    return hole & ~sk & (al > 0) & ((rows >= r0) & (rows <= r1))[:, None]
+
+# Her overworld eyes were a dark red-brown that matched the deeper tones, so they vanished there. Each eye now has a near-black
+# lash (it reads on light skin) over an amber iris (the amber of her portrait) whose top pixel is a bright catchlight (it reads on
+# deep skin), like the light glint in his grey eyes. The same eyes on every tone, light one included.
+F_IRIS, F_GLINT, F_LASH = "c8642c", "f0a050", "1c0a0c"
+
+def fix_female_eyes(a):
+    hx = hexes(a[..., :3]); eye = eye_mask(a, "player_f")
+    iris = eye & np.isin(hx, ["a0443e", F_IRIS, F_GLINT])
+    above = np.zeros_like(iris); above[:-1] = iris[1:]
+    lash = eye & ~iris & (np.isin(hx, ["6d2324", F_LASH]) | above)
+    glint = iris & lash_above(lash)
+    b = a.copy()
+    for m, c in ((iris, F_IRIS), (glint, F_GLINT), (lash, F_LASH)): b[m, :3] = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+    return b
+
+def lash_above(lash):
+    m = np.zeros_like(lash); m[1:] = lash[:-1]; return m
+
 def recolor(path, tones, write=True, maskdir=None):
     im = Image.open(path).convert("RGBA"); a = np.array(im); rgb = a[..., :3]; al = a[..., 3]
-    m = skin_mask(rgb, al, path, grow=8 if os.path.relpath(path, ART).startswith("faces/") else 3)
-    rel = os.path.relpath(path, ART)
+    rel = os.path.relpath(path, ART); key = os.path.splitext(os.path.basename(path))[0]
+    if rel.startswith("chars/") and key in CHAR_SKIN:
+        m = np.isin(hexes(rgb), CHAR_SKIN[key]) & (al > 0)
+    else:
+        m = skin_mask(rgb, al, path, grow=8 if rel.startswith("faces/") else 3)
     # keep the work boots of the male protagonist out: they share the skin's hue. Boots sit in the bottom 14% of each figure.
-    if "player_m" in rel:
+    if "player_m" in rel or rel.startswith("chars/"):
         fh = 58 if rel.startswith("chars/") else a.shape[0]
         rows = np.arange(a.shape[0]) % fh if rel.startswith("chars/") else np.arange(a.shape[0])
         if not rel.startswith("faces/"): m &= (rows < fh * 0.80)[:, None]
@@ -88,13 +135,26 @@ def recolor(path, tones, write=True, maskdir=None):
         out.append(Image.fromarray(b))
     return out
 
+def write_eye_list():
+    """tools/player_eyes.json: the eye pixels [x, y] of each overworld sheet, for test/skin_eyes.test.js."""
+    out = {}
+    for k in CHAR_SKIN:
+        a = np.array(Image.open(os.path.join(ART, f"chars/{k}.png")).convert("RGBA"))
+        ys, xs = np.nonzero(eye_mask(a, k)); out[k] = [[int(x), int(y)] for x, y in zip(xs, ys)]
+    with open(os.path.join(ROOT, "tools", "player_eyes.json"), "w") as f:
+        f.write("{\n" + ",\n".join(f'  "{k}": {json.dumps(v, separators=(",", ":"))}' for k, v in out.items()) + "\n}\n")
+
 if __name__ == "__main__":
     maskdir = "/tmp/skin_masks" if "--mask" in sys.argv else None
     for k in ["player_m", "player_f"]:
         for pat in FILES:
             p = os.path.join(ART, pat.format(k=k))
             if not os.path.exists(p): continue
+            if pat == "chars/{k}.png" and k == "player_f":           # her eyes first, so tone 0 has the same eyes as the rest
+                a = np.array(Image.open(p).convert("RGBA")); b = fix_female_eyes(a)
+                if (a != b).any(): Image.fromarray(b).save(p, optimize=True)
             vs = recolor(p, TONES[1:], maskdir=maskdir)
             for i, v in enumerate(vs, 1):
                 q = os.path.join(ART, pat.format(k=f"{k}_s{i}")); v.save(q, optimize=True)
             print("tones", pat.format(k=k))
+    write_eye_list(); print("eyes tools/player_eyes.json")
