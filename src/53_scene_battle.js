@@ -5,7 +5,7 @@ MR.BattleScene = class extends Phaser.Scene {
   create() {
     const o = this.opts;
     this.B = MR.Battle.create({ kind: o.kind, foeTeam: o.foeTeam, trainer: o.trainer, party: MR.G.party });
-    this.FOE = { x: 352, y: 134 }; this.ME = { x: 124, y: 226 };
+    this.FOE = { x: 352, y: 134 }; this.ME = { x: 124, y: 212 };   // your mushroom stands just above the text box, so it is never hidden behind it
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);   // tall screens: the stage sits at the bottom, extra sky above
     if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);
     if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
@@ -55,14 +55,15 @@ MR.BattleScene = class extends Phaser.Scene {
     const P = side === "p", x = P ? 282 : 8, y = P ? 140 : 10, w = 190, h = P ? 60 : 42;
     const c = this.add.container(0, 0).setDepth(400).setVisible(false), g = this.add.graphics(); c.add(g);
     MR.UI.windowG(this, x, y, w, h, "default", g);
-    const name = MR.UI.text(this, x + 10, y + 6, ""), lv = MR.UI.text(this, x + w - 10, y + 9, "", { font: "small", align: "right" });
+    const name = MR.UI.text(this, x + 10, y + 6, ""), nameS = MR.UI.text(this, x + 10, y + 8, "", { font: "small" }), lv = MR.UI.text(this, x + w - 10, y + 9, "", { font: "small", align: "right" });
     const st = MR.UI.text(this, x + 10, y + 25, "", { font: "small", color: 0xc03030 }), hpTxt = MR.UI.text(this, x + w - 10, y + 32, "", { align: "right" });
-    const bar = this.add.graphics(), hpTag = MR.UI.text(this, x + 31, y + 25, "HP", { font: "small", color: 0xf0c030, shadow: null }); c.add([name, lv, st, hpTxt, bar]); c.add(hpTag);
-    return { c, x, y, w, h, name, lv, st, hpTxt, bar, side };
+    const bar = this.add.graphics(), hpTag = MR.UI.text(this, x + 31, y + 25, "HP", { font: "small", color: 0xf0c030, shadow: null }); c.add([name, nameS, lv, st, hpTxt, bar]); c.add(hpTag);
+    return { c, x, y, w, h, name, nameS, lv, st, hpTxt, bar, side };
   }
   refreshInfo(side) {
     const I = this.info[side], m = MR.Battle.mon(this.B, side), P = side === "p";
-    I.name.setText(MR.monName(m)); I.lv.setText("Lv" + m.lvl); I.st.setText(m.status ? MR.STATUS[m.status].name : "");
+    const nm = MR.monName(m), small = MR.UI.measure(nm) > I.w - 26 - MR.UI.measure("Lv" + m.lvl, "small");   // long names drop to the small font so they clear "Lv"
+    I.name.setText(small ? "" : nm); I.nameS.setText(small ? nm : ""); I.lv.setText("Lv" + m.lvl); I.st.setText(m.status ? MR.STATUS[m.status].name : "");
     I.bar.clear(); MR.UI.hpBar(I.bar, I.x + 46, I.y + 26, 132, Math.max(0, this.disp[side]) / m.stats.hp);
     I.bar.fillStyle(0x303030, 1).fillRect(I.x + 28, I.y + 24, 18, 10); // "HP" tag
     if (P) {
@@ -164,7 +165,7 @@ MR.BattleScene = class extends Phaser.Scene {
   async moveMenu(me) {
     const items = me.moves.map((s) => MR.MOVES[s.id].name);
     while (items.length < 4) items.push({ label: "-", disabled: true });
-    // info box: PP / type / effectiveness against the current foe (NVE, E, SE) so players learn the type chart as they go
+    // info box: PP / type / effectiveness against the current foe (super effective, normal, not very) so players learn the type chart as they go
     const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 74, 136, 70); info.add(g);
     const pp = MR.UI.text(this, MR.W - 128, MR.BH - 66, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ef = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty, ef]);
     const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id]; pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
@@ -173,9 +174,9 @@ MR.BattleScene = class extends Phaser.Scene {
       else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
       else { const e = mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
         if (e === 0) ef.setText("No effect").setColor(0x808080);
-        else if (e > 1) ef.setText("SE  Super eff.").setColor(0x2a8a2a);
-        else if (e < 1) ef.setText("NVE  Not very").setColor(0xc03030);
-        else ef.setText("E  Effective").setColor(MR.UI.COL.text); } };
+        else if (e > 1) ef.setText("Super effective").setColor(0x2a8a2a);
+        else if (e < 1) ef.setText("Not very eff.").setColor(0xc03030);
+        else ef.setText("Normal damage").setColor(MR.UI.COL.text); } };
     const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: this.lastMove || 0 });
     info.destroy(); if (i >= 0) this.lastMove = i; return i;
   }
@@ -319,7 +320,7 @@ MR.BattleScene = class extends Phaser.Scene {
       MR.Audio.sfx("catch"); ball.setTint(0x909090); this.burst(ball.x, ball.y - 6, 0xffe060, 12, -1);
       const isNew = MR.G.dex[foe.sp] !== 2; MR.caught(foe.sp);
       await this.say(`Gotcha! ${MR.monName(foe)} was caught!`, 0);
-      if (isNew) { await this.say(`${MR.monName(foe)}'s field notes were added to the Mushdex.`, 0); if (MR.flag("got_dex")) { this.tb.hide(); await MR.Screens.dexEntry(MR.ui, MR.SP[foe.sp]); this.tb.show(); } }
+      if (isNew) { await this.say(`${MR.poss(MR.monName(foe))} field notes were added to the Mushdex.`, 0); if (MR.flag("got_dex")) { this.tb.hide(); await MR.Screens.dexEntry(MR.ui, MR.SP[foe.sp]); this.tb.show(); } }
       foe.status = foe.status === "FRZ" ? null : foe.status;
       const where = MR.addMon(foe);
       if (where === "box") await this.say(`${MR.monName(foe)} was sent to the Specimen Cabinet.`, 0);
@@ -337,7 +338,7 @@ MR.BattleScene = class extends Phaser.Scene {
       if (o.kind === "trainer") {
         if (trainerImg) { trainerImg.setX(560); await MR.tween(this, { targets: trainerImg, x: this.FOE.x, duration: 500 }); }
         await this.say(`You defeated ${o.trainer.cls} ${o.trainer.name}!`, 0);
-        for (const l of o.trainer.after || []) await this.say(`${o.trainer.name.toUpperCase()}: ${l}`, 0);
+        for (const l of o.trainer.after || []) await this.say(/^[A-Z][A-Z .'\-]*: /.test(l) ? l : `${o.trainer.name.toUpperCase()}: ${l}`, 0);   // lines that already name their speaker keep it once
         MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0);
       }
     }

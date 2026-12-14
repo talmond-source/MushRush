@@ -62,18 +62,7 @@ MR.WorldScene = class extends Phaser.Scene {
         this.tufts[tx + "," + ty] = s;
       }
     }
-    this.objs = map.objects.filter((o) => MR.flag(o.showIf) && !(o.hideIf && MR.flag(o.hideIf))).map((o) => {
-      let spr = null;
-      if (o.sprite === "mold_spot") { // fuzzy mold blotch drawn on the floor tile
-        const g = this.add.graphics().setDepth(o.y * 16 + 1), cx = o.x * 16 + 8, cy = o.y * 16 + 8;
-        [[0, 0, 6, 0x2f4a2a], [-3, -2, 4, 0x3f6b35], [3, 2, 4, 0x1e2b1a], [2, -3, 3, 0x6b8f4e], [-4, 3, 3, 0x2a3b24], [0, 1, 2, 0x9fbf7a]].forEach(([dx, dy, r, c]) => g.fillStyle(c, 0.9).fillCircle(cx + dx, cy + dy, r));
-        spr = g;
-      } else if (o.sprite && o.sprite.startsWith("ui/")) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 2, MR.Tex.ensure(this, o.sprite)).setOrigin(0.5, 1).setDepth(o.y * 16 - 1); }   // wall decor (e.g. a door that opens)
-      else if (o.sprite && MR.PROPS[o.sprite] && o.floor) { spr = this.add.image(o.x * 16, o.y * 16, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(1); }   // floor panel (gym puzzles: ice, snow)
-      else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.y * 16 + 17); }
-      else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
-      return { def: o, x: o.x, y: o.y, spr };
-    });
+    this.objs = map.objects.filter((o) => MR.flag(o.showIf) && !(o.hideIf && MR.flag(o.hideIf))).map((o) => this.makeObj(o));
     const cam = this.cameras.main, pw = this.mw * 16, ph = this.mh * 16, Z = MR.ZOOM, vw = MR.W / Z, vh = MR.H / Z;
     cam.stopFollow(); cam.removeBounds(); cam.setZoom(Z);
     if (pw <= vw && ph <= vh) cam.centerOn(pw / 2, ph / 2);
@@ -255,6 +244,25 @@ MR.WorldScene = class extends Phaser.Scene {
     }
     return null;
   }
+  // One map object (an item, a scripted spot, a floor panel...) and its sprite.
+  makeObj(o) {
+      let spr = null;
+      if (o.sprite === "mold_spot") { // fuzzy mold blotch drawn on the floor tile
+        const g = this.add.graphics().setDepth(o.y * 16 + 1), cx = o.x * 16 + 8, cy = o.y * 16 + 8;
+        [[0, 0, 6, 0x2f4a2a], [-3, -2, 4, 0x3f6b35], [3, 2, 4, 0x1e2b1a], [2, -3, 3, 0x6b8f4e], [-4, 3, 3, 0x2a3b24], [0, 1, 2, 0x9fbf7a]].forEach(([dx, dy, r, c]) => g.fillStyle(c, 0.9).fillCircle(cx + dx, cy + dy, r));
+        spr = g;
+      } else if (o.sprite && o.sprite.startsWith("ui/")) { spr = this.add.image(o.x * 16 + 8, o.y * 16 + 2, MR.Tex.ensure(this, o.sprite)).setOrigin(0.5, 1).setDepth(o.y * 16 - 1); }   // wall decor (e.g. a door that opens)
+      else if (o.sprite && MR.PROPS[o.sprite] && o.floor) { spr = this.add.image(o.x * 16, o.y * 16, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(1); }   // floor panel (gym puzzles: ice, snow)
+      else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.y * 16 + 17); }
+      else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
+      return { def: o, x: o.x, y: o.y, spr };
+  }
+  // A flag just changed mid-map (a trainer beaten, a quest step done): show the people and objects that were waiting on it.
+  showFlag(flag) {
+    if (!flag) return;
+    for (const o of this.map.objects) if (o.showIf === flag && !(o.hideIf && MR.flag(o.hideIf)) && !this.objs.some((q) => q.def === o)) this.objs.push(this.makeObj(o));
+    for (const n of this.map.npcs) if (n.showIf === flag && !(n.hideIf && MR.flag(n.hideIf)) && !this.npcs.some((q) => q.def === n || (q.x === n.x && q.y === n.y))) this.npcs.push(Object.assign(this.makeActor(n.sprite, n.x, n.y, n.dir), { def: n, home: [n.x, n.y], wanderT: 1 + Math.random() * 2 }));
+  }
   async trainerSpot(n) {
     MR.Audio.play(n.def.trainer && n.def.trainer.cls === "Leader" ? "gym" : "trainer"); MR.Audio.sfx("spot");
     const e = this.add.image(n.spr.x, n.spr.y - n.spr.displayHeight - 6, MR.Tex.ensure(this, "ui/emote")).setDepth(9999);
@@ -271,7 +279,7 @@ MR.WorldScene = class extends Phaser.Scene {
     const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
     if (res === "win") {
       MR.G.defeated[this.map.id + ":" + d.id] = true;
-      if (tr.flag) MR.setFlag(tr.flag);
+      if (tr.flag) { MR.setFlag(tr.flag); this.showFlag(tr.flag); }
       if (tr.leader && !MR.G.badges.includes(tr.leader)) { MR.G.badges.push(tr.leader); MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received the ${(MR.BADGES[tr.leader] || tr.leader)} Badge!`); MR.G.badgeNew = tr.leader; }
       if (tr.defeated) await MR.sayAll(tr.defeated, { face: d.sprite });
       if (tr.win && MR.Scripts[tr.win]) await MR.Scripts[tr.win](this, d, n);
@@ -298,7 +306,7 @@ MR.WorldScene = class extends Phaser.Scene {
     const G = MR.G; G.money = Math.floor(G.money / 2);
     await MR.fade(1, 1);
     const h = G.healPoint; this.loadMap(h.map, h.x, h.y, "up"); MR.healParty();
-    await MR.say(`${G.name} has no mushrooms left that can battle!`); await MR.say(`${G.name} hurried back to safety and patched up the team.`);
+    await MR.say(`${G.name} hurried back to safety and patched up the team.`);
     await MR.fade(0, 300);
   }
   // ---------- start menu ----------

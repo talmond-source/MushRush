@@ -83,16 +83,16 @@ Object.assign(MR.PROPS, {
   const door = (x, y, id) => Object.assign({ x, y }, into(id));
 
   // ================= CHORNOBYL =================
-  room("ch_station", "s_station", { name: "Chornobyl Ranger Station", heal: { map: "ch_station", x: 7, y: 7 }, out: ["chernobyl", 5, 6],
+  room("ch_station", "b_station", { name: "Chornobyl Ranger Station", heal: { map: "ch_station", x: 7, y: 7 }, out: ["chernobyl", 5, 6],
     props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "trail_map", x: 11, y: 9 }],
     npcs: [{ id: "ch_nurse", x: 7, y: 4, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
       { id: "ch_st_worker", x: 10, y: 7, sprite: "subway_worker", dir: "left", move: "still", talk: ["I drive the bus for the scientists who work in the Zone. Every visitor gets scanned before they leave.",
         "Dust on your boots is the main thing. That's why the rule is simple: stay on the paths, and don't sit on the moss."] }],
     objects: [{ id: "ch_pc", x: 13, y: 4, sprite: null, script: "pc" }] });
-  room("ch_market", "s_market", { name: "Chornobyl Supply Shop", music: "town", out: ["chernobyl", 23, 6],
-    props: [{ k: "shop_counter", x: 6, y: 4 }, { k: "snack_shelf", x: 0, y: 3 }, { k: "snack_shelf", x: 2, y: 3 }, { k: "drink_cooler", x: 13, y: 3 }, { k: "crates", x: 1, y: 7 }, { k: "crates", x: 11, y: 7 }],
-    npcs: [{ id: "ch_vendor", x: 7, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] },
-      { id: "ch_mk_bio", x: 10, y: 6, sprite: "astro_bio", dir: "left", move: "still", talk: ["Everything here is shipped in from outside the Zone. Nobody sells food grown here.",
+  room("ch_market", "j_shop", { name: "Chornobyl Supply Shop", music: "town", out: ["chernobyl", 23, 6],
+    props: [{ k: "shop_counter", x: 0, y: 3 }, { k: "snack_shelf", x: 5, y: 3 }, { k: "drink_cooler", x: 9, y: 2 }, { k: "crates", x: 10, y: 5 }],
+    npcs: [{ id: "ch_vendor", x: 1, y: 2, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] },
+      { id: "ch_mk_bio", x: 8, y: 5, sprite: "astro_bio", dir: "left", move: "still", talk: ["Everything here is shipped in from outside the Zone. Nobody sells food grown here.",
         "Cesium-137 from 1986 is still in the soil. It takes about 30 years for half of it to decay, so a lot of it is still here."] }] });
   room("ch_lab", "s_tissue", { name: "Zone Fungi Lab", out: ["chernobyl", 5, 18],
     props: [{ k: "flow_hood", x: 1, y: 3 }, { k: "flow_hood", x: 4, y: 3 }, { k: "agar_shelf", x: 9, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "plant_pot", x: 11, y: 6 }],
@@ -168,16 +168,16 @@ Object.assign(MR.PROPS, {
   }
 
   // Pripyat: the city built for the power plant's workers, evacuated the day after the explosion
-  room("pr_school", "b_hospital", { name: "Pripyat School No. 3", music: "station", dark: 0.25, out: ["pripyat", 9, 21],
-    props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "bookshelf", x: 13, y: 4 }, { k: "picnic_table", x: 2, y: 6 }, { k: "picnic_table", x: 6, y: 6 }, { k: "picnic_table", x: 10, y: 6 },
-      { k: "picnic_table", x: 2, y: 9 }, { k: "picnic_table", x: 10, y: 9 }],
-    rows: (() => { const r = MR.MAPS.b_hospital.rows.slice(); r[8] = "______mmm______"; r[9] = "____mmmmm______"; return r; })(),
+  // the school sits in an old, overgrown hall: broken windows, cracked tiles and moss where the desks stood
+  room("pr_school", "c_hall", { name: "Pripyat School No. 3", music: "station", dark: 0.25, out: ["pripyat", 9, 21],
+    props: [{ k: "bookshelf", x: 0, y: 2 }, { k: "bookshelf", x: 24, y: 2 }, { k: "picnic_table", x: 6, y: 5 }, { k: "picnic_table", x: 10, y: 5 }, { k: "picnic_table", x: 15, y: 5 }, { k: "picnic_table", x: 19, y: 5 }],
+    rows: MR.MAPS.c_hall.rows.map((r) => r.replace(/"/g, "m")),
     enc: { moss: { rate: 0.12, day: [{ sp: "green_mold", min: 50, max: 53, w: 20 }, { sp: "wolfs_milk", min: 50, max: 53, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 14 }, { sp: "turkey_tail", min: 50, max: 52, w: 8 }],
       night: [{ sp: "green_mold", min: 50, max: 53, w: 16 }, { sp: "wolfs_milk", min: 50, max: 53, w: 12 }, { sp: "chocolate_tube", min: 50, max: 53, w: 12 }] } },
     tuft: "moss_tuft",
-    objects: [{ id: "pr_kit", x: 12, y: 6, sprite: "field_kit", script: "pr_kit", hideIf: "ch_kit_found" }],
-    signs: [{ x: 3, y: 4, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." }],
-    npcs: [{ id: "pr_sch_t", x: 7, y: 5, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
+    objects: [{ id: "pr_kit", x: 21, y: 2, sprite: "field_kit", script: "pr_kit", hideIf: "ch_kit_found" }],
+    signs: [{ x: 0, y: 2, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." }],
+    npcs: [{ id: "pr_sch_t", x: 12, y: 2, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
       before: ["Slime molds love this old wood floor. Careful where you step!"], after: ["The sample kit? It's by the window. Dr. Bondar's student dropped it during the storm."] } }] });
   room("pr_flat", "b_house", { name: "Apartment, 4th Floor", bg: "shells/pr_flat", music: "station", dark: 0.2, out: ["pripyat", 7, 6],
     props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "couch_green", x: 4, y: 6 }, { k: "tv_stand", x: 5, y: 4 }, { k: "dining_set", x: 8, y: 7 }],
@@ -214,7 +214,7 @@ Object.assign(MR.PROPS, {
           day: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "earthball", min: 50, max: 54, w: 12 }, { sp: "saffron_milkcap", min: 50, max: 54, w: 10 }, { sp: "wolfs_milk", min: 50, max: 53, w: 8 }],
           night: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 10 }, { sp: "honey_mushroom", min: 50, max: 54, w: 10 }] } },
       props: [{ k: "b_prapt", x: 4, y: 3 }, { k: "b_prapt", x: 14, y: 3 }, { k: "b_prapt", x: 24, y: 3 }, { k: "b_prschool", x: 4, y: 18 }, { k: "ferris_wheel", x: 23, y: 17 },
-        { k: "ch_arch", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 16 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 3, y: 16 },
+        { k: "ch_arch", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 18 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 2, y: 16 },
         { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
       warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
         door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(17, 5, "pr_flat2"), door(18, 5, "pr_flat2"), door(27, 5, "pr_flat3"), door(28, 5, "pr_flat3"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
@@ -384,6 +384,9 @@ Object.assign(MR.PROPS, {
 
 Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "boston", ch_arena: "s_arena", oregon: "alpine", malheur: "hollow", or_arena: "a_arena",
   ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", pr_flat2: "lab", pr_flat3: "lab", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+// Backdrops that fit better than the first picks: the Pripyat school fights happen in its overgrown hall, and
+// Pripyat and the Blue Mountains use the conifer forest instead of Boston streets and the Ötztal village.
+Object.assign(MR.BATTLE_BG_ALIAS, { pr_school: "c_hall", pripyat: "hollow", oregon: "hollow", or_station: "hollow", or_post: "hollow" });
 
 MR.PROPS.fence_white_short = { w: 2, d: 1, ht: 0.8, color: "#f0f0f0", counter: false };
 

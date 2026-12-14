@@ -1,10 +1,10 @@
 // Items. kind: catch | heal | status | revive | key
 MR.ITEMS = {
-  paper_bag:   { name: "Paper Bag",     kind: "catch", rate: 1,   price: 200,  desc: "A forager's paper bag. Catches wild mushrooms." },
+  paper_bag:   { name: "Paper Bag",     kind: "catch", rate: 1,   price: 100,  desc: "A forager's paper bag. Catches wild mushrooms." },
   wax_bag:     { name: "Wax Bag",       kind: "catch", rate: 1.5, price: 600,  desc: "A wax-paper bag that keeps specimens fresh. Better catch rate." },
   wicker:      { name: "Wicker Basket", kind: "catch", rate: 2,   price: 1200, desc: "A classic foraging basket. Lets spores fall as you walk. Great catch rate." },
   spore_jar:   { name: "Spore Jar",     kind: "catch", rate: 255, price: 0,    desc: "A sterile lab jar. Never fails." },
-  trail_mix:   { name: "Trail Mix",     kind: "heal", amount: 20,  price: 300,  desc: "Restores 20 HP." },
+  trail_mix:   { name: "Trail Mix",     kind: "heal", amount: 20,  price: 200,  desc: "Restores 20 HP." },
   energy_bar:  { name: "Energy Bar",    kind: "heal", amount: 60,  price: 700,  desc: "Restores 60 HP." },
   first_aid:   { name: "First Aid Kit", kind: "heal", amount: 9999, price: 2500, desc: "Fully restores HP." },
   antidote:    { name: "Antidote",      kind: "status", cures: ["PSN", "TOX"], price: 100, desc: "Cures poison." },

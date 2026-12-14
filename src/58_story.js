@@ -20,7 +20,7 @@ Object.assign(MR.Scripts, {
         mom: ["MOM: Your professor says you went back in TIME? Did you eat anything back there?", "MOM: Not even the einkorn bread? I don't know what that is, but good. Come home safe."] },
       badge_balance: {
         prof: ["PROF. ALMOND: Four badges! The gate to Cape Canaveral will open for you now. It's at the east end of Cypress Landing.",
-          "PROF. ALMOND: And that voice on the radio... I think you're about to find out who she is."],
+          "PROF. ALMOND: And that voice on the radio... I think you're about to find out who's been calling."],
         mom: ["MOM: Professor Almond says you're going to SPACE?!", "MOM: Did you... no. Just don't eat anything on the Moon either. Dinner's at six when you get back."] },
     }, c = calls[b]; if (!c || MR.flag("call_" + b)) return;
     MR.setFlag("call_" + b);
@@ -51,17 +51,17 @@ Object.assign(MR.Scripts, {
   // a radio voice leaks into the network, one piece after each badge
   async moonSignal(w) {
     const G = MR.G, h = G.sigHeard || 0;
-    if (h >= 4 || h >= G.badges.length) return;
+    if (h >= 4 || h >= G.badges.length || MR.flag("moon_done")) return;   // the mystery is solved once you've been to the Moon
     G.sigHeard = h + 1;
     const parts = [
       ["Your phone hisses with static. A faint voice cuts through:", "VOICE: \"...Biodome to Houston... cultures stable... over...\"",
         "PROF. ALMOND (phone): Did you hear that too? An old radio signal is leaking into the fungal network. I'll try to trace it."],
       ["Static again. The same voice, fainter:", "VOICE: \"...is anyone receiving... Houston, please respond...\"",
-        "PROF. ALMOND (phone): She's using 1960s radio codes. And the signal comes and goes on a cycle of about 27 days. That number feels familiar..."],
+        "PROF. ALMOND (phone): Whoever it is, they're using 1960s radio codes. And the signal comes and goes on a cycle of about 27 days. That number feels familiar..."],
       ["The static crackles. The voice sounds tired:", "VOICE: \"...she's growing toward the reactor... I can't leave her here...\"",
         "PROF. ALMOND (phone): 27.3 days! That's how long the Moon takes to orbit the Earth. The signal is coming from the Moon!"],
       ["One last burst of static:", "VOICE: \"...please... is someone out there...\"",
-        "PROF. ALMOND (phone): Someone is still up there. The commander at Cape Canaveral has a rocket ready. We're going to answer her."],
+        "PROF. ALMOND (phone): Someone is still up there. The commander at Cape Canaveral has a rocket ready. We're going to answer that call."],
     ];
     MR.Audio.sfx("bump"); await MR.sayAll(parts[h]);
   },
