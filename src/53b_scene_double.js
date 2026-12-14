@@ -13,7 +13,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
     B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
     // where each mushroom stands: the painted backdrops have one dirt pad per side, so the pair shares it
-    this.POS = { f: { x: 296, y: 136 }, f2: { x: 420, y: 126 }, p: { x: 96, y: 226 }, p2: { x: 224, y: 230 } };
+    this.POS = { f: { x: 296, y: 136 }, f2: { x: 420, y: 126 }, p: { x: 96, y: 212 }, p2: { x: 224, y: 214 } };   // above the text box
     this.FOE = this.POS.f; this.ME = this.POS.p;
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);
     if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);
@@ -47,17 +47,18 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
   trainerOf(side) { return side === "f2" ? this.opts.trainer2 : this.opts.trainer; }
   // ---------- info boxes: four small ones ----------
   makeInfo(side) {
-    const P = side[0] === "p", two = side.length > 1, x = P ? 300 : 6, y = P ? (two ? 172 : 128) : (two ? 44 : 4), w = 174, h = 38;
+    const P = side[0] === "p", two = side.length > 1, x = P ? 300 : 6, y = P ? (two ? 160 : 124) : (two ? 44 : 4), w = 174, h = 36;   // your second box ends above the move info window
     const c = this.add.container(0, 0).setDepth(400).setVisible(false), g = this.add.graphics(); c.add(g);
     MR.UI.windowG(this, x, y, w, h, "default", g);
-    const name = MR.UI.text(this, x + 8, y + 4, ""), lv = MR.UI.text(this, x + w - 8, y + 6, "", { font: "small", align: "right" });
+    const name = MR.UI.text(this, x + 8, y + 4, ""), nameS = MR.UI.text(this, x + 8, y + 6, "", { font: "small" }), lv = MR.UI.text(this, x + w - 8, y + 6, "", { font: "small", align: "right" });
     const st = MR.UI.text(this, x + 8, y + 22, "", { font: "small", color: 0xc03030 }), hpTxt = MR.UI.text(this, x + w - 8, y + 21, "", { font: "small", align: "right" });
-    const bar = this.add.graphics(); c.add([name, lv, st, hpTxt, bar]);
-    return { c, x, y, w, h, name, lv, st, hpTxt, bar, side };
+    const bar = this.add.graphics(); c.add([name, nameS, lv, st, hpTxt, bar]);
+    return { c, x, y, w, h, name, nameS, lv, st, hpTxt, bar, side };
   }
   refreshInfo(side) {
     const I = this.info[side], m = this.slotMon(side); if (!I || !m) return;
-    I.name.setText(MR.monName(m)); I.lv.setText("Lv" + m.lvl); I.st.setText(m.status ? MR.STATUS[m.status].name : "");
+    const nm = MR.monName(m), small = MR.UI.measure(nm) > I.w - 22 - MR.UI.measure("Lv" + m.lvl, "small");   // long names drop to the small font so they clear "Lv"
+    I.name.setText(small ? "" : nm); I.nameS.setText(small ? nm : ""); I.lv.setText("Lv" + m.lvl); I.st.setText(m.status ? MR.STATUS[m.status].name : "");
     I.bar.clear(); const bw = side[0] === "p" ? 84 : 128;
     MR.UI.hpBar(I.bar, I.x + 38, I.y + 24, bw, Math.max(0, this.disp[side]) / m.stats.hp);
     I.bar.fillStyle(0x303030, 1).fillRect(I.x + 22, I.y + 22, 16, 10);
@@ -88,7 +89,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 4, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
     this.trainerImgs = [t1, t2];
     await MR.fade(0, 200);
-    await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 10, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: t2, x: this.POS.f2.x + 6, duration: 760, ease: "Quad.out" }),
+    await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 30, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: t2, x: Math.min(this.POS.f2.x - 16, MR.W - 4 - t2.displayWidth / 2), duration: 760, ease: "Quad.out" }),
       MR.tween(this, { targets: back, x: this.POS.p.x + 40, duration: 700, ease: "Quad.out" })]);
     await this.say(`${o.trainer.cls} ${o.trainer.name} and ${o.trainer2.name} would like to battle!`, 0);
     await this.say("It's a DOUBLE BATTLE! Two mushrooms on each side.", 0);
@@ -135,7 +136,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
         return { type: "none" };
       }
       if (cmd === 2) {
-        this.tb.hide(); const i = await MR.Screens.team(MR.ui, { mode: "switch", active: side === "p" ? B.meIdx : B.meIdx2 }); this.tb.show();
+        this.tb.hide(); const i = await MR.Screens.team(MR.ui, { mode: "switch", active: side === "p" ? B.meIdx : B.meIdx2, out: [side === "p" ? B.meIdx2 : B.meIdx].concat(taken) }); this.tb.show();
         if (i < 0) continue;
         const otherIdx = side === "p" ? B.meIdx2 : B.meIdx;
         if (i === otherIdx || taken.includes(i)) { await this.say(`${MR.monName(MR.G.party[i])} is already out!`, 0); continue; }
@@ -159,9 +160,9 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
       else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
       else { const e = Math.max(...this.foeSlots().map((f) => (mv.type ? MR.typeEff(mv.type, MR.monTypes(this.slotMon(f))) : 1)), 0);
         if (e === 0) ef.setText("No effect").setColor(0x808080);
-        else if (e > 1) ef.setText("SE  Super eff.").setColor(0x2a8a2a);
-        else if (e < 1) ef.setText("NVE  Not very").setColor(0xc03030);
-        else ef.setText("E  Effective").setColor(MR.UI.COL.text); } };
+        else if (e > 1) ef.setText("Super effective").setColor(0x2a8a2a);
+        else if (e < 1) ef.setText("Not very eff.").setColor(0xc03030);
+        else ef.setText("Normal damage").setColor(MR.UI.COL.text); } };
     const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: 0 });
     info.destroy(); return i;
   }
@@ -263,7 +264,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
       if (!bench) continue;
       let i;
       while (true) {
-        this.tb.hide(); i = await MR.Screens.team(MR.ui, { mode: "force", prompt: "Choose the next mushroom.", active: s === "p" ? B.meIdx : B.meIdx2 }); this.tb.show();
+        this.tb.hide(); i = await MR.Screens.team(MR.ui, { mode: "force", prompt: "Choose the next mushroom.", active: s === "p" ? B.meIdx : B.meIdx2, out: [otherIdx] }); this.tb.show();
         if (i !== otherIdx) break;
         await this.say(`${MR.monName(MR.G.party[i])} is already out!`, 0);
       }

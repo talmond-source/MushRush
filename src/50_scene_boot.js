@@ -105,7 +105,7 @@ MR.TitleScene = class extends Phaser.Scene {
   async pickLook(c) {
     const opts = ["m", "f"].filter((k) => MR.ASSETS && MR.ASSETS["chars/player_" + k]);
     if (opts.length < 2) return "m";
-    const imgs = opts.map((k, i) => this.add.sprite(MR.W / 2 - 60 + i * 120, 140 + Math.round((MR.H - 270) / 2), MR.Tex.ensure(this, "chars/player_" + k), 0).setOrigin(0.5, 1).setScale(2).setDepth(110));
+    const imgs = opts.map((k, i) => this.add.sprite(MR.W / 2 - 60 + i * 120, 192 + Math.round((MR.H - 270) / 2), MR.Tex.ensure(this, "chars/player_" + k), 0).setOrigin(0.5, 1).setScale(2).setDepth(110));
     const prof = c.list.find((o) => o.texture && o.texture.key === "trainers/prof"); if (prof) prof.setVisible(false);
     const arrow = MR.UI.text(this, MR.W / 2, 34 + Math.round((MR.H - 270) / 2), "Choose your look", { color: 0xffffff, shadow: 0x000000, align: "center" }).setDepth(111);
     let i = 0; const show = () => imgs.forEach((im, k) => im.setAlpha(k === i ? 1 : 0.4).setScale(k === i ? 2 : 1.8));

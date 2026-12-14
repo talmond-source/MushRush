@@ -83,14 +83,14 @@ MR.Battle = (() => {
       if (!(k in v.st) || !d) continue;
       const before = v.st[k]; v.st[k] = MR.clamp(before + d, -6, 6);
       const nm = { atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed", acc: "accuracy", eva: "evasion" }[k];
-      if (v.st[k] === before) { if (!quietFail) ev.push({ t: "msg", s: `${Label(B, side)}'s ${nm} won't go ${d > 0 ? "higher" : "lower"}!` }); continue; }
+      if (v.st[k] === before) { if (!quietFail) ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} ${nm} won't go ${d > 0 ? "higher" : "lower"}!` }); continue; }
       any = true; ev.push({ t: "stat", side, up: d > 0 });
-      ev.push({ t: "msg", s: `${Label(B, side)}'s ${nm} ${d > 0 ? (d > 1 ? "rose sharply" : "rose") : (d < -1 ? "harshly fell" : "fell")}!` });
+      ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} ${nm} ${d > 0 ? (d > 1 ? "rose sharply" : "rose") : (d < -1 ? "harshly fell" : "fell")}!` });
     }
     return any;
   }
   function heal(B, side, amt, ev) {
-    const m = mon(B, side); if (m.hp >= m.stats.hp) { ev.push({ t: "msg", s: `${Label(B, side)}'s HP is full!` }); return; }
+    const m = mon(B, side); if (m.hp >= m.stats.hp) { ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} HP is full!` }); return; }
     m.hp = Math.min(m.stats.hp, m.hp + Math.max(1, amt)); ev.push({ t: "heal", side, hp: m.hp }); ev.push({ t: "msg", s: `${Label(B, side)} regained health!` });
   }
   function damage(B, side, amt, ev, extra = {}) {
@@ -145,7 +145,7 @@ MR.Battle = (() => {
     const accMul = side[0] === "f" ? MR.BAL.foeAcc : 1;
     if (targetsFoe && (mv.acc || accMul < 1)) {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
-      if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${Label(B, side)}'s attack missed!` }); return; }
+      if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} attack missed!` }); return; }
     }
     if (e.toOne) { // Hyphae Hammer: fixed outcome, ignores types
       if (D.hp <= 1) { ev.push({ t: "msg", s: "But it failed!" }); return; }
@@ -189,7 +189,7 @@ MR.Battle = (() => {
       D.status = "SLP"; D.sleep = e.haunt + 1; B.vol[tside].haunt = e.haunt;
       ev.push({ t: "status", side: tside }); ev.push({ t: "msg", s: `Ghostly spores swirl around ${label(B, tside)}!` }); ev.push({ t: "msg", s: `${Label(B, tside)} fell into a haunted sleep!` });
     }
-    if (e.healMissing) { const miss = A.stats.hp - A.hp; if (miss <= 0) ev.push({ t: "msg", s: `${Label(B, side)}'s HP is full!` }); else heal(B, side, Math.floor(miss * e.healMissing), ev); }
+    if (e.healMissing) { const miss = A.stats.hp - A.hp; if (miss <= 0) ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} HP is full!` }); else heal(B, side, Math.floor(miss * e.healMissing), ev); }
     if (e.status) inflict(B, tside, e.status, ev);
     if (e.stat) { const ch = Object.assign({}, e.stat); delete ch.target; delete ch.chance; statChange(B, e.stat.target === "self" ? side : tside, ch, ev); }
     if (e.heal) heal(B, side, Math.floor(A.stats.hp * (e.healRain && B.weather && B.weather.w === "RAIN" ? e.healRain : e.heal)), ev);
@@ -273,7 +273,7 @@ MR.Battle = (() => {
       if (m.status === "DRY") { ev.push({ t: "msg", s: `${Label(B, side)} is hurt by drying out!` }); damage(B, side, Math.max(1, Math.floor(m.stats.hp / 16)), ev); }
       if (m.hp > 0 && v.leech) {
         const ls = v.leechBy && mon(B, v.leechBy) && mon(B, v.leechBy).hp > 0 ? v.leechBy : other(side), o = mon(B, ls); const amt = Math.max(1, Math.floor(m.stats.hp / 8));
-        ev.push({ t: "msg", s: `${Label(B, side)}'s health is sapped by hyphae!` }); damage(B, side, Math.min(amt, m.hp), ev);
+        ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} health is sapped by hyphae!` }); damage(B, side, Math.min(amt, m.hp), ev);
         if (o.hp > 0 && o.hp < o.stats.hp) { o.hp = Math.min(o.stats.hp, o.hp + amt); ev.push({ t: "heal", side: ls, hp: o.hp }); }
       }
       if (m.hp <= 0) faint(B, side, ev);
@@ -285,14 +285,25 @@ MR.Battle = (() => {
     const F = mon(B, "f"), P = mon(B, "p");
     const usable = F.moves.map((s, i) => ({ s, i })).filter((o) => o.s.pp > 0);
     if (!usable.length) return { type: "move", idx: "struggle" };
-    if (B.kind === "wild") return { type: "move", idx: MR.pick(usable).i };
+    if (B.kind === "wild") {   // wild mushrooms pick at random, but skip a move that would do nothing (a stat already maxed, a status already set)
+      const useless = (o) => { const e = MR.MOVES[o.s.id].eff || {}; if (MR.MOVES[o.s.id].cat !== "X") return false;
+        if (e.stat && e.stat.target === "self") return Object.entries(e.stat).filter(([k, d]) => typeof d === "number" && k !== "chance").every(([k, d]) => (d > 0 ? B.vol.f.st[k] >= 6 : B.vol.f.st[k] <= -6));
+        if (e.status) return !!(P.status || !canStatus(B, "p", e.status));
+        if (e.heal || e.healMissing) return F.hp >= F.stats.hp;
+        if (e.weather) return !!(B.weather && B.weather.w === e.weather);
+        if (e.leech) return !!B.vol.p.leech;
+        if (e.confuse) return !!B.vol.p.confuse;
+        return false; };
+      const ok = usable.filter((o) => !useless(o));
+      return { type: "move", idx: MR.pick(ok.length ? ok : usable).i };
+    }
     let best = null, bestScore = -1;
     for (const { s, i } of usable) {
       const mv = MR.MOVES[s.id]; let score;
       if (mv.cat === "X") {
         const e = mv.eff; score = 25;
         if (e.status && (P.status || !canStatus(B, "p", e.status))) score = 0;
-        if (e.heal) score = F.hp < F.stats.hp * 0.45 ? 90 : 0;
+        if (e.heal || e.healMissing) score = F.hp < F.stats.hp * 0.45 && ((B.aiHeals && B.aiHeals.get(F)) || 0) < 2 ? 90 : 0;   // at most two heals per mushroom, so a fight can't loop
         if (e.weather && B.weather && B.weather.w === e.weather) score = 0;
         if (e.leech && B.vol.p.leech) score = 0;
         if (e.confuse && B.vol.p.confuse) score = 0;
@@ -306,6 +317,7 @@ MR.Battle = (() => {
       score *= 0.85 + Math.random() * 0.3;
       if (score > bestScore) { bestScore = score; best = i; }
     }
+    if (best !== null && ((MR.MOVES[F.moves[best].id].eff || {}).heal || (MR.MOVES[F.moves[best].id].eff || {}).healMissing)) { B.aiHeals = B.aiHeals || new Map(); B.aiHeals.set(F, (B.aiHeals.get(F) || 0) + 1); }
     return { type: "move", idx: best };
   }
 

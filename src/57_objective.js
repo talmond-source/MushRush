@@ -9,7 +9,7 @@ MR.objective = () => {
   if (!f("seen_qingyuan")) return "Touch the glowing roots of the great oak in Johnston to travel the fungal network to Qingyuan, China.";
   if (!f("met_lan_ying")) return "In Qingyuan, find Lan Ying. She works in the Herbal Pharmacy.";
   if (!B("badge_native")) {
-    if (!f("swamp_intro")) return "Travel the fungal network to Cypress Landing, Florida.";
+    if (!f("swamp_intro")) return (G.nodes || []).includes("swamp") ? "In Cypress Landing, talk to the park ranger standing next to the node tree." : "Travel the fungal network to Cypress Landing, Florida.";
     if (!f("swamp_clear")) { const n = [0, 1, 2, 3, 4, 5].filter((i) => f("slog" + i)).length; return `Clear the invasive golden oyster logs around Cypress Landing (${n} of 6 cleared). The big log goes last.`; }
     return "The bunker door is open. Beat Leader Marisol in the Fruiting Tunnels at Cypress Landing.";
   }

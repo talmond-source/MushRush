@@ -18,6 +18,8 @@ MR.calcStats = (m) => {
 };
 MR.monTypes = (m) => MR.SP[m.sp].stages[m.stage].types;
 MR.monName = (m) => m.nick || MR.SP[m.sp].stages[m.stage].name;
+// possessive: "Lantern Buds'" and "Chicken of the Woods'", not "Buds's"
+MR.poss = (name) => (/s$/i.test(name) ? name + "'" : name + "'s");
 MR.makeMon = (spId, lvl, stage) => {
   const sp = MR.SP[spId]; if (!sp) throw new Error("No species " + spId);
   const m = { uid: uidCounter++ + "-" + Date.now().toString(36), sp: spId, stage: stage !== undefined ? stage : MR.stageForLevel(sp, lvl), lvl, xp: MR.xpForLevel(lvl), status: null, moves: [] };

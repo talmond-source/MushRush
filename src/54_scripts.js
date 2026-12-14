@@ -17,8 +17,8 @@ MR.Scripts = {
     MR.setFlag("mom_gift");
     MR.G.bag.paper_bag = Math.max(1, MR.G.bag.paper_bag || 0); MR.G.bag.trail_mix = Math.max(1, MR.G.bag.trail_mix || 0); MR.G.bag.dad_hms = 1;
     MR.Audio.sfx("catch");
-    await MR.say(`${MR.G.name}'s Paper Bags will never run out!`);
-    await MR.say(`${MR.G.name}'s Trail Mix will never run out!`);
+    await MR.say(`${MR.poss(MR.G.name)} Paper Bags will never run out!`);
+    await MR.say(`${MR.poss(MR.G.name)} Trail Mix will never run out!`);
     await MR.say(`${MR.G.name} received Dad's HM Set!`);
     await MR.sayAll(["MOM: That bag is bottomless, and I'll keep the trail mix coming. Wax Bags and Wicker Baskets you'll have to buy at the mart, though!",
       "MOM: Dad's HM Set has three techniques any mushroom can learn: Haunted Spores, Hyphae Hammer and Biosynthesis.",
@@ -66,7 +66,7 @@ MR.Scripts = {
     MR.addItem("paper_bag", 5); await MR.say(`${MR.G.name} received 5 Paper Bags!`);
     MR.addItem("exp_share", 1); await MR.say(`${MR.G.name} received the Exp. Share!`);
     await MR.say("PROF. ALMOND: With the Exp. Share on, every mushroom in your party earns full Exp. from each battle.");
-    await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Head north into Memorial Park. Good luck!"]);
+    await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Now go find the great oak at the north end of town and touch its roots. You'll see why. Good luck!"]);
   },
   async fern_lab() {
     if (!MR.flag("fern_lab_done")) return MR.say("FERN: Next time a slime mold attacks, I'm doing the rescuing!");
@@ -129,7 +129,7 @@ MR.Scripts = {
     const fern = w.npcs.find((n) => n.def.id === "fern_lab"); if (!fern) return MR.Scripts.giveDex(w);
     const rivalPick = MR.STARTERS[(pick + 2) % 3]; MR.G.rivalStarter = rivalPick;
     await MR.sayAll(["FERN: Professor! I heard you got chased by a slime mold!", `FERN: Wait, ${MR.G.name} saved you? And got a partner mushroom out of it? No fair!`,
-      `PROF. ALMOND: Ha! Don't worry, Fern. The last basket's for you.`, `FERN: Yes! I'll take ${MR.SP[rivalPick].stages[0].name}!`, "FERN: Let's see whose mushroom is stronger! Battle me!"]);
+      `PROF. ALMOND: Ha! Don't worry, Fern. There are two more in my field bag. Take your pick.`, `FERN: Yes! I'll take ${MR.SP[rivalPick].stages[0].name}!`, "FERN: Let's see whose mushroom is stronger! Battle me!"]);
     const res = await w.battle({ kind: "trainer", foeTeam: [MR.makeMon(rivalPick, 5)], trainer: { name: "Fern", cls: "Rival", sprite: "rival", money: 100, after: ["Not bad... for a beginner!"], noBlackout: true } });
     MR.Audio.play("town");
     await MR.say(res === "win" ? "FERN: Hmph! Lucky win. My mushroom just needs more practice." : "FERN: Ha! Told you mine was stronger!");
@@ -158,7 +158,7 @@ MR.Scripts = {
     const dests = all.filter(([k]) => k !== def.arg && (open[k] || G.nodes.includes(k)));
     if (!dests.length) return MR.say("The roots pulse softly. No other node answers yet.");
     await MR.say("The roots pulse with light. Where will the network carry you?", { keep: true });
-    const i = await MR.UI.menu(MR.ui, { items: dests.map((d) => d[1].toUpperCase()).concat(["CANCEL"]), x: MR.W - 130, y: 60, w: 126 });
+    const i = await MR.UI.menu(MR.ui, { items: dests.map((d) => d[1].toUpperCase()).concat(["CANCEL"]), y: 40 });   // width fits the longest town name
     MR.ui.box.hide();
     if (i < 0 || i >= dests.length) return;
     const [k, , tx, ty] = dests[i];
@@ -303,16 +303,17 @@ MR.Scripts = {
   },
   async patient(w, def) {
     const f = "bpat" + def.arg;
-    if (MR.flag(f)) return MR.say("PATIENT: I'm feeling much better. Thank you!");
-    if (!MR.flag("got_antifungal")) return MR.say("PATIENT: *cough* The doctors say it's a fungal infection. From mold spores, of all things.");
-    MR.setFlag(f); MR.Audio.sfx("heal"); await MR.say("You delivered the antifungal. PATIENT: Thank you. I already feel a little stronger.");
+    const two = def.arg === 1;   // each patient has their own lines
+    if (MR.flag(f)) return MR.say(two ? "PATIENT: My grandkids are visiting tomorrow. I'll be out of this bed by then!" : "PATIENT: I'm feeling much better. Thank you!");
+    if (!MR.flag("got_antifungal")) return MR.say(two ? "PATIENT: I'm on medicine that keeps my immune system low, after a transplant. Mold spores that most people shrug off made me sick." : "PATIENT: *cough* The doctors say it's a fungal infection. From mold spores, of all things.");
+    MR.setFlag(f); MR.Audio.sfx("heal"); await MR.say(two ? "You delivered the antifungal. PATIENT: Thank you, dear. Funny to think this medicine started with a fungus too." : "You delivered the antifungal. PATIENT: Thank you. I already feel a little stronger.");
     if (MR.flag("bpat0") && MR.flag("bpat1")) { MR.setFlag("boston_ready"); await MR.say("Your phone buzzes. A message from Genetitech: \"The president would like to meet you at our HQ.\""); }
   },
   async gt_president(w, def, npc) {
     if (!MR.flag("boston_ready")) return MR.say("PRESIDENT: Not now, please. We have a mold crisis at the hospital next door.");
-    await MR.sayAll(["PRESIDENT: So you're the trainer who traced the hospital outbreak to a leaky donut shop. Welcome to Genetitech!",
+    await MR.sayAll(["PRESIDENT: So you're the trainer who traced the hospital outbreak to a leaky donut shop. Welcome to Genetitech!", "PRESIDENT: I'm Dr. Vale. I run Genetitech, and I'm also Boston's gym leader.",
       "PRESIDENT: Fungi can make us sick, and fungi can make us well. Look around: penicillin, transplant drugs, statins, even plastic-eating fungus.",
-      "PRESIDENT: Our arena is in the old T tunnels under the city. Meet me at the bottom, and we'll see what your team is made of."]);
+      "DR. VALE: My gym is in the old T tunnels under the city. Meet me at the bottom, and we'll see what your team is made of."]);
     MR.setFlag("boston_tour"); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc);
   },
   async boston_gate(w) { await MR.sayAll(MR.flag("boston_ready") ? ["The old subway entrance is chained shut.", "Maybe the people at Genetitech HQ know how to get in."] : ["The old subway entrance is chained shut. A sign shows a mushroom emblem: private property."]); await MR.Scripts.stepBack(w); },

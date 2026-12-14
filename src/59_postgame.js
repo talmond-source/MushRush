@@ -163,7 +163,7 @@ Object.assign(MR.Scripts, {
     const P = MR.partner(), G = MR.G, Pn = P.name.toUpperCase();
     if (!MR.flag("finale_intro")) {
       MR.setFlag("finale_intro");
-      await MR.sayAll(["PROF. ALMOND: There you are! I'd like you to meet my other student.", `${Pn}: Hi again!`,
+      await MR.sayAll(["PROF. ALMOND: There you are! I'd like you to meet my other student.", `${Pn}: Hi again! So YOU'RE the student the Professor kept talking about.`, `PROF. ALMOND: Those field notes ${P.name} carried out west? I wrote them. I sent a copy to each coast.`,
         `PROF. ALMOND: While you traveled the network from the east, ${P.name} traveled it from the west. You two mapped it from both ends!`,
         "PROF. ALMOND: Every node tree, every tunnel, every town. One network, and it comes back here, to Memorial Park, where you saved me from a slime mold.",
         "PROF. ALMOND: So here's my last lesson. Fungi almost never work alone. They partner with trees, with algae, with bacteria, with each other.",

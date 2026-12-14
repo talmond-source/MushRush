@@ -15,7 +15,8 @@ MR.Screens = (() => {
     const slots = [], g = scene.add.graphics(); c.add(g);
     const P = (i) => [8 + (i % 2) * 236, 6 + Math.floor(i / 2) * 76];
     let sel = o.start || 0, swapFrom = -1, tapped = null;
-    if (mode === "force" || mode === "switch") { const k = party.findIndex((m, i) => m.hp > 0 && i !== o.active); if (k >= 0 && o.start === undefined) sel = k; }
+    const out = [o.active].concat(o.out || []);   // mushrooms already on the field (two in the double battle)
+    if (mode === "force" || mode === "switch") { const k = party.findIndex((m, i) => m.hp > 0 && !out.includes(i)); if (k >= 0 && o.start === undefined) sel = k; }
     for (let i = 0; i < 6; i++) {
       const [x, y] = P(i), m = party[i], s = { x, y };
       const z = scene.add.zone(x, y, 228, 70).setOrigin(0).setInteractive(); z.on("pointerdown", () => (tapped = i)); c.add(z);
@@ -57,8 +58,8 @@ MR.Screens = (() => {
         if (what === "SUMMARY") { await summary(scene, pick); c.destroy(); msg.destroy(); return team(scene, Object.assign({}, o, { start: pick })); }
         if (what === "SWITCH") { swapFrom = pick; msg.set("Move to where?"); draw(); }
         if (what === "SHIFT") {
-          if (party[pick].hp <= 0) { await msg.say(`${MR.monName(party[pick])} has wilted and can't battle!`); msg.set("Choose a mushroom."); }
-          else if (pick === o.active) { await msg.say(`${MR.monName(party[pick])} is already out!`); msg.set("Choose a mushroom."); }
+          if (party[pick].hp <= 0) { await msg.say(`${MR.monName(party[pick])} has wilted and can't battle!`); msg.set(o.prompt || "Choose a mushroom."); }
+          else if (out.includes(pick)) { await msg.say(`${MR.monName(party[pick])} is already out!`); msg.set(o.prompt || "Choose a mushroom."); }
           else result = pick;
         }
       } else if (n.b && mode !== "force") { if (swapFrom >= 0) { swapFrom = -1; msg.set("Choose a mushroom."); draw(); } else { result = -1; MR.Audio.sfx("cancel"); } }
@@ -77,7 +78,7 @@ MR.Screens = (() => {
       g.fillStyle(0x5a8f6a, 1).fillRect(0, 0, MR.W, 24); g.fillStyle(0xfbfbf6, 1).fillRoundedRect(6, 30, 168, 232, 8);
       PAGES.forEach((p, k) => { g.fillStyle(k === page ? 0xfff2b0 : 0x88b898, 1).fillRoundedRect(190 + k * 96, 4, 90, 18, 5); c.add(text(scene, 235 + k * 96, 6, p, { align: "center" })); });
       c.add(text(scene, 8, 4, MR.monName(m), { color: COL.white, shadow: COL.darkShadow }));
-      const img = scene.add.image(90, 150, MR.Tex.species(scene, m, "front")).setOrigin(0.5, 1).setScale(1.4); c.add(img);
+      const img = scene.add.image(90, 156, MR.Tex.species(scene, m, "front")).setOrigin(0.5, 1); img.setScale(Math.min(1.4, 104 / img.height, 156 / img.width)); c.add(img);   // fits between "Lv" and the name
       c.add(text(scene, 16, 36, "Lv" + m.lvl, { font: "small" }));
       c.add(text(scene, 16, 160, st.name)); c.add(text(scene, 16, 178, sp.sci, { font: "small", color: 0x506050 }));
       st.types.forEach((t, k) => MR.UI.typeBadge(scene, 16 + k * 52, 196, t, c));
@@ -136,14 +137,14 @@ MR.Screens = (() => {
       const c = panel(scene, 0xd8b878);
       const g = scene.add.graphics(); c.add(g);
       g.fillStyle(0x7a4e26, 1).fillRoundedRect(10, 10, 140, 150, 10); g.fillStyle(0xb07a44, 1).fillRoundedRect(18, 30, 124, 120, 8);
-      c.add(scene.add.image(80, 92, MR.Tex.ensure(scene, pocket ? "items/wicker" : "items/trail_mix")).setScale(4));
+      const bigKey = pocket ? "items/wicker" : "items/trail_mix", big = scene.add.image(80, 92, MR.Tex.ensure(scene, bigKey)).setScale(4); c.add(big);   // shows the item under the cursor
       c.add(text(scene, 80, 12, "← " + POCKETS[pocket].name + " →", { align: "center", color: COL.white, shadow: COL.darkShadow }));
       const ids = Object.keys(MR.G.bag).filter((k) => MR.ITEMS[k] && POCKETS[pocket].kinds.includes(MR.ITEMS[k].kind));
       const items = ids.map((k) => ({ label: MR.ITEMS[k].name, right: MR.ITEMS[k].kind === "key" ? (k === "exp_share" ? (MR.expShareOn() ? "ON" : "OFF") : "") : MR.itemCount(k) })).concat([{ label: "CLOSE BAG" }]);
       sel = Math.min(sel, items.length - 1);
       const desc = new MR.UI.TextBox(scene, { y: MR.H - 56, h: 52, depth: D + 5 });
       const icon = scene.add.image(26, MR.H - 30, "__DEFAULT").setDepth(D + 6).setScale(2);
-      const showDesc = (i) => { if (i < ids.length) { desc.set(MR.ITEMS[ids[i]].desc); icon.setTexture(MR.Tex.ensure(scene, "items/" + ids[i])).setVisible(true); desc.l1.x = desc.x + 44; desc.l2.x = desc.x + 44; } else { desc.set("Close the bag."); icon.setVisible(false); } };
+      const showDesc = (i) => { big.setTexture(MR.Tex.ensure(scene, i < ids.length ? "items/" + ids[i] : bigKey)); if (i < ids.length) { desc.set(MR.ITEMS[ids[i]].desc); icon.setTexture(MR.Tex.ensure(scene, "items/" + ids[i])).setVisible(true); desc.l1.x = desc.x + 44; desc.l2.x = desc.x + 44; } else { desc.set("Close the bag."); icon.setVisible(false); } };
       let switched = 0;
       const ch = await MR.UI.menu(scene, { items, x: 160, y: 8, w: 314, h: 198, start: sel, depth: D + 4, onMove: showDesc,
         abort: () => { if (MR.Input.pressed.left) switched = -1; if (MR.Input.pressed.right) switched = 1; return switched !== 0; } });
