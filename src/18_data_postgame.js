@@ -99,7 +99,7 @@ Object.assign(MR.PROPS, {
     npcs: [{ id: "ch_bondar", x: 7, y: 4, sprite: "fruit_tech", dir: "down", move: "still", script: "bondar_lab", hideIf: "ch_kit" },
       { id: "ch_lab_student", x: 9, y: 6, sprite: "b_student", dir: "left", move: "still", talk: ["Fungi soak up cesium into their mushrooms. Some people hoped we could use them to clean the soil.",
         "But a fungus can't destroy cesium. It only moves it. You'd have to pick every mushroom and store them safely, forever. So far, nature mostly just holds it in place."] }] });
-  room("ch_memorial", "q_museum", { name: "Memorial Hall", music: "town", out: ["chernobyl", 23, 18],
+  room("ch_memorial", "q_museum", { name: "Memorial Hall", bg: "shells/ch_memorial", music: "town", out: ["chernobyl", 23, 18],
     props: [{ k: "museum_case", x: 3, y: 6 }, { k: "museum_case", x: 13, y: 6 }, { k: "display_case", x: 8, y: 6 }, { k: "park_bench", x: 3, y: 10 }, { k: "park_bench", x: 13, y: 10 }, { k: "curator_desk", x: 15, y: 3 }, { k: "plant_big", x: 0, y: 3 }, { k: "plant_big", x: 17, y: 3 }],
     npcs: [{ id: "ch_curator", x: 16, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Welcome. This hall remembers the people of 26 April 1986.",
       "That night Reactor 4 exploded during a safety test. Firefighters climbed onto the burning roof without knowing how deadly the radiation was.",
@@ -109,7 +109,7 @@ Object.assign(MR.PROPS, {
       { id: "ch_mem_kid", x: 6, y: 9, sprite: "j_kid", dir: "up", move: "still", talk: ["My great-grandpa was a liquidator. He drove a truck here for three months.", "His name is on the wall. I came to find it."] }],
     signs: [{ x: 4, y: 6, text: "A firefighter's helmet and a photo of the crew from the plant's fire station, 1986." }, { x: 9, y: 6, text: "A model of the New Safe Confinement: a steel arch taller than the Statue of Liberty, slid over the old reactor shelter in 2016." },
       { x: 14, y: 6, text: "Hand-drawn signs from Pripyat's evacuation, 27 April 1986: \"Take documents and food for three days.\" No one went back." }] });
-  room("ch_arena", "s_arena", { name: "Polissya Root Tunnels", out: ["chernobyl", 11, 18],
+  room("ch_arena", "s_arena", { name: "Polissya Root Tunnels", bg: "shells/ch_arena", out: ["chernobyl", 11, 18],
     props: [{ k: "mycelium_bed", x: 0, y: 18 }, { k: "mycelium_bed", x: 3, y: 18 }, { k: "mycelium_bed", x: 6, y: 18 }, { k: "mycelium_bed", x: 9, y: 18 }, { k: "boulder", x: 12, y: 18 },
       { k: "mycelium_bed", x: 3, y: 13 }, { k: "mycelium_bed", x: 6, y: 13 }, { k: "mycelium_bed", x: 9, y: 13 }, { k: "mycelium_bed", x: 12, y: 13 }, { k: "boulder", x: 14, y: 13 },
       { k: "mycelium_bed", x: 0, y: 8 }, { k: "mycelium_bed", x: 3, y: 8 }, { k: "mycelium_bed", x: 6, y: 8 }, { k: "mycelium_bed", x: 9, y: 8 }, { k: "boulder", x: 12, y: 8 }],
@@ -125,7 +125,7 @@ Object.assign(MR.PROPS, {
           after: ["DR. BONDAR: Strong and careful. Take the Shield Badge."] } },
       { id: "cha_leader_post", x: 7, y: 5, sprite: "fruit_tech", dir: "down", move: "still", showIf: "beat_bondar", script: "bondar_post" }] });
 
-  room("ch_house", "a_healer", { name: "Hanna's House", music: "station", out: ["chernobyl", 27, 10],
+  room("ch_house", "a_healer", { name: "Hanna's House", bg: "shells/ch_house", music: "station", out: ["chernobyl", 27, 10],
     props: [{ k: "brick_stove", x: 0, y: 4 }, { k: "drying_rack", x: 10, y: 4 }, { k: "drying_rack", x: 11, y: 4 }, { k: "bed_green", x: 9, y: 7 },
       { k: "tea_table", x: 4, y: 5 }, { k: "cat_bed", x: 1, y: 8 }, { k: "plant_pot", x: 6, y: 4 }],
     signs: [{ x: 0, y: 4, text: "A big brick stove. In Ukrainian villages one stove heats the house and cooks the soup, and the warm shelf on top is a bed in winter." },
@@ -256,7 +256,7 @@ Object.assign(MR.PROPS, {
       { id: "or_sci2", x: 15, y: 9, sprite: "b_student", dir: "left", move: "still", talk: ["Lots of trees here also trade with helpful fungi, like false truffles under the Douglas-firs.",
         "Scientists still argue about how much trees really share through those links. That's what makes it fun to study!"] }],
     signs: [{ x: 8, y: 9, text: "A cross-section of a fir root, wrapped in black bootlace rhizomorphs. A note: \"Armillaria ostoyae, Malheur N.F.\"" }] });
-  room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", out: ["oregon", 12, 6],
+  room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", bg: "shells/or_arena", out: ["oregon", 12, 6],
     props: [{ k: "mossy_log", x: 0, y: 19 }, { k: "mossy_log", x: 2, y: 19 }, { k: "mossy_log", x: 4, y: 19 }, { k: "mossy_log", x: 6, y: 19 }, { k: "mossy_log", x: 8, y: 19 }, { k: "mossy_log", x: 10, y: 19 }, { k: "boulder", x: 12, y: 19 },
       { k: "mossy_log", x: 3, y: 14 }, { k: "mossy_log", x: 5, y: 14 }, { k: "mossy_log", x: 7, y: 14 }, { k: "mossy_log", x: 9, y: 14 }, { k: "mossy_log", x: 11, y: 14 }, { k: "mossy_log", x: 13, y: 14 },
       { k: "mossy_log", x: 0, y: 9 }, { k: "mossy_log", x: 2, y: 9 }, { k: "mossy_log", x: 4, y: 9 }, { k: "mossy_log", x: 6, y: 9 }, { k: "mossy_log", x: 8, y: 9 }, { k: "mossy_log", x: 10, y: 9 }, { k: "boulder", x: 12, y: 9 }],
@@ -382,11 +382,13 @@ Object.assign(MR.PROPS, {
   }
 })();
 
-Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "boston", ch_arena: "s_arena", oregon: "alpine", malheur: "hollow", or_arena: "a_arena",
-  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "lab", pr_flat: "lab", pr_flat2: "lab", pr_flat3: "lab", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "alpine", or_post: "alpine", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
-// Backdrops that fit better than the first picks: the Pripyat school fights happen in its overgrown hall, and
-// Pripyat and the Blue Mountains use the conifer forest instead of Boston streets and the Ötztal village.
-Object.assign(MR.BATTLE_BG_ALIAS, { pr_school: "c_hall", pripyat: "hollow", oregon: "hollow", or_station: "hollow", or_post: "hollow" });
+// Battle backdrops for the post-Moon chapter. The two root-tunnel gyms have their own (art/battle/ch_arena, or_arena).
+// Malheur has its own burned-forest backdrop (art/battle/malheur). The other places borrow the closest existing scene that is not another town's gym: forest for the Zone, Pripyat's streets
+// and the Blue Mountains, and the abandoned Old Mission Wing for Pripyat's empty school and flats. The Blue Mountains
+// ranger station and post office use the conifer forest (playthrough review).
+Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "hollow", oregon: "hollow",
+  ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "c_hall", pr_flat: "c_hall", pr_flat2: "c_hall", pr_flat3: "c_hall", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "hollow", or_post: "hollow", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
+MR.BATTLE_BG_INDOOR.push("ch_arena", "or_arena");
 
 MR.PROPS.fence_white_short = { w: 2, d: 1, ht: 0.8, color: "#f0f0f0", counter: false };
 
