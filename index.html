@@ -2885,7 +2885,7 @@ Object.assign(MR.PROPS, {
     npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
       "It's fungi in the rotting wood, making their own light. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
     signs: [{ x: 1, y: 6, text: "A log of oyster mushrooms, grown at home. Oysters can catch and digest tiny worms in the wood for extra nitrogen!" },
-      { x: 0, y: 3, text: "Crab traps, a cast net and a tackle box." }] });
+      { x: 0, y: 3, text: "Crates of tomatoes and watermelons from the farm stand down the road." }] });
   MR.MAPS.swamp.objects = MR.MAPS.swamp.objects.filter((o) => o.id !== "s_locked");   // the "gone fishing" note: he's home now
   openDoor("swamp", [29], 16, "s_house2");
   room("a_hut1", "a_longhouse", { name: "Herder's Hut", music: "station", out: ["alpine", 5, 21],
@@ -2894,12 +2894,12 @@ Object.assign(MR.PROPS, {
       "Ötzi lived up here 5,300 years ago. He wore leather and fur from the same kinds of animals."] }],
     signs: [{ x: 1, y: 5, text: "A sheepskin coat, goatskin leggings and a brown-bear-fur hat. Ötzi's clothes were made from the very same animals." },
       { x: 1, y: 10, text: "A birch-bark basket. Ötzi carried two of these, and one may have held embers wrapped in maple leaves to start a fire." }] });
-  openDoor("alpine", [5], 20, "a_hut1");
+  openDoor("alpine", [4, 5], 20, "a_hut1");
   room("a_hut2", "a_copper", { name: "Storage Hut", music: "station", out: ["alpine", 11, 21],
     props: [{ k: "store_basket", x: 0, y: 4 }, { k: "store_basket", x: 1, y: 4 }, { k: "store_basket", x: 10, y: 4 }, { k: "woodpile", x: 0, y: 7 }, { k: "sack_pile", x: 9, y: 7 }],
     signs: [{ x: 0, y: 4, text: "Baskets of einkorn, one of the first kinds of wheat people grew. Ötzi's last meal included einkorn and ibex meat." },
       { x: 9, y: 7, text: "Sacks of dried fungi, wrapped tight to keep out the damp. Ötzi carried birch polypore on a leather strip, maybe as medicine." }] });
-  openDoor("alpine", [11], 20, "a_hut2");
+  openDoor("alpine", [10, 11], 20, "a_hut2");
 
   // a sign on a piece of furniture can be read from any side of it
   for (const id of ["pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2"]) {
