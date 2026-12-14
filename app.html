@@ -9952,6 +9952,7 @@ window.addEventListener("load", MR.start);
   }
   async function act() {
     MR.DEBUG_NOENC = true;
+    if (q.get("fx")) { const orig = MR.MoveFx.prototype.play; MR.MoveFx.prototype.play = function () { setTimeout(() => freeze("fx"), +q.get("fx")); return orig.call(this); }; }
     await wait(+(q.get("w0") || 1500));
     if (mode === "talk") { for (let i = 0; i < +(q.get("z") || 1); i++) { tap("KeyZ"); await wait(+(q.get("zg") || 1400)); } }
     if (mode === "dex") { MR.Screens.dexEntry(MR.ui, MR.SP[q.get("sp")]); }
@@ -9962,6 +9963,7 @@ window.addEventListener("load", MR.start);
       while (Date.now() - t0 < 30000) { const s = MR.game.scene.getScene("Battle"); if (MR.game.scene.isActive("Battle") && s.tb && s.tb.l2 && /do\?$/.test(s.tb.l2.str)) break; if (MR.game.scene.isActive("Battle")) tap("KeyZ"); await wait(500); }
       if (q.get("fight")) { await wait(400); tap("KeyZ"); await wait(500); tap("KeyZ"); }
     }
+    if (q.get("fx")) return;
     await wait(+(q.get("p") || 1500)); freeze(mode);
   }
   async function drive() {
