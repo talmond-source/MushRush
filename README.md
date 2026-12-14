@@ -37,6 +37,7 @@ Each build is a single self-contained HTML file (Phaser, code, fonts and art all
 ## Test
 ```
 node test/logic.test.js         # validates all data + simulates 3,000 battles
+node test/music.test.js         # soundtrack player: map themes, battle music, loop points, fallback
 node test/play.js dev opening   # headless playthrough: intro, name, starter, rival battle (screenshots in /tmp/shots)
 node test/play.js dev explore   # wild battle + catch, trainer, menus
 node test/play.js dev leader    # heal station, trial hall, blackout
@@ -48,6 +49,9 @@ node test/phone.js              # touch controls on portrait/landscape phone vie
 `.github/workflows/ios.yml` builds `dist/app`, wraps it with Capacitor (`mobile/`, bundle ID `com.zanmannstudios.mushrush`) and uploads to TestFlight. It runs on pushes to `main` that touch the game, or by hand. It needs the repository secret `ASC_KEY_P8` (the App Store Connect API key file). `TestFlight setup` (run by hand) registers the bundle ID and, once the App Store Connect app record exists, adds the internal tester group.
 
 Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). iPhones are locked upright; iPads can turn and get floating buttons sideways. `node test/phone.js` and `node test/padmove.js` check them.
+
+## Music
+The soundtrack is in `music/` (one looping mp3 per area and battle type, composed in code; see `music/README.md`). The build copies it to `dist/<flavor>/music/`, and the game loads each track when it's first needed. After a build, also copy `dist/student/music/` to `docs/music/` with the index.html. Opened from a file (file://) the game can't load the mp3s, so it falls back to the old chiptune tunes. MUSIC in Options sets the volume (OFF, LOW, MID, HIGH).
 
 ## Art (ChatGPT)
 `docs/ART_PROMPTS.md` has a ready prompt for every species stage, character, trainer, item and tile, including the field-ID features each sprite must show.
@@ -65,6 +69,7 @@ Run each image through `tools/prep_art.py` (it removes the magenta background, t
 | `src/21_battle_logic.js` | Gen 3-lite battle rules (pure logic, tested in Node) |
 | `src/30–32_*.js` | Placeholder pixel-art painter |
 | `src/40_ui.js`, `42_screens.js` | Text boxes, menus, Team/Summary/Bag/Mushdex/Shop/Storage/Name entry |
+| `src/02_audio.js` | Sound effects and the music player (map to theme, battle music, looping, chiptune fallback) |
 | `src/50–53_*.js` | Boot/title, overworld, battle scenes |
 | `src/54_scripts.js` | Story events (placeholder story) |
 | `src/55_touch.js` | Touch controls; **left out of the student build** |

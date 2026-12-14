@@ -1,4 +1,5 @@
-// Tiny chiptune synth: sound effects + looping placeholder music (swap in real tracks later).
+// Sound effects (tiny chiptune synth) and music. Music is the original MushRush soundtrack: looping mp3s in music/
+// (one per area and battle type), with the old chiptune tunes as a fallback when a file can't be loaded (for example file://).
 MR.Audio = (() => {
   let ctx = null, master = null, musicGain = null, sfxGain = null;
   const A = { on: true, music: null, track: null };
@@ -87,10 +88,9 @@ MR.Audio = (() => {
   const NOTE = { c: 0, "c#": 1, d: 2, "d#": 3, e: 4, f: 5, "f#": 6, g: 7, "g#": 8, a: 9, "a#": 10, b: 11 };
   const freq = (n) => { const m = n.match(/^([a-g]#?)(\d)$/); if (!m) return 0; return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
   function parse(str) { return str.trim().split(/\s+/); }
-  A.play = (name) => {
-    A.track = name;
-    if (!A.on || !ensure() || !TRACKS[name]) return;
-    if (A.music && A.music.name === name) return;
+  function playChip(name) {
+    if (!TRACKS[name]) { A.stop(true); return; }
+    if (A.music && A.music.name === name && !A.music.id) return;
     A.stop(true);
     const [bpm, lead, bass] = TRACKS[name]; const L = parse(lead), B = parse(bass);
     const step = 60 / bpm / 2; const n = Math.max(L.length, B.length);
@@ -106,8 +106,92 @@ MR.Audio = (() => {
       }
     }, 50);
     A.music = m;
+  }
+
+  // ---- the soundtrack: each file is [0.5 s of the loop's end] + loop + [0.5 s of its start], so looping between
+  // PAD and PAD + loop length stays seamless even if a decoder adds a few milliseconds of delay at the front ----
+  const SR = 44100, PAD = 0.5, TRIM = 0.8, KEEP = 3;
+  const LOOPS = { johnston: 4233600, cypress: 3256615, otztal: 3247364, qingyuan: 3681391, cape: 3307500, moon: 4233600,
+    chornobyl: 3207273, pripyat: 3528000, blue_mountains: 3528000, malheur: 4233600,
+    battle_wild: 2257920, battle_trainer: 2171077, battle_gym: 2581463, battle_final: 2910600 };
+  // which theme each map uses (Boston and the Johnston trails share the Johnston theme)
+  A.areaOf = (id) => {
+    if (/^(malheur|or_lookout)$/.test(id)) return "malheur";
+    if (/^(ch_|chernobyl$)/.test(id)) return "chornobyl";
+    if (/^(pr_|pripyat$)/.test(id)) return "pripyat";
+    if (/^(or_|oregon$)/.test(id)) return "blue_mountains";
+    if (/^(q_|qingyuan$|tea_terraces$)/.test(id)) return "qingyuan";
+    if (/^(s_|swamp$|boardwalk_trail$)/.test(id)) return "cypress";
+    if (/^(c_|cape$)/.test(id)) return "cape";
+    if (/^(a_|alpine)/.test(id)) return "otztal";
+    if (/^(m_|moon$)/.test(id)) return "moon";
+    return "johnston";
   };
-  A.stop = (keepName) => { if (A.music) { clearInterval(A.music.timer); A.music = null; } if (!keepName) A.track = null; };
+  A.area = null;
+  A.setArea = (mapId) => { A.area = A.areaOf(mapId); };
+  const BATTLE = { battle: "battle_wild", trainer: "battle_trainer", gym: "battle_gym", final: "battle_final" };
+  const CHIP = { gym: "trainer", final: "trainer" };   // fallback chiptune for names that only the soundtrack has
+  function resolve(name) {
+    if (BATTLE[name]) return BATTLE[name];
+    if (name === "title") return "johnston";
+    if (name === "town" || name === "route" || name === "station" || name === "woods") return A.area || "johnston";
+    return null;   // jingles (victory) stay chiptune
+  }
+  const files = {}, decoded = new Map(), failedAt = {};
+  const canFetch = () => typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:";
+  function fetchFile(id) {
+    if (!files[id]) files[id] = fetch("music/" + id + ".mp3").then((r) => { if (!r.ok) throw new Error("music " + r.status); return r.arrayBuffer(); })
+      .catch((e) => { delete files[id]; failedAt[id] = Date.now(); throw e; });
+    return files[id];
+  }
+  function decode(bytes) {   // callback form too, for older Safari
+    return new Promise((res, rej) => { const p = ctx.decodeAudioData(bytes.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+  }
+  async function buffer(id) {
+    if (decoded.has(id)) { const b = decoded.get(id); decoded.delete(id); decoded.set(id, b); return b; }
+    const b = await decode(await fetchFile(id));
+    decoded.set(id, b);
+    while (decoded.size > KEEP) decoded.delete(decoded.keys().next().value);   // a playing track keeps its own copy
+    return b;
+  }
+  const usable = (id) => LOOPS[id] && canFetch() && !(failedAt[id] && Date.now() - failedAt[id] < 60000);
+  function playReal(id, name) {
+    if (A.music && A.music.id === id) return;
+    A.stop(true);
+    const m = { id, name, src: null, gain: null };
+    A.music = m;
+    buffer(id).then((buf) => {
+      if (A.music !== m || !ctx) return;
+      const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02;
+      src.buffer = buf; src.loop = true;
+      src.loopStart = PAD; src.loopEnd = Math.min(PAD + LOOPS[id] / SR, buf.duration);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TRIM, t + 0.06);
+      src.connect(g); g.connect(musicGain); src.start(t, PAD);
+      m.src = src; m.gain = g;
+    }).catch(() => { if (A.music === m) { A.music = null; playChip(CHIP[name] || name); } });
+  }
+  function prefetch() { if (canFetch()) ["battle_wild", "battle_trainer"].forEach((id) => fetchFile(id).catch(() => {})); }
+  let prefetched = false;
+  A.play = (name) => {
+    A.track = name;
+    if (!A.on || !ensure()) return;
+    if (!prefetched && ctx.state === "running") { prefetched = true; prefetch(); }
+    const id = resolve(name);
+    if (id && usable(id)) playReal(id, name); else playChip(CHIP[name] || name);
+  };
+  A.stop = (keepName, fade = 0.3) => {
+    const m = A.music;
+    if (m) {
+      if (m.timer) clearInterval(m.timer);
+      if (m.src && ctx) {
+        const t = ctx.currentTime, g = m.gain.gain;
+        g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
+        try { m.src.stop(t + fade + 0.02); } catch (e) { /* already stopped */ }
+      }
+      A.music = null;
+    }
+    if (!keepName) A.track = null;
+  };
   const LV = [0, 0.4, 0.7, 1]; A.vol = { music: 2, sfx: 2 };
   A.setVolumes = (m, s) => { A.vol = { music: m, sfx: s }; if (musicGain) { musicGain.gain.value = 0.5 * LV[m]; sfxGain.gain.value = 0.85 * LV[s]; } };
   A.setOn = (v) => { A.on = v; if (!v) A.stop(true); else if (A.track) A.play(A.track); };

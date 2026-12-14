@@ -9,7 +9,7 @@ on:
       runner: { description: "Mac to build on (xcode-27 has the iOS 27 SDK Apple requires from April 2027)", default: xcode-27 }
   push:
     branches: [main]
-    paths: ["src/**", "art/**", "tools/build.py", "mobile/**", "package.json", ".github/workflows/ios.yml"]
+    paths: ["src/**", "art/**", "music/**", "tools/build.py", "mobile/**", "package.json", ".github/workflows/ios.yml"]
 concurrency: { group: ios-build, cancel-in-progress: false }
 jobs:
   testflight:

@@ -79,7 +79,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (pw <= vw && ph <= vh) cam.centerOn(pw / 2, ph / 2);
     else { cam.setBounds(Math.min(0, (pw - vw) / 2), Math.min(0, (ph - vh) / 2), Math.max(pw, vw), Math.max(ph, vh)); cam.startFollow(this.player.spr, true, 1, 1, 0, -8); }
     this.updateTint(); this.updateOver();
-    MR.Audio.play(map.music);
+    MR.Audio.setArea(id); MR.Audio.play(map.music);
     // Pokemon-style area name: outdoor areas, arenas and dungeons, only when the area actually changes
     // (stepping into a house and back out doesn't re-announce the town)
     const named = map.outdoor || map.banner || /_arena$|^c_hall$|^m_dome$|^m_core$|^q_cellar0$/.test(id);
@@ -256,7 +256,7 @@ MR.WorldScene = class extends Phaser.Scene {
     return null;
   }
   async trainerSpot(n) {
-    MR.Audio.play("trainer"); MR.Audio.sfx("spot");
+    MR.Audio.play(n.def.trainer && n.def.trainer.cls === "Leader" ? "gym" : "trainer"); MR.Audio.sfx("spot");
     const e = this.add.image(n.spr.x, n.spr.y - n.spr.displayHeight - 6, MR.Tex.ensure(this, "ui/emote")).setDepth(9999);
     await MR.tween(this, { targets: e, y: e.y - 4, duration: 120, yoyo: true }); await MR.Wait.ms(400); e.destroy();
     while (Math.abs(n.x - this.player.x) + Math.abs(n.y - this.player.y) > 1) { if (!this.tryMove(n, n.face)) break; await MR.Wait.until(() => !n.moving); }
@@ -265,7 +265,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   async trainerBattle(n) {
     const d = n.def, tr = d.trainer;
-    MR.Audio.play("trainer");
+    MR.Audio.play(tr.cls === "Leader" ? "gym" : "trainer");
     await MR.sayAll(tr.before, { face: d.sprite });
     const team = tr.team.map(([sp, lv, st]) => MR.makeMon(sp, lv, st));
     const res = await this.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: d.sprite, money: tr.money, after: tr.after } });
@@ -283,7 +283,7 @@ MR.WorldScene = class extends Phaser.Scene {
   async wildBattle(m) { return this.battle({ kind: "wild", foeTeam: [m] }); }
   async battle(opts) {
     // flashy transition, then hand off to the battle scene
-    MR.Audio.play(opts.kind === "trainer" ? "trainer" : "battle");
+    MR.Audio.play(opts.music || (opts.kind !== "trainer" ? "battle" : opts.trainer && opts.trainer.cls === "Leader" ? "gym" : "trainer"));
     if (opts.kind === "trainer" && opts.trainer) await MR.UI.versus(MR.ui, { foe: opts.trainer.sprite, me: MR.playerSprite(), name: opts.versusName || opts.trainer.name, cls: opts.trainer.cls, leader: opts.trainer.cls === "Leader" });
     for (let i = 0; i < 3; i++) { await MR.fade(0.8, 70, 0xffffff); await MR.fade(0, 70, 0xffffff); }
     await MR.fade(1, 250);

@@ -173,8 +173,8 @@ Object.assign(MR.Scripts, {
     if (ready < 2) return MR.say("PROF. ALMOND: A double battle needs at least two mushrooms that can still battle. Rest up first!");
     if (!(await MR.ask("PROF. ALMOND: Ready for the final battle?"))) return MR.say("PROF. ALMOND: Take your time. We'll be right here.");
     const mine = MR.STARTERS[G.starter || 0], left = MR.STARTERS.find((s) => s !== mine && s !== G.rivalStarter) || "king_bolete";
-    MR.Audio.play("trainer");
-    const res = await w.battle({ kind: "trainer", double: true, noBlackout: true, versusName: `Almond & ${P.name}`,
+    MR.Audio.play("final");
+    const res = await w.battle({ kind: "trainer", double: true, noBlackout: true, music: "final", versusName: `Almond & ${P.name}`,
       foeTeam: [MR.makeMon("turkey_tail", 62), MR.makeMon("lions_mane", 63), MR.makeMon("artists_conk", 64)],
       foeTeam2: [MR.makeMon("burn_morel", 62), MR.makeMon("false_truffle", 63), MR.makeMon(left, 65)],
       trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Wonderful. Simply wonderful."] },

@@ -182,7 +182,7 @@ Object.assign(MR.Scripts, {
   async rematch(w, def, sprite) {
     const tr = def.trainer;
     if (!(await MR.ask(`${tr.name.toUpperCase()}: You saved the Moon base! I've been training too. Want a rematch?`))) return MR.say(`${tr.name.toUpperCase()}: Anytime. I'll be here.`);
-    MR.Audio.play("trainer");
+    MR.Audio.play("gym");
     const team = tr.team.map(([sp, lv]) => MR.makeMon(sp, lv + 15));
     const res = await w.battle({ kind: "trainer", foeTeam: team, trainer: { name: tr.name, cls: tr.cls, sprite: sprite || def.sprite, money: (tr.money || 2000) + 1500, after: tr.after } });
     MR.Audio.play(w.map.music);

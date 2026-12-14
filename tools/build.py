@@ -2,8 +2,9 @@
 """Build MushRush into single-file games.
   python3 tools/build.py            -> dist/student/index.html (no touch controls) and dist/app/index.html (touch)
   python3 tools/build.py dev        -> dist/dev/index.html (touch + debug keys)
-Real art in art/ is inlined automatically; anything missing falls back to placeholder art."""
-import base64, json, os, re, sys, glob
+Real art in art/ is inlined automatically; anything missing falls back to placeholder art.
+The soundtrack (music/*.mp3) is copied next to each build as dist/<flavor>/music/, and the game loads it from there."""
+import base64, json, os, re, sys, glob, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 
@@ -42,6 +43,8 @@ def build(flavor):
     html = html.replace("{{TITLE}}", "MushRush").replace("{{FLAVOR}}", flavor)
     out = os.path.join(ROOT, "dist", flavor); os.makedirs(out, exist_ok=True)
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
+    music = os.path.join(out, "music"); shutil.rmtree(music, ignore_errors=True); os.makedirs(music)
+    for f in sorted(glob.glob(os.path.join(ROOT, "music", "*.mp3"))): shutil.copy2(f, music)
     print(f"built dist/{flavor}/index.html  ({len(html)//1024} KB, {len(sources(flavor))} source files)")
 
 if __name__ == "__main__":
