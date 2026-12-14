@@ -52,7 +52,7 @@ const lastStart = () => log.filter((e) => e[0] === "start").pop();
 (async () => {
   // every map gets a theme that exists as a file
   const MR = require("./load.js")();
-  const want = { johnston: "johnston", lab: "johnston", trail1: "johnston", hollow: "johnston", boston: "johnston", b_arena: "johnston",
+  const want = { johnston: "johnston", lab: "johnston", trail1: "johnston", hollow: "johnston", boston: "boston", b_arena: "boston",
     qingyuan: "qingyuan", tea_terraces: "qingyuan", q_arena: "qingyuan", swamp: "cypress", s_warehouse: "cypress", boardwalk_trail: "cypress",
     cape: "cape", c_hall: "cape", alpine: "otztal", alpine_pass: "otztal", a_temple: "otztal", moon: "moon", m_core: "moon",
     chernobyl: "chornobyl", ch_arena: "chornobyl", pripyat: "pripyat", pr_school: "pripyat", oregon: "blue_mountains", or_arena: "blue_mountains",
@@ -78,7 +78,11 @@ const lastStart = () => log.filter((e) => e[0] === "start").pop();
   slow.moon = 40; A.setArea("moon"); A.play("town"); A.setArea("cape"); A.play("town"); await new Promise((r) => setTimeout(r, 80));
   assert.strictEqual(lastStart()[1], "cape"); assert(!log.some((e) => e[0] === "start" && e[1] === "moon"), "stale track never starts");
 
-  // a file that fails to load falls back to the chiptune version; jingles stay chiptune
+  // the victory fanfare plays once from the top, then loops after it
+  A.play("victory"); await tick(); s = lastStart(); assert.strictEqual(s[1], "victory"); assert.strictEqual(s[2], 0);
+  assert(Math.abs(s[3] - 168000 / 44100) < 1e-9 && Math.abs(s[4] - 840000 / 44100) < 1e-9, "victory loop points");
+
+  // a file that fails to load falls back to the chiptune version
   failing.add("pripyat"); A.setArea("pripyat"); const c0 = intervals.length; A.play("route"); await tick();
   assert.strictEqual(intervals.length, c0 + 1, "chiptune fallback"); assert.strictEqual(A.music.name, "route");
   A.play("victory"); await tick(); assert.strictEqual(A.music.name, "victory");

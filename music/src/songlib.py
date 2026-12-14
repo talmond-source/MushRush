@@ -14,15 +14,17 @@ MUSIC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class Song:
-    def __init__(self, slug, title, bpm, bars, beats_per_bar=4, tail=6.0, seed=1):
+    def __init__(self, slug, title, bpm, bars, beats_per_bar=4, tail=6.0, seed=1, intro_bars=0):
+        """intro_bars > 0: the first bars play once, then the rest loops (for jingles with a fanfare)."""
         self.slug = slug
         self.title = title
         self.bpm = bpm
         self.spb = 60.0 / bpm
         self.bpb = beats_per_bar
         self.bars = bars
-        self.loop_beats = bars * beats_per_bar
-        self.N = self.b2s(self.loop_beats) + secs(tail)
+        self.intro_beats = intro_bars * beats_per_bar
+        self.loop_beats = (bars - intro_bars) * beats_per_bar
+        self.N = self.b2s(self.intro_beats + self.loop_beats) + secs(tail)
         self.buses = defaultdict(lambda: Bus(self.N))
         self.extra = {}  # pre-rendered stereo stems
         self.kicks = []
@@ -85,12 +87,14 @@ class Song:
         if dsends:
             dl = sum(stems[k].mean(axis=0) * v for k, v in dsends.items() if k in stems)
             mix = mix + pingpong(dl, delay_beats * self.spb, fb=delay_fb)
-        L = self.b2s(self.loop_beats)
+        I = self.b2s(self.intro_beats)
+        L = self.b2s(self.intro_beats + self.loop_beats)
         tail = mix[:, L:]
         mix = mix[:, :L].copy()
-        mix[:, : tail.shape[1]] += tail
+        mix[:, I: I + tail.shape[1]] += tail
         pad_n = secs(2.0)
-        ext = np.concatenate([mix[:, -pad_n:], mix, mix[:, :pad_n]], axis=1)
+        head = mix[:, -pad_n:] if I == 0 else np.zeros((2, pad_n))
+        ext = np.concatenate([head, mix, mix[:, I: I + pad_n]], axis=1)
         ext = hp(ext, 30)
         if glue:
             ext = glue_comp(ext, thresh_db=glue[0], ratio=glue[1])
@@ -107,15 +111,16 @@ class Song:
         os.makedirs(TMP, exist_ok=True)
         loop_wav = os.path.join(TMP, f"{self.slug}_loop.wav")
         write_wav(loop_wav, out)
-        extra = secs(min(preview_extra, out.shape[1] / SR))
-        prev = np.concatenate([out, out[:, :extra]], axis=1)
+        I = self.b2s(self.intro_beats)
+        extra = secs(min(preview_extra, (out.shape[1] - I) / SR))
+        prev = np.concatenate([out, out[:, I: I + extra]], axis=1)
         fade = secs(7)
         prev[:, -fade:] *= np.linspace(1, 0, fade) ** 1.5
         prev_wav = os.path.join(TMP, f"{self.slug}_preview.wav")
         write_wav(prev_wav, prev)
         mp4 = make_mp4(prev_wav, self.title, title_sub, os.path.join(MUSIC_DIR, "previews", f"{self.slug}.mp4"))
         dur = out.shape[1] / SR
-        print(f"{self.slug}: loop {dur:.1f}s peak {np.max(np.abs(out)):.2f} seam {np.abs(out[:, 0] - out[:, -1]).max():.3f}")
+        print(f"{self.slug}: loop {dur:.1f}s intro {I / SR:.2f}s peak {np.max(np.abs(out)):.2f} seam {np.abs(out[:, I] - out[:, -1]).max():.3f}")
         for k, v in self.stems.items():
             print(f"   {k:9s} {active_rms_db(v):6.1f} dB")
         return loop_wav, mp4

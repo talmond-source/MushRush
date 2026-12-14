@@ -292,8 +292,9 @@ MR.Audio = (() => {
   const SR = 44100, PAD = 0.5, TRIM = 0.8, KEEP = 3;
   const LOOPS = { johnston: 4233600, cypress: 3256615, otztal: 3247364, qingyuan: 3681391, cape: 3307500, moon: 4233600,
     chornobyl: 3207273, pripyat: 3528000, blue_mountains: 3528000, malheur: 4233600,
-    battle_wild: 2257920, battle_trainer: 2171077, battle_gym: 2581463, battle_final: 2910600 };
-  // which theme each map uses (Boston and the Johnston trails share the Johnston theme)
+    battle_wild: 2257920, battle_trainer: 2171077, battle_gym: 2581463, battle_final: 2910600, boston: 2646000,
+    victory: [672000, 168000] };   // [loop, intro]: the fanfare plays once, then the loop (file has no 0.5 s lead-in)
+  // which theme each map uses (the Johnston trails share the Johnston theme)
   A.areaOf = (id) => {
     if (/^(malheur|or_lookout)$/.test(id)) return "malheur";
     if (/^(ch_|chernobyl$)/.test(id)) return "chornobyl";
@@ -304,6 +305,7 @@ MR.Audio = (() => {
     if (/^(c_|cape$)/.test(id)) return "cape";
     if (/^(a_|alpine)/.test(id)) return "otztal";
     if (/^(m_|moon$)/.test(id)) return "moon";
+    if (/^(b_|boston$)/.test(id)) return "boston";
     return "johnston";
   };
   A.area = null;
@@ -313,8 +315,9 @@ MR.Audio = (() => {
   function resolve(name) {
     if (BATTLE[name]) return BATTLE[name];
     if (name === "title") return "johnston";
+    if (name === "victory") return "victory";
     if (name === "town" || name === "route" || name === "station" || name === "woods") return A.area || "johnston";
-    return null;   // jingles (victory) stay chiptune
+    return null;
   }
   const files = {}, decoded = new Map(), failedAt = {};
   const canFetch = () => typeof fetch === "function" && typeof location !== "undefined" && location.protocol !== "file:";
@@ -343,13 +346,15 @@ MR.Audio = (() => {
       if (A.music !== m || !ctx) return;
       const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02;
       src.buffer = buf; src.loop = true;
-      src.loopStart = PAD; src.loopEnd = Math.min(PAD + LOOPS[id] / SR, buf.duration);
+      const [len, intro] = Array.isArray(LOOPS[id]) ? LOOPS[id] : [LOOPS[id], null];
+      const from = intro === null ? PAD : intro / SR;
+      src.loopStart = from; src.loopEnd = Math.min(from + len / SR, buf.duration);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TRIM, t + 0.06);
-      src.connect(g); g.connect(musicGain); src.start(t, PAD);
+      src.connect(g); g.connect(musicGain); src.start(t, intro === null ? PAD : 0);
       m.src = src; m.gain = g;
     }).catch(() => { if (A.music === m) { A.music = null; playChip(CHIP[name] || name); } });
   }
-  function prefetch() { if (canFetch()) ["battle_wild", "battle_trainer"].forEach((id) => fetchFile(id).catch(() => {})); }
+  function prefetch() { if (canFetch()) ["battle_wild", "battle_trainer", "victory"].forEach((id) => fetchFile(id).catch(() => {})); }
   let prefetched = false;
   A.play = (name) => {
     A.track = name;
