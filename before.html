@@ -9824,5 +9824,13 @@ MR.start = () => {
 window.addEventListener("load", MR.start);
 
 })();</script>
+<script>/* preview only: #qingyuan seeds a fresh save that has just arrived in Qingyuan by the node tree */
+(function(){ if (location.hash !== "#qingyuan") return; history.replaceState(null, "", location.pathname);
+ const t = setInterval(function(){ if (!window.MR || !MR.newGame || !MR.makeMon || !MR.save) return; clearInterval(t);
+  localStorage.removeItem("mushrush_save_v1");
+  const G = MR.newGame("Tom"); MR.G = G; ["got_starter","got_dex","node_intro","seen_qingyuan"].forEach(function(f){ G.flags[f] = true; });
+  G.party.push(MR.makeMon("king_bolete", 14)); G.nodes = ["johnston","qingyuan"]; G.map = "qingyuan"; G.x = 17; G.y = 4; G.face = "down";
+  G.opts.textSpeed = 3; G.opts.fastAnim = true; MR.save(); MR.G = null; }, 30); })();
+</script>
 </body>
 </html>
