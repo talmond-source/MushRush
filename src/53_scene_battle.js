@@ -293,6 +293,7 @@ MR.BattleScene = class extends Phaser.Scene {
   async learnMove(m, id) {
     const mv = MR.MOVES[id], nm = MR.monName(m);
     if (m.moves.some((s) => s.id === id)) return;
+    MR.markOffered(m, id);
     if (m.moves.length < 4) { m.moves.push({ id, pp: mv.pp }); MR.Audio.sfx("levelup"); return this.say(`${nm} learned ${mv.name}!`, 0); }
     await this.say(`${nm} wants to learn ${mv.name}.`, 0); await this.say(`But ${nm} can't learn more than four moves.`, 0);
     if (await this.ask(`Forget an older move to make room for ${mv.name}?`)) {

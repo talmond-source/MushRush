@@ -279,7 +279,7 @@ MR.SPECIES = [
     stages: [
       { name: "Radiotroph", types: ["GLOW", "SPORE"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#2a2430" } },
     ],
-    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"], [65, "nuclear_redirect"]] },
+    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"], [52, "nuclear_redirect"]] },
 
 ];
 

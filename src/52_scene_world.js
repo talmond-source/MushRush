@@ -202,13 +202,30 @@ MR.WorldScene = class extends Phaser.Scene {
     this.busy = true; this.player.cont = false;
     return Promise.resolve(promise).catch((e) => console.error(e)).finally(() => { this.busy = false; MR.Input.clear(); if (this.player && !this.player.moving) this.setFrame(this.player, 0); });
   }
-  async onEnter(first) { if (first) await MR.fade(0, 300); }
+  async onEnter(first) { if (first) await MR.fade(0, 300); await this.offerMissedMoves(); }
+  // A party mushroom past the level for its signature move, without it (an older save, or one just taken out of the cabinet)
+  async offerMissedMoves() {
+    for (const m of MR.G.party) for (const id of MR.missedSigMoves(m)) {
+      const mv = MR.MOVES[id], nm = MR.monName(m);
+      MR.markOffered(m, id);
+      if (m.moves.length < 4) { m.moves.push({ id, pp: mv.pp }); MR.Audio.sfx("levelup"); await MR.say(`${nm} learned ${mv.name}!`); continue; }
+      await MR.say(`${nm} wants to learn ${mv.name}.`); await MR.say(`But ${nm} can't learn more than four moves.`);
+      if (await MR.ask(`Forget an older move to make room for ${mv.name}?`)) {
+        const tb = MR.ui.box || (MR.ui.box = new MR.UI.TextBox(MR.ui)); tb.c.setDepth(1000); tb.show(); tb.set("Which move should be forgotten?");
+        const i = await MR.UI.menu(MR.ui, { items: m.moves.map((s) => MR.MOVES[s.id].name).concat(["KEEP ALL"]), x: MR.W - 170, y: MR.H - 60 - 5 * 18 - 16, w: 166, depth: 1200 });
+        MR.ui.box.hide();
+        if (i >= 0 && i < m.moves.length) { const old = MR.MOVES[m.moves[i].id].name; m.moves[i] = { id, pp: mv.pp }; await MR.say(`1, 2, and... Poof! ${nm} forgot ${old}.`); MR.Audio.sfx("levelup"); await MR.say(`And... ${nm} learned ${mv.name}!`); continue; }
+      }
+      await MR.say(`${nm} did not learn ${mv.name}.`);
+    }
+  }
   async warp(w) {
     const t = this.tileAt(w.x, w.y);
     if (t && (t.key === "door" || t.key === "mat")) MR.Audio.sfx("door");
     await MR.fade(1, 200);
     this.loadMap(w.to, w.tx, w.ty, w.face || this.player.face);
     await MR.fade(0, 200);
+    await this.offerMissedMoves();
   }
   // ---------- interaction ----------
   async interact() {
@@ -305,6 +322,7 @@ MR.WorldScene = class extends Phaser.Scene {
     opts.bgArt = MR.battleBgFor(this.map.id);   // painted backdrop (art/battle/<area>.webp) when one exists
     const res = await new Promise((done) => { this.scene.launch(opts.double ? "Battle2" : "Battle", { opts, done }); this.scene.sleep(); });
     if (res === "lose" && !opts.noBlackout) await this.blackout();
+    await this.offerMissedMoves();
     MR.autosave();
     return res;
   }

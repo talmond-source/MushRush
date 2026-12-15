@@ -24,7 +24,9 @@ MR.makeMon = (spId, lvl, stage) => {
   const sp = MR.SP[spId]; if (!sp) throw new Error("No species " + spId);
   const m = { uid: uidCounter++ + "-" + Date.now().toString(36), sp: spId, stage: stage !== undefined ? stage : MR.stageForLevel(sp, lvl), lvl, xp: MR.xpForLevel(lvl), status: null, moves: [] };
   // last 4 moves learned at or below level
-  const learned = sp.learn.filter(([l]) => l <= lvl).map(([, id]) => id);
+  // signature moves (sig) are never given out for free: trainers' and wild mushrooms keep their usual moves,
+  // and the player's own mushroom is asked whether to learn it
+  const learned = sp.learn.filter(([l, id]) => l <= lvl && !MR.MOVES[id].sig).map(([, id]) => id);
   const uniq = [...new Set(learned)].slice(-4);
   m.moves = uniq.map((id) => ({ id, pp: MR.MOVES[id].pp }));
   m.stats = MR.calcStats(m); m.hp = m.stats.hp;
@@ -32,6 +34,10 @@ MR.makeMon = (spId, lvl, stage) => {
 };
 MR.refreshStats = (m) => { const old = m.stats ? m.stats.hp : 0; m.stats = MR.calcStats(m); if (old) m.hp = Math.min(m.stats.hp, m.hp + (m.stats.hp - old)); };
 MR.healMon = (m) => { m.stats = MR.calcStats(m); m.hp = m.stats.hp; m.status = null; m.moves.forEach((mv) => (mv.pp = MR.MOVES[mv.id].pp)); };
+// signature moves a mushroom has reached the level for but never learned or turned down: from older saves (Nuclear Redirect
+// moved from Lv. 65 to Lv. 52) and from mushrooms made above that level
+MR.missedSigMoves = (m) => MR.SP[m.sp].learn.filter(([l, id]) => l <= m.lvl && MR.MOVES[id].sig && !m.moves.some((s) => s.id === id) && !(m.offered || []).includes(id)).map(([, id]) => id);
+MR.markOffered = (m, id) => { if (MR.MOVES[id].sig) { m.offered = m.offered || []; if (!m.offered.includes(id)) m.offered.push(id); } };
 MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map(([, id]) => id);
 
 // ---------- the save ----------

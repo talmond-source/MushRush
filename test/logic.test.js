@@ -74,6 +74,14 @@ const kb = MR.makeMon("king_bolete", 5);
 ok(kb.stage === 0 && kb.moves.length === 2 && kb.hp === kb.stats.hp, "starter mon");
 ok(MR.makeMon("king_bolete", 40).stage === 2, "auto stage at 40");
 ok(MR.makeMon("fly_agaric", 30).moves.length === 4, "4 moves at 30");
+{ // Nuclear Redirect: Radiotroph's signature move at 52, never handed to trainers' or wild ones, offered once to an older save's
+  const r = MR.makeMon("black_mold", 58), lv = MR.SP.black_mold.learn.find(([, id]) => id === "nuclear_redirect");
+  ok(lv && lv[0] === 52, "Radiotroph learns Nuclear Redirect at 52");
+  ok(!r.moves.some((s) => s.id === "nuclear_redirect") && r.moves.length === 4, "trainer/wild Radiotroph doesn't get Nuclear Redirect for free");
+  ok(MR.missedSigMoves(r).join() === "nuclear_redirect", "a Lv 58 Radiotroph without it is offered Nuclear Redirect");
+  MR.markOffered(r, "nuclear_redirect"); ok(!MR.missedSigMoves(r).length, "offered only once, even if turned down");
+  const low = MR.makeMon("black_mold", 50); ok(!MR.missedSigMoves(low).length && MR.movesAtLevel(low, 52).join() === "nuclear_redirect", "a Lv 50 Radiotroph learns it on reaching 52");
+}
 
 // ---- simulated battles ----
 MR.G = MR.newGame("Test");
