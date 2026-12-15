@@ -123,17 +123,17 @@ Object.assign(MR.PROPS, {
   }
 })();
 
-// The Triple Threat and the champion. Levels sit between Dr. Calder (59-61) and the level 100 finale.
+// The Triple Threat and the champion: six each, levels 74-88 (Tom raised them 10), before the level 100 finale.
 MR.ISLES = {
   lucy: { name: "Lucy", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
-    team: [["stachybotrys", 64], ["ergot", 65], ["green_parasol", 65], ["brown_rollrim", 66], ["destroying_angel", 67]] },
+    team: [["ergot", 74], ["stachybotrys", 75], ["brown_rollrim", 76], ["green_parasol", 77], ["red_fly_agaric", 78], ["destroying_angel", 79]] },
   lumen: { name: "Doc Lumen", cls: "Triple Threat", sprite: "tt_lumen", flag: "beat_lumen", money: 7400, music: "gym",
-    team: [["green_pepe", 67], ["bitter_oyster", 68], ["jack_o_lantern", 69], ["honey_mushroom", 70]] },
+    team: [["green_pepe", 77], ["bitter_oyster", 78], ["witchs_butter", 78], ["jack_o_lantern", 79], ["honey_mushroom", 80], ["black_mold", 81]] },
   litlucy: { name: "Lit Lucy", cls: "Triple Threat", sprite: "tt_litlucy", flag: "beat_litlucy", money: 7800, music: "gym",
-    team: [["charcoal_cup", 70], ["chaga", 71], ["tinder_conk", 71], ["burn_morel", 72], ["tinder_polypore", 73]] },
+    team: [["charcoal_cup", 80], ["scarlet_cup", 81], ["chaga", 82], ["burn_morel", 82], ["tinder_conk", 83], ["tinder_polypore", 84]] },
   // the champion ends with the starter that neither forager picked
   champion: { cls: "Champion", flag: "beat_champion", money: 12000, music: "final",
-    team: [["lingzhi", 74], ["giant_puffball", 75], ["american_caesars", 75], ["titan_mushroom", 76], ["artists_conk", 76]], aceLv: 78 },
+    team: [["usnea", 84], ["giant_puffball", 85], ["american_caesars", 86], ["titan_mushroom", 86], ["humongous_fungus", 87]], aceLv: 88 },
 };
 
 MR.BATTLE_BG_ALIAS = MR.BATTLE_BG_ALIAS || {};
