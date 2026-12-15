@@ -319,7 +319,7 @@ MR.Screens = (() => {
   const BOX_COL = [0x8fbf7a, 0xd9a35f, 0x7fa9d6, 0xc98bb8, 0xb7a27a, 0x6fb8a8, 0xd77f6a, 0x9c95d0, 0xa8b85c, 0xcf9f3f, 0x7f9a8a, 0xb88a6a];
   async function box(scene) {
     MR.pcMigrate(MR.G);
-    const G = MR.G, party = G.party, boxes = G.boxes, COLS = 6, ROWS = 5, CW = 40, CH = 40;
+    const G = MR.G, party = G.party, boxes = G.boxes, COLS = 6, ROWS = 5, CW = 40, CH = 38;
     const oy = Math.max(0, Math.floor((MR.H - 270) / 2)), TX = 6, TY = oy + 26, GX = 124, GY = oy + 28, IX = 372;
     const c = panel(scene, 0x6f9a86), bg = scene.add.graphics(), cg = scene.add.graphics(); c.add(bg);
     const msg = new MR.UI.TextBox(scene, { y: oy + 236, h: 30, depth: D + 5, noFace: true });
@@ -329,10 +329,9 @@ MR.Screens = (() => {
     const hint = () => msg.set(held ? `Moving ${MR.monName(held.m)}. Put it where?` : "A: choose   SELECT: move   B: close");
     // ---- static frame: team panel, box panel, info panel
     const head = text(scene, GX + COLS * CW / 2, oy + 7, "", { align: "center", color: COL.white, shadow: COL.darkShadow });
-    const arrows = [text(scene, GX + 6, oy + 7, "◀", { color: COL.white, shadow: COL.darkShadow }), text(scene, GX + COLS * CW - 18, oy + 7, "▶", { color: COL.white, shadow: COL.darkShadow })];
     c.add(text(scene, TX + 54, oy + 7, "TEAM", { align: "center", color: COL.white, shadow: COL.darkShadow }));
     const name = text(scene, IX + 6, oy + 70, ""), name2 = text(scene, IX + 6, oy + 86, ""), lv = text(scene, IX + 6, oy + 104, "", { font: "small" }), hp = text(scene, IX + 6, oy + 116, "", { font: "small" });
-    c.add([cg, head, ...arrows, name, name2, lv, hp]);
+    c.add([cg, head, name, name2, lv, hp]);
     const infoImg = scene.add.image(IX + 51, oy + 50, "__DEFAULT").setVisible(false); c.add(infoImg);
     const closeT = text(scene, IX + 51, oy + 212, "CLOSE", { align: "center" }); c.add(closeT);
     // tap zones
@@ -345,11 +344,12 @@ MR.Screens = (() => {
     const slotXY = (a, i) => (a === "team" ? [TX + 2, TY + i * 34] : a === "box" ? [GX + (i % COLS) * CW, GY + Math.floor(i / COLS) * CH] : [GX + COLS * CW / 2 - 40, oy + 2]);
     // ---- everything that changes when mushrooms move or the box changes
     function drawAll() {
-      if (layer) layer.destroy(); layer = scene.add.container(0, 0); c.addAt(layer, 1);
+      if (layer) layer.destroy(); layer = scene.add.container(0, 0); c.addAt(layer, c.getIndex(bg) + 1);
       const col = BOX_COL[cur % BOX_COL.length];
       bg.clear();
       bg.fillStyle(0x2f5f50, 1).fillRoundedRect(TX - 2, oy + 2, 112, 230, 8).fillRoundedRect(GX - 4, oy + 2, COLS * CW + 8, 230, 8);
       bg.fillStyle(col, 1).fillRoundedRect(GX, GY, COLS * CW, ROWS * CH, 6);
+      const ay = oy + 13; bg.fillStyle(0xffffff, 1).fillTriangle(GX + 8, ay, GX + 18, ay - 7, GX + 18, ay + 7).fillTriangle(GX + COLS * CW - 8, ay, GX + COLS * CW - 18, ay - 7, GX + COLS * CW - 18, ay + 7);
       for (let y = 0; y < ROWS * CH; y += 8) bg.fillStyle(0xffffff, 0.07).fillRect(GX, GY + y, COLS * CW, 3);
       bg.fillStyle(0xfbfbf6, 1).fillRoundedRect(IX, oy + 2, 102, 230, 8); bg.lineStyle(2, 0x2f5f50, 1).strokeRoundedRect(IX, oy + 2, 102, 230, 8);
       bg.fillStyle(0xe6efe9, 1).fillRoundedRect(IX + 21, oy + 22, 60, 50, 6);
@@ -364,7 +364,7 @@ MR.Screens = (() => {
       boxes[cur].forEach((m, i) => { if (!m) return; const [x, y] = slotXY("box", i);
         layer.add(scene.add.image(x + CW / 2, y + CH / 2, MR.Tex.species(scene, m, "icon")).setAlpha(isHeld("box", i) ? 0.3 : 1)); });
       head.setText(MR.boxName(cur));
-      const n = boxes[cur].filter(Boolean).length; layer.add(text(scene, GX + COLS * CW / 2, oy + 218, `${n}/30 in this box   ${MR.pcCount()} stored`, { font: "small", align: "center", color: COL.white, shadow: null }));
+      const n = boxes[cur].filter(Boolean).length; layer.add(text(scene, GX + COLS * CW / 2, oy + 219, `${n}/30 in this box   ${MR.pcCount()} stored`, { font: "small", align: "center", color: COL.white, shadow: null }));
       drawCur();
     }
     let heldImg = null;
@@ -377,9 +377,9 @@ MR.Screens = (() => {
         c.add(heldImg); cg.fillStyle(0xe04040, 1).fillTriangle(heldImg.x - 5, heldImg.y + 20, heldImg.x + 5, heldImg.y + 20, heldImg.x, heldImg.y + 27); }
       const m = held ? held.m : at(area, idx);
       if (m) { const nm = MR.wrap(MR.monName(m), 92, (q) => MR.UI.measure(q)); name.setText(nm[0] || ""); name2.setText(nm[1] || ""); lv.setText("Lv" + m.lvl + (m.status ? "  " + MR.STATUS[m.status].name : "")); hp.setText(`HP ${m.hp}/${m.stats.hp}`);
-        infoImg.setTexture(MR.Tex.species(scene, m, "icon")).setScale(1.4).setVisible(true);
+        infoImg.setTexture(MR.Tex.species(scene, m, "front")).setVisible(true); infoImg.setScale(Math.min(56 / infoImg.width, 46 / infoImg.height));
         if (typesC) typesC.destroy(); typesC = scene.add.container(0, 0); c.add(typesC); MR.monTypes(m).forEach((t, k) => MR.UI.typeBadge(scene, IX + 28, oy + 134 + k * 17, t, typesC)); }
-      else { name.setText(area === "head" ? "◀ ▶ to change" : ""); name2.setText(area === "head" ? "boxes" : ""); lv.setText(""); hp.setText(""); infoImg.setVisible(false); if (typesC) { typesC.destroy(); typesC = null; } }
+      else { name.setText(area === "head" ? "← → to change" : ""); name2.setText(area === "head" ? "box" : ""); lv.setText(""); hp.setText(""); infoImg.setVisible(false); if (typesC) { typesC.destroy(); typesC = null; } }
     }
     let typesC = null;
     const switchBox = (d) => { cur = (cur + d + boxes.length) % boxes.length; G.boxAt = cur; MR.Audio.sfx("move"); drawAll(); };
