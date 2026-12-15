@@ -1,6 +1,7 @@
 // Touch controls (APP BUILD ONLY: build.py leaves this file out of the student build).
 // Phone upright: the painted MushRush handheld (art/ui/pad) fills the space under the game, with invisible hit zones over its
-// D-pad, A, B, SELECT and START. Phone sideways: small see-through buttons float over the picture.
+// D-pad, A, B, SELECT and START. Sideways (widescreen): a wide Micro-style handheld drawn in CSS (index.template.html),
+// the game in a glass screen in the middle, D-pad left, A/B right with SELECT and START under them.
 MR.Touch = (() => {
   // hit zones on the pad painting (1024x1326, cropped from ChatGPT's 1024x1536), in percent: [left, top, width, height]
   const Z = { dpad: [2.5, 19.6, 44.9, 34.8], a: [73.3, 21.7, 22.5, 17.4], b: [53, 34.8, 22.5, 17.4], select: [29, 63.2, 20, 9.3], start: [47.7, 63.2, 20, 9.3] };
@@ -21,12 +22,17 @@ MR.Touch = (() => {
         ${Object.entries(CAP).map(([k, [x, y, w]]) => `<span class="cap ${k}" style="left:${x}%;top:${y}%;width:${w}%">${k.toUpperCase()}</span>`).join("")}
         ${Object.values(LBL).map(([x, y, t]) => `<span class="lbl" style="left:${x}%;top:${y}%">${t}</span>`).join("")}
       </div>
-      <div id="padFloat">
-        <div class="dz" id="dpad"><div class="knob"></div></div>
-        <div id="ab"><button data-b="b" class="round">B</button><button data-b="a" class="round">A</button></div>
-        <div id="ss"><button data-b="select" class="pill">SELECT</button><button data-b="start" class="pill">START</button></div>
+      <div id="padMicro">
+        <div class="wing l"><div class="dwell"></div><div class="dz"><i class="h"></i><i class="v"></i><div class="knob"></div></div>
+          <div class="grill">${"<s></s>".repeat(5)}</div></div>
+        <div class="wing r"><div class="ab"><button data-b="b">B</button><button data-b="a">A</button></div>
+          <div class="ss"><div><button data-b="select"></button><span>SELECT</span></div><div><button data-b="start"></button><span>START</span></div></div></div>
       </div>`;
     document.body.appendChild(pad);
+    // the sideways handheld's faceplate and screen glass sit behind the game; only its buttons are in #touchpad, above it
+    const shell = document.createElement("div"); shell.id = "microShell";
+    shell.innerHTML = `<div class="face"></div><div class="glass"></div><div class="band"><i></i><b>MUSHRUSH</b><i></i></div><div class="led"></div><div class="word">POWER</div>`;
+    document.body.insertBefore(shell, document.body.firstChild);
     // buttons
     pad.querySelectorAll("button[data-b]").forEach((el, i) => {
       const b = el.dataset.b, id = b + i;

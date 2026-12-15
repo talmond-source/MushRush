@@ -43,7 +43,7 @@ MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map((
 // ---------- the save ----------
 MR.newGame = (name) => ({
   v: 1, name: name || "Forager", money: 500, map: "home2", x: 6, y: 4, face: "down", look: "m", skin: 0,
-  party: [], box: [], bag: { trail_mix: 2 }, dex: {}, flags: {}, defeated: {}, badges: [],
+  party: [], box: [], boxes: [], boxAt: 0, bag: { trail_mix: 2 }, dex: {}, flags: {}, defeated: {}, badges: [],
   healPoint: { map: "home", x: 6, y: 5 }, steps: 0, playTime: 0, opts: { textSpeed: 2, sound: true, music: 2, sfx: 2, fastAnim: false },
 });
 MR.G = null;  // current game
@@ -52,7 +52,51 @@ MR.caught = (spId) => { MR.G.dex[spId] = 2; };
 MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.G.flags[f.slice(1)]; return !!MR.G.flags[f]; };
 MR.setFlag = (f, v = true) => { MR.G.flags[f] = v; };
 MR.addItem = (id, n = 1) => { if (n < 0 && MR.isUnlimited && MR.isUnlimited(id)) return; MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
-MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.G.box.push(m); return "box"; };
+MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.pcAdd(m); return "box"; };
+
+// ---------- the Specimen Cabinet (PC): boxes of 30 slots, 6 across and 5 down, with empty slots allowed ----------
+MR.BOX_SLOTS = 30; MR.BOX_COUNT = 12;
+MR.boxName = (i) => "BOX " + (i + 1);
+// Older saves kept the cabinet as one flat list (g.box). Move every mushroom from it into boxes, in order, and keep
+// g.box as an empty list so an older build that opens this save still works (and anything it deposits is picked up here).
+MR.pcMigrate = (g) => {
+  if (!Array.isArray(g.boxes)) g.boxes = [];
+  const flat = Array.isArray(g.box) ? g.box : [];
+  const need = Math.max(MR.BOX_COUNT, Math.ceil((MR.pcCountIn(g) + flat.length) / MR.BOX_SLOTS));
+  while (g.boxes.length < need) g.boxes.push([]);
+  g.boxes = g.boxes.map((b) => { const out = Array.isArray(b) ? b.slice(0, MR.BOX_SLOTS) : []; while (out.length < MR.BOX_SLOTS) out.push(null); return out.map((m) => m || null); });
+  for (const m of flat) MR.pcAddIn(g, m);
+  g.box = []; if (typeof g.boxAt !== "number" || !g.boxes[g.boxAt]) g.boxAt = 0;
+  return g;
+};
+MR.pcCountIn = (g) => (g.boxes || []).reduce((n, b) => n + (b || []).filter(Boolean).length, 0);
+MR.pcAddIn = (g, m) => {
+  const start = g.boxAt | 0;   // fill the box the player last looked at first, then the ones after it
+  for (let k = 0; k < g.boxes.length; k++) { const b = g.boxes[(start + k) % g.boxes.length], i = b.indexOf(null); if (i >= 0) { b[i] = m; return { box: (start + k) % g.boxes.length, slot: i }; } }
+  // every box is full (only gifts get here; catching stops first): add a box so no mushroom is ever lost
+  const nb = Array(MR.BOX_SLOTS).fill(null); nb[0] = m; g.boxes.push(nb); return { box: g.boxes.length - 1, slot: 0 };
+};
+MR.pcAdd = (m) => { MR.pcMigrate(MR.G); return MR.pcAddIn(MR.G, m); };
+MR.pcAll = () => { MR.pcMigrate(MR.G); return MR.G.boxes.flat().filter(Boolean); };
+MR.pcCount = () => { MR.pcMigrate(MR.G); return MR.pcCountIn(MR.G); };
+MR.pcFree = () => { const n = MR.pcCount(); return MR.G.boxes.length * MR.BOX_SLOTS - n; };
+// Move the mushroom at `from` to `to` (each { a: "team" | "box", i, b }), swapping with whatever is there. Returns an
+// error message and changes nothing if the team would be left empty or without a mushroom that can battle.
+MR.pcMove = (g, from, to) => {
+  const party = g.party, boxes = g.boxes, get = (p) => (p.a === "team" ? party[p.i] : boxes[p.b][p.i]) || null;
+  const m = get(from); if (!m) return "Nothing there.";
+  if (from.a === to.a && from.i === to.i && (from.a === "team" || from.b === to.b)) return null;
+  const tgt = to.a === "team" ? party[to.i] || null : boxes[to.b][to.i] || null, team = party.slice();
+  if (from.a === "team" && to.a === "team") { if (tgt) [team[from.i], team[to.i]] = [tgt, m]; else { team.splice(from.i, 1); team.push(m); } }
+  else if (from.a === "team") { if (tgt) team[from.i] = tgt; else team.splice(from.i, 1); }
+  else if (to.a === "team") { if (tgt) team[to.i] = m; else { if (team.length >= 6) return "Your team is full!"; team.push(m); } }
+  if (!team.length) return "You can't leave your team empty!";
+  if (!team.some((q) => q.hp > 0)) return "You need at least one mushroom that can battle!";
+  if (from.a === "box") boxes[from.b][from.i] = to.a === "box" || tgt ? tgt : null;
+  if (to.a === "box") boxes[to.b][to.i] = m;
+  party.length = 0; team.forEach((q) => party.push(q));
+  return null;
+};
 MR.firstAble = () => MR.G.party.findIndex((m) => m.hp > 0);
 MR.allWilted = () => MR.G.party.every((m) => m.hp <= 0);
 MR.healParty = () => MR.G.party.forEach(MR.healMon);
@@ -90,7 +134,9 @@ MR.load = () => {
     // drop anything that no longer exists in the data (species/moves renamed during development)
     const ok = (m) => MR.SP[m.sp] && m.stage < MR.SP[m.sp].stages.length;
     g.party = g.party.filter(ok); g.box = (g.box || []).filter(ok);
-    for (const m of [...g.party, ...g.box]) { m.moves = m.moves.filter((mv) => MR.MOVES[mv.id]); if (!m.moves.length) m.moves = [{ id: "tumble", pp: 35 }]; MR.refreshStats(m); m.hp = Math.min(m.hp, m.stats.hp); }
+    g.boxes = (g.boxes || []).map((b) => (b || []).map((m) => (m && ok(m) ? m : null)));
+    MR.pcMigrate(g);
+    for (const m of [...g.party, ...g.boxes.flat().filter(Boolean)]) { m.moves = m.moves.filter((mv) => MR.MOVES[mv.id]); if (!m.moves.length) m.moves = [{ id: "tumble", pp: 35 }]; MR.refreshStats(m); m.hp = Math.min(m.hp, m.stats.hp); }
     for (const k of Object.keys(g.bag)) if (!MR.ITEMS[k]) delete g.bag[k];
     if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
     if (!g.healPoint || !MR.MAPS[g.healPoint.map]) g.healPoint = { map: "home", x: 6, y: 5 };   // e.g. the cut Birchfield station

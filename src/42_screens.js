@@ -312,24 +312,140 @@ MR.Screens = (() => {
     }
   }
 
-  // ---------------- STORAGE ----------------
+  // ---------------- STORAGE (the Specimen Cabinet: boxes of 30, your team down the left) ----------------
+  // Cursor areas: "team" (6 slots), "box" (6 x 5 grid) and "head" (the box name; left/right changes box).
+  // A on a mushroom: MOVE / SUMMARY / WITHDRAW or DEPOSIT. MOVE picks it up; A on any slot puts it down (swapping with
+  // whatever is there), across boxes and between the team and the cabinet. SELECT picks up or puts down straight away.
+  const BOX_COL = [0x8fbf7a, 0xd9a35f, 0x7fa9d6, 0xc98bb8, 0xb7a27a, 0x6fb8a8, 0xd77f6a, 0x9c95d0, 0xa8b85c, 0xcf9f3f, 0x7f9a8a, 0xb88a6a];
   async function box(scene) {
-    const tb = new MR.UI.TextBox(scene, { depth: D + 1 });
-    while (true) {
-      tb.set(`Specimen Cabinet: ${MR.G.box.length} stored.`);
-      const a = await MR.UI.menu(scene, { items: ["WITHDRAW", "DEPOSIT", "CLOSE"], x: 8, y: 8, w: 130, depth: D + 2 });
-      if (a === 0) {
-        if (!MR.G.box.length) { await tb.say("The cabinet is empty."); continue; }
-        if (MR.G.party.length >= 6) { await tb.say("Your team is full!"); continue; }
-        const i = await MR.UI.menu(scene, { items: MR.G.box.map((m) => ({ label: MR.monName(m), right: "Lv" + m.lvl })), x: 150, y: 8, w: 220, h: Math.min(200, MR.G.box.length * 18 + 16), depth: D + 3 });
-        if (i >= 0) { const m = MR.G.box.splice(i, 1)[0]; MR.G.party.push(m); await tb.say(`Withdrew ${MR.monName(m)}.`); }
-      } else if (a === 1) {
-        if (MR.G.party.length <= 1) { await tb.say("You can't deposit your last mushroom!"); continue; }
-        tb.hide(); const i = await team(scene, { mode: "pick", prompt: "Deposit which mushroom?" });
-        if (i >= 0) { const able = MR.G.party.filter((m, k) => k !== i && m.hp > 0).length; if (!able) { await tb.say("You need at least one mushroom that can battle!"); continue; } const m = MR.G.party.splice(i, 1)[0]; MR.G.box.push(m); await tb.say(`Stored ${MR.monName(m)} in the cabinet.`); }
-      } else break;
+    MR.pcMigrate(MR.G);
+    const G = MR.G, party = G.party, boxes = G.boxes, COLS = 6, ROWS = 5, CW = 40, CH = 38;
+    const oy = Math.max(0, Math.floor((MR.H - 270) / 2)), TX = 6, TY = oy + 26, GX = 124, GY = oy + 28, IX = 372;
+    const c = panel(scene, 0x6f9a86), bg = scene.add.graphics(), cg = scene.add.graphics(); c.add(bg);
+    const msg = new MR.UI.TextBox(scene, { y: oy + 236, h: 30, depth: D + 5, noFace: true });
+    let cur = G.boxAt | 0, area = "box", idx = 0, held = null, tapped = null, layer = null, result = null;
+    const able = (list) => list.some((m) => m.hp > 0);
+    const at = (a, i, b = cur) => (a === "team" ? party[i] : a === "box" ? boxes[b][i] : null);
+    const hint = () => msg.set(held ? `Moving ${MR.monName(held.m)}. Put it where?` : "A: choose   SELECT: move   B: close");
+    // ---- static frame: team panel, box panel, info panel
+    const head = text(scene, GX + COLS * CW / 2, oy + 7, "", { align: "center", color: COL.white, shadow: COL.darkShadow });
+    c.add(text(scene, TX + 54, oy + 7, "TEAM", { align: "center", color: COL.white, shadow: COL.darkShadow }));
+    const name = text(scene, IX + 6, oy + 70, ""), name2 = text(scene, IX + 6, oy + 86, ""), lv = text(scene, IX + 6, oy + 104, "", { font: "small" }), hp = text(scene, IX + 6, oy + 116, "", { font: "small" });
+    c.add([cg, head, name, name2, lv, hp]);
+    const infoImg = scene.add.image(IX + 51, oy + 50, "__DEFAULT").setVisible(false); c.add(infoImg);
+    const closeT = text(scene, IX + 51, oy + 212, "CLOSE", { align: "center" }); c.add(closeT);
+    // tap zones
+    const zone = (x, y, w, h, fn) => { const z = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive(); z.on("pointerdown", fn); c.add(z); };
+    for (let i = 0; i < 6; i++) zone(TX, TY + i * 34, 108, 32, () => (tapped = ["team", i]));
+    for (let i = 0; i < 30; i++) zone(GX + (i % COLS) * CW, GY + Math.floor(i / COLS) * CH, CW, CH, () => (tapped = ["box", i]));
+    zone(GX, oy + 2, 40, 22, () => (tapped = ["prev"])); zone(GX + COLS * CW - 60, oy + 2, 60, 22, () => (tapped = ["next"]));
+    zone(GX + 40, oy + 2, COLS * CW - 100, 22, () => (tapped = ["head"]));
+    zone(IX, oy + 204, 102, 26, () => (tapped = ["close"]));
+    const slotXY = (a, i) => (a === "team" ? [TX + 2, TY + i * 34] : a === "box" ? [GX + (i % COLS) * CW, GY + Math.floor(i / COLS) * CH] : [GX + COLS * CW / 2 - 40, oy + 2]);
+    // ---- everything that changes when mushrooms move or the box changes
+    function drawAll() {
+      if (layer) layer.destroy(); layer = scene.add.container(0, 0); c.addAt(layer, c.getIndex(bg) + 1);
+      const col = BOX_COL[cur % BOX_COL.length];
+      bg.clear();
+      bg.fillStyle(0x2f5f50, 1).fillRoundedRect(TX - 2, oy + 2, 112, 230, 8).fillRoundedRect(GX - 4, oy + 2, COLS * CW + 8, 230, 8);
+      bg.fillStyle(col, 1).fillRoundedRect(GX, GY, COLS * CW, ROWS * CH, 6);
+      const ay = oy + 13; bg.fillStyle(0xffffff, 1).fillTriangle(GX + 8, ay, GX + 18, ay - 7, GX + 18, ay + 7).fillTriangle(GX + COLS * CW - 8, ay, GX + COLS * CW - 18, ay - 7, GX + COLS * CW - 18, ay + 7);
+      for (let y = 0; y < ROWS * CH; y += 8) bg.fillStyle(0xffffff, 0.07).fillRect(GX, GY + y, COLS * CW, 3);
+      bg.fillStyle(0xfbfbf6, 1).fillRoundedRect(IX, oy + 2, 102, 230, 8); bg.lineStyle(2, 0x2f5f50, 1).strokeRoundedRect(IX, oy + 2, 102, 230, 8);
+      bg.fillStyle(0xe6efe9, 1).fillRoundedRect(IX + 21, oy + 22, 60, 50, 6);
+      bg.fillStyle(0xdcd4b8, 1).fillRoundedRect(IX + 18, oy + 205, 66, 22, 6);
+      for (let i = 0; i < 30; i++) { const [x, y] = slotXY("box", i); bg.fillStyle(0x000000, 0.12).fillRoundedRect(x + 3, y + 3, CW - 6, CH - 6, 6); }
+      for (let i = 0; i < 6; i++) { const [x, y] = slotXY("team", i), m = party[i]; bg.fillStyle(m ? (m.hp > 0 ? 0xe8f4f8 : 0xc88a8a) : 0x4f7f98, m ? 1 : 0.5).fillRoundedRect(x, y, 104, 32, 6);
+        if (m) { MR.UI.hpBar(bg, x + 38, y + 22, 56, m.hp / m.stats.hp); } }
+      const isHeld = (a, i) => held && held.a === a && held.i === i && (a === "team" || held.b === cur);
+      for (let i = 0; i < 6; i++) { const m = party[i]; if (!m) continue; const [x, y] = slotXY("team", i);
+        layer.add(scene.add.image(x + 17, y + 16, MR.Tex.species(scene, m, "icon")).setAlpha(isHeld("team", i) ? 0.3 : 1));
+        layer.add(text(scene, x + 38, y + 5, "Lv" + m.lvl, { font: "small", color: 0x303030 })); }
+      boxes[cur].forEach((m, i) => { if (!m) return; const [x, y] = slotXY("box", i);
+        layer.add(scene.add.image(x + CW / 2, y + CH / 2, MR.Tex.species(scene, m, "icon")).setAlpha(isHeld("box", i) ? 0.3 : 1)); });
+      head.setText(MR.boxName(cur));
+      const n = boxes[cur].filter(Boolean).length; layer.add(text(scene, GX + COLS * CW / 2, oy + 219, `${n}/30 in this box   ${MR.pcCount()} stored`, { font: "small", align: "center", color: COL.white, shadow: null }));
+      drawCur();
     }
-    tb.destroy();
+    let heldImg = null;
+    function drawCur() {
+      cg.clear(); const [x, y] = slotXY(area, idx);
+      const w = area === "team" ? 104 : area === "box" ? CW : 80, h = area === "team" ? 32 : area === "box" ? CH : 20;
+      cg.lineStyle(3, held ? 0xe04040 : 0xf08a20, 1).strokeRoundedRect(x + (area === "box" ? 1 : 0), y + (area === "box" ? 1 : 0), w - (area === "box" ? 2 : 0), h - (area === "box" ? 2 : 0), 7);
+      if (heldImg) { heldImg.destroy(); heldImg = null; }
+      if (held) { heldImg = scene.add.image(x + (area === "team" ? 17 : area === "box" ? CW / 2 : 40), y + (area === "head" ? 30 : 4), MR.Tex.species(scene, held.m, "icon")).setDepth(D + 4).setScrollFactor(0);
+        c.add(heldImg); cg.fillStyle(0xe04040, 1).fillTriangle(heldImg.x - 5, heldImg.y + 20, heldImg.x + 5, heldImg.y + 20, heldImg.x, heldImg.y + 27); }
+      const m = held ? held.m : at(area, idx);
+      if (m) { const nm = MR.wrap(MR.monName(m), 92, (q) => MR.UI.measure(q)); name.setText(nm[0] || ""); name2.setText(nm[1] || ""); lv.setText("Lv" + m.lvl + (m.status ? "  " + MR.STATUS[m.status].name : "")); hp.setText(`HP ${m.hp}/${m.stats.hp}`);
+        infoImg.setTexture(MR.Tex.species(scene, m, "front")).setVisible(true); infoImg.setScale(Math.min(56 / infoImg.width, 46 / infoImg.height));
+        if (typesC) typesC.destroy(); typesC = scene.add.container(0, 0); c.add(typesC); MR.monTypes(m).forEach((t, k) => MR.UI.typeBadge(scene, IX + 28, oy + 134 + k * 17, t, typesC)); }
+      else { name.setText(area === "head" ? "← → to change" : ""); name2.setText(area === "head" ? "box" : ""); lv.setText(""); hp.setText(""); infoImg.setVisible(false); if (typesC) { typesC.destroy(); typesC = null; } }
+    }
+    let typesC = null;
+    const switchBox = (d) => { cur = (cur + d + boxes.length) % boxes.length; G.boxAt = cur; MR.Audio.sfx("move"); drawAll(); };
+    async function refuse(t) { MR.Audio.sfx("bump"); await msg.say(t); hint(); }
+    // put the held mushroom down at (area, idx)
+    async function drop() {
+      if (area === "head") { MR.Audio.sfx("bump"); return; }
+      const err = MR.pcMove(G, { a: held.a, i: held.i, b: held.b }, { a: area, i: idx, b: cur });
+      if (err) { await refuse(err); return; }
+      if (area === "team" && idx >= party.length) idx = party.length - 1;
+      held = null; MR.Audio.sfx("select"); hint(); drawAll();
+    }
+    const pickUp = () => { held = { a: area, i: idx, b: cur, m: at(area, idx) }; MR.Audio.sfx("select"); hint(); drawAll(); };
+    async function choose() {
+      const m = at(area, idx); if (!m) return;
+      const third = area === "team" ? "DEPOSIT" : "WITHDRAW", opts = ["MOVE", "SUMMARY", third, "CANCEL"];
+      const [x, y] = slotXY(area, idx), mx = Math.min(MR.W - 112, x + (area === "team" ? 106 : CW)), my = Math.min(oy + 232 - 88, y);
+      const ch = opts[await MR.UI.menu(scene, { items: opts, x: mx, y: my, w: 108, depth: D + 10 })];
+      if (ch === "MOVE") pickUp();
+      else if (ch === "SUMMARY") {
+        const list = area === "team" ? party : boxes[cur].filter(Boolean), k = list.indexOf(m);
+        msg.hide(); await summary(scene, k, list); msg.show(); hint();
+      } else if (ch === "WITHDRAW") {
+        if (party.length >= 6) { await refuse("Your team is full!"); return; }
+        boxes[cur][idx] = null; party.push(m); MR.Audio.sfx("select"); drawAll(); await msg.say(`Withdrew ${MR.monName(m)}.`); hint();
+      } else if (ch === "DEPOSIT") {
+        if (party.length <= 1) { await refuse("You can't deposit your last mushroom!"); return; }
+        if (!able(party.filter((q) => q !== m))) { await refuse("You need at least one mushroom that can battle!"); return; }
+        let b = cur, s = boxes[cur].indexOf(null);
+        for (let k = 1; s < 0 && k < boxes.length; k++) { b = (cur + k) % boxes.length; s = boxes[b].indexOf(null); }
+        if (s < 0) { await refuse("Every box is full!"); return; }
+        boxes[b][s] = m; party.splice(idx, 1); if (idx >= party.length) idx = party.length - 1; MR.Audio.sfx("select"); drawAll();
+        await msg.say(`Stored ${MR.monName(m)} in ${MR.boxName(b)}.`); hint();
+      }
+      drawCur();
+    }
+    hint(); drawAll(); await frame();
+    while (result === null) {
+      const n = nav(); let moved = false;
+      if (area === "box") {
+        const col = idx % COLS, row = Math.floor(idx / COLS);
+        if (n.left) { if (col === 0) { area = "team"; idx = Math.min(row, 5); } else idx--; moved = true; }
+        else if (n.right) { idx = col === COLS - 1 ? row * COLS : idx + 1; moved = true; }
+        else if (n.up) { if (row === 0) { area = "head"; idx = col; } else idx -= COLS; moved = true; }
+        else if (n.down) { if (row === ROWS - 1) { area = "head"; idx = col; } else idx += COLS; moved = true; }
+      } else if (area === "team") {
+        const last = held ? Math.min(5, party.length - (held.a === "team" ? 1 : 0)) : Math.max(0, party.length - 1);
+        if (n.up) { idx = idx <= 0 ? last : idx - 1; moved = true; } else if (n.down) { idx = idx >= last ? 0 : idx + 1; moved = true; }
+        else if (n.right) { area = "box"; idx = Math.min(idx, ROWS - 1) * COLS; moved = true; }
+        else if (n.left) { area = "box"; idx = Math.min(idx, ROWS - 1) * COLS + COLS - 1; moved = true; }
+      } else {   // head
+        if (n.left) switchBox(-1); else if (n.right) switchBox(1);
+        else if (n.down) { area = "box"; idx = Math.min(idx, COLS - 1); moved = true; } else if (n.up) { area = "box"; idx = (ROWS - 1) * COLS + Math.min(idx, COLS - 1); moved = true; }
+      }
+      if (moved) { MR.Audio.sfx("move"); drawCur(); }
+      let act = n.a, quick = MR.Input.pressed.select;
+      if (tapped) { const [k, i] = tapped; tapped = null;
+        if (k === "prev") switchBox(-1); else if (k === "next") switchBox(1); else if (k === "close") n.b = true; else if (k === "head") { area = "head"; drawCur(); }
+        else { area = k; idx = k === "team" ? Math.min(i, held ? 5 : Math.max(0, party.length - 1)) : i; drawCur(); act = true; } }
+      if (area === "head" && (act || quick) && !held) { act = quick = false; }
+      if (quick) { if (held) await drop(); else if (at(area, idx)) pickUp(); }
+      else if (act) { if (held) await drop(); else await choose(); }
+      else if (n.b) { if (held) { held = null; MR.Audio.sfx("cancel"); hint(); drawAll(); } else { result = true; MR.Audio.sfx("cancel"); } }
+      await frame();
+    }
+    if (typesC) typesC.destroy(); if (heldImg) heldImg.destroy(); c.destroy(); msg.destroy(); MR.Input.clear(); MR.autosave();
   }
 
   // ---------------- SHOP ----------------

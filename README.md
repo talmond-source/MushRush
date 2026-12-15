@@ -38,6 +38,7 @@ Each build is a single self-contained HTML file (Phaser, code, fonts and art all
 ```
 node test/logic.test.js         # validates all data + simulates 3,000 battles
 node test/music.test.js         # soundtrack player: map themes, battle music, loop points, fallback
+node test/pc.test.js            # Specimen Cabinet boxes: old saves keep every mushroom, MOVE keeps the team legal
 node test/reach.test.js         # walks every map from a new save: every door, warp, person and object must be reachable
 node test/skin_eyes.test.js     # every skin tone keeps the same eyes on both protagonists, clear of the skin
 node test/play.js dev opening   # headless playthrough: intro, name, starter, rival battle (screenshots in /tmp/shots)
@@ -50,7 +51,7 @@ node test/phone.js              # touch controls on portrait/landscape phone vie
 ## iPhone app (TestFlight)
 `.github/workflows/ios.yml` builds `dist/app`, wraps it with Capacitor (`mobile/`, bundle ID `com.zanmannstudios.mushrush`) and uploads to TestFlight. It runs on pushes to `main` that touch the game, or by hand. It needs the repository secret `ASC_KEY_P8` (the App Store Connect API key file). `TestFlight setup` (run by hand) registers the bundle ID and, once the App Store Connect app record exists, adds the internal tester group.
 
-Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). iPhones are locked upright; iPads can turn and get floating buttons sideways. `node test/phone.js` and `node test/padmove.js` check them.
+Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). Turned sideways (iPhone or iPad), the game sits in the screen of a wide Micro-style handheld drawn in CSS (`#microShell` and `#padMicro` in `src/index.template.html`): D-pad on the left, A and B on the right with SELECT and START under them. `node test/phone.js` and `node test/padmove.js` check them.
 
 ## Music
 The soundtrack is in `music/` (one looping mp3 per area and battle type, composed in code; see `music/README.md`). The build copies it to `dist/<flavor>/music/`, and the game loads each track when it's first needed. After a build, also copy `dist/student/music/` to `docs/music/` with the index.html. Each track loads into Web Audio for seamless loops; if a device can't load or decode it that way (or the game is opened from a file), the browser's own audio player plays the same file instead. There is no chiptune music any more. MUSIC in Options sets the volume (OFF, LOW, MID, HIGH), and the box under the Options menu says which player is in use and, if the main one failed, why.
