@@ -115,7 +115,12 @@ Object.assign(MR.PROPS, {
   const ch = MR.MAPS.isle_proto.npcs.find((n) => n.id === "ip_champ");
   Object.defineProperty(ch, "sprite", { get: () => (MR.partner ? MR.partner().sprite : "player_f"), enumerable: true });
 
-  for (const id of ["isle_toxic", "isle_glow", "isle_ember", "isle_proto"]) { const m = MR.MAPS[id]; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || [])); }
+  for (const id of ["isle_toxic", "isle_glow", "isle_ember", "isle_proto"]) {
+    const m = MR.MAPS[id]; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || []));
+    m.bg = "ground/" + id;   // painted ground (water, island, bridges, grass); the tile set draws until it exists
+    // the painted ground has no signposts, so each sign tile gets a small board beside it
+    for (const sg of m.signs) if (m.rows[sg.y][sg.x] === "S" && m.rows[sg.y][sg.x - 1] === ".") m.props.push({ k: "trail_map", x: sg.x - 1, y: sg.y });
+  }
 })();
 
 // The Triple Threat and the champion. Levels sit between Dr. Calder (59-61) and the level 100 finale.
