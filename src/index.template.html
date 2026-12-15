@@ -15,29 +15,71 @@
   /*TOUCH-CSS*/
   #touchpad { position: fixed; inset: 0; pointer-events: none; z-index: 10; font-family: -apple-system, system-ui, sans-serif; }
   #touchpad button { -webkit-tap-highlight-color: transparent; }
-  /* sideways: small see-through controls over the picture */
   #padArt { display: none; }
-  #padFloat > * { pointer-events: auto; position: absolute; }
-  #dpad { width: 132px; height: 132px; left: max(14px, env(safe-area-inset-left)); bottom: 18px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,.08) 0 30%, transparent 31%),
-      linear-gradient(rgba(30,30,36,.55), rgba(30,30,36,.55)) center/42px 100% no-repeat,
-      linear-gradient(rgba(30,30,36,.55), rgba(30,30,36,.55)) center/100% 42px no-repeat; }
-  #dpad .knob { position: absolute; inset: 0; border-radius: 50%; }
-  #dpad .knob[data-d="up"] { box-shadow: inset 0 26px 18px -16px rgba(255,255,255,.35); }
-  #dpad .knob[data-d="down"] { box-shadow: inset 0 -26px 18px -16px rgba(255,255,255,.35); }
-  #dpad .knob[data-d="left"] { box-shadow: inset 26px 0 18px -16px rgba(255,255,255,.35); }
-  #dpad .knob[data-d="right"] { box-shadow: inset -26px 0 18px -16px rgba(255,255,255,.35); }
-  #ab { right: max(14px, env(safe-area-inset-right)); bottom: 26px; width: 150px; height: 110px; }
-  #ab .round { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); background: rgba(196,60,60,.55); color: #fff; font-weight: 800; font-size: 20px; }
-  #ab [data-b="a"] { right: 0; top: 0; } #ab [data-b="b"] { left: 0; bottom: 0; }
-  #ss { left: 50%; transform: translateX(-50%); bottom: 6px; display: flex; gap: 14px; }
-  .pill { padding: 5px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.35); background: rgba(40,40,48,.6); color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
-  #padFloat button.on { filter: brightness(1.6); transform: scale(.94); }
+  /* sideways (widescreen): a wide Micro-style handheld. The game sits in a dark glass screen in the middle,
+     the D-pad on the left, the red mushroom A and B on the right with small SELECT and START under them. */
+  #padMicro, #microShell { display: none; }
+  @media (orientation: landscape) {
+    body.touch { background: #1a1612; }
+    body.touch #game { inset: auto; left: 50%; translate: -50% 0; top: 9vh; height: 76vh; width: calc(76vh * 10 / 9); background: #000; z-index: 1; }
+    #padMicro { display: block; position: absolute; inset: 0; }
+    #padMicro > * { position: absolute; }
+    body.touch #microShell { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #microShell > * { position: absolute; }
+    #microShell .face { inset: 1.2vh max(1.2vh, calc(env(safe-area-inset-left) - 2vh)) 1.2vh max(1.2vh, calc(env(safe-area-inset-right) - 2vh)); border-radius: 7vh;
+      background: radial-gradient(120% 90% at 50% 40%, #f1e6cb 0, #e7d8b6 60%, #d8c59c 100%);
+      box-shadow: inset 0 .6vh 1vh rgba(255,255,255,.55), inset 0 -1vh 2vh rgba(90,60,20,.28), 0 0 0 .4vh #b9a37a; }
+    #microShell .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: .35;
+      background: repeating-linear-gradient(0deg, rgba(120,90,40,.05) 0 1px, transparent 1px 3px); }
+    /* the dark glass around the screen, with the green MushRush band across its top like the upright pad */
+    #microShell .glass { left: 50%; translate: -50% 0; top: 3.2vh; height: 89vh; width: calc(76vh * 10 / 9 + 9vh); border-radius: 2.2vh 2.2vh 6vh 2.2vh;
+      background: linear-gradient(#3b3b40, #26262b); box-shadow: inset 0 .5vh 1.2vh rgba(0,0,0,.6), 0 .3vh 0 rgba(255,255,255,.35); }
+    #microShell .band { left: 50%; translate: -50% 0; top: 3.9vh; height: 4.2vh; width: calc(76vh * 10 / 9 + 6vh); border-radius: 1.4vh 1.4vh 0 0;
+      background: linear-gradient(#8e9e6c, #7d8d5c); display: flex; align-items: center; justify-content: center; gap: 2vh; }
+    #microShell .band i { flex: 1; height: 1.6vh; margin: 0 2vh; background: linear-gradient(#b8432f 0 45%, transparent 45% 55%, #d59a2a 55%); }
+    #microShell .band b { color: #f1e6cb; font: 900 2.4vh/1 -apple-system, system-ui, sans-serif; letter-spacing: .5vh; }
+    #microShell .word { top: 86.8vh; left: calc(50% - 76vh * 5 / 9 + 1.4vh); color: #9a9aa2; font: 800 1.5vh/1 -apple-system, system-ui, sans-serif; letter-spacing: .3vh; }
+    #microShell .led { top: 87vh; left: calc(50% - 76vh * 5 / 9 - 1vh); width: 1.4vh; height: 1.4vh; border-radius: 50%; background: #e2463a; box-shadow: 0 0 1vh #ff6a50; }
+    /* left and right wings: the space beside the glass */
+    #padMicro .wing { top: 0; bottom: 0; width: calc(50% - 76vh * 5 / 9 - 4.5vh); }
+    #padMicro .wing.l { left: env(safe-area-inset-left); width: calc(50% - 76vh * 5 / 9 - 4.5vh - env(safe-area-inset-left)); }
+    #padMicro .wing.r { right: env(safe-area-inset-right); width: calc(50% - 76vh * 5 / 9 - 4.5vh - env(safe-area-inset-right)); }
+    #padMicro .dwell { position: absolute; left: 50%; top: 44%; translate: -50% -50%; width: min(78%, 46vh); aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle, #e2d2ae 0 60%, #d3c094 72%, #e9dcbd 74%); box-shadow: inset 0 .8vh 1.4vh rgba(90,60,20,.35), 0 .3vh 0 rgba(255,255,255,.6); }
+    #padMicro .dz { position: absolute; left: 50%; top: 44%; translate: -50% -50%; width: min(70%, 40vh); aspect-ratio: 1; pointer-events: auto; }
+    #padMicro .dz i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 1.2vh; pointer-events: none;
+      background: linear-gradient(#4d4d53, #303035); box-shadow: 0 .9vh 0 #1c1c20, 0 1.4vh 1.6vh rgba(0,0,0,.35), inset 0 .3vh .4vh rgba(255,255,255,.2); }
+    #padMicro .dz i.h { width: 84%; height: 30%; } #padMicro .dz i.v { width: 30%; height: 84%; }
+    #padMicro .dz .knob { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 13%; aspect-ratio: 1; border-radius: 50%; z-index: 1;
+      background: radial-gradient(circle at 50% 40%, #26262a, #3a3a40); }
+    #padMicro .dz[data-d="up"] .v { box-shadow: 0 .3vh 0 #1c1c20, inset 0 3vh 2vh -1.5vh rgba(0,0,0,.45); }
+    #padMicro .dz[data-d="down"] .v { box-shadow: 0 .3vh 0 #1c1c20, inset 0 -3vh 2vh -1.5vh rgba(0,0,0,.45); }
+    #padMicro .dz[data-d="left"] .h { box-shadow: 0 .3vh 0 #1c1c20, inset 3vh 0 2vh -1.5vh rgba(0,0,0,.45); }
+    #padMicro .dz[data-d="right"] .h { box-shadow: 0 .3vh 0 #1c1c20, inset -3vh 0 2vh -1.5vh rgba(0,0,0,.45); }
+    #padMicro .grill { position: absolute; left: 50%; bottom: 9%; translate: -50% 0; display: flex; gap: 1.4vh; transform: skewX(-24deg); }
+    #padMicro .grill s { display: block; width: 1vh; height: 7vh; border-radius: 1vh; background: #5a4a34; box-shadow: inset 0 .4vh .4vh rgba(0,0,0,.5), 0 .2vh 0 rgba(255,255,255,.5); }
+    /* A and B: red mushroom caps, B lower-left, A upper-right */
+    #padMicro .ab { position: absolute; left: 50%; top: 40%; translate: -50% -50%; width: min(84%, 50vh); aspect-ratio: 1.25; }
+    #padMicro .ab button { position: absolute; width: 44%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; pointer-events: auto;
+      color: #fff; font: 900 5.4vh/1 -apple-system, system-ui, sans-serif; text-shadow: 0 .3vh 0 rgba(70,0,0,.55);
+      background: radial-gradient(circle at 30% 30%, #fbf1dc 0 7%, transparent 7.5%), radial-gradient(circle at 72% 26%, #fbf1dc 0 5%, transparent 5.5%),
+        radial-gradient(circle at 74% 70%, #fbf1dc 0 6%, transparent 6.5%), radial-gradient(circle at 36% 30%, #ff7a68 0, #e23a2e 26%, #c4241b 58%, #8e1510 86%, #6a0d0a 100%);
+      box-shadow: 0 1vh 0 #4a0806, 0 1.6vh 1.6vh rgba(0,0,0,.35), inset 0 -.8vh 1.2vh rgba(0,0,0,.3), 0 0 0 1.1vh #d9c69c, 0 0 0 1.4vh #c4ae80; }
+    #padMicro .ab [data-b="a"] { right: 0; top: 0; } #padMicro .ab [data-b="b"] { left: 0; bottom: 0; }
+    #padMicro .ab button.on { translate: 0 .8vh; filter: brightness(.88); box-shadow: 0 .2vh 0 #4a0806, inset 0 -.4vh 1vh rgba(0,0,0,.35), 0 0 0 1.1vh #d9c69c, 0 0 0 1.4vh #c4ae80; }
+    #padMicro .ss { position: absolute; left: 50%; bottom: 11%; translate: -50% 0; display: flex; gap: 4vh; }
+    #padMicro .ss div { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
+    #padMicro .ss button { width: 8vh; height: 3.4vh; border: 0; padding: 0; border-radius: 2vh; pointer-events: auto; transform: rotate(-24deg);
+      background: linear-gradient(#8a8a92, #64646c); box-shadow: 0 .5vh 0 #3e3e44, inset 0 .3vh .3vh rgba(255,255,255,.3); }
+    #padMicro .ss button.on { translate: 0 .4vh; box-shadow: 0 .1vh 0 #3e3e44; }
+    #padMicro .ss span { color: #5b3a4a; font: 800 1.9vh/1 -apple-system, system-ui, sans-serif; letter-spacing: .3vh; opacity: .85; }
+    /* the hit area of each small button is bigger than its drawing, so thumbs don't miss */
+    #padMicro .ss button::before { content: ""; position: absolute; inset: -2vh -1.5vh; }
+  }
   /* upright: the game across the top, the painted MushRush handheld underneath */
   @media (orientation: portrait) {
     body.touch { background: #1d1a17; }
     body.touch #game { top: env(safe-area-inset-top); bottom: auto; height: 90vw; background: #000; }
-    #padFloat { display: none; }
     #padArt { display: block; position: absolute; pointer-events: auto; container-type: size; left: 50%; translate: -50% 0;
       top: calc(env(safe-area-inset-top) + 90vw); height: calc(100% - env(safe-area-inset-top) - 90vw);
       max-width: 100%; aspect-ratio: 1024 / 1326; background: center top / 100% 100% no-repeat; }

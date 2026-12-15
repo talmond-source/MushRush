@@ -136,7 +136,7 @@ MR.BattleScene = class extends Phaser.Scene {
         const it = MR.ITEMS[r.item];
         if (it.kind === "catch") {
           if (B.kind === "trainer") { await this.say("You can't catch another forager's mushroom!", 0); continue; }
-          if (MR.G.party.length >= 6 && MR.G.box.length >= 300) { await this.say("Your storage is full!", 0); continue; }
+          if (MR.G.party.length >= 6 && MR.pcFree() <= 0) { await this.say("Your storage is full!", 0); continue; }
           MR.addItem(r.item, -1);
           if (await this.throwCatch(r.item)) return "caught";
         } else {
