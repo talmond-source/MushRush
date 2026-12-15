@@ -96,6 +96,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     await Promise.all([MR.tween(this, { targets: t1, x: 600, duration: 400 }), MR.tween(this, { targets: t2, x: 640, duration: 400 })]);
     await this.say(`${o.trainer.name} sent out ${MR.monName(B.foeTeam[0])}! ${o.trainer2.name} sent out ${MR.monName(B.foeTeam2[0])}!`, 600);
     await Promise.all([this.sendOut("f"), this.sendOut("f2")]);
+    this.foeRows = [MR.PartyRow.attach(this, B.foeTeam, 190, 22, "f", { r: 5, gap: 12 }), MR.PartyRow.attach(this, B.foeTeam2, 190, 62, "f2", { r: 5, gap: 12 })]; this.foeRows.forEach((r) => r.show());
     const n2 = B.meIdx2 !== null ? MR.monName(MR.G.party[B.meIdx2]) : null;
     await this.say(n2 ? `Go! ${MR.monName(this.slotMon("p"))} and ${n2}!` : `Go! ${MR.monName(this.slotMon("p"))}!`, 400);
     await MR.tween(this, { targets: back, x: -90, duration: 350 }); back.destroy();

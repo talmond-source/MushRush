@@ -163,7 +163,7 @@ Object.assign(MR.Scripts, {
     const P = MR.partner(), G = MR.G, Pn = P.name.toUpperCase();
     if (!MR.flag("finale_intro")) {
       MR.setFlag("finale_intro");
-      await MR.sayAll(["PROF. ALMOND: There you are! I'd like you to meet my other student.", `${Pn}: Hi again! So YOU'RE the student the Professor kept talking about.`, `PROF. ALMOND: Those field notes ${P.name} carried out west? I wrote them. I sent a copy to each coast.`,
+      await MR.sayAll([...(MR.flag("beat_champion") ? ["PROF. ALMOND: There you are, Champion! I hear you two already met on the Battle Isles.", `${Pn}: We did. You never told me your other student was this good, Professor!`] : ["PROF. ALMOND: There you are! I'd like you to meet my other student.", `${Pn}: Hi again! So YOU'RE the student the Professor kept talking about.`]), `PROF. ALMOND: Those field notes ${P.name} carried out west? I wrote them. I sent a copy to each coast.`,
         `PROF. ALMOND: While you traveled the network from the east, ${P.name} traveled it from the west. You two mapped it from both ends!`,
         "PROF. ALMOND: Every node tree, every tunnel, every town. One network, and it comes back here, to Memorial Park, where you saved me from a slime mold.",
         "PROF. ALMOND: So here's my last lesson. Fungi almost never work alone. They partner with trees, with algae, with bacteria, with each other.",
@@ -175,8 +175,9 @@ Object.assign(MR.Scripts, {
     const mine = MR.STARTERS[G.starter || 0], left = MR.STARTERS.find((s) => s !== mine && s !== G.rivalStarter) || "king_bolete";
     MR.Audio.play("final");
     const res = await w.battle({ kind: "trainer", double: true, noBlackout: true, music: "final", versusName: `Almond & ${P.name}`,
-      foeTeam: [MR.makeMon("turkey_tail", 62), MR.makeMon("lions_mane", 63), MR.makeMon("artists_conk", 64)],
-      foeTeam2: [MR.makeMon("burn_morel", 62), MR.makeMon("false_truffle", 63), MR.makeMon(left, 65)],
+      // Tom: everyone on Almond's and the partner's teams is level 100
+      foeTeam: [MR.makeMon("turkey_tail", 100), MR.makeMon("lions_mane", 100), MR.makeMon("artists_conk", 100)],
+      foeTeam2: [MR.makeMon("titan_mushroom", 100), MR.makeMon("american_caesars", 100), MR.makeMon(left, 100)],
       trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Wonderful. Simply wonderful."] },
       trainer2: { name: P.name, sprite: P.sprite, after: ["You two make a great team. I mean you and ALL your mushrooms."] } });
     MR.Audio.play(w.map.music);
