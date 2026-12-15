@@ -15,6 +15,8 @@ MR.SKIN_SWATCH = ["#fecc9a", "#e8b284", "#cc9264", "#aa7048", "#825234", "#5c382
 MR.playerSpriteFor = (look, skin) => { const base = "player_" + (look || "m"); if (!(MR.ASSETS && MR.ASSETS["chars/" + base])) return "player";
   const k = skin ? base + "_s" + skin : base; return MR.ASSETS["chars/" + k] ? k : base; };
 MR.playerSprite = () => MR.playerSpriteFor(MR.G && MR.G.look, (MR.G && MR.G.skin) | 0);
+// Dad (home after the Moon) is drawn from the player's own art by tools/make_dad.py, so his skin matches the tone the player picked
+MR.dadSprite = () => { const s = (MR.G && MR.G.skin) | 0, k = s ? "dad_s" + s : "dad"; return MR.ASSETS && MR.ASSETS["chars/" + k] ? k : "dad"; };
 
 // Art that the loader dropped (an image that failed to decode at startup, which some phones do when hundreds load at once)
 // is loaded again on its own, one at a time. cb runs once the texture exists (or right away if it already does).

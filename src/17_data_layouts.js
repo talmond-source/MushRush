@@ -16,6 +16,7 @@ MR.MAPS.home = {
     warps: [{ x: 10, y: 2, to: "home2", tx: 10, ty: 3, face: "down" }, { x: 11, y: 2, to: "home2", tx: 11, ty: 3, face: "down" }, { x: 5, y: 7, to: "johnston", tx: 6, ty: 20, face: "down" }, { x: 6, y: 7, to: "johnston", tx: 6, ty: 20, face: "down" }],
     npcs: [
       { id: "mom", x: 2, y: 3, sprite: "j_mom", dir: "down", move: "still", script: "mom" },
+      { id: "dad", x: 9, y: 5, sprite: "dad", dir: "down", move: "still", script: "dad", showIf: "moon_done" },
     ],
     objects: [], signs: [], triggers: [],
 };

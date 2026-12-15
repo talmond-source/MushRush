@@ -38,6 +38,11 @@ MR.healMon = (m) => { m.stats = MR.calcStats(m); m.hp = m.stats.hp; m.status = n
 // moved from Lv. 65 to Lv. 52) and from mushrooms made above that level
 MR.missedSigMoves = (m) => MR.SP[m.sp].learn.filter(([l, id]) => l <= m.lvl && MR.MOVES[id].sig && !m.moves.some((s) => s.id === id) && !(m.offered || []).includes(id)).map(([, id]) => id);
 MR.markOffered = (m, id) => { if (MR.MOVES[id].sig) { m.offered = m.offered || []; if (!m.offered.includes(id)) m.offered.push(id); } };
+// Dad's move reminder (home after the Moon): every level-up move at or below the mushroom's level that it doesn't know now,
+// in the order it learns them, signature moves included
+MR.relearnableMoves = (m) => { const seen = new Set(), out = [];
+  for (const [l, id] of MR.SP[m.sp].learn) if (l <= m.lvl && MR.MOVES[id] && !seen.has(id) && !m.moves.some((s) => s.id === id)) { seen.add(id); out.push({ id, lvl: l }); }
+  return out; };
 MR.movesAtLevel = (m, lvl) => MR.SP[m.sp].learn.filter(([l]) => l === lvl).map(([, id]) => id);
 
 // ---------- the save ----------

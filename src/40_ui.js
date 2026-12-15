@@ -131,6 +131,7 @@ MR.UI = (() => {
     "PRESIDENT": "genetitech_pres", "CHIEF ARAK": "chief_hunter", "OTZI": "otzi", "COMMANDER": "commander", "DR. REYES": "last_scientist" };
   function speakerFace(str) {
     const m = /^([A-Z0-9][A-Z0-9 .'’-]*?)(?: \(on the phone\))?: /.exec(str);
+    if (m && m[1] === "DAD") return MR.dadSprite();
     if (m) return SPEAKERS[m[1]] || (MR.G && m[1] === MR.G.name.toUpperCase() ? MR.playerSprite() : MR.UI.npcFace) || null;
     return MR.UI.talkFace || null;
   }

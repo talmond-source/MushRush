@@ -83,6 +83,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   makeActor(sprite, x, y, face) {
     if (sprite === "player") sprite = MR.playerSprite();
+    else if (sprite === "dad") sprite = MR.dadSprite();
     const key = MR.Tex.ensure(this, "chars/" + sprite);
     const spr = this.add.sprite(x * 16 + 8, y * 16 + 17, key, ROW[face] * 3).setOrigin(0.5, 1).setScale(MR.charScale(key));
     const a = { sprite, x, y, face, spr, moving: null, stepAlt: 0 };
