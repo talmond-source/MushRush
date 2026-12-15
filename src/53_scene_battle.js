@@ -110,6 +110,7 @@ MR.BattleScene = class extends Phaser.Scene {
       await MR.tween(this, { targets: trainerImg, x: 600, duration: 400 });
       await this.say(`${o.trainer.cls} ${o.trainer.name} sent out ${MR.monName(foe)}!`, 500);
       await this.sendOut("f");
+      this.foeRow = MR.PartyRow.attach(this, B.foeTeam, 20, 62, "f"); this.foeRow.show();
     }
     await this.say(`Go! ${MR.monName(MR.Battle.mon(B, "p"))}!`, 400);
     await MR.tween(this, { targets: back, x: -90, duration: 350 }); back.destroy();
