@@ -287,6 +287,13 @@ MR.Screens = (() => {
     badge_native: ["Marisol", "Cypress Landing"], badge_helix: ["Dr. Vale", "Boston"], badge_ember: ["Chief Arak", "Ötztal"],
     badge_balance: ["Lan Ying", "Qingyuan"], badge_shield: ["Dr. Bondar", "Chornobyl"], badge_rhizo: ["Dr. Calder", "Blue Mountains"],
   };
+  // An unearned badge is only its outline, pressed into the case (drawn on a canvas, so it works without WebGL tints).
+  function emptySlot(scene, key) {
+    const k = key + "_empty"; if (scene.textures.exists(k)) return k;
+    const src = scene.textures.get(key).getSourceImage(), cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
+    const x = cv.getContext("2d"); x.drawImage(src, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#4a3222"; x.fillRect(0, 0, cv.width, cv.height);
+    scene.textures.addCanvas(k, cv); return k;
+  }
   async function card(scene) {
     const G = MR.G, oy = Math.max(0, Math.floor((MR.H - 270) / 2));
     if (!G.tid) G.tid = MR.rint(10000, 99999);   // license number, made once per save
@@ -311,31 +318,30 @@ MR.Screens = (() => {
     const sc = Math.min(1, (PH - 10) / img.height, (PW - 6) / img.width); img.setScale(MR.ASSETS && MR.ASSETS[pk] ? sc : sc * 1.1); c.add(img);
     // stats, on ruled lines
     const t = Math.floor(G.playTime / 60), caught = Object.values(G.dex).filter((v) => v === 2).length;
-    const rows = [["NAME", G.name], ["MONEY", "$" + G.money], ["MUSHDEX", `${caught} caught`], ["TYPE STAMPS", `${(G.stamps || []).length}/${Object.keys(MR.TYPES).length}`],
+    const rows = [["NAME", G.name], ["MONEY", "$" + String(G.money).replace(/\B(?=(\d{3})+(?!\d))/g, ",")], ["MUSHDEX", `${caught} caught`], ["TYPE STAMPS", `${(G.stamps || []).length}/${Object.keys(MR.TYPES).length}`],
       ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", `${G.badges.filter((b) => BADGE_ORDER.includes(b)).length}/${BADGE_ORDER.length}`]];
     const FX = X + 126, FR = X + W - 18;
     rows.forEach(([a, b], k) => { const y = Y + 40 + k * 22;
       c.add(text(scene, FX, y, a, { color: 0x7a4e26 })); c.add(text(scene, FR, y, b, { align: "right" }));
       for (let x = FX; x < FR; x += 4) g.fillStyle(0xc9b48a, 1).fillRect(x, y + 17, 2, 1); });
     // the badge case
-    const BX = X + 14, BY = Y + 180, BW = W - 28, BH = 62, SW = BW / BADGE_ORDER.length, SY = BY + 24;
+    const BX = X + 14, BY = Y + 178, BW = W - 28, BH = 66, SW = BW / BADGE_ORDER.length, SY = BY + 23;
     g.fillStyle(0x5a3a22, 1).fillRoundedRect(BX, BY, BW, BH, 8); g.fillStyle(0x3a2416, 1).fillRoundedRect(BX + 3, BY + 3, BW - 6, BH - 6, 6);
     const ring = scene.add.graphics(); c.add(ring);
     const slots = BADGE_ORDER.map((b, i) => {
       const cx = BX + SW * i + SW / 2, have = G.badges.includes(b);
       g.fillStyle(0x7a5236, 1).fillCircle(cx, SY, 19); g.fillStyle(0x24160e, 1).fillCircle(cx, SY, 17); g.fillStyle(0x2e1e14, 1).fillCircle(cx, SY + 2, 15);
       const key = "ui/badges/" + b; let im = null;
-      if (scene.textures.exists(key)) { im = scene.add.image(cx, SY, key); if (!have) im.setTint(0x000000).setAlpha(0.35); c.add(im); }
+      if (scene.textures.exists(key)) { im = scene.add.image(cx, SY, have ? key : emptySlot(scene, key)); c.add(im); }
       else if (have) { g.fillStyle(0xf2d264, 1).fillCircle(cx, SY, 12); }   // art missing: a plain gold disc
-      if (!have) c.add(text(scene, cx, SY - 6, "?", { color: 0x8a6a4a, shadow: null, align: "center" }));
       return { b, cx, have, im };
     });
-    const cap = text(scene, X + W / 2, BY + BH - 16, "", { font: "small", color: 0xf4e8c8, shadow: null, align: "center" }); c.add(cap);
+    const cap = text(scene, X + W / 2, BY + 45, "", { color: 0xf4e8c8, shadow: 0x1a100a, align: "center" }); c.add(cap);
     const earned = slots.filter((s) => s.have), seen = G.cardSeen | 0, fresh = earned.length > seen ? earned[earned.length - 1] : null;
     let sel = fresh ? slots.indexOf(fresh) : earned.length ? slots.indexOf(earned[earned.length - 1]) : 0, done = false;
     const show = () => {
       const s = slots[sel]; ring.clear(); ring.lineStyle(2, 0xffe27a, 1).strokeCircle(s.cx, SY, 21);
-      if (s.have) { const [who, where] = MR.BADGE_INFO[s.b] || ["", ""]; cap.setText(`${(MR.BADGES[s.b] || s.b).toUpperCase()} BADGE:  ${who}, ${where}`); }
+      if (s.have) { const [who, where] = MR.BADGE_INFO[s.b] || ["", ""]; cap.setText(`${MR.BADGES[s.b] || s.b} Badge: ${who}, ${where}`); }
       else cap.setText("Not earned yet. Beat this gym's leader to fill the slot.");
     };
     show();
