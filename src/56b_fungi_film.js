@@ -1,8 +1,7 @@
 // The fire story in Ötzi's village, as a glowing time-lapse "film" of fungi.
 // Plain canvas 2D, no Phaser: it is drawn at high resolution on its own canvas (an overlay in the game; frames for the preview video).
 // Coordinates are game units (480 wide); one transform scales everything to the real canvas size.
-var MR = globalThis.MR || (globalThis.MR = {});
-MR.FungiFilm = (() => {
+const FungiFilm = (() => {
   const PI = Math.PI, TAU = PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -456,6 +455,10 @@ MR.FungiFilm = (() => {
     }
     return { draw, show, warm, resize, get k() { return k; }, get width() { return scene.width; }, get height() { return scene.height; }, panels: P.length, H, storyBot };
   }
-  return { create };
+  // Fusion Pixel 12 (TakWolf, SIL OFL 1.1, tools/fonts/fusion-pixel-12-OFL.txt), cut down to ASCII + Ö/ö for the film's labels:
+  // pyftsubset tools/fonts/fusion-pixel-12.woff --unicodes="U+0020-007E,U+00D6,U+00F6" --flavor=woff2 --layout-features=''
+  const fontData = "data:font/woff2;base64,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";
+  return { create, fontData };
 })();
-if (typeof module !== "undefined") module.exports = MR.FungiFilm;
+(typeof MR !== "undefined" ? MR : (globalThis.MR = globalThis.MR || {})).FungiFilm = FungiFilm;
+if (typeof module !== "undefined" && module.exports) module.exports = FungiFilm;
