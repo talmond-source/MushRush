@@ -58,6 +58,8 @@ MR.MOVES = {
   luciferin_beam:{ name: "Luciferin Beam", type: "GLOW", cat: "S", pow: 95, acc: 100, pp: 10, desc: "Fires a beam powered by fungal luciferin." },
   // Radiotroph only (level 65). One use per battle, so it never misses.
   nuclear_redirect:{ name: "Nuclear Redirect", type: "GLOW", cat: "S", pow: 150, acc: null, pp: 1, sig: true, desc: "Radiotroph's own move. It drinks in radiation and sends it all back at once." },
+  ember_hurricane:{ name: "Ember Hurricane", type: "EMBER", cat: "S", pow: 150, acc: null, pp: 1, sig: true, desc: "Tinder Polypore's own move. A flint spark wakes an ember that becomes a flame tornado, then a burning log falls on the foe." },
+  mycorrhizal_menace:{ name: "Mycorrhizal Menace", type: "PARASITE", cat: "P", pow: 150, acc: null, pp: 1, sig: true, desc: "Humongous Fungus's own move. It drags the foe underground and bounces it through the forest's fungal network." },
 
   // ---- SPORE ----
   spore_puff:  { name: "Spore Puff",   type: "SPORE", cat: "S", pow: 40, acc: 100, pp: 35, desc: "Puffs a small cloud of spores." },

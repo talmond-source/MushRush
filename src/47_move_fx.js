@@ -93,11 +93,13 @@ MR.MoveFx = class {
     for (const [c, f, h] of [[this.a, this.af, this.ah], [this.t, this.tf, this.th]]) if (f.y > vis) { c.y = Math.min(c.y, (f.y - h + vis) / 2); f.y = vis; }
     this.top = -S.OY;
     this.col = mv.type ? Phaser.Display.Color.HexStringToColor(MR.TYPES[mv.type].color).color : 0xe8e8e8;
-    this.objs = []; this.sprTweens = [];
+    this.objs = []; this.sprTweens = []; this.cleanups = [];
+    this.tside = o.target || (side[0] === "p" ? "f" : "p");
   }
   async play() {
     const recipe = MR.MOVE_FX[this.mv.id] || MR.MOVE_FX._default;
     try { await recipe(this); } catch (e) { console.error("move fx", this.mv.id, e); }
+    for (const c of this.cleanups) { try { c(); } catch (e) { console.error("move fx cleanup", this.mv.id, e); } }
     this.settle();
     const objs = this.objs; this.s.time.delayedCall(1600, () => objs.forEach((o) => o.scene && o.destroy()));
   }
@@ -395,6 +397,124 @@ MR.MoveFx = class {
   mouth() { return { x: this.a.x + this.dir * this.aw * 0.35, y: this.a.y - this.ah * 0.1 }; }
   // top of a sprite's head
   head(spr) { const t = spr === this.T ? this.tops.T : this.tops.A, h = spr === this.T ? this.th : this.ah; return { x: t.x, y: t.y + h * 0.1 }; }
+};
+
+// ---------- cutscene kit: the three legendary signature moves are staged like short film scenes ----------
+// open(): the field darkens, black letterbox bars slide in (redrawn every frame so they hug the screen edges while the
+// camera pushes in and pans), the HP boxes step aside, and camTo() moves the camera. Everything is put back when the
+// move ends, even if it stops early. cutIn(): the move's name slams onto a banner with the mushroom's portrait.
+// impact(): two or three frames of stark black and white rays, the way anime freezes on the moment of a big hit.
+const Cine = {
+  open(f, o = {}) {
+    const S = f.s, cam = S.cameras.main, W = MR.W, H = MR.H, top = f.top;
+    const home = { x: cam.scrollX || 0, y: cam.scrollY == null ? top : cam.scrollY, z: cam.zoom || 1 };
+    const infos = [];
+    for (const k of Object.keys(S.info || {})) { const c = S.info[k] && S.info[k].c; if (c && c.visible) { infos.push({ c, d: c.depth }); c.setVisible(false); } }
+    f.pauseSway(f.A); f.pauseSway(f.T);
+    const st = { b: 0 }, bh = Math.round(H * (o.bar || 0.08)), g = S.add.graphics().setDepth(705); f.objs.push(g);
+    const view = () => { const z = cam.zoom || 1, vw = W / z, vh = H / z; return { x: (cam.scrollX || 0) + W / 2 - vw / 2, y: (cam.scrollY == null ? top : cam.scrollY) + H / 2 - vh / 2, w: vw, h: vh, z }; };
+    const bars = () => { if (!g.scene) return; g.clear(); const v = view(), h = bh * st.b / v.z; if (h > 0.3) g.fillStyle(0x000000, 1).fillRect(v.x - 4, v.y - 4, v.w + 8, h + 4).fillRect(v.x - 4, v.y + v.h - h, v.w + 8, h + 4); };
+    const ev = S.events; if (ev && ev.on) ev.on("postupdate", bars);
+    const dim = o.dim === false ? null : f.dim(o.dimCol || 0x000000, o.dimA == null ? 0.7 : o.dimA, 300);
+    f.anim(st, { b: 1, duration: 300, ease: "Quad.out" });
+    // where the camera must scroll so (x, y) sits in the middle at zoom z, kept inside the stage
+    const aim = (x, y, z) => { const hw = W / (2 * z), hh = H / (2 * z); return { x: Math.max(hw, Math.min(W - hw, x)) - W / 2, y: Math.max(top + hh, Math.min(top + H - hh, y)) - H / 2 }; };
+    const camTo = (x, y, z = 1, dur = 600, ease = "Sine.inOut") => { const v = aim(x, y, z); return f.anim(cam, { scrollX: v.x, scrollY: v.y, zoom: z, duration: dur, ease }); };
+    const snap = (x, y, z = 1) => { const v = x == null ? home : aim(x, y, z); cam.scrollX = v.x; cam.scrollY = v.y; cam.zoom = x == null ? home.z : z; };
+    const reset = (dur = 300) => f.anim(cam, { scrollX: home.x, scrollY: home.y, zoom: home.z, duration: dur, ease: "Sine.inOut" });
+    let closed = false;
+    const done = () => {
+      if (closed) return; closed = true;
+      if (ev && ev.off) ev.off("postupdate", bars);
+      if (g.scene) g.destroy();
+      infos.forEach(({ c, d }) => { c.setVisible(true); c.setDepth(d); });
+      snap(); f.settle(); f.resumeSway(f.T);
+    };
+    f.cleanups.push(done);
+    return {
+      home, camTo, snap, reset,
+      // lift one HP box above the cutscene, so its bar can drain while the move plays
+      showInfo(side) { const c = S.info && S.info[side] && S.info[side].c; if (!c) return; if (!infos.some((i) => i.c === c)) infos.push({ c, d: c.depth }); c.setVisible(true); c.setDepth(690); },
+      async close(dur = 340) {
+        if (dim) f.undim(dim, 420);
+        const back = reset(dur);
+        await f.anim(st, { b: 0, duration: dur, ease: "Quad.in" }); await back; done();
+      },
+    };
+  },
+  // the cut-in: a slanted banner whips across, the mushroom's portrait slides in over a burst of rays, "SIGNATURE MOVE"
+  // appears and the move's name slams down letter by letter; a shine runs along the banner and it whips away.
+  async cutIn(f, o) {
+    const S = f.s, W = MR.W, Hs = MR.H, top = f.top, [CD, CM, CL] = o.cols, CS = o.shadow == null ? dark(CD, 0.5) : o.shadow;
+    f.sfx("whoosh");
+    const by = top + Hs * 0.5, bhh = Math.min(46, Hs * 0.16), sk = 30, sx0 = W * 0.19, tx0 = W * 0.61;
+    const yt = (lx) => by - bhh + sk * (0.5 - lx / W), yb = (lx) => by + bhh + sk * (0.5 - lx / W);
+    // the portrait shows its face, so the player's own mushroom is drawn from the front, sized to fill the banner
+    let ck = o.spr.texture.key, ch = 40, cw = 40, cb = { l: 0, r: 1, t: 0, b: 1 };
+    try { const fk = ck.replace(/_back$/, "_front"); if (fk !== ck && MR.Tex) ck = MR.Tex.ensure(S, fk) || ck; const im = S.textures.get(ck).getSourceImage(); ch = im.height; cw = im.width; cb = MR.FxBounds(S, ck); } catch (e) { /* tests: keep the battle texture */ }
+    const ph = Math.max(8, ch * (cb.b - cb.t)), csc = Math.min(4, (bhh * 2 + 14) / ph, W * 0.3 / Math.max(8, cw * (cb.r - cb.l))), cdrop = ch * (1 - cb.b) * csc + ph * csc / 2;
+    const halo = f.img("glow", CM, 0, 0, { add: true, depth: 686, scale: 2.8, alpha: 0.8 });
+    const cut = S.add.image(0, 0, ck).setOrigin(0.5, 1).setDepth(687).setScale(csc); f.objs.push(cut);
+    const cap = MR.UI.text(S, 0, 0, o.sub || "SIGNATURE MOVE", { color: CL, shadow: CS }).setDepth(688).setAlpha(0); f.objs.push(cap);
+    // the name, one Text per letter so each can slam down on its own
+    const TS = Math.min(2, (W * 0.62) / Math.max(40, o.title.length * 7)), meas = MR.UI.text(S, 0, 0, o.title, {}), mw = (s) => { meas.setText(s); const w = meas.textWidth; return typeof w === "number" && Number.isFinite(w) ? w : s.length * 7; };
+    const letters = [], tw = mw(o.title);
+    for (let i = 0; i < o.title.length; i++) { const ch1 = o.title[i]; if (ch1 === " ") continue; const t = MR.UI.text(S, 0, 0, ch1, { color: CL, shadow: CS }).setDepth(688).setAlpha(0); f.objs.push(t); letters.push({ t, dx: mw(o.title.slice(0, i)), i }); }
+    meas.destroy();
+    const streaks = []; for (let j = 0; j < 22; j++) streaks.push({ y: R(0.9), p: Math.random(), L: 30 + Math.random() * 110 });
+    const speed = []; for (let j = 0; j < 26; j++) speed.push({ y: top + Math.random() * Hs, p: Math.random(), L: 40 + Math.random() * 160 });
+    const rays = 18, N = letters.length, D = o.dur || 1400;
+    let slammed = 0;
+    const pos = (k) => { const e = k < 0.13 ? 1 - Math.pow(1 - k / 0.13, 3) : 1; return k < 0.87 ? W * (1 - e) : -W * 1.1 * Math.pow((k - 0.87) / 0.13, 2); };
+    const land = (i) => 0.2 + (i / Math.max(1, N)) * 0.3;
+    f.draw(D, (g, k) => {
+      // shine along the banner once the name is down
+      const x = pos(k), sh = clamp01((k - 0.6) / 0.18);
+      if (sh > 0 && sh < 1) { const sxp = x - 60 + (W + 120) * sh; g.fillStyle(0xffffff, 0.45 * Math.sin(sh * Math.PI)).fillPoints([{ x: sxp, y: yt(sxp - x) - 2 }, { x: sxp + 26, y: yt(sxp + 26 - x) - 2 }, { x: sxp + 6, y: yb(sxp + 6 - x) + 2 }, { x: sxp - 20, y: yb(sxp - 20 - x) + 2 }], true); }
+      // a white pop when the banner first hits
+      if (k < 0.08) g.fillStyle(CL, 0.35 * (1 - k / 0.08)).fillRect(-10, top - 10, W + 20, Hs + 20);
+    }, { add: true, depth: 689 });
+    await f.draw(D, (g, k) => {
+      const x = pos(k), out = k > 0.87 ? 1 - (k - 0.87) / 0.13 : 1;
+      // speed lines over the whole frame while the banner is up
+      for (const s of speed) { const u = (k * 2.6 + s.p) % 1, lx = W * (1.2 - u * 1.5); g.lineStyle(1, s.p > 0.5 ? CL : CM, 0.35 * out).lineBetween(lx, s.y, lx + s.L, s.y); }
+      const P = [{ x: x - 40, y: yt(-40) }, { x: x + W + 40, y: yt(W + 40) }, { x: x + W + 40, y: yb(W + 40) }, { x: x - 40, y: yb(-40) }];
+      g.fillStyle(CD, 0.97).fillPoints(P, true);
+      g.fillStyle(mix(CD, CM, 0.22), 0.9).fillPoints([{ x: x - 40, y: yt(-40) + bhh * 0.55 }, { x: x + W + 40, y: yt(W + 40) + bhh * 0.55 }, { x: x + W + 40, y: yb(W + 40) - bhh * 0.55 }, { x: x - 40, y: yb(-40) - bhh * 0.55 }], true);
+      for (const s of streaks) { const u = (k * 3.4 + s.p) % 1, lx = W * (1.1 - u * 1.3), yy = by + s.y * bhh + sk * (0.5 - lx / W);
+        g.lineStyle(1, s.p > 0.6 ? CL : CM, 0.7).lineBetween(x + lx, yy, x + lx + s.L, yy - sk * s.L / W); }
+      // rays turning behind the portrait
+      const px = x + sx0, py = by + sk * (0.5 - sx0 / W);
+      for (let j = 0; j < rays; j++) { const a = j / rays * Math.PI * 2 + k * 2.2, L = bhh * 1.9, w = 0.09;
+        g.fillStyle(j % 2 ? CL : CM, j % 2 ? 0.28 : 0.5).fillTriangle(px, py, px + Math.cos(a - w) * L, py + Math.sin(a - w) * L, px + Math.cos(a + w) * L, py + Math.sin(a + w) * L); }
+      g.lineStyle(4, CM, 1).lineBetween(P[0].x, P[0].y, P[1].x, P[1].y).lineBetween(P[3].x, P[3].y, P[2].x, P[2].y);
+      g.lineStyle(1.5, CL, 0.9).lineBetween(P[0].x, P[0].y + 6, P[1].x, P[1].y + 6).lineBetween(P[3].x, P[3].y - 6, P[2].x, P[2].y - 6);
+      g.lineStyle(1, CL, 0.5).lineBetween(P[0].x, P[0].y - 4, P[1].x, P[1].y - 4).lineBetween(P[3].x, P[3].y + 4, P[2].x, P[2].y + 4);
+      // the portrait slides in with a little overshoot and keeps creeping closer
+      const pk = clamp01((k - 0.04) / 0.18), pe = pk < 1 ? 1 + 2.2 * Math.pow(pk - 1, 3) + 1.2 * Math.pow(pk - 1, 2) : 1, pxo = -70 * (1 - pe);
+      cut.setScale(csc * (1 + k * 0.06)).setPosition(px + pxo + R(0.7), py + cdrop * (1 + k * 0.06)); halo.setPosition(px + pxo, py);
+      // "SIGNATURE MOVE", then the letters
+      const t0 = x + tx0 - tw * TS / 2, cy = by + sk * (0.5 - tx0 / W) - 7.5 * TS + 6;
+      cap.setAlpha(clamp01((k - 0.14) / 0.06) * out).setPosition(t0 + 2, cy - 18);
+      for (const L of letters) {
+        const u = clamp01((k - land(L.i)) / 0.045), s = TS * (1 + 1.6 * (1 - u));
+        L.t.setAlpha(u > 0 ? Math.min(1, u * 2) : 0).setScale(s).setPosition(t0 + L.dx * TS - (s - TS) * 3.5, cy - (s - TS) * 7.5);
+      }
+      const now = letters.filter((L) => k >= land(L.i) + 0.045).length;
+      if (now > slammed) { slammed = now; if (now === N) { f.shake(180, 0.01); f.sfx("superhit"); } }
+    }, { depth: 684 });
+    [halo, cut, cap].concat(letters.map((L) => L.t)).forEach((ob) => ob.destroy());
+  },
+  impact(f, at, col, dur = 200) {
+    const W = MR.W, H = MR.H, top = f.top, rays = [];
+    for (let j = 0; j < 26; j++) rays.push({ a: j / 26 * Math.PI * 2 + R(0.1), w: 0.025 + Math.random() * 0.06 });
+    return f.draw(dur, (g, k) => {
+      const ph = k < 0.36 ? 0 : k < 0.7 ? 1 : 2, bg = ph === 0 ? 0xffffff : ph === 1 ? 0x000000 : col, fg = ph === 1 ? 0xffffff : 0x000000, a = ph === 2 ? 1 - (k - 0.7) / 0.3 : 1;
+      g.fillStyle(bg, a).fillRect(-20, top - 20, W + 40, H + 40);
+      const L = 1000; for (const r of rays) g.fillStyle(fg, (ph === 2 ? 0.6 : 1) * a).fillTriangle(at.x, at.y, at.x + Math.cos(r.a - r.w) * L, at.y + Math.sin(r.a - r.w) * L, at.x + Math.cos(r.a + r.w) * L, at.y + Math.sin(r.a + r.w) * L);
+      g.fillStyle(ph === 1 ? 0x000000 : 0xffffff, a).fillCircle(at.x, at.y, ph === 0 ? 30 : 20);
+    }, { depth: 698 });
+  },
 };
 
 // ---------- one recipe per move ----------
@@ -786,11 +906,8 @@ MR.MOVE_FX = {
     // soaked up into the sky and brings it down on the foe as a towering mushroom cloud of green gamma energy.
     const S = f.s, W = MR.W, Hs = MR.H, top = f.top, bot = top + Hs, A = f.a, ad = f.A.depth, cam = S.cameras.main;
     const G1 = 0x2fe04a, G2 = 0x7cff50, G3 = 0xd2ffb0, GD = 0x07300f;
-    const dim = f.dim(0x020a05, 0.84, 300); f.sfx("charge");
-    const bh = Math.round(Hs * 0.07), bars = [S.add.rectangle(0, top - bh, W, bh, 0x000000).setOrigin(0).setDepth(690), S.add.rectangle(0, bot, W, bh, 0x000000).setOrigin(0).setDepth(690)];
-    bars.forEach((b) => f.objs.push(b));
-    f.anim(bars[0], { y: top, duration: 260, ease: "Quad.out" }); f.anim(bars[1], { y: bot - bh, duration: 260, ease: "Quad.out" });
-    const barsOut = () => { f.anim(bars[0], { y: top - bh, duration: 300, ease: "Quad.in" }); f.anim(bars[1], { y: bot, duration: 300, ease: "Quad.in" }); f.undim(dim, 400); };
+    const cine = Cine.open(f, { dimCol: 0x020a05, dimA: 0.84 }); f.sfx("charge");
+    const bh = Math.round(Hs * 0.08);
 
     // 1. power-up: a turning radiation symbol behind it, a column of green light, aura, and the air rushing in from everywhere
     const trefoil = (g, x, y, r, rot, col, a) => {
@@ -823,48 +940,34 @@ MR.MOVE_FX = {
       f.proj("soft", [G1, G2, G3], from, { x: A.x + R(f.aw * 0.4), y: A.y + R(f.ah * 0.3) }, { dur: 520, delay: 200 + j * 22, add: true, scale: 1.3, ease: "Sine.in", swirl: { r: 26, turns: 0.35, ph: j }, depth: ad + 1 });
     }
     f.shiver(f.A, 1300, 1.5);
+    cine.camTo(A.x, A.y - f.ah * 0.2, 1.3, 1300, "Sine.in");
     await f.wait(1300);
+    await cine.reset(220);
 
-    // 2. the cut-in: a banner sweeps across with Radiotroph and the move's name slammed onto it
-    f.sfx("whoosh");
-    const by = top + Hs * 0.46, bhh = Math.min(40, Hs * 0.15), sk = 24, sx0 = W * 0.18, tx0 = W * 0.63;
-    const yt = (lx) => by - bhh + sk * (0.5 - lx / W), yb = (lx) => by + bhh + sk * (0.5 - lx / W);
-    // the cut-in shows its face, so the player's own Radiotroph is drawn from the front, sized to fill the banner
-    let ck = f.A.texture.key, ch = 40, cw = 40, cb = { l: 0, r: 1, t: 0, b: 1 };
-    try { const fk = ck.replace(/_back$/, "_front"); if (fk !== ck && MR.Tex) ck = MR.Tex.ensure(S, fk) || ck; const im = S.textures.get(ck).getSourceImage(); ch = im.height; cw = im.width; cb = MR.FxBounds(S, ck); } catch (e) { /* tests: keep the battle texture */ }
-    const ph = Math.max(8, ch * (cb.b - cb.t)), csc = Math.min(4, (bhh * 2 + 8) / ph, W * 0.3 / Math.max(8, cw * (cb.r - cb.l))), cdrop = ch * (1 - cb.b) * csc + ph * csc / 2;
-    const halo = f.img("glow", G2, 0, 0, { add: true, depth: 685, scale: 2.4, alpha: 0.75 });
-    const cut = S.add.image(0, 0, ck).setOrigin(0.5, 1).setDepth(686).setScale(csc); f.objs.push(cut);
-    const name = MR.UI.text(S, 0, 0, "NUCLEAR REDIRECT", { color: G3, shadow: 0x041e0a, align: "center" }).setDepth(687).setAlpha(0); f.objs.push(name);
-    const streaks = []; for (let j = 0; j < 18; j++) streaks.push({ y: R(0.85), p: Math.random(), L: 30 + Math.random() * 90 });
-    let slammed = false;
-    await f.draw(1050, (g, k) => {
-      const e = k < 0.16 ? 1 - Math.pow(1 - k / 0.16, 3) : 1, x = k < 0.84 ? W * (1 - e) : -W * Math.pow((k - 0.84) / 0.16, 2);
-      const P = [{ x: x - 30, y: yt(-30) }, { x: x + W + 30, y: yt(W + 30) }, { x: x + W + 30, y: yb(W + 30) }, { x: x - 30, y: yb(-30) }];
-      g.fillStyle(GD, 0.96).fillPoints(P, true);
-      for (const s of streaks) {
-        const u = (k * 3 + s.p) % 1, lx = W * (1.1 - u * 1.3), yy = by + s.y * bhh + sk * (0.5 - lx / W);
-        g.lineStyle(1, s.p > 0.6 ? G3 : G1, 0.7).lineBetween(x + lx, yy, x + lx + s.L, yy - sk * s.L / W);
-      }
-      g.lineStyle(3, G2, 1).lineBetween(P[0].x, P[0].y, P[1].x, P[1].y).lineBetween(P[3].x, P[3].y, P[2].x, P[2].y);
-      g.lineStyle(1, G3, 0.8).lineBetween(P[0].x, P[0].y + 5, P[1].x, P[1].y + 5).lineBetween(P[3].x, P[3].y - 5, P[2].x, P[2].y - 5);
-      cut.setPosition(x + sx0 + R(0.8), by + sk * (0.5 - sx0 / W) + cdrop); halo.setPosition(x + sx0, by + sk * (0.5 - sx0 / W));
-      const tk = clamp01((k - 0.12) / 0.1), ts = 2 + 1.6 * (1 - tk), cy = by + sk * (0.5 - tx0 / W);
-      name.setAlpha(k < 0.12 ? 0 : 1).setScale(ts).setPosition(x + tx0, cy - 7.5 * ts);
-      if (tk >= 1 && !slammed) { slammed = true; f.shake(160, 0.008); }
-    }, { depth: 684 });
-    [halo, cut, name].forEach((o) => o.destroy());
+    // 2. the cut-in
+    await Cine.cutIn(f, { title: "NUCLEAR REDIRECT", cols: [GD, G2, G3], spr: f.A });
 
     // 3. it fires the radiation straight up, and it comes back down out of the sky onto the foe
     f.squash(f.A, 1.2, 0.8, 120); f.sfx("skybeam");
     const hd = f.head(f.A);
     f.beam(hd, { x: hd.x, y: top - 20 }, G2, { w: 12, dur: 460, core: G3 }); f.glow(hd, G3, { scale: 2, dur: 400 });
-    await f.wait(420); f.sfx("fallwhistle");
-    await f.proj("glow", G3, { x: f.t.x + f.dir * 24, y: top - 30 }, { x: f.t.x, y: f.t.y }, { dur: 360, scale: 0.6, toScale: 1.2, add: true, ease: "Quad.in", trail: true, trailShape: "soft", trailCol: [G2, G3], depth: 76 });
-    if (f.miss || f.blocked) { await f.hit(); await f.burst("soft", [G2, G3], f.t, { n: 16, r: 46, dur: 500, add: true }); barsOut(); return; }
+    cine.camTo(hd.x, top + Hs * 0.3, 1.15, 420, "Quad.out");
+    await f.wait(420);
+    // the camera follows it up: all of it gathers into one blinding star high over the foe, then it drops
+    const sky = { x: f.t.x + f.dir * 24, y: top + Math.max(34, Hs * 0.13) };
+    cine.camTo(sky.x, sky.y + Hs * 0.22, 1.15, 450);
+    const star = f.img("glow", G3, sky.x, sky.y, { add: true, scale: 0.3, depth: 76 }); f.anim(star, { scale: 2.4, duration: 520, ease: "Back.out" });
+    f.rise("soft", [G2, G3], { x: sky.x, y: sky.y + 40 }, { n: 10, w: 40, h: 10, dist: 40, dur: 400, every: 30, add: true, depth: 76 });
+    f.draw(620, (g, k) => { const a = Math.sin(k * Math.PI); for (let j = 0; j < 12; j++) { const t = j / 12 * Math.PI * 2 + k * 3, L = 20 + 50 * k;
+      g.fillStyle(j % 2 ? G3 : G2, 0.6 * a).fillTriangle(sky.x, sky.y, sky.x + Math.cos(t - 0.07) * L, sky.y + Math.sin(t - 0.07) * L, sky.x + Math.cos(t + 0.07) * L, sky.y + Math.sin(t + 0.07) * L); } }, { add: true, depth: 75 });
+    await f.wait(560); star.destroy(); f.sfx("fallwhistle");
+    cine.camTo(f.t.x, f.t.y - 10, 1.25, 380, "Quad.in");
+    await f.proj("glow", G3, sky, { x: f.t.x, y: f.t.y }, { dur: 380, scale: 0.6, toScale: 1.2, add: true, ease: "Quad.in", trail: true, trailShape: "soft", trailCol: [G2, G3], depth: 76 });
+    if (f.miss || f.blocked) { await f.hit(); await f.burst("soft", [G2, G3], f.t, { n: 16, r: 46, dur: 500, add: true }); await cine.close(); return; }
 
-    // 4. detonation
+    // 4. detonation: an impact frame, then the camera snaps back wide for the blast
     f.sfx("nuke");
+    await Cine.impact(f, { x: f.t.x, y: f.t.y }, G2); cine.snap();
     const white = S.add.rectangle(0, top, W, Hs, 0xffffff, 1).setOrigin(0).setDepth(700); f.objs.push(white);
     f.anim(white, { alpha: 0, duration: 480, delay: 80, ease: "Quad.in", kill: true });
     const wash = S.add.rectangle(0, top, W, Hs, G1, 1).setOrigin(0).setDepth(689).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD); f.objs.push(wash);
@@ -958,9 +1061,364 @@ MR.MOVE_FX = {
     f.burst("dot", [G2, G3, 0xffffff], { x: G.x, y: G.y - 20 }, { n: 24, r: 130, grav: 50, dur: 900, add: true, depth: 76 });
     f.wait(300).then(() => f.rise("soft", [G1, G2, G3], { x: G.x, y: G.y - 30 }, { n: 12, w: 50, h: 14, dist: 80, dur: 900, add: true, every: 50, depth: 76 }));
     f.jerk(f.T, 7, 600);
-    f.wait(2300).then(barsOut);
-    await f.wait(1500);
-    S.time.delayedCall(f.ms(500), () => cam.setZoom(1));
+    // a slow push in on the cloud while glowing fallout drifts down over the field
+    f.wait(560).then(() => cine.camTo(G.x, (top + G.y) / 2 + 30, 1.08, 1800, "Sine.out"));
+    f.wait(900).then(() => f.fall("dot", [G2, G3], { x: W / 2, w: W / 2, y0: top, y1: G.y + 10, n: 34, dur: 1500, every: 35, add: true, depth: 76, drift: 20 }));
+    await f.wait(2400);
+    await cine.close(400);
+  },
+
+  // Tinder Polypore's own move. Its cap is amadou, the tinder Ötzi carried: a flint spark wakes one ember in it. The ember
+  // drifts over to the foe, circles it faster and faster until the ring of fire becomes a roaring flame tornado that lifts
+  // and spins the foe, and then a huge burning log drops out of the red sky and crushes it.
+  ember_hurricane: async (f) => {
+    const S = f.s, Hs = MR.H, top = f.top, T = f.t, tf = f.tf, td = f.T.depth, bt = f.baseT;
+    const E0 = 0x2a0804, E1 = 0xd8280c, E2 = 0xff6a1a, E3 = 0xffb03a, E4 = 0xffeaa8;
+    const FL = [E1, E2, E3, E4];
+    const cine = Cine.open(f, { dimCol: 0x120402, dimA: 0.74 });
+
+    // 1. flint and tinder: three sparks, and an ember wakes in the cap
+    cine.camTo(f.a.x + f.dir * 30, f.a.y - 10, 1.2, 900);
+    const hd = f.head(f.A), spark = { x: hd.x + f.dir * f.aw * 0.45, y: hd.y + f.ah * 0.18 };
+    for (let j = 0; j < 3; j++) {
+      await f.wait(j ? 230 : 280); f.sfx("crackle");
+      f.burst("star", [E4, 0xffffff, E3], spark, { n: 9, r: 20 + j * 5, dur: 260, add: true, depth: 78 });
+      f.glow(spark, E3, { scale: 0.9 + j * 0.3, dur: 240, depth: 77 });
+    }
+    const wake = f.img("glow", E2, spark.x, spark.y, { add: true, scale: 0.2, depth: 76 });
+    f.anim(wake, { scale: 1.3, duration: 450, ease: "Back.out" });
+    f.rise("dot", [E2, E3, E4], spark, { n: 14, w: 10, h: 4, dist: 40, dur: 600, every: 35, add: true, depth: 77 });
+    await f.wait(550);
+    await cine.reset(220); f.fade(wake, 200);
+
+    // 2. the cut-in
+    await Cine.cutIn(f, { title: "EMBER HURRICANE", cols: [E0, E2, E4], spr: f.A });
+
+    // 3-4. one ember floats to the foe, then circles it, faster and faster, splitting into a ring of fire.
+    // The ember and its trail are drawn twice, behind and in front of the foe, so it really goes round.
+    const em = { x: spark.x, y: spark.y, s: 1.5, a: 1 }, hist = [], orb = { on: false, u: 0, th: 0 };
+    const rx = f.tw * 1.25 + 10, ry0 = 12, cy0 = tf.y - f.th * 0.25;
+    const ringPt = (th, u) => ({ x: T.x + Math.cos(th) * rx * (1 + u * 0.15), y: cy0 - u * f.th * 0.35 + Math.sin(th) * (ry0 + u * 6), z: Math.sin(th) });
+    const blob = (g, x, y, s, a, flick) => { const w = s * (0.9 + 0.2 * flick);
+      g.fillStyle(E1, 0.45 * a).fillCircle(x, y, 7 * w); g.fillStyle(E2, 0.8 * a).fillCircle(x, y, 4.6 * w); g.fillStyle(E3, a).fillCircle(x, y - 0.5, 2.8 * w); g.fillStyle(E4, a).fillCircle(x, y - 1, 1.4 * w); };
+    const paint = (front) => (g, k) => {
+      const fl = Math.random();
+      if (!orb.on) {
+        for (let j = 0; j < hist.length; j++) { const p = hist[j], u = j / hist.length; if (front) blob(g, p.x, p.y, 0.35 + 0.4 * u, 0.5 * u, fl); }
+        if (front) { blob(g, em.x, em.y, em.s, em.a, fl); g.fillStyle(E3, 0.9).fillTriangle(em.x - 3, em.y - 3, em.x + 3, em.y - 3, em.x + R(1.5), em.y - 11 - fl * 4); }
+        return;
+      }
+      const u = orb.u, n = u < 0.42 ? 1 : 3, len = 0.5 + u * 5.2;
+      for (let e = 0; e < n; e++) {
+        const ea = e === 0 ? 1 : clamp01((u - 0.42) / 0.12), th0 = orb.th + e * Math.PI * 2 / 3;
+        for (let j = 0; j < 16; j++) { const th = th0 - len * j / 16, p = ringPt(th, u); if ((p.z > 0) !== front) continue; const v = 1 - j / 16;
+          blob(g, p.x, p.y - j * 0.6, (0.45 + 0.7 * v) * (1 + u * 0.6), ea * v * (p.z > 0 ? 1 : 0.6), fl); }
+        const p = ringPt(th0, u); if ((p.z > 0) === front) blob(g, p.x, p.y, 1.2 + u * 0.8, ea, fl);
+      }
+    };
+    const FLOAT = 1300, ORBIT = 1500;
+    f.draw(FLOAT + ORBIT, paint(false), { add: true, depth: td - 1 });
+    f.draw(FLOAT + ORBIT, paint(true), { add: true, depth: td + 1 });
+    const glo = f.img("glow", E2, em.x, em.y, { add: true, scale: 1.3, alpha: 0.8, depth: td + 1 });
+    const start = ringPt(Math.PI, 0), st = { u: 0 };
+    cine.camTo((spark.x + T.x) / 2, (spark.y + T.y) / 2 - 24, 1.12, FLOAT * 0.5);
+    f.wait(FLOAT * 0.5).then(() => cine.camTo(T.x, T.y - 6, 1.28, FLOAT * 0.6));
+    await f.anim(st, { u: 1, duration: FLOAT, ease: "Sine.inOut", onUpdate: () => {
+      const u = st.u; em.x = spark.x + (start.x - spark.x) * u; em.y = spark.y + (start.y - spark.y) * u - Math.sin(u * Math.PI) * 46 + Math.sin(u * Math.PI * 5) * 5;
+      hist.push({ x: em.x, y: em.y }); if (hist.length > 12) hist.shift(); glo.setPosition(em.x, em.y);
+    } });
+    orb.on = true; f.sfx("whoosh"); f.shiver(f.T, ORBIT, 1.5);
+    let lastTurn = 0;
+    await f.anim(orb, { u: 1, duration: ORBIT, ease: "Linear", onUpdate: () => {
+      const u = orb.u; orb.th = Math.PI + Math.PI * 2 * (u * 1.3 + u * u * 4.6);
+      const p = ringPt(orb.th, u); glo.setPosition(p.x, p.y).setScale(0.9 + u * 1.6).setDepth(p.z > 0 ? td + 1 : td - 1);
+      const turn = Math.floor((orb.th - Math.PI) / (Math.PI * 2)); if (turn > lastTurn) { lastTurn = turn; f.sfx("crackle"); }
+    } });
+    glo.destroy();
+    if (f.miss || f.blocked) { await f.hit(); f.burst("dot", FL, T, { n: 16, r: 40, dur: 420, add: true }); await cine.close(); return; }
+
+    // 5. the ring becomes a flame tornado: it lifts the foe, spins it round, and turns the sky red
+    const TOR = 2000, base = tf.y + 2, Htor = Math.max(120, base - top + 10);
+    const r0 = f.tw * 0.75 + 6, rad = (v, Hn) => r0 + Hn * v * 0.36;
+    const streaks = []; for (let j = 0; j < 22; j++) streaks.push({ v: Math.random(), p: Math.random() * 6, L: 0.5 + Math.random() * 0.7, sp: 0.6 + Math.random() * 0.6 });
+    // three flame ribbons wound up a widening funnel, thin bright streaks whipping round it, and black smoke spilling off the top
+    const funnel = (front) => (g, k) => {
+      const grow = 1 - Math.pow(1 - clamp01(k / 0.35), 2), out = k > 0.85 ? 1 - (k - 0.85) / 0.15 : 1, Hn = Htor * grow, spin = k * 30;
+      const sway = (v) => Math.sin(v * 3 + k * 7) * 12 * v;
+      if (!front) {
+        const rt = rad(1, Hn);
+        g.fillStyle(E1, 0.34 * out).fillPoints([{ x: T.x - r0 * 0.7, y: base }, { x: T.x + r0 * 0.7, y: base }, { x: T.x + sway(1) + rt * 0.9, y: base - Hn }, { x: T.x + sway(1) - rt * 0.9, y: base - Hn }], true);
+        g.fillStyle(E3, 0.2 * out).fillPoints([{ x: T.x - r0 * 0.25, y: base }, { x: T.x + r0 * 0.25, y: base }, { x: T.x + sway(1) + rt * 0.3, y: base - Hn }, { x: T.x + sway(1) - rt * 0.3, y: base - Hn }], true);
+      }
+      for (let l = 1; l < 8; l++) { const v = l / 8, y = base - Hn * v, r = rad(v, Hn), cx = T.x + sway(v), pts = [];
+        for (let s = 0; s <= 16; s++) { const a = (front ? 0 : Math.PI) + s / 16 * Math.PI; pts.push({ x: cx + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.22 }); }
+        g.lineStyle(2, v < 0.5 ? E3 : E2, (front ? 0.35 : 0.2) * out).beginPath(); g.moveTo(pts[0].x, pts[0].y); for (const p of pts) g.lineTo(p.x, p.y); g.strokePath(); }
+      for (let rb = 0; rb < 4; rb++) for (let j = 0; j < 90; j++) {
+        const v = j / 89, a = spin * (1.25 - 0.5 * v) + v * Math.PI * 2 * 2.3 + rb * Math.PI / 2, z = Math.sin(a); if ((z > 0) !== front) continue;
+        const r = rad(v, Hn), x = T.x + sway(v) + Math.cos(a) * r, y = base - Hn * v + z * r * 0.22, sz = (4.2 + r * 0.1) * (0.8 + 0.4 * Math.sin(j * 1.7 + k * 40 + rb));
+        const c = v < 0.15 ? [E3, E4] : v < 0.5 ? [E2, E3] : v < 0.8 ? [E1, E2] : [0x6a1606, E1], al = (front ? (rb % 2 ? 0.55 : 0.85) : 0.4) * out;
+        g.fillStyle(c[0], al * 0.8).fillCircle(x, y, sz * 1.3); g.fillStyle(c[1], al).fillCircle(x - z, y - sz * 0.3, sz * 0.7);
+      }
+      for (const st of streaks) { const v = (st.v + k * 0.5 * st.sp) % 1, a0 = spin * 1.3 * st.sp + st.p, r = rad(v, Hn) * 1.05, cx = T.x + sway(v), y = base - Hn * v, pts = [];
+        for (let s = 0; s <= 6; s++) { const a = a0 + s / 6 * st.L; if ((Math.sin(a) > 0) !== front) continue; pts.push({ x: cx + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.22 }); }
+        if (pts.length > 1) { g.lineStyle(1.5, E4, 0.8 * out); g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (const p of pts) g.lineTo(p.x, p.y); g.strokePath(); } }
+      if (front) {
+        const rt = rad(1, Hn), cy = base - Hn;
+        for (let j = 0; j < 12; j++) { const a = j / 12 * Math.PI * 2 + k * 3, d = rt * (0.7 + 0.5 * ((j * 7) % 3) / 2);
+          g.fillStyle(j % 2 ? 0x2a1410 : 0x3e1e14, 0.75 * out * grow).fillCircle(T.x + sway(1) + Math.cos(a) * d, cy - 6 + Math.sin(a) * 10, 12 + (j % 3) * 5); }
+        g.fillStyle(E2, 0.3 * out).fillEllipse(T.x, base, r0 * 4 * grow, 22); g.fillStyle(E1, 0.2 * grow * out).fillRect(-20, top - 20, MR.W + 40, Hs * 0.55);
+      }
+    };
+    f.draw(TOR, funnel(false), { add: true, depth: td - 1 });
+    f.draw(TOR, funnel(true), { depth: td + 1 });
+    for (let j = 0; j < 16; j++) f.proj(j % 3 ? "dot" : "chip", j % 3 ? [E2, E3, E4] : [0x5a3a20, 0x3a2414], { x: T.x + R(r0), y: base - 4 }, { x: T.x + R(r0 * 2.5), y: top + 30 + Math.random() * 60 },
+      { dur: 900, delay: 200 + j * 70, ease: "Sine.in", add: j % 3 > 0, swirl: { r: r0 * 0.9, turns: 2.2, ph: j }, depth: td + 1, spin: 12 });
+    f.sfx("crackle"); f.wait(500).then(() => f.sfx("crackle")); f.wait(1000).then(() => f.sfx("whoosh"));
+    f.shake(TOR, 0.004);
+    const lift = { k: 0 };
+    f.anim(lift, { k: 1, duration: TOR * 0.9, ease: "Linear", onUpdate: () => {
+      const e = Math.sin(clamp01(lift.k / 0.25) * Math.PI / 2), spinA = lift.k * lift.k * 40;
+      f.T.setPosition(bt.x + Math.sin(spinA * 0.5) * 4 * e, bt.y - 30 * e).setScale(bt.sx * Math.cos(spinA), bt.sy);
+    } });
+    await cine.camTo(T.x, T.y - 30, 1.15, 600);
+    await cine.camTo(T.x, top + Hs * 0.42, 1.12, TOR - 1200);
+
+    // 6. a burning log falls out of the red sky
+    const Lg = Math.max(150, f.tw * 5), Th = Math.round(Lg * 0.3), land = tf.y - Th / 2 - 2, faceW = Th * 0.5;
+    const lg = { x: T.x - f.dir * 30, y: top - Th * 0.2, rot: -0.3, fall: 0, burn: 1, a: 1 };
+    const cracks = []; for (let j = 0; j < 6; j++) cracks.push({ y: -Th / 2 + 6 + j * (Th - 10) / 5, ph: Math.random() * 6, f: 0.05 + Math.random() * 0.05, hot: Math.random() < 0.6 });
+    const rings = [0.86, 0.68, 0.5, 0.33, 0.18];
+    const smoke = [];
+    const LOG = 3000;
+    f.draw(LOG, (g, k) => {
+      g.setPosition(lg.x, lg.y).setRotation(lg.rot).setAlpha(lg.a);
+      const fl = Math.random(), hl = Lg / 2;
+      // flames along the top: streaming upward while it falls, roaring while it burns on the ground
+      for (let j = 0; j < 11; j++) {
+        const x = -hl + 8 + j * (Lg - 16) / 10 + Math.sin(j * 4.1) * 4, n1 = 0.5 + 0.5 * Math.sin(k * (13 + j * 3.1) + j * 5.3) * Math.cos(k * 7 + j * 2.2);
+        const h = (8 + 36 * n1 + 6 * Math.random()) * (1 + lg.fall * 1.2) * lg.burn, w = 7 + (j % 3) * 2, lean = Math.sin(k * 17 + j) * 5 - lg.fall * 0;
+        if (h < 1) continue;
+        const yb = -Th / 2 + 5, tip = (hh, ww) => [x - ww, yb, x + ww, yb, x + lean * hh / h, yb - hh];
+        g.fillStyle(E1, 0.75).fillTriangle(...tip(h * 1.25, w * 1.15)); g.fillStyle(E1, 0.6).fillCircle(x, yb - 2, w);
+        g.fillStyle(E2, 0.9).fillTriangle(...tip(h * 0.95, w * 0.8)); g.fillStyle(E2, 0.9).fillCircle(x, yb - 2, w * 0.7);
+        g.fillStyle(E3, 1).fillTriangle(...tip(h * 0.6, w * 0.5)); g.fillStyle(E4, 1).fillTriangle(...tip(h * 0.3, w * 0.28));
+      }
+      // loose flames breaking off the top and rising
+      for (let j = 0; j < 9; j++) { const u = (k * 3 + j * 0.37) % 1, x = -hl + 12 + ((j * 53) % 97) / 97 * (Lg - 24) + Math.sin(u * 6 + j) * 4, y = -Th / 2 - 14 - u * 40 * (1 + lg.fall);
+        g.fillStyle(u < 0.4 ? E3 : E2, 0.85 * (1 - u) * lg.burn).fillCircle(x, y, Math.max(0.5, 5 * (1 - u))); }
+      // the bark: a dark round trunk with grooves that glow where the fire has got inside
+      g.fillStyle(0x3a2412, 1).fillRect(-hl, -Th / 2, Lg, Th); g.fillStyle(0x5a3a1e, 1).fillRect(-hl, -Th / 2, Lg, Th * 0.28);
+      g.fillStyle(0x24160a, 1).fillRect(-hl, Th * 0.22, Lg, Th * 0.28); g.fillStyle(0x4a2e16, 1).fillEllipse(hl, 0, faceW * 0.9, Th);
+      for (const c of cracks) {
+        g.lineStyle(2, 0x1a0e06, 1).beginPath(); g.moveTo(-hl + 4, c.y);
+        for (let x = -hl + 4; x <= hl; x += 8) g.lineTo(x, c.y + Math.sin(x * c.f + c.ph) * 2.2); g.strokePath();
+        if (c.hot) { g.lineStyle(1.5, fl > 0.5 ? E3 : E2, 0.9 * lg.burn).beginPath(); g.moveTo(-hl * 0.6, c.y);
+          for (let x = -hl * 0.6; x <= hl * 0.4; x += 8) g.lineTo(x, c.y + Math.sin(x * c.f + c.ph) * 2.2); g.strokePath(); }
+      }
+      // a broken-off branch stub
+      g.fillStyle(0x3a2412, 1).fillRect(Lg * 0.12, -Th / 2 - 9, 10, 12); g.fillStyle(0xb08050, 1).fillEllipse(Lg * 0.12 + 5, -Th / 2 - 9, 10, 4);
+      // the sawn end: growth rings, charred at the rim, glowing coals in the cracks
+      g.fillStyle(0x140a04, 1).fillEllipse(-hl, 0, faceW + 4, Th + 3);
+      g.fillStyle(0xc89458, 1).fillEllipse(-hl, 0, faceW, Th - 2);
+      for (const rr of rings) g.lineStyle(1, 0x8a5a2c, 1).strokeEllipse(-hl, 0, faceW * rr, (Th - 2) * rr);
+      g.fillStyle(0x6a3e1a, 1).fillCircle(-hl, 0, 2);
+      g.lineStyle(1.5, E2, 0.85 * lg.burn).lineBetween(-hl, 0, -hl - faceW * 0.32, -Th * 0.3).lineBetween(-hl, 0, -hl + faceW * 0.2, Th * 0.38);
+    }, { depth: td + 2 });
+    // smoke and sparks streaming off it as it falls
+    f.draw(LOG, (g, k) => {
+      if (lg.fall > 0.05 && k < 0.5) smoke.push({ x: lg.x + R(Lg * 0.4), y: lg.y - Th * 0.4, t: k });
+      for (const p of smoke) { const age = (k - p.t) * 6; if (age > 1) continue; g.fillStyle(age < 0.3 ? 0x5a2a14 : 0x2a1e18, 0.55 * (1 - age)).fillCircle(p.x, p.y - age * 50, 6 + age * 16); }
+    }, { depth: td + 1 });
+    f.sfx("fallwhistle");
+    const FALL = 1000;
+    // a burst of fire in the sky where it breaks through, and a glow round the log as it comes
+    f.ripple({ x: lg.x, y: top + 16 }, E3, { r0: 8, r: 70, w: 4, flat: 0.45, dur: 500, add: true, depth: td + 3 });
+    f.burst("dot", FL, { x: lg.x, y: top + 16 }, { n: 18, r: 60, dur: 500, add: true, depth: td + 3 });
+    f.draw(FALL + 200, (g) => { g.fillStyle(E2, 0.22).fillEllipse(lg.x, lg.y - Th * 0.3, Lg * 1.5, Th * 2.6); g.fillStyle(E3, 0.18).fillEllipse(lg.x, lg.y - Th * 0.5, Lg * 1.1, Th * 1.5); }, { add: true, depth: td + 1 });
+    cine.camTo(T.x, T.y - 10, 1.08, FALL, "Cubic.in");
+    await f.anim(lg, { y: land, rot: -0.04, duration: FALL, ease: "Cubic.in", onUpdate: () => { lg.fall = clamp01((lg.y - top) / Math.max(1, land - top)); } });
+    lg.fall = 0;
+
+    // 7. the crash: an impact frame, the foe flattened under the log, splinters, a ring of fire along the ground
+    f.T.setPosition(bt.x, bt.y).setScale(bt.sx * 1.45, bt.sy * 0.28);
+    f.sfx("superhit"); f.sfx("nuke");
+    await Cine.impact(f, { x: T.x, y: tf.y - 8 }, E2);
+    cine.snap(T.x, T.y - 4, 1.08);
+    f.shake(700, 0.022); f.flash(E3, 0.4, 260);
+    f.anim(lg, { y: land - 10, rot: 0.02, duration: 120, yoyo: true, ease: "Quad.out" });
+    f.ripple({ x: T.x, y: tf.y }, E3, { r0: 12, r: 230, w: 4, flat: 0.2, dur: 650, add: true, depth: td + 3 });
+    f.ripple({ x: T.x, y: tf.y }, E1, { r0: 12, r: 190, w: 3, flat: 0.2, dur: 650, delay: 120, add: true, depth: td + 3 });
+    f.burst("chip", [0x5a3a1e, 0x8a6038, 0x3a2412], { x: T.x, y: tf.y - Th * 0.6 }, { n: 16, r: 130, a0: -Math.PI, arcw: Math.PI, grav: 80, dur: 900, rot: true, spin: 500, depth: td + 4 });
+    f.burst("dot", [E2, E3, E4], { x: T.x, y: tf.y - Th }, { n: 30, r: 140, a0: -Math.PI, arcw: Math.PI, grav: 50, dur: 1000, add: true, depth: td + 4 });
+    for (const sx of [-1, 1]) f.flames({ x: T.x + sx * (Lg * 0.62), y: tf.y + 2 }, { n: 3, h: 34, gap: 12, dur: 1300 });
+    f.cloud("puff", [0x3a2a22, 0x55453a, 0x2a1e18], { x: T.x, y: tf.y - 10 }, { n: 10, w: Lg * 0.6, h: 10, dy: -50, rise: 30, alpha: 0.75, dur: 1400, every: 50, scale: 1.6, depth: td + 3 });
+    cine.camTo(T.x, T.y - 30, 1.02, 1400, "Sine.out");
+    // it burns on the ground, then falls apart into embers
+    await f.wait(1100);
+    f.sfx("crackle");
+    f.burst("dot", [E2, E3, E1], { x: lg.x, y: lg.y }, { n: 26, r: Lg * 0.5, flat: 0.3, grav: 20, dur: 700, add: true, depth: td + 3 });
+    f.anim(lg, { a: 0, burn: 0, duration: 520, ease: "Quad.in" });
+    f.anim(f.T, { scaleX: bt.sx, scaleY: bt.sy, duration: 260, delay: 300, ease: "Back.out" });
+    await f.wait(400);
+    f.jerk(f.T, 5, 400);
+    await cine.close();
+  },
+  // Humongous Fungus's own move. Its glowing black rhizomorphs (the "bootlaces" of Armillaria) burst out of the ground,
+  // wrap the foe and drag it under. Below, the forest's whole underground network lights up, and the foe is pinballed
+  // from knot to knot along it, losing HP with every bounce, until it is slammed into the heart of the network and spat out.
+  mycorrhizal_menace: async (f) => {
+    const S = f.s, W = MR.W, Hs = MR.H, top = f.top, T = f.t, tf = f.tf, td = f.T.depth, bt = f.baseT;
+    const RH = 0x140c06, HONEY = 0xd89a3a, FX1 = 0x1a8a56, FX2 = 0x52f0a0, FX3 = 0xd8ffe8;
+    const cine = Cine.open(f, { dimCol: 0x030806, dimA: 0.76 });
+
+    // 1. the ground wakes: glowing cracks race from the giant's feet across the field to the foe
+    f.sfx("rustle"); f.shake(1100, 0.003);
+    cine.camTo((f.af.x + tf.x) / 2, (f.af.y + tf.y) / 2 - 10, 1.08, 1000);
+    const cracks = []; for (let j = 0; j < 5; j++) cracks.push(f.path({ x: f.af.x + R(f.aw * 0.6), y: f.af.y - 2 }, { x: tf.x + R(f.tw * 0.9), y: tf.y + R(4) }, 18, 22));
+    f.glow(f.a, FX2, { scale: 3, dur: 1100, alpha: 0.6 });
+    f.draw(1200 + 1500, (g, k) => { const kk = k * 2.25, out = k > 0.8 ? 1 - (k - 0.8) / 0.2 : 1;
+      cracks.forEach((c, i) => { f.stroke(g, c, kk - i * 0.1, 4, RH, out); }); }, { depth: 16 });
+    await f.draw(1200, (g, k) => { cracks.forEach((c, i) => { f.stroke(g, c, k * 1.25 - i * 0.1, 1.5, FX2, 0.95); f.stroke(g, c, k * 1.25 - i * 0.1, 4, FX1, 0.35); }); }, { add: true, depth: 17 });
+    await cine.reset(200);
+
+    // 2. the cut-in
+    await Cine.cutIn(f, { title: "MYCORRHIZAL MENACE", cols: [0x041a0e, FX2, FX3], spr: f.A });
+
+    // 3. black rhizomorphs burst up round the foe, wrap it, and drag it down into the ground
+    f.sfx("rustle");
+    const tendr = []; for (let j = 0; j < 7; j++) { const sx = (j - 3) / 3; tendr.push({ x0: T.x + sx * f.tw * 1.6, ph: Math.random() * 6, h: f.th * (0.7 + Math.random() * 0.5), side: sx < 0 ? -1 : 1 }); }
+    const sink = { k: 0 }, hole = { k: 0 };
+    const vines = (front) => (g, k) => {
+      const up = clamp01(k / 0.4), wrap = clamp01((k - 0.35) / 0.25), dn = sink.k;
+      for (const t of tendr) {
+        const tipY = tf.y - t.h * up * (1 - dn), tipX = T.x + (t.x0 - T.x) * (1 - wrap * 0.8), pts = [];
+        for (let s = 0; s <= 12; s++) { const u = s / 12; pts.push({ x: t.x0 + (tipX - t.x0) * u * u + Math.sin(u * 7 + t.ph + k * 8) * 4 * (1 - u), y: tf.y + 4 + (tipY - tf.y - 4) * u }); }
+        if (front === (t.side > 0 ? t.ph > 3 : t.ph <= 3)) continue;
+        g.lineStyle(5, RH, 1).beginPath(); g.moveTo(pts[0].x, pts[0].y); for (const p of pts) g.lineTo(p.x, p.y); g.strokePath();
+        g.lineStyle(1.2, HONEY, 0.8).beginPath(); g.moveTo(pts[0].x - 1, pts[0].y); for (const p of pts) g.lineTo(p.x - 1.5, p.y); g.strokePath();
+        const tip = pts[12]; g.fillStyle(FX2, 0.9).fillCircle(tip.x, tip.y, 2.2);
+      }
+      // the bands wound round the foe
+      if (front && wrap > 0) for (let b = 0; b < 3; b++) {
+        const y = tf.y - f.th * (0.25 + b * 0.25) * f.T.scaleY / bt.sy, w = f.tw * 1.1 * wrap;
+        g.lineStyle(4, RH, 1).lineBetween(T.x - w, y + 3, T.x + w, y - 3); g.lineStyle(1, HONEY, 0.8).lineBetween(T.x - w, y + 1.5, T.x + w, y - 4.5);
+      }
+    };
+    f.draw(1500, (g) => { const r = hole.k; if (r <= 0) return;
+      g.fillStyle(0x050302, 1).fillEllipse(T.x, tf.y + 1, f.tw * 2.6 * r, 16 * r); g.lineStyle(3, 0x3a2614, 1).strokeEllipse(T.x, tf.y + 1, f.tw * 2.6 * r, 16 * r);
+      g.fillStyle(FX1, 0.5 * r).fillEllipse(T.x, tf.y + 2, f.tw * 1.6 * r, 7 * r); }, { depth: td - 1 });
+    f.draw(1500, vines(false), { depth: td - 1 });
+    f.draw(1500, vines(true), { depth: td + 1 });
+    f.burst("chip", [0x3a2614, 0x5a3e24, 0x2a1a0c], { x: T.x, y: tf.y }, { n: 14, r: 60, a0: -Math.PI, arcw: Math.PI, grav: 40, dur: 600, rot: true, depth: td + 2 });
+    await f.wait(700);
+    f.anim(hole, { k: 1, duration: 260, ease: "Back.out" });
+    f.shiver(f.T, 300, 2); await f.wait(300);
+    f.sfx("whoosh");
+    cine.camTo(T.x, tf.y, 1.7, 500, "Quad.in");
+    f.burst("chip", [0x3a2614, 0x5a3e24, 0x2a1a0c], { x: T.x, y: tf.y }, { n: 18, r: 80, a0: -Math.PI, arcw: Math.PI, grav: 60, dur: 700, rot: true, spin: 300, depth: td + 2 });
+    await f.anim(sink, { k: 1, duration: 480, ease: "Quad.in", onUpdate: () => f.T.setScale(bt.sx * (1 + sink.k * 0.15), bt.sy * Math.max(0.001, 1 - sink.k)) });
+    f.T.setVisible(false);
+    if (f.miss || f.blocked) { f.T.setVisible(true).setScale(bt.sx, bt.sy); await f.hit(); f.anim(hole, { k: 0, duration: 300 }); await cine.close(); return; }
+
+    // 4. underground: the network the giant fungus runs through, and the foe bounced along it
+    const black = S.add.rectangle(-20, top - 20, W + 40, Hs + 40, 0x000000, 1).setOrigin(0).setDepth(700).setAlpha(0); f.objs.push(black);
+    await f.anim(black, { alpha: 1, duration: 120 });
+    cine.snap();
+    // the soil: layers, stones, tree roots from above, and the network of glowing knots joined by bundles of hyphae
+    const bands = [0x3c2a18, 0x332314, 0x2a1c10, 0x22160c, 0x1a1008, 0x120a05], bandY = [];
+    for (let j = 0; j <= bands.length; j++) { const y = top + Hs * (0.1 + 0.9 * j / bands.length), pts = []; for (let x = -10; x <= W + 10; x += 24) pts.push({ x, y: y + R(5) }); bandY.push(pts); }
+    const stones = []; for (let j = 0; j < 26; j++) stones.push({ x: Math.random() * W, y: top + Hs * (0.15 + Math.random() * 0.85), w: 4 + Math.random() * 10, h: 3 + Math.random() * 6, c: Math.random() < 0.5 ? 0x4a4038 : 0x3a322a });
+    const roots = []; for (let j = 0; j < 6; j++) { const x0 = W * (0.08 + j * 0.17 + R(0.04)); roots.push({ pts: f.path({ x: x0, y: top + Hs * 0.08 }, { x: x0 + R(60), y: top + Hs * (0.35 + Math.random() * 0.25) }, 14, 14), w: 5 + Math.random() * 4 }); }
+    const nodes = [], cols = 4, rows = 3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) nodes.push({ x: W * (0.14 + c * 0.24) + R(W * 0.05) + (r % 2 ? W * 0.06 : 0), y: top + Hs * (0.32 + r * 0.24) + R(Hs * 0.04), r: 6 + Math.random() * 4, fl: 0 });
+    const heart = { x: W * 0.5, y: top + Hs * 0.6, r: 14, fl: 0 }; nodes.push(heart);
+    const edges = [];
+    nodes.forEach((a, i) => { nodes.map((b, j) => ({ j, d: Math.hypot(b.x - a.x, b.y - a.y) })).filter((e) => e.j !== i).sort((p, q) => p.d - q.d).slice(0, 3)
+      .forEach((e) => { if (!edges.some((x) => (x.a === e.j && x.b === i))) edges.push({ a: i, b: e.j, strands: [0, 1, 2].map(() => f.path(a, nodes[e.j], 10, 14)), p: Math.random() }); }); });
+    const net = { surge: 0, oy: Hs * 0.5 };
+    f.draw(5200, (g, k) => {
+      const oy = net.oy;
+      g.fillStyle(0x4a3620, 1).fillRect(-20, top - 20, W + 40, Hs + 40);
+      for (let j = 0; j < bands.length; j++) { const P = bandY[j].map((p) => ({ x: p.x, y: p.y + oy })); P.push({ x: W + 20, y: top + Hs + 20 }, { x: -20, y: top + Hs + 20 }); g.fillStyle(bands[j], 1).fillPoints(P, true); }
+      for (const s of stones) { g.fillStyle(s.c, 1).fillEllipse(s.x, s.y + oy, s.w, s.h); g.fillStyle(0x6a5e50, 0.6).fillEllipse(s.x - s.w * 0.15, s.y + oy - s.h * 0.2, s.w * 0.4, s.h * 0.3); }
+      for (const r of roots) { const P = r.pts.map((p) => ({ x: p.x, y: p.y + oy })); f.stroke(g, P, 1, r.w, 0x5a3a20, 1); f.stroke(g, P, 1, r.w * 0.35, 0x7a5434, 1); }
+      g.fillStyle(0x1e2a14, 1).fillRect(-20, top - 20, W + 40, Hs * 0.08 + 20 + oy);
+      for (const e of edges) for (const st of e.strands) { const P = st.map((p) => ({ x: p.x, y: p.y + oy })); f.stroke(g, P, 1, 3, RH, 1); }
+    }, { depth: 650 });
+    f.draw(5200, (g, k) => {
+      const oy = net.oy, glow = 0.55 + 0.45 * net.surge;
+      for (const e of edges) {
+        e.strands.forEach((st, si) => { const P = st.map((p) => ({ x: p.x, y: p.y + oy })); f.stroke(g, P, 1, 1, si ? FX1 : FX2, glow * (si ? 0.7 : 0.9)); });
+        for (let q = 0; q < 2; q++) { const u = (k * (2.2 + net.surge * 5) + e.p + q * 0.5) % 1, p = f.at(e.strands[0], u); g.fillStyle(FX3, glow).fillCircle(p.x, p.y + oy, 1.8 + net.surge); }
+      }
+      for (const n of nodes) { const r = n.r * (1 + 0.6 * n.fl + 0.25 * net.surge), y = n.y + oy;
+        g.fillStyle(FX1, 0.35 * glow + 0.3 * n.fl).fillCircle(n.x, y, r * 2.2); g.fillStyle(FX2, 0.8).fillCircle(n.x, y, r); g.fillStyle(FX3, 0.9).fillCircle(n.x, y, r * 0.45); }
+    }, { add: true, depth: 651 });
+    // the foe, tumbling along the network
+    const fk = f.T.texture.key, foe = S.add.image(nodes[1].x, top - 40, fk).setOrigin(0.5).setDepth(655).setScale(bt.sx * 0.85); f.objs.push(foe);
+    cine.showInfo(f.tside);
+    const hp = { from: null, to: 0 };
+    try { if (S.B && S.disp && S.disp[f.tside] != null) { hp.from = S.disp[f.tside]; const m = MR.Battle.mon(S.B, f.tside); hp.to = Math.max(0, m.hp); } } catch (e) { hp.from = null; }
+    const setHp = (frac, dur) => { if (hp.from == null) return; const a = S.disp[f.tside], b = hp.to + (hp.from - hp.to) * (1 - frac), st = { k: 0 };
+      f.anim(st, { k: 1, duration: dur, onUpdate: () => { S.disp[f.tside] = a + (b - a) * st.k; S.refreshInfo(f.tside); } }); };
+    const counter = MR.UI.text(S, W - 12, top + Hs * 0.12, "", { color: FX3, shadow: 0x041a0e, align: "right" }).setDepth(692).setScale(2).setAlpha(0); f.objs.push(counter);
+    f.anim(black, { alpha: 0, duration: 260, kill: true });
+    f.anim(net, { oy: 0, duration: 520, ease: "Quad.out" });
+    const order = [1, 6, 3, 8, 0, 10, 5, 11, 2, 7], NB = order.length;
+    let cur = { x: nodes[order[0]].x, y: top - 40 }, spin = 0;
+    for (let b = 0; b < NB; b++) {
+      const n = nodes[order[b]], to = { x: n.x, y: n.y }, d = b === 0 ? 520 : Math.max(150, 400 - b * 30), from = cur, arc = b === 0 ? 0 : 18 + Math.random() * 16, st = { k: 0 };
+      let ghost = 0;
+      await f.anim(st, { k: 1, duration: d, ease: b === 0 ? "Quad.in" : "Sine.inOut", onUpdate: () => {
+        const x = from.x + (to.x - from.x) * st.k, y = from.y + (to.y - from.y) * st.k - Math.sin(st.k * Math.PI) * arc;
+        spin += 6 + b * 2; foe.setPosition(x, y).setAngle(spin);
+        if (++ghost % 3 === 0) { const gh = S.add.image(x, y, fk).setOrigin(0.5).setDepth(654).setScale(foe.scaleX).setAngle(spin).setAlpha(0.35); f.objs.push(gh); f.anim(gh, { alpha: 0, duration: 220, kill: true }); }
+      } });
+      cur = to; n.fl = 1; f.anim(n, { fl: 0, duration: 400 });
+      f.sfx(b % 3 === 2 ? "superhit" : "hit"); f.shake(110, 0.006 + b * 0.0008);
+      f.ripple(to, FX2, { r0: 6, r: 34 + b * 2, w: 3, dur: 320, add: true, depth: 656 });
+      f.burst("star", [FX3, FX2], to, { n: 7, r: 26, dur: 260, add: true, depth: 656 });
+      f.anim(foe, { scaleX: bt.sx * 0.85 * 1.3, scaleY: bt.sy * 0.85 * 0.7, duration: 60, yoyo: true });
+      setHp((b + 1) / (NB + 1), Math.min(220, d));
+      counter.setText(`${b + 1} HIT${b ? "S" : ""}!`).setAlpha(1).setScale(2.6); f.anim(counter, { scale: 2, duration: 120, ease: "Quad.out" });
+    }
+    // the whole network surges, and the foe is slammed into its heart
+    f.sfx("charge"); f.anim(net, { surge: 1, duration: 500, ease: "Quad.in" });
+    const st2 = { k: 0 }, lift = { x: heart.x, y: top + Hs * 0.22 };
+    await f.anim(st2, { k: 1, duration: 450, ease: "Quad.out", onUpdate: () => { foe.setPosition(cur.x + (lift.x - cur.x) * st2.k, cur.y + (lift.y - cur.y) * st2.k).setAngle(spin += 3); } });
+    await f.anim(foe, { x: heart.x, y: heart.y, angle: spin + 200, duration: 220, ease: "Quad.in" });
+    setHp(1, 160); counter.setText(`${NB + 1} HITS!`).setScale(3); f.anim(counter, { scale: 2.2, duration: 160 });
+    f.sfx("superhit"); f.sfx("nuke");
+    await Cine.impact(f, heart, FX2);
+    f.shake(500, 0.02); heart.fl = 2; nodes.forEach((n) => { n.fl = 1; f.anim(n, { fl: 0, duration: 700 }); });
+    f.ripple(heart, FX3, { r0: 10, r: 260, w: 4, dur: 600, add: true, depth: 656 }); f.ripple(heart, FX2, { r0: 10, r: 200, w: 3, dur: 600, delay: 120, add: true, depth: 656 });
+    f.burst("dot", [FX2, FX3, 0xffffff], heart, { n: 30, r: 140, dur: 700, add: true, depth: 656 });
+    f.anim(foe, { scaleX: bt.sx * 1.2, scaleY: bt.sy * 0.5, duration: 90, yoyo: true });
+    await f.wait(750);
+
+    // 5. spat back out of the ground, in a ring of honey mushrooms
+    const black2 = S.add.rectangle(-20, top - 20, W + 40, Hs + 40, 0x000000, 1).setOrigin(0).setDepth(700).setAlpha(0); f.objs.push(black2);
+    await f.anim(black2, { alpha: 1, duration: 140 });
+    f.objs.forEach((o) => { if (o.depth >= 650 && o.depth < 660 && o.scene) o.setVisible(false); }); counter.setVisible(false);
+    S.info && S.info[f.tside] && S.info[f.tside].c && S.info[f.tside].c.setVisible(false);
+    net.surge = 0; cine.snap(T.x, T.y, 1.2);
+    f.anim(black2, { alpha: 0, duration: 200, kill: true });
+    const caps = []; for (let j = 0; j < 7; j++) { const a = Math.PI * (j / 6), d = f.tw * 1.5 + 8; caps.push({ x: T.x - Math.cos(a) * d, y: tf.y + 3 + (j % 2 ? 4 : -2), s: 0.7 + Math.random() * 0.5, k: 0, del: j * 50 }); }
+    f.draw(1500, (g, k) => {
+      for (const c of caps) { const u = clamp01((k * 1500 - c.del - 200) / 220), e = u < 1 ? 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2) : 1, s = c.s * e; if (u <= 0) continue;
+        g.fillStyle(0xe8d8b0, 1).fillRect(c.x - 2 * s, c.y - 14 * s, 4 * s, 14 * s); g.fillStyle(0xc8b890, 1).fillRect(c.x - 2.6 * s, c.y - 9 * s, 5.2 * s, 1.5 * s);
+        g.fillStyle(0xb87a2a, 1).fillEllipse(c.x, c.y - 15 * s, 16 * s, 8 * s); g.fillStyle(HONEY, 1).fillEllipse(c.x - 1 * s, c.y - 16 * s, 12 * s, 5 * s); g.fillStyle(0x6a4418, 1).fillCircle(c.x, c.y - 17 * s, 1.4 * s); }
+    }, { depth: td + 1 });
+    f.T.setVisible(true).setScale(bt.sx * 1.2, 0.001);
+    f.sfx("superhit");
+    f.burst("chip", [0x3a2614, 0x5a3e24, 0x2a1a0c], { x: T.x, y: tf.y }, { n: 20, r: 90, a0: -Math.PI, arcw: Math.PI, grav: 60, dur: 700, rot: true, spin: 300, depth: td + 2 });
+    f.cloud("puff", [0x5a4a3a, 0x7a6a58], { x: T.x, y: tf.y - 6 }, { n: 8, w: f.tw * 1.4, h: 6, dy: -20, alpha: 0.7, dur: 900, every: 30, depth: td + 2 });
+    cine.camTo(T.x, T.y - 10, 1.05, 900, "Sine.out");
+    await f.anim(f.T, { scaleX: bt.sx, scaleY: bt.sy, duration: 320, ease: "Back.out" });
+    f.anim(hole, { k: 0, duration: 400 });
+    f.jerk(f.T, 5, 500);
+    await f.wait(700);
+    await cine.close();
   },
 
   // ===== SPORE: puffballs and earthstars =====
