@@ -59,7 +59,7 @@
     }
   }
   function moveLine({ id, lvl }) {
-    const mv = MR.MOVES[id], pow = mv.cat === "X" ? "" : mv.pow > 1 ? ` Power ${mv.pow}.` : "";
+    const mv = MR.MOVES[id], pow = mv.cat === "X" ? "" : mv.eff.ohko ? " One-hit KO." : mv.pow > 1 ? ` Power ${mv.pow}.` : "";
     return `Lv. ${lvl}.${pow} ${mv.desc}`;
   }
 

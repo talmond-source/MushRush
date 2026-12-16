@@ -117,6 +117,25 @@ ok(errors === 0, `${errors} battle errors`);
   ok(r2.eff === 2 && r2.dmg > r1.dmg * 2, `hyphal grip STAB+SE ${r2.dmg} vs ${r1.dmg}`);
   console.log(`  L5 Bolete vs L5 Chicken (HP ${f[0].stats.hp}): Tumble ${r1.dmg}, Hyphal Grip ${r2.dmg}`);
 }
+// legendary signature moves: one-hit KO, never miss, ignore types (even PARASITE into SLIME), 3 PP, learned by level, never on trainers
+{
+  const sigs = { black_mold: ["nuclear_redirect", 52], tinder_polypore: ["ember_hurricane", 50], humongous_fungus: ["mycorrhizal_menace", 65] };
+  for (const [sp, [id, lv]] of Object.entries(sigs)) {
+    const mv = MR.MOVES[id];
+    ok(mv.sig && mv.eff.ohko && mv.acc === null && mv.pp === 3, `${id} should be a 3 PP never-miss one-hit KO`);
+    ok(MR.SP[sp].learn.some(([l, m]) => l === lv && m === id), `${sp} learns ${id} at ${lv}`);
+    ok(!MR.makeMon(sp, 100).moves.some((s) => s.id === id), `${sp} from makeMon never knows ${id}`);
+    for (let i = 0; i < 200; i++) {
+      const me = MR.makeMon(sp, lv); me.moves = [{ id, pp: 3 }];
+      const foe = MR.makeMon(i % 2 ? "dog_vomit_slime" : "chicken_woods", 100);
+      const B = MR.Battle.create({ kind: "wild", foeTeam: [foe], party: [me] });
+      B.vol.f.st.eva = 6;
+      const ev = MR.Battle.runTurn(B, { type: "move", idx: 0 }, { type: "none" });
+      if (foe.hp !== 0 || !ev.some((e) => e.t === "msg" && e.s === "It's a one-hit KO!")) { ok(false, `${id} failed to KO (try ${i})`); break; }
+      ok(me.moves[0].pp === 2, `${id} uses 1 PP`);
+    }
+  }
+}
 // catch rates: full-HP common with paper bag vs low HP
 {
   const trials = (hpFrac, item, sp) => { let c = 0; for (let i = 0; i < 4000; i++) { const f = [MR.makeMon(sp, 5)]; f[0].hp = Math.max(1, Math.floor(f[0].stats.hp * hpFrac)); const B = MR.Battle.create({ kind: "wild", foeTeam: f, party: [MR.makeMon("king_bolete", 5)] }); if (MR.Battle.tryCatch(B, item).caught) c++; } return (c / 40).toFixed(0) + "%"; };

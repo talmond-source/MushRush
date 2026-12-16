@@ -147,6 +147,10 @@ MR.Battle = (() => {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} attack missed!` }); return; }
     }
+    if (e.ohko) { // legendary signature moves: a one-hit KO that never misses and ignores types
+      damage(B, tside, D.hp, ev, { eff: 1 }); ev.push({ t: "msg", s: "It's a one-hit KO!" });
+      faint(B, tside, ev); return;
+    }
     if (e.toOne) { // Hyphae Hammer: fixed outcome, ignores types
       if (D.hp <= 1) { ev.push({ t: "msg", s: "But it failed!" }); return; }
       damage(B, tside, D.hp - 1, ev, { eff: 1 }); ev.push({ t: "msg", s: `${Label(B, tside)} was hammered down to 1 HP!` }); return;

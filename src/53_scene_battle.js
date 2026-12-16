@@ -173,6 +173,7 @@ MR.BattleScene = class extends Phaser.Scene {
       ty.setText(mv.type ? MR.TYPES[mv.type].name : "Normal");
       if (mv.cat === "X") ef.setText("Status").setColor(0x707070);
       else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
+      else if (mv.eff.ohko) ef.setText("One-hit KO").setColor(0xd04040);
       else { const e = mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
         if (e === 0) ef.setText("No effect").setColor(0x808080);
         else if (e > 1) ef.setText("Super effective").setColor(0x2a8a2a);

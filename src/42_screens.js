@@ -107,7 +107,7 @@ MR.Screens = (() => {
           c.add(text(scene, R + 64, yy, mv.name)); c.add(text(scene, R + 278, yy + 18, `PP ${s.pp}/${mv.pp}`, { align: "right", font: "small" })); return yy; });
         const cur = scene.add.graphics(); c.add(cur);
         const showMv = () => { const mv = MR.MOVES[m.moves[mi].id]; cur.clear().lineStyle(2, 0xf08a20, 1).strokeRoundedRect(R + 4, rows[mi] - 3, 280, 34, 5);
-          det.setText(`${mv.cat === "P" ? "Physical" : mv.cat === "S" ? "Special" : "Status"}   Power ${mv.pow || "-"}   Acc ${mv.acc || "-"}`);
+          det.setText(`${mv.cat === "P" ? "Physical" : mv.cat === "S" ? "Special" : "Status"}   Power ${mv.eff.ohko ? "KO" : mv.pow || "-"}   Acc ${mv.eff.ohko ? 100 : mv.acc || "-"}`);
           const w = MR.wrap(mv.desc, 268, (s) => MR.UI.measure(s)); det2.setText(w[0] || ""); det3.setText(w[1] || ""); };
         showMv();
         c.moveSel = (d) => { mi = (mi + d + m.moves.length) % m.moves.length; showMv(); };

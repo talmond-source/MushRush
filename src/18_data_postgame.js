@@ -42,7 +42,7 @@ MR.SPECIES.push(
     stages: [
       { name: "Humongous Fungus", types: ["PARASITE", "ROT"], base: [130, 110, 105, 85, 105, 60], art: { shape: "cluster", cap: "#9a6a3a" } },
     ],
-    learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"]] },
+    learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"], [65, "mycorrhizal_menace"]] },
 );
 MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
 

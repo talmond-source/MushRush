@@ -271,7 +271,7 @@ MR.SPECIES = [
     stages: [
       { name: "Tinder Polypore", types: ["EMBER", "SHELF"], base: [95, 100, 115, 105, 95, 70], art: { shape: "hoof", cap: "#7a6d60", pore: "#d07a2a", bands: ["#5a5048", "#e8903a"] } },
     ],
-    learn: [[1, "smolder"], [1, "conk_bash"], [20, "tinder_flare"], [30, "pore_wall"], [38, "dry_spell"], [45, "wildfire"], [52, "heartwood_crush"]] },
+    learn: [[1, "smolder"], [1, "conk_bash"], [20, "tinder_flare"], [30, "pore_wall"], [38, "dry_spell"], [45, "wildfire"], [50, "ember_hurricane"], [52, "heartwood_crush"]] },
 
   { id: "black_mold", name: "Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 25, xp: [220], time: "any",
     habitat: "Reactor ruins, and a test dish on the International Space Station.", season: "Year-round", edible: "inedible",
