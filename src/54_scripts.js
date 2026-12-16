@@ -76,9 +76,22 @@ MR.Scripts = {
     await MR.sayAll(["That trail leads into Memorial Park.", "Mom said Professor Almond was looking for you. Better stop by the BioLab first."]);
     w.player.face = "down"; await w.walk(w.player, ["down"]);
   },
-  async lab_empty() {
+  async lab_empty(w) {
     MR.setFlag("heard_prof");
-    await MR.sayAll(["The BioLab is quiet. Professor Almond isn't here...", `ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
+    await MR.say("The BioLab is quiet. Professor Almond isn't here...");
+    // the assistant walks over from her bench and stands beside you, facing you, before she talks
+    const a = w && w.npcs.find((n) => n.def && n.def.id === "aide"), p = w && w.player;
+    if (a && p) {
+      const tx = p.x + 1, ty = p.y, dirs = [];
+      for (let y = a.y; y < ty; y++) dirs.push("down");
+      for (let y = a.y; y > ty; y--) dirs.push("up");
+      for (let x = a.x; x > tx; x--) dirs.push("left");
+      for (let x = a.x; x < tx; x++) dirs.push("right");
+      await w.walk(a, dirs);
+      a.face = "left"; w.setFrame(a, 0);
+      p.face = "right"; w.setFrame(p, 0);
+    }
+    await MR.sayAll([`ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
       "ASSISTANT: After last night's rain he ran out to Memorial Park to check the leaf litter for new mushrooms.", "ASSISTANT: That was hours ago. Could you go find him? The park is north of town, past the top-left corner."]);
   },
   async aide() {

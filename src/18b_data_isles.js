@@ -6,7 +6,7 @@
 Object.assign(MR.PROPS, {
   isle_kiosk: { w: 5, d: 2, ht: 2.2, color: "#3a8aa0" },          // dockside heal + supply kiosk
   dock_post: { w: 1, d: 1, ht: 1.0, color: "#7a5a3a" },
-  luchador_ring: { w: 6, d: 4, ht: 1.0, color: "#8a3ab8", pass: true },   // Lucy's ring: flat, walkable mat
+  luchador_ring: { w: 6, d: 4, ht: 1.0, color: "#8a3ab8", pass: true },   // Liana's ring: flat, walkable mat
   toxic_barrel: { w: 1, d: 1, ht: 1.2, color: "#6a9a3a" },
   glow_lab: { w: 6, d: 3, ht: 2.6, color: "#2a4a5a" },
   glow_lamp: { w: 1, d: 1, ht: 2.0, color: "#7ed957" },
@@ -47,9 +47,9 @@ Object.assign(MR.PROPS, {
       objects: gate.concat(o.objects || []) }, o.map));
   };
 
-  // ================= ISLAND 1: TOXIC (Lucy) =================
+  // ================= ISLAND 1: TOXIC (Liana) =================
   build("isle_toxic", "Battle Isles: Toxic Isle", { flag: "beat_lucy",
-    gateText: "A chain stretched across the bridge, with a purple lucha mask hanging from it. A tag says: BEAT LUCY TO CROSS.",
+    gateText: "A chain stretched across the bridge, with a purple lucha mask hanging from it. A tag says: BEAT LIANA TO CROSS.",
     grass: [[4, 13, 7, 16], [16, 13, 19, 16]],
     edit: [(g) => { fill(g, 3, 9, 8, 10, ","); g[10][3] = "S"; }],
     objects: [0, 1, 2, 3].map((i) => ({ id: "isnode" + i, x: 4 + i, y: 8, sprite: null, script: "node", arg: "isle_toxic" }))
@@ -64,8 +64,8 @@ Object.assign(MR.PROPS, {
       npcs: [{ id: "is_nurse", x: 17, y: 9, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
         { id: "is_clerk", x: 19, y: 10, sprite: "storekeeper", dir: "left", move: "still", script: "shop", arg: ["wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
         { id: "is_guide", x: 9, y: 9, sprite: "ranger_alpine", dir: "down", move: "still", script: "isle_guide" },
-        { id: "is_lucy", x: 13, y: 7, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member", arg: "lucy", hideIf: "beat_lucy" },
-        { id: "is_lucy_post", x: 13, y: 7, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member_post", arg: "lucy", showIf: "beat_lucy" }],
+        { id: "is_lucy", x: 12, y: 12, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member", arg: "lucy", hideIf: "beat_lucy" },
+        { id: "is_lucy_post", x: 12, y: 12, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member_post", arg: "lucy", showIf: "beat_lucy" }],
       signs: [{ x: 3, y: 10, text: "BATTLE ISLES. Home of the TRIPLE THREAT. Beat all three, then face the Champion. North across the bridges." }] } });
 
   // ================= ISLAND 2: GLOW (Doc Lumen) =================
@@ -125,7 +125,8 @@ Object.assign(MR.PROPS, {
 
 // The Triple Threat and the champion: six each, levels 74-88 (Tom raised them 10), before the level 100 finale.
 MR.ISLES = {
-  lucy: { name: "Lucy", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
+  // Liana the luchador (was Lucy until Dec 16). Her id, flag and art keys stay "lucy" so older saves still load.
+  lucy: { name: "Liana", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
     team: [["ergot", 74], ["stachybotrys", 75], ["brown_rollrim", 76], ["green_parasol", 77], ["red_fly_agaric", 78], ["destroying_angel", 79]] },
   lumen: { name: "Doc Lumen", cls: "Triple Threat", sprite: "tt_lumen", flag: "beat_lumen", money: 7400, music: "gym",
     team: [["green_pepe", 77], ["bitter_oyster", 78], ["witchs_butter", 78], ["jack_o_lantern", 79], ["honey_mushroom", 80], ["black_mold", 81]] },
