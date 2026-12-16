@@ -58,8 +58,8 @@
     props: [],
     warps: [{ x: 13, y: 0, to: "qingyuan", tx: 1, ty: 17, face: "right" }, { x: 14, y: 0, to: "qingyuan", tx: 1, ty: 17, face: "right" }],
     npcs: [
-      { id: "tt_picker", x: 16, y: 11, sprite: "q_student", dir: "left", move: "still", talk: ["We pick only the top bud and two leaves. The bush grows new ones in a week or two.", "The terrace walls hold the soil, so the rain can't wash the hillside away."] },
-      { id: "tt_gt", x: 11, y: 24, sprite: "greenthumb_f", dir: "right", move: "still", trainer: { name: "Mei", cls: "Tea Picker", team: [["lingzhi", 15], ["snow_fungus", 16]], sight: 3, money: 384, before: ["Lingzhi grows on old stumps at the edge of the tea rows. Want to see mine?"], after: ["My grandmother brews lingzhi as a bitter tea. I prefer the green kind."] } },
+      { id: "tt_picker", x: 16, y: 11, sprite: "q_student", dir: "left", move: "still", talk: ["We pick only the top bud and two leaves. The bush grows new ones in a week or two. If we pick the whole plant, it would take longer to recover and we would get less crops in the long run.", "The terrace walls hold the soil, so the rain can't wash the hillside away."] },
+      { id: "tt_gt", x: 11, y: 24, sprite: "greenthumb_f", dir: "right", move: "still", trainer: { name: "Mei", cls: "Tea Picker", team: [["lingzhi", 15], ["snow_fungus", 16]], sight: 3, money: 384, before: ["Lingzhi is a special mushroom that grows on old stumps at the edge of the tea rows. Want to see mine destroy you in battle?"], after: ["My grandmother brews lingzhi as a bitter tea. I prefer the green kind."] } },
     ],
     objects: [],
     signs: [{ x: 13, y: 39, text: "The steps down to the valley are washed out. There is no way south." }, { x: 14, y: 39, text: "The steps down to the valley are washed out. There is no way south." }],
@@ -125,7 +125,7 @@
             { x: 13, y: 41, to: "s_warehouse", tx: 15, ty: 3, face: "down" }, { x: 14, y: 41, to: "s_warehouse", tx: 16, ty: 3, face: "down" }],
     npcs: [
       { id: "bw_birder", x: 7, y: 14, sprite: "s_oldman", dir: "down", move: "still", talk: ["Cypress swamps soak up floodwater like a giant sponge.", "Those knobby 'knees' poking out of the water grow from the cypress roots. Nobody is quite sure what they're for."] },
-      { id: "bw_mm", x: 14, y: 26, sprite: "mycomaniac_m", dir: "up", move: "still", trainer: { name: "Luis", cls: "MycoManiac", team: [["lobster", 19], ["zombie_ant", 20]], sight: 3, money: 480, before: ["A lobster mushroom isn't one mushroom. It's a fungus that grew over another fungus!"], after: ["Okay, okay. The boardwalk's all yours."] } },
+      { id: "bw_mm", x: 14, y: 26, sprite: "mycomaniac_m", dir: "up", move: "still", trainer: { name: "Luis", cls: "MycoManiac", team: [["lobster", 19], ["zombie_ant", 20]], sight: 3, money: 480, before: ["A lobster mushroom isn't one mushroom. It's a fungus that grew over another fungus; I call that a two fer' one!"], after: ["Okay, okay. The boardwalk's all yours."] } },
     ],
     objects: [],
     signs: [],

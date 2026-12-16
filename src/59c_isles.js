@@ -24,18 +24,18 @@ MR.ISLE_TEXT = {
     before: ["DOC LUMEN: Ah, a visitor! Forgive the brightness. I am Doc Lumen, second of the Triple Threat.",
       "DOC LUMEN: Glowing fungi make light with a molecule called luciferin. An enzyme called luciferase joins it with oxygen, and out comes green light.",
       "DOC LUMEN: In 2018, scientists finally worked out the fungal luciferin. Fungi build it from caffeic acid, a molecule plants make too.",
-      "DOC LUMEN: Shall we run an experiment? You, me, and our teams!"],
+      "DOC LUMEN: Shall we run an experiment? You, me, and our teams are the experimental variables!"],
     after: ["DOC LUMEN: Remarkable data. You win."],
     defeated: ["DOC LUMEN: In Brazil, scientists set glowing fake mushrooms in the forest at night. Insects visited the lit ones more than the dark ones.",
       "DOC LUMEN: The insects may carry spores to new places. Light as a lure! We think so, anyway. Good science always leaves a question.",
       "DOC LUMEN: The light wall is down. Lit Lucy is warming up on the next island."],
-    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it Tuesday."],
+    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it a friend."],
   },
   litlucy: {
     before: ["LIT LUCY: Is this thing on? Battle Isles, make some NOISE! I'm Lit Lucy, last of the Triple Threat!",
       "LIT LUCY: My band plays songs about fungi that love fire. After a forest burns, burn morels and charcoal cups pop right up out of the ash.",
       "LIT LUCY: And tinder fungus? People carried it to start fires for thousands of years. Ötzi had some in his pouch!",
-      "LIT LUCY: This next song is called Your Team Is Toast. One, two, three, four!"],
+      "LIT LUCY: This next song is called Your Team Is Cooked. One, two, three, four, YOU'LL BE CRYING ON THE FLOOR!"],
     after: ["LIT LUCY: Okay, that was a killer set. You win!"],
     defeated: ["LIT LUCY: Why do fire fungi wait for a fire? The heat clears out their competition, and the ash changes the soil. For a spring or two, they get the place to themselves.",
       "LIT LUCY: The last bridge is open. The champion is on the next island. Fair warning: they've never lost."],
@@ -98,7 +98,7 @@ Object.assign(MR.Scripts, {
     MR.Audio.play(w.map.music);
     if (res !== "win") return;
     MR.setFlag(C.flag); MR.G.defeated[w.map.id + ":" + def.id] = true;
-    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm really happy it's you.`,
+    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm happy it's you. You & your team earned it!`,
       `${Pn}: Prototaxites ruled the land for millions of years, and then forests of real trees took over. Every champion gets beaten someday.`,
       `${Pn}: Oh! My phone's buzzing. It's the Professor.`], { face: P.sprite });
     if (!MR.flag("finale_done")) {

@@ -64,7 +64,7 @@ Object.assign(MR.Scripts, {
       "PROF. ALMOND: In 1986, a reactor exploded at the Chornobyl power plant in Ukraine. You may know it as Chernobyl. Over 100,000 people had to leave their homes.",
       "PROF. ALMOND: Years later, scientists found black, melanin-rich fungi growing on the walls inside the ruined reactor building. Some even seemed to grow toward the radiation.",
       "PROF. ALMOND: Do they actually use radiation for energy? That's still an open question. A radiobiologist there, Dr. Olena Bondar, is trying to find out.",
-      "PROF. ALMOND: And here's the strange part. The network has started pulling toward Chornobyl. Touch the great oak's roots and see for yourself.",
+      "PROF. ALMOND: And here's the strange part. The network has started pulling TOWARD Chornobyl. Touch the great oak's roots and see for yourself.",
       "PROF. ALMOND: The Zone is safe to visit on the marked paths with the rangers. Listen to them, and don't eat ANYTHING that grows there. I mean it!"]);
     MR.setFlag("ch_open"); MR.autosave();
     return true;
@@ -104,7 +104,7 @@ Object.assign(MR.Scripts, {
   },
   async bondar_win() {
     await MR.sayAll(["DR. BONDAR: Fungi can't undo what happened here. But they show us how life comes back, slowly, in its own way.",
-      "DR. BONDAR: Your network is humming toward the west now. Toward a forest in Oregon with a fungus so big, you can spot it from an airplane."]);
+      "DR. BONDAR: Your network is humming toward the west now. Toward a forest in Oregon with a fungus so humongous, you can spot it from an airplane."]);
   },
   async bondar_post() {
     return MR.sayAll(["DR. BONDAR: Thank you for the kit. My student is very embarrassed.", "DR. BONDAR: Say hello to Professor Almond. And to your Moon fungus, from its cousins on the reactor walls."]);
@@ -126,7 +126,7 @@ Object.assign(MR.Scripts, {
     if (MR.flag("or_partner")) return MR.say(`${P.name.toUpperCase()}: Go on, touch the Fungus Heart! I'll be right here.`);
     MR.setFlag("or_partner");
     await MR.sayAll(["???: Oh! Did you come through the network too? I knew it!",
-      `${P.name.toUpperCase()}: I'm ${P.name}. I started out on the West Coast, with a professor's field notes and a map of glowing roots.`,
+      `${P.name.toUpperCase()}: I'm ${P.name}. I started out on the West Coast, with the professor's field notes and a map of glowing roots.`,
       `${P.name.toUpperCase()}: Everywhere I went, I found node trees. And they all seem to lead here. Look at the cords on that stump. They're pulsing!`,
       `${P.name.toUpperCase()}: I think this is the oldest node of all. Go on, touch it. I'll watch your back.`]);
   },
@@ -146,13 +146,13 @@ Object.assign(MR.Scripts, {
     const P = MR.partner(), n = w.npcs.find((q) => q.def.id === "ml_partner");
     await MR.sayAll([`${P.name.toUpperCase()}: Did you feel that? Every node we've touched connects to this one. Johnston, Qingyuan, Florida, Boston, the Alps, Chornobyl...`,
       `${P.name.toUpperCase()}: Real fungi can't carry people around the world, of course. But this network is special. It's like a map of everywhere fungi matter.`,
-      `${P.name.toUpperCase()}: I have to tell my professor! See you around, ${MR.G.name}!`]);
+      `${P.name.toUpperCase()}: I have to tell the professor! See you around, ${MR.G.name}!`]);
     if (n) { await MR.fade(1, 300); n.spr.destroy(); w.npcs = w.npcs.filter((q) => q !== n); await MR.fade(0, 300); }
     MR.Audio.sfx("select"); await MR.say("Your phone buzzes. A text from Ranger Dale: TUNNELS ARE OPEN. DR. CALDER IS WAITING FOR YOU.");
     MR.autosave();
   },
   async calder_win() {
-    await MR.say("DR. CALDER: That old fungus up north was growing here thousands of years before any of us showed up. Treat it with respect, and it'll outlast us all.");
+    await MR.say("DR. CALDER: That old fungus up north was growing here THOUSANDS of years before any of us showed up. Treat it with respect, and it'll outlast us all.");
   },
   async calder_post() {
     return MR.sayAll(["DR. CALDER: Fire, root rot, recovery. Out here it's all one cycle, and fungi are in every part of it.", "DR. CALDER: Professor Almond called. Sounds like you've got somewhere to be!"]);
@@ -167,7 +167,7 @@ Object.assign(MR.Scripts, {
         `PROF. ALMOND: While you traveled the network from the east, ${P.name} traveled it from the west. You two mapped it from both ends!`,
         "PROF. ALMOND: Every node tree, every tunnel, every town. One network, and it comes back here, to Memorial Park, where you saved me from a slime mold.",
         "PROF. ALMOND: So here's my last lesson. Fungi almost never work alone. They partner with trees, with algae, with bacteria, with each other.",
-        `PROF. ALMOND: So let's battle the way fungi live: two at a time! ${P.name} and I, against you and your team.`, `${Pn}: Don't hold back. We won't!`]);
+        `PROF. ALMOND: So let's battle the way fungi live: symbiotically! ${P.name} and I, against you and your team.`, `${Pn}: Don't hold back. We won't!`]);
     }
     const ready = G.party.filter((m) => m.hp > 0).length;
     if (ready < 2) return MR.say("PROF. ALMOND: A double battle needs at least two mushrooms that can still battle. Rest up first!");
@@ -178,7 +178,7 @@ Object.assign(MR.Scripts, {
       // Tom: everyone on Almond's and the partner's teams is level 100
       foeTeam: [MR.makeMon("turkey_tail", 100), MR.makeMon("lions_mane", 100), MR.makeMon("artists_conk", 100)],
       foeTeam2: [MR.makeMon("titan_mushroom", 100), MR.makeMon("american_caesars", 100), MR.makeMon(left, 100)],
-      trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Wonderful. Simply wonderful."] },
+      trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Immaculate. Simply immaculate!"] },
       trainer2: { name: P.name, sprite: P.sprite, after: ["You two make a great team. I mean you and ALL your mushrooms."] } });
     MR.Audio.play(w.map.music);
     if (res !== "win") { MR.healParty(); return MR.sayAll(["PROF. ALMOND: Ha! A good try. Partners take practice.", "PROF. ALMOND: I patched up your team. Come back when you're ready."]); }
@@ -210,7 +210,7 @@ Object.assign(MR.Scripts, {
         mom: ["MOM: Honey, were you really in Chornobyl? Did you eat anything you found?", "MOM: Not one mushroom? Good. ESPECIALLY there. Grandma says she's proud of you."] },
       badge_rhizo: { prof: ["PROF. ALMOND: The Rhizomorph Badge! You've done it all.", "PROF. ALMOND: I can finally see the whole map. Every town you visited is on one network.",
           "PROF. ALMOND: Meet me in Memorial Park, north of Johnston, by the war memorial. Where we first met. I'm bringing someone."],
-        mom: ["MOM: Oregon! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
+        mom: ["MOM: Oregon! How exciting! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);

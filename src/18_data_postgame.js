@@ -225,8 +225,8 @@ Object.assign(MR.PROPS, {
         { id: "pr_t3", x: 18, y: 22, sprite: "greenthumb_f", dir: "up", move: "still", trainer: { name: "Svitlana", cls: "Tree Planter", team: [["saffron_milkcap", 53], ["earthball", 53], ["honey_mushroom", 54]], sight: 3, money: 1080,
           before: ["The pines over in the Red Forest died in 1986. Want to battle where the new ones grow?"], after: ["Okay, okay! You're strong."] } },
         { id: "pr_guide", x: 4, y: 14, sprite: "ranger_boston", dir: "right", move: "still", talk: ["Welcome to Pripyat. It was built in 1970 for the families who worked at the power plant. Almost 50,000 people lived here.",
-          "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
-      signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated 27 April 1986. The silver arch on the skyline covers the old reactor, 3 km away." },
+          "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was only going to be for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
+      signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated April 1986. The old reactor sits a few kilometers away." },
         { x: 20, y: 15, text: "A few apartment stairwells are open for a history project. Please be respectful. These were people's homes." },
         { x: 25, y: 15, text: "AMUSEMENT PARK. The Ferris wheel was due to open on 1 May 1986. It never did." },
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
@@ -246,7 +246,7 @@ Object.assign(MR.PROPS, {
   room("or_nursery", "s_spore", { name: "Fire Recovery Nursery", music: "town", out: ["oregon", 5, 18],
     props: [{ k: "seedling_table", x: 1, y: 5 }, { k: "seedling_table", x: 7, y: 5 }, { k: "grow_rack", x: 0, y: 3 }, { k: "grow_rack", x: 10, y: 3 }, { k: "plant_pot", x: 11, y: 8 }],
     npcs: [{ id: "or_nurse2", x: 5, y: 4, sprite: "greenthumb_f", dir: "down", move: "still", talk: ["After a hot wildfire, the soil can lose most of its living fungi. Tree seedlings struggle without their fungal partners.",
-      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees. That's how a forest heals. Slowly, over many years."] }] });
+      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees living symbiotically. That's how a forest heals. Slowly, over many years. Symbiosis is a powerful force!"] }] });
   room("or_lab", "lab", { name: "Forest Science Center", out: ["oregon", 23, 18],
     props: [{ k: "specimen_shelf", x: 0, y: 3 }, { k: "specimen_shelf", x: 2, y: 3 }, { k: "computer_desk", x: 11, y: 3 }, { k: "grow_rack", x: 14, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "lab_bench", x: 14, y: 6 },
       { k: "display_case", x: 7, y: 9 }, { k: "plant_big", x: 0, y: 12 }, { k: "plant_big", x: 17, y: 12 }],
@@ -263,11 +263,11 @@ Object.assign(MR.PROPS, {
     npcs: [{ id: "ora_t1", x: 12, y: 18, sprite: "cavediver_f", dir: "left", move: "still", trainer: { name: "June", cls: "Cave Diver", team: [["honey_mushroom", 56], ["false_truffle", 57]], sight: 3, money: 1140,
         before: ["See the black cords on the walls? Rhizomorphs. They're how the big fungus travels from root to root."], after: ["Okay, you can pass."] } },
       { id: "ora_t2", x: 3, y: 13, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: { name: "Wes", cls: "Mycologist", team: [["lobster", 57], ["charcoal_cup", 57], ["larch_bolete", 57]], sight: 3, money: 1140,
-        before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it."] } },
+        before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it. Can't say I love losing, though..."] } },
       { id: "ora_leader", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", hideIf: "beat_calder",
         trainer: { name: "Dr. Calder", cls: "Leader", team: [["false_truffle", 59], ["honey_mushroom", 60], ["artists_conk", 60], ["burn_morel", 61]], sight: 0, money: 6100, leader: "badge_rhizo", flag: "beat_calder", win: "calder_win",
           before: ["DR. CALDER: Forty years I've studied what lives under these mountains. Root rot, fire, the fungi that come back after.", "DR. CALDER: You met the big one up north. Now meet my team!"],
-          after: ["DR. CALDER: Ha! Well played. The Rhizomorph Badge is yours."] } },
+          after: ["DR. CALDER: Ha! Well played. Your team shows signs of symbiosis within itself! Each fungi on your team works hand in hand with the next. The Rhizomorph Badge is yours."] } },
       { id: "ora_leader_post", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", showIf: "beat_calder", script: "calder_post" }] });
   room("or_lookout", "b_house", { name: "Fire Lookout", music: "route", out: ["malheur", 16, 22],
     props: [{ k: "computer_desk", x: 5, y: 4 }, { k: "bookshelf", x: 0, y: 4 }, { k: "side_lamp", x: 10, y: 6 }],
@@ -351,8 +351,8 @@ Object.assign(MR.PROPS, {
   openDoor("moon", [27, 28], 6, "m_dome2");
   room("s_house2", "s_house", { name: "Fishing Cabin", music: "station", out: ["swamp", 29, 17],
     props: [{ k: "crates", x: 0, y: 3 }, { k: "bed_green", x: 10, y: 3 }, { k: "oyster_log", x: 1, y: 6 }, { k: "cafe_table", x: 6, y: 4 }],
-    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
-      "It's fungi in the rotting wood, making their own light. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
+    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire. But me? I know better than some ghost fox!",
+      "It's fungi in the rotting wood, making their own light: Bioluminescence. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
     signs: [{ x: 1, y: 6, text: "A log of oyster mushrooms, grown at home. Oysters can catch and digest tiny worms in the wood for extra nitrogen!" },
       { x: 0, y: 3, text: "Crates of tomatoes and watermelons from the farm stand down the road." }] });
   MR.MAPS.swamp.objects = MR.MAPS.swamp.objects.filter((o) => o.id !== "s_locked");   // the "gone fishing" note: he's home now

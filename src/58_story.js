@@ -78,8 +78,8 @@ Object.assign(MR.Scripts, {
     await w.walk(npc, ["up", "up"]); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc);
   },
   async fern_goldens(w, def, npc) {
-    await MR.sayAll(["FERN: Hey! Look at all these golden oysters! They're so pretty.", "FERN: I'm bagging a bunch to grow in my closet back home. Free mushrooms!"]);
-    const tell = await MR.ask("Tell Fern that golden oysters are invasive?");
+    await MR.sayAll(["FERN: Hey! Look at all these golden oysters! They're so pretty.", "FERN: I'm bagging a bunch to grow in my closet back home. Endless, free & fancy mushrooms for Dad to cook at dinner time!"]);
+    const tell = await MR.ask("Should you remind Fern that golden oysters are invasive? And that is a REALLY bad idea?");
     if (!tell) return MR.say("FERN: Hmm, but are they really okay to take home? Maybe I should ask someone.");
     await MR.sayAll([`${MR.G.name} explains: golden oysters came from grow kits, and their spores escaped into the wild. Now they crowd out native fungi.`,
       "FERN: Wait. So if I grow them at home and the spores get out, they could spread there too?", "FERN: People have already found them in the wild in lots of US states. ...Okay. Trash bag, not compost.",
@@ -120,25 +120,25 @@ Object.assign(MR.Scripts, {
 
   // ---------------- Memorial Park night walk ----------------
   async night_walk() {
-    if (!MR.isNight()) return MR.sayAll(["RANGER: I lead night walks in Memorial Park. Some mushrooms glow in the dark!",
+    if (!MR.isNight()) return MR.sayAll(["RANGER: I lead night walks in Memorial Park. Some mushrooms glow in the dark; we call this BIOLUMINESCENCE.",
       "RANGER: Rest at a Ranger Station and pick REST TILL NIGHT, then come find me here."]);
     await MR.sayAll(["RANGER: You came! Look down at that stump. See the faint green glow?", "RANGER: That's foxfire. Jack-o'-Lantern and Bitter Oyster mushrooms make their own light, called bioluminescence.",
       "RANGER: Nobody is sure why. Some scientists think the glow attracts insects that carry spores around."]);
     if (MR.flag("night_walk")) return;
-    MR.setFlag("night_walk"); MR.addItem("wax_bag", 3); MR.Audio.sfx("catch"); await MR.say(`RANGER: Thanks for coming out. ${MR.G.name} received 3 Wax Bags!`);
+    MR.setFlag("night_walk"); MR.addItem("wax_bag", 3); MR.Audio.sfx("catch"); await MR.say(`RANGER: Thanks for coming out for a night hunt. ${MR.G.name} received 3 Wax Bags!`);
   },
 
   // ---------------- Cypress Landing side quests ----------------
   async photo_kid() {
     const caught = Object.values(MR.G.dex).filter((v) => v === 2).length;
-    await MR.say("KID: I post mushroom photos to a community science app. Real scientists use them to map where every species lives!");
-    if (MR.flag("photo_done")) return MR.say("KID: Your photos are on the map now. A scientist in Brazil liked one!");
+    await MR.say("KID: I post mushroom photos I take to a community science app. Real scientists use them to map where every species lives!");
+    if (MR.flag("photo_done")) return MR.say("KID: Your photos are on the map now. A scientist in Brazil liked one! FunGuy67 commented from Australia!");
     if (caught < 20) return MR.say(`KID: Catch 20 different species and let me photograph them! You have ${caught}.`);
     MR.setFlag("photo_done"); MR.addItem("wicker", 3); MR.Audio.sfx("catch");
-    await MR.sayAll(["KID: Whoa, 20 species! Hold still... *click click click*", `KID: Thanks! Take these. ${MR.G.name} received 3 Wicker Baskets!`]);
+    await MR.sayAll(["KID: Whoa, 20 species! Hold still... Photoshoot time! *click click click*", `KID: Thanks! I'm totally gonna go viral with these! Take some gifts as a thank you. ${MR.G.name} received 3 Wicker Baskets!`]);
   },
   async parasol_lady() {
-    if (MR.flag("parasol_done")) return MR.say("WOMAN: I dug up every green-spored parasol on my lawn. My dog says thank you too.");
+    if (MR.flag("parasol_done")) return MR.say("WOMAN: I dug up every green-spored parasol on my lawn. My dog says thank you too for preventing a big tummy ache!");
     if (MR.flag("parasol_print")) {
       MR.setFlag("parasol_done"); MR.addItem("antidote", 2); MR.Audio.sfx("catch");
       return MR.sayAll(["WOMAN: A GREEN spore print? And it's the most common poisonous mushroom people eat in North America?", "WOMAN: I almost made it for dinner. Thank you!", `${MR.G.name} received 2 Antidotes!`]);
@@ -151,7 +151,7 @@ Object.assign(MR.Scripts, {
     MR.setFlag("parasol_print");
     await MR.sayAll(["NATURALIST: A lawn mushroom with white gills and a scaly cap? Let's make a spore print. That's the best test.", "A few hours later...",
       "NATURALIST: Look at that. The print is green!", "NATURALIST: That's Chlorophyllum molybdites, the green-spored parasol. It looks a lot like edible parasols, but it makes people very sick.",
-      "NATURALIST: It's the poisonous mushroom people eat most often in North America. The green spore print gives it away. Go tell her!"]);
+      "NATURALIST: It's the poisonous mushroom people eat most often in North America. The green spore print gives it away. Go tell her, before she spends a night over the toilet; or worse!"]);
   },
 
   // ---------------- Ötztal ----------------
@@ -170,7 +170,7 @@ Object.assign(MR.Scripts, {
   async otzi_kit() {
     MR.setFlag("fire_kit"); MR.Audio.sfx("catch");
     await MR.sayAll(["ÖTZI: Friend, wait. You walk far, and the nights are cold. Take my fire kit.", "ÖTZI: A flint and a lump of pyrite to strike sparks, and tinder fungus to catch them. Strike over the tinder, then blow gently.",
-      `${MR.G.name} received Ötzi's Fire Kit!`, "ÖTZI: The hunters say a great tinder fungus sleeps behind the ice in the Ember Temple. Maybe your spark can wake it."]);
+      `${MR.G.name} received Ötzi's Fire Kit!`, "ÖTZI: The hunters say a LEGENDARY tinder fungus sleeps behind the ice in the Ember Temple. Maybe your spark can wake it from its deep slumber."]);
   },
   async arak_post(w, def) {
     const lead = MR.MAPS.a_arena.npcs.find((n) => n.id === "aa_leader");
