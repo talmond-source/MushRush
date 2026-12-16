@@ -280,15 +280,93 @@ MR.Screens = (() => {
   }
 
   // ---------------- CARD / OPTIONS ----------------
+  // The Forager License: your own hero (look and skin tone), your stats, and a case of gym badges filled in as you
+  // earn them. Left/right (or a tap) picks a badge to read about it; A or B closes. A newly earned badge shines.
+  const BADGE_ORDER = ["badge_native", "badge_helix", "badge_ember", "badge_balance", "badge_shield", "badge_rhizo"];
+  MR.BADGE_INFO = {
+    badge_native: ["Marisol", "Cypress Landing"], badge_helix: ["Dr. Vale", "Boston"], badge_ember: ["Chief Arak", "Ötztal"],
+    badge_balance: ["Lan Ying", "Qingyuan"], badge_shield: ["Dr. Bondar", "Chornobyl"], badge_rhizo: ["Dr. Calder", "Blue Mountains"],
+  };
+  // An unearned badge is only its outline, pressed into the case (drawn on a canvas, so it works without WebGL tints).
+  function emptySlot(scene, key) {
+    const k = key + "_empty"; if (scene.textures.exists(k)) return k;
+    const src = scene.textures.get(key).getSourceImage(), cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
+    const x = cv.getContext("2d"); x.drawImage(src, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#4a3222"; x.fillRect(0, 0, cv.width, cv.height);
+    scene.textures.addCanvas(k, cv); return k;
+  }
   async function card(scene) {
+    const G = MR.G, oy = Math.max(0, Math.floor((MR.H - 270) / 2));
+    if (!G.tid) G.tid = MR.rint(10000, 99999);   // license number, made once per save
     const c = panel(scene, 0x5a8f6a), g = scene.add.graphics(); c.add(g);
-    g.fillStyle(0xf4e8c8, 1).fillRoundedRect(40, 30, 400, 210, 12); g.lineStyle(3, 0x7a4e26, 1).strokeRoundedRect(40, 30, 400, 210, 12);
-    c.add(text(scene, 60, 42, "FORAGER LICENSE", { color: 0x7a4e26 }));
-    c.add(scene.add.image(390, 110, MR.Tex.ensure(scene, "trainers/player")).setScale(0.9));
-    const t = Math.floor(MR.G.playTime / 60);
-    [["NAME", MR.G.name], ["MONEY", "$" + MR.G.money], ["MUSHDEX", String(Object.values(MR.G.dex).filter((v) => v === 2).length)], ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", String(MR.G.badges.length)], ["TYPE STAMPS", `${(MR.G.stamps || []).length}/${Object.keys(MR.TYPES).length}`]]
-      .forEach(([a, b], k) => { c.add(text(scene, 60, 72 + k * 26, a)); c.add(text(scene, 300, 72 + k * 26, b, { align: "right" })); });
-    await frame(); await MR.Wait.until(() => MR.Input.pressed.a || MR.Input.pressed.b || MR.UI.tapped); MR.UI.tapped = false; c.destroy(); MR.Input.clear();
+    const X = 20, Y = oy + 10, W = 440, H = 250;
+    // card body, with a darker green header strip
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(X + 3, Y + 4, W, H, 12);
+    g.fillStyle(0xf4e8c8, 1).fillRoundedRect(X, Y, W, H, 12);
+    g.fillStyle(0x3f7a4a, 1).fillRoundedRect(X, Y, W, 30, { tl: 12, tr: 12, bl: 0, br: 0 });
+    g.fillStyle(0x2f6038, 1).fillRect(X, Y + 28, W, 3);
+    for (let x = X + 8; x < X + W - 8; x += 6) g.fillStyle(0xffffff, 0.06).fillRect(x, Y + 4, 3, 22);
+    g.lineStyle(3, 0x7a4e26, 1).strokeRoundedRect(X, Y, W, H, 12);
+    c.add(text(scene, X + 16, Y + 7, "FORAGER LICENSE", { color: 0xffffff, shadow: 0x1e3a22 }));
+    c.add(text(scene, X + W - 16, Y + 10, `ID No. ${String(G.tid).padStart(5, "0")}`, { font: "small", color: 0xe8f4d8, align: "right" }));
+    // photo of your hero, in a frame
+    const PX = X + 16, PY = Y + 40, PW = 92, PH = 132;
+    g.fillStyle(0x7a4e26, 1).fillRect(PX - 3, PY - 3, PW + 6, PH + 6);
+    g.fillStyle(0xbfe0cf, 1).fillRect(PX, PY, PW, PH);
+    g.fillStyle(0xa8d2bd, 1).fillRect(PX, PY + PH * 0.62, PW, PH * 0.38);
+    g.fillStyle(0xffffff, 0.18).fillRect(PX, PY, PW, 10);
+    const pk = MR.Tex.ensure(scene, "trainers/" + MR.playerSprite()), img = scene.add.image(PX + PW / 2, PY + PH - 4, pk).setOrigin(0.5, 1);
+    const sc = Math.min(1, (PH - 10) / img.height, (PW - 6) / img.width); img.setScale(MR.ASSETS && MR.ASSETS[pk] ? sc : sc * 1.1); c.add(img);
+    // stats, on ruled lines
+    const t = Math.floor(G.playTime / 60), caught = Object.values(G.dex).filter((v) => v === 2).length;
+    const rows = [["NAME", G.name], ["MONEY", "$" + String(G.money).replace(/\B(?=(\d{3})+(?!\d))/g, ",")], ["MUSHDEX", `${caught} caught`], ["TYPE STAMPS", `${(G.stamps || []).length}/${Object.keys(MR.TYPES).length}`],
+      ["TIME", `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`], ["BADGES", `${G.badges.filter((b) => BADGE_ORDER.includes(b)).length}/${BADGE_ORDER.length}`]];
+    const FX = X + 126, FR = X + W - 18;
+    rows.forEach(([a, b], k) => { const y = Y + 40 + k * 22;
+      c.add(text(scene, FX, y, a, { color: 0x7a4e26 })); c.add(text(scene, FR, y, b, { align: "right" }));
+      for (let x = FX; x < FR; x += 4) g.fillStyle(0xc9b48a, 1).fillRect(x, y + 17, 2, 1); });
+    // the badge case
+    const BX = X + 14, BY = Y + 178, BW = W - 28, BH = 66, SW = BW / BADGE_ORDER.length, SY = BY + 23;
+    g.fillStyle(0x5a3a22, 1).fillRoundedRect(BX, BY, BW, BH, 8); g.fillStyle(0x3a2416, 1).fillRoundedRect(BX + 3, BY + 3, BW - 6, BH - 6, 6);
+    const ring = scene.add.graphics(); c.add(ring);
+    const slots = BADGE_ORDER.map((b, i) => {
+      const cx = BX + SW * i + SW / 2, have = G.badges.includes(b);
+      g.fillStyle(0x7a5236, 1).fillCircle(cx, SY, 19); g.fillStyle(0x24160e, 1).fillCircle(cx, SY, 17); g.fillStyle(0x2e1e14, 1).fillCircle(cx, SY + 2, 15);
+      const key = "ui/badges/" + b; let im = null;
+      if (scene.textures.exists(key)) { im = scene.add.image(cx, SY, have ? key : emptySlot(scene, key)); c.add(im); }
+      else if (have) { g.fillStyle(0xf2d264, 1).fillCircle(cx, SY, 12); }   // art missing: a plain gold disc
+      return { b, cx, have, im };
+    });
+    const cap = text(scene, X + W / 2, BY + 45, "", { color: 0xf4e8c8, shadow: 0x1a100a, align: "center" }); c.add(cap);
+    const earned = slots.filter((s) => s.have), seen = G.cardSeen | 0, fresh = earned.length > seen ? earned[earned.length - 1] : null;
+    let sel = fresh ? slots.indexOf(fresh) : earned.length ? slots.indexOf(earned[earned.length - 1]) : 0, done = false;
+    const show = () => {
+      const s = slots[sel]; ring.clear(); ring.lineStyle(2, 0xffe27a, 1).strokeCircle(s.cx, SY, 21);
+      if (s.have) { const [who, where] = MR.BADGE_INFO[s.b] || ["", ""]; cap.setText(`${MR.BADGES[s.b] || s.b} Badge: ${who}, ${where}`); }
+      else cap.setText("Not earned yet. Beat this gym's leader to fill the slot.");
+    };
+    show();
+    if (fresh && fresh.im) {   // a new badge pops in and shines the first time you look
+      fresh.im.setScale(0.2); scene.tweens.add({ targets: fresh.im, scale: 1, duration: 360, ease: "Back.Out" });
+      const shine = scene.add.graphics(); c.add(shine); let k = 0;
+      const ev = scene.time.addEvent({ delay: 70, repeat: 14, callback: () => { shine.clear(); if (k++ >= 14) return;
+        const a = (k / 14) * Math.PI * 2; shine.fillStyle(0xffffff, 0.9);
+        for (let r = 0; r < 4; r++) { const ang = a + r * Math.PI / 2; shine.fillRect(fresh.cx + Math.cos(ang) * 20 - 1, SY + Math.sin(ang) * 20 - 1, 3, 3); } } });
+      c.once("destroy", () => ev.remove());
+      MR.Audio.sfx("evolve");
+    }
+    G.cardSeen = earned.length;
+    // tap a slot to read it; tap anywhere else to close
+    const zone = scene.add.zone(0, 0, MR.W, MR.H).setOrigin(0).setInteractive(); c.addAt(zone, 1);
+    zone.on("pointerdown", (p) => { const i = slots.findIndex((s) => Math.abs(p.x - s.cx) < SW / 2 && Math.abs(p.y - SY) < 24);
+      if (i >= 0) { if (i !== sel) { sel = i; MR.Audio.sfx("move"); show(); } } else done = true; });
+    await frame(); MR.UI.tapped = false;
+    while (!done) {
+      const n = nav();
+      if (n.a || n.b) done = true;
+      else if (n.left || n.right) { sel = (sel + (n.left ? -1 : 1) + slots.length) % slots.length; MR.Audio.sfx("move"); show(); }
+      MR.UI.tapped = false; await frame();
+    }
+    c.destroy(); MR.Input.clear();
   }
   async function options(scene) {
     const SPEEDS = ["SLOW", "MID", "FAST", "INSTANT"], VOL = ["OFF", "LOW", "MID", "HIGH"]; let sel = 0; const o = MR.G.opts;
