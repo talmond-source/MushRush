@@ -23,6 +23,21 @@ Object.assign(MR.Scripts, {
       "RANGER: On 26 April 1986, a safety test went wrong and this reactor exploded. Radioactive dust blew across much of Europe.",
       "RANGER: The building is still far too dangerous to go inside. Only scientists with special permission get near that door."]);
   },
+  // first visit: the camera pulls back so the whole reactor building fits on screen, then returns to the player
+  async plant_reveal(w) {
+    MR.setFlag("seen_plant");
+    const cam = w.cameras.main, Z = MR.ZOOM, wait = (ms) => new Promise((r) => w.time.delayedCall(ms, r));
+    cam.stopFollow(); cam.removeBounds();
+    cam.pan(15 * 16, 150, 1600, "Sine.easeInOut"); cam.zoomTo(Math.max(1, Z / 2), 1600, "Sine.easeInOut");
+    await wait(1700);
+    await MR.sayAll(["Past the trees stands Reactor 4 of the Chornobyl Nuclear Power Plant.",
+      "This is how the world first saw it in 1986: the roof blown open and the walls scorched."]);
+    cam.pan(w.player.spr.x, w.player.spr.y - 8, 1200, "Sine.easeInOut"); cam.zoomTo(Z, 1200, "Sine.easeInOut");
+    await wait(1300);
+    const pw = w.mw * 16, ph = w.mh * 16, vw = MR.W / Z, vh = MR.H / Z;
+    cam.setBounds(Math.min(0, (pw - vw) / 2), Math.min(0, (ph - vh) / 2), Math.max(pw, vw), Math.max(ph, vh));
+    cam.startFollow(w.player.spr, true, 1, 1, 0, -8);
+  },
   async reactor_gate(w) {
     if (!MR.flag("finale_done")) {
       await MR.say("The steel door is locked tight. A sign on it reads: AUTHORIZED SCIENTISTS ONLY.");

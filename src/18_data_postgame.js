@@ -263,10 +263,10 @@ Object.assign(MR.PROPS, {
     g[13][14] = "D"; g[16][11] = "S"; g[16][18] = "S";
     MR.MAPS.pr_plant = town({ id: "pr_plant", name: "Chornobyl Power Plant", music: "route", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true,
       props: [{ k: "b_reactor4", x: 5, y: 10 }, { k: "pine", x: 2, y: 11 }, { k: "pine", x: 26, y: 11 }, { k: "summer_birch", x: 3, y: 14 }, { k: "summer_birch2", x: 24, y: 15 },
-        { k: "summer_birch", x: 8, y: 20 }, { k: "lamp_post", x: 13, y: 15 }, { k: "lamp_post", x: 16, y: 15 }],
+        { k: "summer_birch", x: 6, y: 21 }, { k: "lamp_post", x: 13, y: 15 }, { k: "lamp_post", x: 16, y: 15 }],
       warps: [{ x: 0, y: 17, to: "pripyat", tx: 33, ty: 13, face: "left" }, { x: 0, y: 18, to: "pripyat", tx: 33, ty: 14, face: "left" },
         Object.assign({ x: 14, y: 13, if: "ef_briefed" }, into("pr_reactor"))],
-      triggers: [{ x: 14, y: 13, if: "!ef_briefed", script: "reactor_gate" }],
+      triggers: [{ x: 14, y: 13, if: "!ef_briefed", script: "reactor_gate" }, { x: 3, y: 17, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }],
       npcs: [{ id: "pl_guard", x: 17, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
         { id: "pl_bondar", x: 12, y: 15, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
       signs: [{ x: 11, y: 16, text: "CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
