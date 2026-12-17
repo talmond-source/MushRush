@@ -43,6 +43,16 @@ MR.SPECIES.push(
       { name: "Humongous Fungus", types: ["PARASITE", "ROT"], base: [130, 110, 105, 85, 105, 60], art: { shape: "cluster", cap: "#9a6a3a" } },
     ],
     learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"], [65, "mycorrhizal_menace"]] },
+  // Tom (Dec 16): the only mushroom over Lv. 100. It is met at Lv. 110 under Reactor 4 after the finale and stays at 110 for
+  // good (nothing gains levels past 100). Same moves and stats as Radiotroph; the level and a bigger sprite make it mightier.
+  // Wild battle rules: no bags, beat it to 0 HP and a cutscene catches it (59e_reactor.js). One-hit KO moves don't work on it.
+  { id: "ef_radiotroph", name: "E.F. Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 3, xp: [400], time: "any", noOhko: true, battleScale: 1.3,
+    habitat: "On the Elephant's Foot, in a basement corridor under Reactor 4 at Chornobyl.", season: "Year-round", edible: "inedible",
+    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot, the only mushroom past Lv. 100.",
+    stages: [
+      { name: "E.F. Radiotroph", types: ["GLOW", "SPORE"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
+    ],
+    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"], [52, "nuclear_redirect"]] },
 );
 MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
 
@@ -52,7 +62,10 @@ Object.assign(MR.PROPS, {
   b_chlab: { w: 6, d: 3, ht: 2.8, color: "#d8dce0" }, b_chmemorial: { w: 6, d: 3, ht: 2.6, color: "#d8d8d0" },
   b_chhouse: { w: 5, d: 3, ht: 2.6, color: "#a8c8c0" },
   b_prapt: { w: 8, d: 3, ht: 3.6, color: "#d8d0c0" }, b_prschool: { w: 10, d: 3, ht: 3.4, color: "#c8b8a0" },
-  ferris_wheel: { w: 6, d: 2, ht: 7, color: "#e8d040" }, ch_arch: { w: 4, d: 1, ht: 1.3, color: "#a0a8b0" },
+  ferris_wheel: { w: 6, d: 2, ht: 7, color: "#e8d040" },
+  // Reactor 4 as it looked after 26 April 1986 (painted in ChatGPT, Dec 16), and the same building far off on Pripyat's skyline
+  b_reactor4: { w: 20, d: 4, ht: 12.5, color: "#c8c4c0" }, ch_reactor_far: { w: 3, d: 1, ht: 1.9, color: "#a8b0b4" },
+  ef_overworld: { w: 3, d: 1, ht: 2.4, color: "#3a2c24" },
   b_orstation: { w: 6, d: 3, ht: 2.6, color: "#4a7a4a" }, b_orpost: { w: 6, d: 3, ht: 2.6, color: "#c8a060" },
   b_ornursery: { w: 5, d: 3, ht: 2.2, color: "#7a6a4a" }, b_orlab: { w: 6, d: 3, ht: 2.6, color: "#6a9ab0" },
   fire_lookout: { w: 3, d: 2, ht: 5, color: "#8a6a42" }, fungus_heart: { w: 8, d: 2, ht: 4, color: "#9a6a3a" },
@@ -196,7 +209,7 @@ Object.assign(MR.PROPS, {
       { x: 9, y: 4, text: "Dark mold spots the kitchen wall. Scientists found melanin-rich fungi like this growing on the walls of the ruined reactor. Some seemed to grow toward the radiation." }] });
   {
     const g = grid(36, 28, "."); border(g);
-    fill(g, 0, 12, 1, 15, "."); fill(g, 0, 13, 33, 14, ",");                            // Lenin Avenue... now "the main avenue"
+    fill(g, 0, 12, 1, 15, "."); fill(g, 0, 13, 35, 14, ",");                            // Lenin Avenue... now "the main avenue", east to the power plant
     fill(g, 17, 6, 18, 24, ",");                                                        // north-south street
     fill(g, 7, 6, 8, 12, ","); fill(g, 27, 6, 28, 12, ",");
     fill(g, 8, 15, 9, 20, ",");
@@ -214,9 +227,10 @@ Object.assign(MR.PROPS, {
           day: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "earthball", min: 50, max: 54, w: 12 }, { sp: "saffron_milkcap", min: 50, max: 54, w: 10 }, { sp: "wolfs_milk", min: 50, max: 53, w: 8 }],
           night: [{ sp: "green_mold", min: 50, max: 54, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 10 }, { sp: "honey_mushroom", min: 50, max: 54, w: 10 }] } },
       props: [{ k: "b_prapt", x: 4, y: 3 }, { k: "b_prapt", x: 14, y: 3 }, { k: "b_prapt", x: 24, y: 3 }, { k: "b_prschool", x: 4, y: 18 }, { k: "ferris_wheel", x: 23, y: 17 },
-        { k: "ch_arch", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 18 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 2, y: 16 },
+        { k: "ch_reactor_far", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 18 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 2, y: 16 },
         { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
       warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
+        { x: 35, y: 13, to: "pr_plant", tx: 2, ty: 17, face: "right" }, { x: 35, y: 14, to: "pr_plant", tx: 2, ty: 18, face: "right" },
         door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(17, 5, "pr_flat2"), door(18, 5, "pr_flat2"), door(27, 5, "pr_flat3"), door(28, 5, "pr_flat3"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
       npcs: [{ id: "pr_t1", x: 12, y: 13, sprite: "moldmaster_f", dir: "down", move: "still", trainer: { name: "Iryna", cls: "Radioecologist", team: [["birch_polypore", 52], ["chaga", 53]], sight: 3, money: 1060,
           before: ["Wolves, lynx, elk, even wild Przewalski's horses live in the Zone now. Fewer people, more animals."], after: ["The animals aren't all healthy, mind you. We're still studying how radiation affects them."] } },
@@ -230,6 +244,33 @@ Object.assign(MR.PROPS, {
         { x: 20, y: 15, text: "A few apartment stairwells are open for a history project. Please be respectful. These were people's homes." },
         { x: 25, y: 15, text: "AMUSEMENT PARK. The Ferris wheel was due to open on 1 May 1986. It never did." },
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
+  }
+
+  // ================= THE POWER PLANT (after the finale) =================
+  // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you beat Professor Almond; inside, by the
+  // Elephant's Foot, waits the Lv. 110 E.F. Radiotroph. Scripts: 59e_reactor.js.
+  room("pr_reactor", "m_core", { name: "Reactor 4: Lower Corridor", bg: "shells/pr_reactor", dark: 0.35, out: ["pr_plant", 14, 14],
+    objects: [{ id: "ef_mon", x: 6, y: 5, sprite: "ef_overworld", w: 3, oy: 14, script: "ef_battle", hideIf: "ef_caught" },
+      { id: "ef_mon_b", x: 7, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }, { id: "ef_mon_c", x: 8, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }],
+    signs: [{ x: 2, y: 3, text: "A small plaque: VALERY KHODEMCHUK, 1951-1986. He was a pump operator on duty that night. His body was never found. He lies somewhere inside Reactor 4." },
+      { x: 12, y: 3, text: "Old paint on the wall: ROOM 217/2. Workers found the Elephant's Foot in this steam corridor in December 1986. They photographed it from around corners." }] });
+  {
+    const g = grid(30, 24, "."); border(g);
+    fill(g, 0, 16, 1, 19, "."); fill(g, 0, 17, 21, 18, ",");                          // the avenue continues in from Pripyat
+    fill(g, 14, 14, 15, 18, ",");                                                       // up to the reactor door
+    fill(g, 2, 2, 27, 9, "T");                                                          // pine woods behind the plant
+    fill(g, 22, 19, 27, 21, "m"); fill(g, 2, 20, 7, 21, "m");
+    g[13][14] = "D"; g[16][11] = "S"; g[16][18] = "S";
+    MR.MAPS.pr_plant = town({ id: "pr_plant", name: "Chornobyl Power Plant", music: "route", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true,
+      props: [{ k: "b_reactor4", x: 5, y: 10 }, { k: "pine", x: 2, y: 11 }, { k: "pine", x: 26, y: 11 }, { k: "summer_birch", x: 3, y: 14 }, { k: "summer_birch2", x: 24, y: 15 },
+        { k: "summer_birch", x: 6, y: 21 }, { k: "lamp_post", x: 13, y: 15 }, { k: "lamp_post", x: 16, y: 15 }],
+      warps: [{ x: 0, y: 17, to: "pripyat", tx: 33, ty: 13, face: "left" }, { x: 0, y: 18, to: "pripyat", tx: 33, ty: 14, face: "left" },
+        Object.assign({ x: 14, y: 13, if: "ef_briefed" }, into("pr_reactor"))],
+      triggers: [{ x: 14, y: 13, if: "!ef_briefed", script: "reactor_gate" }, { x: 3, y: 17, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }],
+      npcs: [{ id: "pl_guard", x: 17, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
+        { id: "pl_bondar", x: 12, y: 15, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
+      signs: [{ x: 11, y: 16, text: "CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
+        { x: 18, y: 16, text: "In 1986, workers built a concrete shelter over the broken reactor in about 200 days. Today a giant steel arch covers it. Here you see Reactor 4 the way the world first saw it, in 1986." }] });
   }
 
   // ================= BLUE MOUNTAINS, OREGON =================
@@ -377,7 +418,7 @@ Object.assign(MR.PROPS, {
       if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
     m.signs.push(...extra);
   }
-  for (const id of ["chernobyl", "pripyat", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
+  for (const id of ["chernobyl", "pripyat", "pr_plant", "pr_reactor", "oregon", "malheur", "ch_station", "ch_market", "ch_lab", "ch_memorial", "ch_arena", "pr_school", "pr_flat", "pr_flat2", "pr_flat3", "ch_house", "m_dome2", "s_house2", "a_hut1", "a_hut2", "or_station", "or_post", "or_nursery", "or_lab", "or_arena", "or_lookout"]) {
     const m = MR.MAPS[id]; m.id = id; ["warps", "npcs", "signs", "triggers", "objects", "props"].forEach((k) => (m[k] = m[k] || []));
   }
 })();
@@ -386,7 +427,7 @@ Object.assign(MR.PROPS, {
 // Malheur has its own burned-forest backdrop (art/battle/malheur). The other places borrow the closest existing scene that is not another town's gym: forest for the Zone, Pripyat's streets
 // and the Blue Mountains, and the abandoned Old Mission Wing for Pripyat's empty school and flats. The Blue Mountains
 // ranger station and post office use the conifer forest (playthrough review).
-Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "hollow", oregon: "hollow",
+Object.assign(MR.BATTLE_BG_ALIAS, { chernobyl: "hollow", pripyat: "hollow", pr_plant: "hollow", pr_reactor: "c_hall", oregon: "hollow",
   ch_station: "hollow", ch_market: "hollow", ch_lab: "lab", ch_memorial: "hollow", pr_school: "c_hall", pr_flat: "c_hall", pr_flat2: "c_hall", pr_flat3: "c_hall", ch_house: "hollow", m_dome2: "m_dome", s_house2: "lab", a_hut1: "alpine", a_hut2: "alpine", or_station: "hollow", or_post: "hollow", or_nursery: "lab", or_lab: "lab", or_lookout: "alpine" });
 MR.BATTLE_BG_INDOOR.push("ch_arena", "or_arena");
 

@@ -27,9 +27,6 @@ for (const [map, id] of [["malheur", "ml_partner"], ["trail1", "fin_partner"]]) 
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; r(x - 7, y, 14, 12, "#e8d040"); r(x - 7, y, 14, 3, "#a87a2a"); r(x - 5, y + 4, 10, 4, "#4a4a3a"); }
     r(cx - 6, cy - 6, 12, 12, "#8a6a3a"); r(30, 194, 132, 6, "#5a5a52");
   });
-  paint("ch_arch", 192, 96, (r) => {                     // the New Safe Confinement arch, far away on the skyline
-    for (let x = 0; x < 192; x++) { const t = (x - 96) / 96, h = 86 * Math.sqrt(Math.max(0, 1 - t * t)); r(x, 96 - h, 1, h, x % 16 < 2 ? "#8a96a4" : "#c8d0da"); r(x, 96 - h, 1, 3, "#eef2f6"); }
-  });
   paint("fire_lookout", 96, 176, (r, ln) => {            // a Forest Service fire lookout tower
     ln(14, 174, 30, 60, "#6a4a2a", 4); ln(82, 174, 66, 60, "#6a4a2a", 4);
     for (let y = 70; y < 170; y += 24) { ln(17 + (170 - y) * -0.0, y, 79, y + 22, "#7a5a32", 2); ln(79, y, 17, y + 22, "#7a5a32", 2); r(16, y, 64, 3, "#7a5a32"); }

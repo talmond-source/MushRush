@@ -32,6 +32,8 @@ MR.makeMon = (spId, lvl, stage) => {
   m.stats = MR.calcStats(m); m.hp = m.stats.hp;
   return m;
 };
+// battle sprite size: E.F. Radiotroph is drawn bigger than everything else
+MR.battleScale = (m) => (MR.SP[m.sp] && MR.SP[m.sp].battleScale) || 1;
 MR.refreshStats = (m) => { const old = m.stats ? m.stats.hp : 0; m.stats = MR.calcStats(m); if (old) m.hp = Math.min(m.stats.hp, m.hp + (m.stats.hp - old)); };
 MR.healMon = (m) => { m.stats = MR.calcStats(m); m.hp = m.stats.hp; m.status = null; m.moves.forEach((mv) => (mv.pp = MR.MOVES[mv.id].pp)); };
 // signature moves a mushroom has reached the level for but never learned or turned down: from older saves (Nuclear Redirect

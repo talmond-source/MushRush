@@ -87,3 +87,34 @@
     moss(p, 26, 122, "#5a8a3a");
   };
 })();
+
+// E.F. Radiotroph: the Radiotroph that grew over the Elephant's Foot, the mass of corium (melted reactor fuel mixed with sand, concrete
+// and steel) that cooled into a wrinkled, foot-shaped lump in a corridor under Reactor 4 in 1986. Black, melanin-rich colonies with
+// pale fuzzy growing edges smother the lump. (The glow is game licence: radiotrophic fungi don't actually glow.)
+(() => {
+  const { D, kit } = MR.ArtMush;
+  const { CX, G, hash, px, blob, line } = kit;
+  D.ef_radiotroph = (p) => {
+    // cracked concrete corridor floor
+    blob(p, CX, G + 1, 62, 12, "#7a7a76", { top: true, depth: 0.25, col: (x, y) => (hash(x >> 2, y >> 1) > 0.9 ? "#5a5a56" : hash(x, y) > 0.92 ? "#8e8e88" : "#7a7a76") });
+    // the foot: a wide wrinkled base that flows out into toe-like lobes, and a thick wrinkled column
+    const lava = (x, y, nx, ny) => { const w = Math.sin(y * 0.55 + Math.sin(x * 0.12) * 2.2 + nx * 2); return w > 0.55 ? "#5a4434" : w < -0.6 ? "#241a16" : "#3a2c24"; };
+    blob(p, CX, G - 8, 52, 14, "#3a2c24", { depth: 0.6, col: lava });
+    for (const [x, y, r] of [[CX - 44, G - 4, 10], [CX - 26, G - 1, 11], [CX - 6, G + 1, 11], [CX + 16, G, 11], [CX + 36, G - 2, 10]]) blob(p, x, y - 4, r, r * 0.7, "#3a2c24", { depth: 0.9, col: lava });
+    blob(p, CX + 2, G - 36, 38, 30, "#3a2c24", { depth: 0.9, col: lava });
+    blob(p, CX - 2, G - 62, 30, 20, "#3a2c24", { depth: 0.9, col: lava });
+    blob(p, CX + 4, G - 80, 22, 12, "#3a2c24", { depth: 0.9, col: lava });
+    for (let i = 0; i < 9; i++) { const x = CX - 30 + i * 8 + hash(i, 7) * 4, y = G - 70 + hash(i, 9) * 50; line(p, x, y, x + (hash(i, 3) - 0.5) * 10, y + 8 + hash(i, 4) * 8, "#7a6450"); }   // glassy cracks
+    // the Radiotroph: velvety black colonies with paler olive growing edges, all over the foot
+    const C = [[CX - 4, G - 86, 20, 10], [CX - 22, G - 60, 16, 10], [CX + 20, G - 58, 18, 11], [CX - 30, G - 30, 15, 10], [CX + 30, G - 26, 16, 10],
+      [CX + 2, G - 40, 14, 9], [CX - 40, G - 8, 12, 7], [CX + 42, G - 8, 12, 7], [CX + 6, G - 10, 16, 8], [CX - 14, G - 14, 10, 6]];
+    for (const [x, y, rx, ry] of C) {
+      blob(p, x, y + ry * 0.4, rx + 2, ry * 0.5, "#343a30", { depth: 0.3, col: (xx, yy) => (hash(xx, yy) > 0.7 ? "#4a5442" : "#2a3026") });   // fuzzy margin
+      blob(p, x, y + ry * 0.4, rx, ry, "#222024", { top: true, depth: 0.8, col: (xx, yy, nx, ny) => { const d = Math.hypot(nx, ny); return d > 0.88 ? (hash(xx, yy) > 0.5 ? "#4a5442" : "#2e3428") : Math.floor(d * 5) % 2 ? "#2c2a30" : "#18161a"; } });
+      for (let i = 0; i < rx * 1.4; i++) { const xx = x - rx + hash(i, x | 0) * rx * 2, yy = y + ry * 0.4 - Math.sqrt(Math.max(0, 1 - ((xx - x) / rx) ** 2)) * ry; px(p, xx, yy - 1, "#5a6250", 180); }   // velvet
+      for (let i = 0; i < 3; i++) px(p, x - rx * 0.5 + hash(i, y | 0) * rx, y - ry * 0.2 + hash(y | 0, i) * ry * 0.6, "#b89aff", 230);   // faint glow points
+    }
+    for (let i = 0; i < 26; i++) px(p, 10 + hash(i, 11) * 108, 8 + hash(i, 12) * 80, hash(i, 13) > 0.5 ? "#c8a8ff" : "#9a7aff", 210);   // drifting glow specks
+    p.glow("#a07aff", 4, 70);
+  };
+})();
