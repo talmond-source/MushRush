@@ -148,6 +148,7 @@ MR.Battle = (() => {
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} attack missed!` }); return; }
     }
     if (e.ohko) { // legendary signature moves: a one-hit KO that never misses and ignores types
+      if (MR.SP[D.sp] && MR.SP[D.sp].noOhko) { ev.push({ t: "msg", s: `${Label(B, tside)} is too mighty to be knocked out in one hit!` }); return; }   // E.F. Radiotroph
       damage(B, tside, D.hp, ev, { eff: 1 }); ev.push({ t: "msg", s: "It's a one-hit KO!" });
       faint(B, tside, ev); return;
     }

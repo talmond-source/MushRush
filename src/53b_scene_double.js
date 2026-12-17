@@ -68,7 +68,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
   async sendOut(side, idx) {
     if (idx !== undefined) MR.Battle.switchIn(this.B, side, idx);
     const m = this.slotMon(side), spr = this.spr[side], P = side[0] === "p", pos = this.POS[side];
-    const sc = P ? 0.9 : 0.86;
+    const sc = (P ? 0.9 : 0.86) * MR.battleScale(m);
     spr.setTexture(MR.Tex.species(this, m, P ? "back" : "front")).setVisible(true).setAlpha(1).clearTint().setPosition(pos.x, pos.y);
     if (!P) MR.seen(m.sp);
     spr.setScale(0.1); spr.setTintFill(0xffffff); MR.Audio.sfx("throw");

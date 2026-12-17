@@ -84,7 +84,7 @@ MR.BattleScene = class extends Phaser.Scene {
     if (idx !== undefined) MR.Battle.switchIn(this.B, side, idx);
     const m = MR.Battle.mon(this.B, side), spr = side === "p" ? this.meSpr : this.foeSpr;
     spr.setTexture(MR.Tex.species(this, m, side === "p" ? "back" : "front")).setVisible(true).setAlpha(1).clearTint();
-    const base = 1, pos = side === "p" ? this.ME : this.FOE; spr.setPosition(pos.x, pos.y);
+    const base = MR.battleScale(m), pos = side === "p" ? this.ME : this.FOE; spr.setPosition(pos.x, pos.y);
     if (side === "f") MR.seen(m.sp);
     spr.setScale(0.1); spr.setTintFill(0xffffff); MR.Audio.sfx("throw");
     await MR.tween(this, { targets: spr, scale: base, duration: 260, ease: "Back.out" }); spr.clearTint();
@@ -101,7 +101,7 @@ MR.BattleScene = class extends Phaser.Scene {
     const B = this.B, o = this.opts, foe = B.foeTeam[0];
     const trainerImg = o.kind === "trainer" ? this.add.image(560, this.FOE.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "camper"))).setOrigin(0.5, 1).setDepth(25) : null;
     const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.ME.y + 4, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
-    if (o.kind === "wild") { this.foeSpr.setTexture(MR.Tex.species(this, foe, "front")).setVisible(true).setPosition(560, this.FOE.y).setTint(0x202020); MR.seen(foe.sp); }
+    if (o.kind === "wild") { this.foeSpr.setTexture(MR.Tex.species(this, foe, "front")).setVisible(true).setPosition(560, this.FOE.y).setScale(MR.battleScale(foe)).setTint(0x202020); MR.seen(foe.sp); }
     await MR.fade(0, 200);
     await Promise.all([MR.tween(this, { targets: o.kind === "wild" ? this.foeSpr : trainerImg, x: this.FOE.x, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: back, x: this.ME.x, duration: 700, ease: "Quad.out" })]);
     if (o.kind === "wild") { this.foeSpr.clearTint(); this.disp.f = foe.hp; this.refreshInfo("f"); this.info.f.c.setVisible(true); await this.say(`A wild ${MR.monName(foe)} appeared!`, 0); }
@@ -117,6 +117,7 @@ MR.BattleScene = class extends Phaser.Scene {
     await this.sendOut("p");
     let result = null;
     while (!result) result = await this.turn();
+    if (result === "kocatch") { await this.koCatch(); result = "caught"; }   // E.F. Radiotroph: beaten to 0 HP, then it joins you
     await this.finish(result, trainerImg);
   }
   async turn() {
@@ -137,6 +138,7 @@ MR.BattleScene = class extends Phaser.Scene {
         const it = MR.ITEMS[r.item];
         if (it.kind === "catch") {
           if (B.kind === "trainer") { await this.say("You can't catch another forager's mushroom!", 0); continue; }
+          if (this.opts.noCatch) { await this.say(this.opts.noCatch, 0); continue; }
           if (MR.G.party.length >= 6 && MR.pcFree() <= 0) { await this.say("Your storage is full!", 0); continue; }
           MR.addItem(r.item, -1);
           if (await this.throwCatch(r.item)) return "caught";
@@ -244,6 +246,7 @@ MR.BattleScene = class extends Phaser.Scene {
     const B = this.B, foe = MR.Battle.mon(B, "f"), me = MR.Battle.mon(B, "p");
     if (foe.hp <= 0) {
       await this.giveExp(foe);
+      if (this.opts.koCatch) return "kocatch";
       const next = B.foeTeam.findIndex((m) => m.hp > 0);
       if (next >= 0) {
         await this.say(`${this.opts.trainer.cls} ${this.opts.trainer.name} sent out ${MR.monName(B.foeTeam[next])}!`, 600);
@@ -329,9 +332,23 @@ MR.BattleScene = class extends Phaser.Scene {
       if (where === "box") await this.say(`${MR.monName(foe)} was sent to the Specimen Cabinet.`, 0);
       ball.destroy(); return true;
     }
-    ball.destroy(); this.foeSpr.setVisible(true).setTintFill(0xffffff); await MR.tween(this, { targets: this.foeSpr, scale: 1, y: this.FOE.y, duration: 220 }); this.foeSpr.clearTint();
+    ball.destroy(); this.foeSpr.setVisible(true).setTintFill(0xffffff); await MR.tween(this, { targets: this.foeSpr, scale: MR.battleScale(foe), y: this.FOE.y, duration: 220 }); this.foeSpr.clearTint();
     await this.say(["Oh no! It broke free!", "Aww! It appeared to be caught!", "Aargh! Almost had it!", "Shoot! It was so close, too!"][r.shakes], 900);
     return false;
+  }
+  // E.F. Radiotroph's catch cutscene: worn out at 0 HP, it rises again glowing softly, and Dr. Bondar's Spore Jar always works
+  async koCatch() {
+    const foe = MR.Battle.mon(this.B, "f"), sc = MR.battleScale(foe), nm = MR.monName(foe), s = this.foeSpr;
+    MR.Audio.play("victory");
+    await this.say(`${nm} is worn out!`, 0);
+    s.setPosition(this.FOE.x, this.FOE.y + 30).setScale(sc).setAlpha(0).setVisible(true).setTintFill(0xb89aff);
+    await MR.tween(this, { targets: s, y: this.FOE.y, alpha: 0.9, duration: 900, ease: "Sine.out" });
+    this.burst(this.FOE.x, this.FOE.y - 70, 0xb89aff, 18, -1); MR.Audio.sfx("heal"); s.clearTint().setAlpha(1);
+    MR.healMon(foe);
+    await this.say(`Its black colonies glow a soft purple. It has stopped fighting.`, 0);
+    await this.say(`It drifts toward you, like it wants to come along.`, 0);
+    await this.say(`${MR.G.name} opened Dr. Bondar's sterile Spore Jar...`, 0);
+    await this.throwCatch("spore_jar");
   }
   // ---------- ending ----------
   async finish(result, trainerImg) {
