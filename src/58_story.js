@@ -239,7 +239,7 @@ Object.assign(MR.Scripts, {
     w.loadMap("lab", 10, 8, "up");
     const p2 = w.npcs.find((n) => n.def.id === "prof"); if (p2) { p2.face = "down"; w.setFrame(p2, 0); }
     await MR.fade(0, 600);
-    await MR.sayAll(["A few weeks later, back at the BioLab in Johnston...", "A sealed dish of Radiotroph sits on the bench, growing slowly in the dark.",
+    await MR.sayAll(["A few weeks later, back at the Rhode Island BioLab in Johnston...", "A sealed dish of Radiotroph sits on the bench, growing slowly in the dark.",
       "PROF. ALMOND: Dr. Reyes is teaching at the university now. He says hi, and he wants his notebook back.", "PROF. ALMOND: And this is for you."]);
     MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received a Field Mycologist Certificate!`);
     await MR.sayAll(["FERN (phone): Did you hear? Dr. Reyes is letting me help in his lab after school! Mycologist AND doctor. I'm doing both.",

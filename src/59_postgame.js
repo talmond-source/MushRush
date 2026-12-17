@@ -225,7 +225,7 @@ Object.assign(MR.Scripts, {
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
     if (!f("moon_done") || f("finale_done")) return objective();
-    if (!f("ch_open")) return "Talk to Professor Almond at the BioLab in Johnston.";
+    if (!f("ch_open")) return "Talk to Professor Almond at the Rhode Island BioLab in Johnston.";
     if (!B("badge_shield")) {
       if (!f("seen_chernobyl")) return "Touch the great oak's roots in Johnston and travel the network to Chornobyl, Ukraine.";
       if (!f("ch_quest")) return "In Chornobyl, visit Dr. Bondar at the Zone Fungi Lab on the south side of town.";

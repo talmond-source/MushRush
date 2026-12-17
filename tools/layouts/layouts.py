@@ -68,7 +68,7 @@ r.p("trophy_shelf", 2, 2).p("bookshelf", 4, 2).p("guitar", 6, 2).p("kitchen_coun
 r.p("couch_green", 1, 4).p("kitchen_island", 7, 4).p("cat_bed", 0, 7).p("plant_big", 11, 7)
 r.npcs.append('{ id: "fern_dad", x: 8, y: 6, sprite: "j_jogger", dir: "left", move: "still", talk: ["Fern left early to see Professor Almond.", "That kid has been reading field guides since before breakfast."] }')
 
-r = room("lab", "Johnston BioLab", 18, 12, "j_lab", style_ref="j_lab",
+r = room("lab", "Rhode Island BioLab", 18, 12, "j_lab", style_ref="j_lab",
          desc="Professor Almond's modern research lab: pale wood floor, a whiteboard with mushroom diagrams (no words), a big window, mushroom charts, and a glass greenhouse wall on the right side of the back wall")
 r.p("specimen_shelf", 0, 2).p("specimen_shelf", 2, 2).p("computer_desk", 11, 2).p("water_cooler", 13, 2).p("grow_rack", 14, 2).p("grow_rack", 16, 2)
 r.p("lab_bench", 1, 5).p("lab_bench", 1, 8).p("starter_table", 7, 5).p("lab_bench", 14, 5).p("grow_rack", 15, 8).p("plant_big", 0, 11).p("plant_big", 17, 11)

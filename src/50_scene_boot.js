@@ -175,7 +175,7 @@ MR.TitleScene = class extends Phaser.Scene {
     await MR.say("And oh crud, how could I forget to ask?! What's your name?");
     const name = await MR.Screens.nameEntry(MR.ui, { title: "Your name?" });
     MR.G.name = name || "Forager";
-    await MR.sayAll([`${MR.G.name}! What a fine forager's name, it would look so good on an official nametag! Here is your official Forager card, you can always check it in the PAUSE menu.`, "Your very own MushRush adventure is about to begin. Come see me at the BioLab! HUSS HUSS HUSS!"]);
+    await MR.sayAll([`${MR.G.name}! What a fine forager's name, it would look so good on an official nametag! Here is your official Forager card, you can always check it in the START menu.`, "Your very own MushRush adventure is about to begin. Come see me at the BioLab! HUSS HUSS HUSS!"]);
     c.destroy();
   }
 };

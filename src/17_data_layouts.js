@@ -58,7 +58,7 @@ MR.MAPS.fern_house = {
     objects: [], signs: [], triggers: [],
 };
 MR.MAPS.lab = {
-    id: "lab", name: "Johnston BioLab", music: "town", outdoor: false, bg: "shells/j_lab",
+    id: "lab", name: "Rhode Island BioLab", music: "town", outdoor: false, bg: "shells/j_lab",
     rows: [
       "XXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXX",

@@ -5,7 +5,7 @@ MR.Scripts = {
     // Secret: the SECOND time you talk to Mom she hands over Dad's old gear.
     if (MR.flag("talked_mom") && !MR.flag("mom_gift")) await MR.Scripts.momGift(w);
     MR.setFlag("talked_mom");
-    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The BioLab is the big building with the glass roof.", "MOM: Don't forget, NEVER eat anything you find in the woods!"]);
+    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The Rhode Island BioLab is the big building with the glass roof.", "MOM: Don't forget, NEVER eat anything you find in the woods!"]);
     await MR.say("MOM: You look exhausted; have you been getting enough sleep?! Let you & your mushrooms rest a while.");
     await MR.fade(1, 250); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(900); await MR.fade(0, 250);
     MR.G.healPoint = { map: "home", x: 6, y: 5 };
@@ -233,7 +233,7 @@ MR.Scripts = {
   // ===================================== Build 1: the four towns and the Moon =====================================
   badges3: () => ["badge_native", "badge_helix", "badge_ember"].filter((b) => MR.G.badges.includes(b)).length,
   arrive: {
-    swamp: ["Hot, wet air and the hum of insects. Spanish moss hangs from the cypress trees. You are in the heart of the Everglades!", "Wait... bright yellow mushrooms are growing on every fallen log. Welcome to Cypress Landing, Florida!"],
+    swamp: ["Hot, wet air and the hum of insects. Spanish moss hangs from the cypress trees. You are on Florida's Space Coast, by the Indian River Lagoon!", "Wait... bright yellow mushrooms are growing on every fallen log. Welcome to Cypress Landing, Florida!"],
     boston: ["The roots of an old elm release you onto a city lawn. Red brick, church bells and falling leaves.", "Welcome to Boston, Massachusetts!"],
     alpine: ["The network twists... and keeps twisting... A blast of snow, wind and cosmic energy! The ground shakes under your feet.", "The storm clears. Your phone buzzes.", "PROF. ALMOND: Your signal's coming from the Ötztal Alps, but the date stamp says about 3300 BCE. That's 5,300 years ago!",
              "PROF. ALMOND: That portal must be a rift in time. My field team followed your signal; they've set up a tent nearby. Stay safe!",
