@@ -1260,7 +1260,7 @@ MR.MAPS.fern_house = {
     objects: [], signs: [], triggers: [],
 };
 MR.MAPS.lab = {
-    id: "lab", name: "Johnston BioLab", music: "town", outdoor: false, bg: "shells/j_lab",
+    id: "lab", name: "Rhode Island BioLab", music: "town", outdoor: false, bg: "shells/j_lab",
     rows: [
       "XXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXX",
@@ -1301,7 +1301,7 @@ MR.MAPS.j_shop = {
     warps: [{ x: 5, y: 7, to: "johnston", tx: 6, ty: 13, face: "down" }, { x: 6, y: 7, to: "johnston", tx: 6, ty: 13, face: "down" }],
     npcs: [
       { id: "j_clerk", x: 1, y: 2, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["paper_bag", "trail_mix", "antidote", "mister", "wake_bell"] },
-      { id: "j_kid", x: 9, y: 4, sprite: "j_kid", dir: "left", move: "still", talk: ["I'm saving up for a wax bag.", "Paper bags are fine, but wax bags keep mushrooms fresher!"] },
+      { id: "j_kid", x: 9, y: 4, sprite: "j_kid", dir: "left", move: "still", talk: ["I'm saving up for a wax bag. Since they are waterproof, they are better for catching mushrooms.", "Paper bags are fine, but wax bags keep mushrooms fresher!"] },
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1325,7 +1325,7 @@ MR.MAPS.j_station = {
     warps: [{ x: 7, y: 11, to: "johnston", tx: 28, ty: 13, face: "down" }],
     npcs: [
       { id: "j_station_ranger", x: 7, y: 4, sprite: "ranger_johnston", dir: "down", move: "still", script: "heal" },
-      { id: "js_old", x: 10, y: 7, sprite: "j_oldman", dir: "left", move: "still", talk: ["That computer stores extra specimens.", "You can carry six mushrooms. The rest go into storage."] },
+      { id: "js_old", x: 10, y: 7, sprite: "j_oldman", dir: "left", move: "still", talk: ["That computer stores extra specimens. That way, you can keep collecting to your heart's content!", "You can carry six mushrooms at a time, though. The rest go into storage."] },
     ],
     objects: [{ id: "j_station_pc", x: 13, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
@@ -1415,7 +1415,7 @@ MR.MAPS.q_home = {
     props: [{ k: "brick_stove", x: 0, y: 3 }, { k: "carved_cabinet", x: 6, y: 3 }, { k: "bamboo_pot", x: 11, y: 3 }, { k: "table_benches", x: 4, y: 5 }, { k: "drying_rack", x: 11, y: 6 }, { k: "drying_rack", x: 0, y: 7 }],
     warps: [{ x: 5, y: 8, to: "qingyuan", tx: 14, ty: 18, face: "down" }, { x: 6, y: 8, to: "qingyuan", tx: 14, ty: 18, face: "down" }],
     npcs: [
-      { id: "q_home_kid", x: 8, y: 6, sprite: "q_student", dir: "down", move: "still", talk: ["We dry shiitake on those racks. Sunlight makes them richer in vitamin D!", "Grandpa puts wood ear in everything. It's crunchy, and it grows right on dead branches."] },
+      { id: "q_home_kid", x: 8, y: 6, sprite: "q_student", dir: "down", move: "still", talk: ["We dry shiitake on those racks. Sunlight makes them richer in vitamin D! (Sunlight hitting human skin is how we make Vitamin D too!)", "Grandpa puts wood ear in everything. It's crunchy, and it grows right on dead branches. I think its texture is icky!"] },
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1435,7 +1435,7 @@ MR.MAPS.q_home2 = {
     props: [{ k: "brick_stove", x: 0, y: 3 }, { k: "carved_cabinet", x: 6, y: 3 }, { k: "bamboo_pot", x: 11, y: 3 }, { k: "table_benches", x: 4, y: 5 }, { k: "drying_rack", x: 11, y: 6 }, { k: "drying_rack", x: 0, y: 7 }],
     warps: [{ x: 5, y: 8, to: "qingyuan", tx: 20, ty: 18, face: "down" }, { x: 6, y: 8, to: "qingyuan", tx: 20, ty: 18, face: "down" }],
     npcs: [
-      { id: "q_home2_elder", x: 3, y: 7, sprite: "q_elder", dir: "right", move: "still", talk: ["When I was young, we walked the logs up from the valley on our backs.", "Now the young folks use sawdust blocks. Same mushroom, new tricks."] },
+      { id: "q_home2_elder", x: 3, y: 7, sprite: "q_elder", dir: "right", move: "still", talk: ["When I was young, we walked the logs up from the valley on our backs.", "Now the young folks use sawdust blocks. Same mushroom, new tricks; and none of the crippling back pain!"] },
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1546,7 +1546,7 @@ MR.MAPS.s_station = {
     warps: [{ x: 7, y: 11, to: "swamp", tx: 6, ty: 6, face: "down" }],
     npcs: [
       { id: "s_station_ranger", x: 7, y: 4, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
-      { id: "s_st_kid", x: 10, y: 7, sprite: "s_kid", dir: "left", move: "still", talk: ["I log every golden oyster I find on my phone.", "The rangers say photos with GPS help scientists map an invasion."] },
+      { id: "s_st_kid", x: 10, y: 7, sprite: "s_kid", dir: "left", move: "still", talk: ["I log every golden oyster I find on my phone.", "Photos with GPS help scientists map an invasion. I'm just a kid, but I help contribute to some real science! You can too!"] },
     ],
     objects: [{ id: "s_station_pc", x: 13, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
@@ -1630,7 +1630,7 @@ MR.MAPS.s_lagoon = {
     props: [{ k: "lagoon_tank", x: 1, y: 3 }, { k: "lagoon_tank", x: 4, y: 3 }, { k: "computer_desk", x: 8, y: 3 }, { k: "filter_socks", x: 11, y: 3 }, { k: "filter_socks", x: 13, y: 3 }, { k: "filter_socks", x: 1, y: 7 }, { k: "seedling_table", x: 11, y: 7 }],
     warps: [{ x: 7, y: 10, to: "swamp", tx: 6, ty: 17, face: "down" }],
     npcs: [
-      {"id": "s_engineer", "x": 7, "y": 5, "sprite": "s_woman", "dir": "down", "move": "still", "script": "gift", "arg": {"flag": "gift_lagoon", "item": "mister", "n": 3, "text": ["Hi! I'm an engineer at the Cape, but on weekends I volunteer here.", "The Indian River Lagoon has suffered algae blooms and lost a lot of its seagrass. Runoff from lawns and roads carries in extra nutrients.", "So we stuff burlap socks with mushroom mycelium and wood chips and lay them in drainage ditches. That's mycofiltration.", "The mycelium traps and breaks down some of what's in the water before it reaches the lagoon. Take these Misters for your team!"]}},
+      {"id": "s_engineer", "x": 7, "y": 5, "sprite": "s_woman", "dir": "down", "move": "still", "script": "gift", "arg": {"flag": "gift_lagoon", "item": "mister", "n": 3, "text": ["Hi! I'm an engineer at the Cape, but on weekends I volunteer here.", "The Indian River Lagoon has suffered algae blooms and lost a lot of its native seagrass. Runoff from lawns carries in extra nutrients.", "So to clean it up, we stuff burlap socks with mushroom mycelium and wood chips and lay them in drainage ditches. That's mycofiltration.", "The mycelium traps and breaks down some of what's in the water before it reaches the lagoon. Take these Misters for your team!"]}},
     ],
     objects: [{"id": "filter_socks_1_6_0", "x": 1, "y": 7, "sprite": null, "script": "exhibit", "arg": "Filter socks: burlap tubes packed with wood chips and living mycelium, ready for the storm drains."}, {"id": "filter_socks_1_6_1", "x": 2, "y": 7, "sprite": null, "script": "exhibit", "arg": "Filter socks: burlap tubes packed with wood chips and living mycelium, ready for the storm drains."}], signs: [], triggers: [],
 };
@@ -1650,7 +1650,7 @@ MR.MAPS.s_house = {
     props: [{ k: "kitchen_counter", x: 0, y: 3 }, { k: "fridge", x: 3, y: 3 }, { k: "couch_green", x: 7, y: 5 }, { k: "dining_set", x: 1, y: 5 }, { k: "plant_big", x: 11, y: 3 }],
     warps: [{ x: 5, y: 8, to: "swamp", tx: 13, ty: 17, face: "down" }, { x: 6, y: 8, to: "swamp", tx: 13, ty: 17, face: "down" }],
     npcs: [
-      {"id": "s_grandma", "x": 5, "y": 6, "sprite": "s_grandma", "dir": "down", "move": "still", "talk": ["Have a slice of key lime pie, sugar! Real Key limes, little and yellow.", "My grandson takes photos of every mushroom he finds and uploads them. Says scientists use them to track the invasion!"]},
+      {"id": "s_grandma", "x": 5, "y": 6, "sprite": "s_grandma", "dir": "down", "move": "still", "talk": ["Have a slice of key lime pie, sugar! Real Key limes, little and yellow.", "My grandson takes photos of every mushroom he finds and uploads them. Says scientists use them to track the invasion! Everyone can help advance mycological research!"]},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1685,10 +1685,10 @@ MR.MAPS.s_arena = {
     props: [{ k: "fruiting_chamber", x: 0, y: 18 }, { k: "fruiting_chamber", x: 3, y: 18 }, { k: "fruiting_chamber", x: 6, y: 18 }, { k: "fruiting_chamber", x: 9, y: 18 }, { k: "bag_column", x: 12, y: 18 }, { k: "fruiting_chamber", x: 3, y: 13 }, { k: "fruiting_chamber", x: 6, y: 13 }, { k: "fruiting_chamber", x: 9, y: 13 }, { k: "fruiting_chamber", x: 12, y: 13 }, { k: "bag_column", x: 15, y: 13 }, { k: "fruiting_chamber", x: 0, y: 8 }, { k: "fruiting_chamber", x: 3, y: 8 }, { k: "fruiting_chamber", x: 6, y: 8 }, { k: "fruiting_chamber", x: 9, y: 8 }, { k: "bag_column", x: 12, y: 8 }],
     warps: [{ x: 7, y: 23, to: "swamp", tx: 22, ty: 17, face: "down" }, { x: 8, y: 23, to: "swamp", tx: 22, ty: 17, face: "down" }],
     npcs: [
-      {"id": "sa_t1", "x": 12, "y": 16, "sprite": "farmhand", "dir": "right", "move": "still", "trainer": {"name": "Gus", "cls": "Farmhand", "team": [["oyster", 17], ["golden_oyster", 18]], "sight": 3, "money": 432, "before": ["Every bag in this room was inoculated by hand. Mind the misters!"], "after": ["Back to bagging sawdust, I guess."]}},
-      {"id": "sa_t2", "x": 3, "y": 11, "sprite": "fruit_tech", "dir": "left", "move": "still", "trainer": {"name": "Lena", "cls": "Fruiting Tech", "team": [["lions_mane", 18], ["pink_oyster", 18]], "sight": 3, "money": 432, "before": ["Humidity: 90 percent. Fresh air: on. Challenger: detected!"], "after": ["You've got good conditions for winning."]}},
-      {"id": "sa_t3", "x": 12, "y": 6, "sprite": "cavediver_f", "dir": "right", "move": "still", "trainer": {"name": "Rae", "cls": "Cave Diver", "team": [["black_trumpet", 18], ["stinkhorn", 19]], "sight": 3, "money": 456, "before": ["These tunnels are nothing like a real cave. Too clean! Let's make it messy."], "after": ["Ha! Good one."]}},
-      {"id": "sa_leader", "x": 7, "y": 5, "sprite": "swamp_leader", "dir": "down", "move": "still", "trainer": {"name": "Marisol", "cls": "Leader", "team": [["oyster", 20], ["earthstar", 20], ["pink_oyster", 22]], "sight": 0, "money": 2400, "before": ["So you're the one who cleared those golden oyster logs. Good.", "I've grown mushrooms for thirty years. The first rule: grow natives, not imports.", "Show me your team is as healthy as a clean culture!"], "after": ["Sharp work. You've earned the Native Badge."], "defeated": ["Pink oysters are Florida natives. Golden oysters escaped from grow kits and now crowd out our own wood-decay fungi.", "That's the whole lesson: what you grow can get out. The Cape gate opens for trainers with four badges. Keep going."], "leader": "badge_native", "flag": "beat_marisol"}},
+      {"id": "sa_t1", "x": 12, "y": 16, "sprite": "farmhand", "dir": "right", "move": "still", "trainer": {"name": "Gus", "cls": "Farmhand", "team": [["oyster", 17], ["golden_oyster", 18]], "sight": 3, "money": 432, "before": ["Every bag in this room was inoculated by hand. Mind the misters!"], "after": ["Back to bagging sawdust... Here I was thinkin' I'd be some professional forager."]}},
+      {"id": "sa_t2", "x": 3, "y": 11, "sprite": "fruit_tech", "dir": "left", "move": "still", "trainer": {"name": "Lena", "cls": "Fruiting Tech", "team": [["lions_mane", 18], ["pink_oyster", 18]], "sight": 3, "money": 432, "before": ["Humidity: 90 percent. Fresh air: on. Challenger: detected. Victory... IMMINENT!"], "after": ["You've got good conditions for winning."]}},
+      {"id": "sa_t3", "x": 12, "y": 6, "sprite": "cavediver_f", "dir": "right", "move": "still", "trainer": {"name": "Rae", "cls": "Cave Diver", "team": [["black_trumpet", 18], ["stinkhorn", 19]], "sight": 3, "money": 456, "before": ["These tunnels are nothing like a real cave. Too clean... TIME TO CAUSE A CAVE IN!"], "after": ["Ha! Good one. I got crushed by the weight of my own ambitions... or these stupid rocks."]}},
+      {"id": "sa_leader", "x": 7, "y": 5, "sprite": "swamp_leader", "dir": "down", "move": "still", "trainer": {"name": "Marisol", "cls": "Leader", "team": [["oyster", 20], ["earthstar", 20], ["pink_oyster", 22]], "sight": 0, "money": 2400, "before": ["So you're the one who cleared those golden oyster logs. Immaculate work!", "I've grown mushrooms for thirty years. The first rule: grow natives, not imports.", "Show me your team is as healthy as a clean culture!"], "after": ["Sharp work. I can see that I have \"MUSHROOM\" for improvement, haha! You've earned the Native Badge."], "defeated": ["Pink oysters are Florida natives. Golden oysters escaped from grow kits and now crowd out our own wood-decay fungi.", "That's the whole lesson: what you grow can get out. The Cape gate opens for trainers with four badges. Keep going."], "leader": "badge_native", "flag": "beat_marisol"}},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1714,7 +1714,7 @@ MR.MAPS.c_hall = {
     npcs: [
       {"id": "ch_ex1", "x": 7, "y": 4, "sprite": "cavediver_f", "dir": "right", "move": "still", "trainer": {"name": "Rosa", "cls": "Urban Explorer", "team": [["stachybotrys", 40], ["wolfs_milk", 41]], "sight": 4, "money": 984, "before": ["This wing has been empty since the 1970s. Now the mold runs it."], "after": ["Okay, okay, you can explore too."], "defeated": ["Black mold only grows where a building stays wet for days. Fix the leak and it stops."]}},
       {"id": "ch_ex2", "x": 14, "y": 6, "sprite": "mycomaniac_m", "dir": "up", "move": "still", "trainer": {"name": "Dex", "cls": "Mycomaniac", "team": [["artists_conk", 41], ["citric_mold", 41], ["chocolate_tube", 42]], "sight": 3, "money": 1008, "before": ["Conks on the door frames! Slime molds on the carpet! This place is paradise!"], "after": ["Paradise lost..."]}},
-      {"id": "ch_ex3", "x": 21, "y": 5, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Opal", "cls": "Greenthumb", "team": [["pink_oyster", 42], ["cinnabar_polypore", 42], ["inky_cap", 43]], "sight": 4, "money": 1032, "before": ["Sunlight through the roof, rain on the floor: nature always takes the building back."], "after": ["The jungle wins anyway."]}},
+      {"id": "ch_ex3", "x": 21, "y": 5, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Opal", "cls": "Greenthumb", "team": [["pink_oyster", 42], ["cinnabar_polypore", 42], ["inky_cap", 43]], "sight": 4, "money": 1032, "before": ["Sunlight through the roof, rain on the floor and mycelium galore! No matter what humans create, nature always takes the building back."], "after": ["The jungle wins anyway."]}},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -1738,7 +1738,7 @@ MR.MAPS.b_station = {
     warps: [{ x: 7, y: 11, to: "boston", tx: 16, ty: 17, face: "down" }],
     npcs: [
       { id: "b_station_ranger", x: 7, y: 4, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
-      { id: "b_st_student", x: 10, y: 7, sprite: "b_student", dir: "left", move: "still", talk: ["I study microbiology across the river.", "Fungi are eukaryotes, like us. That's why antifungal drugs are so hard to make."] },
+      { id: "b_st_student", x: 10, y: 7, sprite: "b_student", dir: "left", move: "still", talk: ["I study microbiology across the river. My teacher sent me here to do a case study!", "Fungi are eukaryotes, like us. That's why antifungal drugs are so hard to make compared to antibiotics (for bacteria)."] },
     ],
     objects: [{ id: "b_station_pc", x: 13, y: 4, sprite: null, script: "pc" }], signs: [], triggers: [],
 };
@@ -1760,7 +1760,7 @@ MR.MAPS.b_donut = {
     warps: [{ x: 5, y: 9, to: "boston", tx: 5, ty: 8, face: "down" }, { x: 6, y: 9, to: "boston", tx: 5, ty: 8, face: "down" }],
     npcs: [
       {"id": "b_owner", "x": 8, "y": 5, "sprite": "b_donut", "dir": "down", "move": "still", "script": "donut_owner"},
-      {"id": "b_cust", "x": 2, "y": 8, "sprite": "b_student", "dir": "right", "move": "still", "talk": ["They closed for mold? Ugh. Where am I supposed to study now?"]},
+      {"id": "b_cust", "x": 2, "y": 8, "sprite": "b_student", "dir": "right", "move": "still", "talk": ["They closed for mold? Ugh. Where am I supposed to study now?!"]},
     ],
     objects: [{"id": "bmold0", "x": 1, "y": 4, "sprite": "mold_spot", "script": "mold_patch", "arg": 0, "hideIf": "bmold0"}, {"id": "bmold1", "x": 10, "y": 4, "sprite": "mold_spot", "script": "mold_patch", "arg": 1, "hideIf": "bmold1"}, {"id": "bmold2", "x": 11, "y": 9, "sprite": "mold_spot", "script": "mold_patch", "arg": 2, "hideIf": "bmold2"}], signs: [], triggers: [],
 };
@@ -2018,9 +2018,9 @@ MR.MAPS.a_arena = {
     props: [{ k: "boulder", x: 0, y: 19 }, { k: "boulder", x: 2, y: 19 }, { k: "boulder", x: 4, y: 19 }, { k: "boulder", x: 6, y: 19 }, { k: "boulder", x: 8, y: 19 }, { k: "boulder", x: 10, y: 19 }, { k: "ice_pillar", x: 12, y: 19 }, { k: "boulder", x: 3, y: 14 }, { k: "boulder", x: 5, y: 14 }, { k: "boulder", x: 7, y: 14 }, { k: "boulder", x: 9, y: 14 }, { k: "boulder", x: 11, y: 14 }, { k: "boulder", x: 13, y: 14 }, { k: "ice_pillar", x: 15, y: 14 }, { k: "boulder", x: 0, y: 9 }, { k: "boulder", x: 2, y: 9 }, { k: "boulder", x: 4, y: 9 }, { k: "boulder", x: 6, y: 9 }, { k: "boulder", x: 8, y: 9 }, { k: "boulder", x: 10, y: 9 }, { k: "ice_pillar", x: 12, y: 9 }],
     warps: [{ x: 7, y: 6, to: "a_temple", tx: 6, ty: 8, face: "up", if: "beat_arak" }, { x: 7, y: 24, to: "alpine", tx: 17, ty: 5, face: "down" }, { x: 8, y: 24, to: "alpine", tx: 17, ty: 5, face: "down" }],
     npcs: [
-      {"id": "aa_t1", "x": 12, "y": 18, "sprite": "hunter_beard", "dir": "right", "move": "still", "trainer": {"name": "Tor", "cls": "Hunter", "team": [["red_fly_agaric", 34], ["birch_polypore", 35]], "sight": 3, "money": 840, "before": ["The chief says no one reaches the deep ice without passing me!"], "after": ["The chief will like you."]}},
-      {"id": "aa_t2", "x": 3, "y": 13, "sprite": "ice_guide", "dir": "left", "move": "still", "trainer": {"name": "Ula", "cls": "Ice Guide", "team": [["tinder_conk", 35], ["charcoal_cup", 35]], "sight": 3, "money": 840, "before": ["Keep your torch close. The ice remembers everything that ever froze in it."], "after": ["You walk the ice well."]}},
-      {"id": "aa_leader", "x": 7, "y": 7, "sprite": "chief_hunter", "dir": "down", "move": "still", "hideIf": "beat_arak", "trainer": {"name": "Chief Arak", "cls": "Leader", "team": [["chaga", 34], ["birch_polypore", 35], ["tinder_conk", 36]], "sight": 0, "money": 3800, "before": ["You brought Ötzi home. My people owe you a debt.", "But in these caves I judge a forager by how they treat mushrooms. Show me your team!"], "after": ["You fought like the mountain wind. Take the Ember Badge."], "defeated": ["Deep in the ice lives the fungus that keeps fire alive. We call it the ember-keeper.", "If you are ready, it waits beyond me."], "leader": "badge_ember", "flag": "beat_arak", "win": "arak_door"}},
+      {"id": "aa_t1", "x": 12, "y": 18, "sprite": "hunter_beard", "dir": "right", "move": "still", "trainer": {"name": "Tor", "cls": "Hunter", "team": [["red_fly_agaric", 34], ["birch_polypore", 35]], "sight": 3, "money": 840, "before": ["The chief says no one reaches the deep ice without passing me! Stand ready for your defeat!"], "after": ["The chief will like you; you have great strength."]}},
+      {"id": "aa_t2", "x": 3, "y": 13, "sprite": "ice_guide", "dir": "left", "move": "still", "trainer": {"name": "Ula", "cls": "Ice Guide", "team": [["tinder_conk", 35], ["charcoal_cup", 35]], "sight": 3, "money": 840, "before": ["Keep your torch close. The ice remembers everything that ever froze in it; including you once I'm done here!"], "after": ["You walk the ice well."]}},
+      {"id": "aa_leader", "x": 7, "y": 7, "sprite": "chief_hunter", "dir": "down", "move": "still", "hideIf": "beat_arak", "trainer": {"name": "Chief Arak", "cls": "Leader", "team": [["chaga", 34], ["birch_polypore", 35], ["tinder_conk", 36]], "sight": 0, "money": 3800, "before": ["You brought Ötzi home. My people owe you a debt.", "But in these caves I judge a forager by how they treat mushrooms. Your favors to Ötzi will get you no free pass with me! Show me your team!"], "after": ["You fought like the mountain wind. You have great synergy amongst your fungal friends. Take the Ember Badge."], "defeated": ["Deep in the ice lives the legendary fungus that keeps fire alive. We call it the ember-keeper.", "If you are ready, it waits beyond me."], "leader": "badge_ember", "flag": "beat_arak", "win": "arak_door"}},
       {"id": "aa_leader_post", "x": 5, "y": 7, "sprite": "chief_hunter", "dir": "right", "move": "still", "talk": ["CHIEF ARAK: The ice door is open. The ember-keeper waits in the temple beyond.", "My people have carried its fire across these mountains for a thousand winters."], "showIf": "beat_arak"},
     ],
     objects: [{ id: "ice_door", x: 7, y: 6, sprite: "ui/ice_door", script: null, pass: true, showIf: "beat_arak" }], signs: [], triggers: [],
@@ -2052,7 +2052,7 @@ MR.MAPS.m_dome = {
     warps: [{ x: 8, y: 14, to: "moon", tx: 7, ty: 7, face: "down" }, { x: 9, y: 14, to: "moon", tx: 7, ty: 7, face: "down" }],
     npcs: [
       {"id": "m_holo_b", "x": 14, "y": 9, "sprite": "holo_botanist", "dir": "down", "move": "still", "talk": ["[FILM LOG, 1968] Fungi can't make oxygen. They breathe it, like us. So the plants in this greenhouse make the oxygen, and the fungi turn the waste back into soil.", "[FILM LOG, 1968] The fungi are thriving under the dome. Faster than any Earth strain.", "[STATIC] ...we never planned for them to keep growing without us..."]},
-      {"id": "m_holo_a", "x": 4, "y": 12, "sprite": "holo_assistant", "dir": "right", "move": "still", "talk": ["[FILM LOG, 1969] Dr. Reyes says not to worry about the black mold in the reactor room.", "[FILM LOG, 1970] I'm still worried about the black mold in the reactor room.", "[FILM LOG, 1971] It's in the vents now. Dr. Reyes calls it beautiful. I call it a problem."]},
+      {"id": "m_holo_a", "x": 4, "y": 12, "sprite": "holo_assistant", "dir": "right", "move": "still", "talk": ["[FILM LOG, 1969] Dr. Reyes says not to worry about the black mold in the reactor room.", "[FILM LOG, 1970] I'm still worried about the black mold in the reactor room.", "[FILM LOG, 1971] It's in the vents now. Dr. Reyes calls it beautiful... I call it a problem."]},
       {"id": "m_ghost", "x": 9, "y": 10, "sprite": "astro_ghost", "dir": "down", "move": "still", "trainer": {"name": "Training Film", "cls": "Old Projector", "team": [["jack_o_lantern", 48], ["honey_mushroom", 48]], "sight": 3, "money": 1152, "before": ["The old projector clicks on by itself. A crackly film loop flickers onto the wall.", "[FILM] WELCOME, BIODOME CREW. TODAY'S DRILL: A PRACTICE BATTLE. BEGIN!"], "after": ["[FILM] ...END OF DRILL. GOOD WORK, CREW."], "defeated": ["The film flaps loose on its reel. Someone ran this drill a lot."]}},
     ],
     objects: [], signs: [], triggers: [],
@@ -2136,9 +2136,9 @@ MR.MAPS.q_arena = {
     props: [{ k: "log_stack", x: 0, y: 18 }, { k: "log_stack", x: 2, y: 18 }, { k: "log_stack", x: 4, y: 18 }, { k: "log_stack", x: 6, y: 18 }, { k: "log_stack", x: 8, y: 18 }, { k: "log_stack", x: 10, y: 18 }, { k: "stone_lantern", x: 12, y: 18 }, { k: "log_stack", x: 3, y: 13 }, { k: "log_stack", x: 5, y: 13 }, { k: "log_stack", x: 7, y: 13 }, { k: "log_stack", x: 9, y: 13 }, { k: "log_stack", x: 11, y: 13 }, { k: "log_stack", x: 13, y: 13 }, { k: "stone_lantern", x: 15, y: 13 }, { k: "log_stack", x: 0, y: 8 }, { k: "log_stack", x: 2, y: 8 }, { k: "log_stack", x: 4, y: 8 }, { k: "log_stack", x: 6, y: 8 }, { k: "log_stack", x: 8, y: 8 }, { k: "log_stack", x: 10, y: 8 }, { k: "stone_lantern", x: 12, y: 8 }],
     warps: [{ x: 7, y: 23, to: "q_cellar0", tx: 5, ty: 3, face: "down" }, { x: 8, y: 23, to: "q_cellar0", tx: 6, ty: 3, face: "down" }],
     npcs: [
-      {"id": "qa_t1", "x": 12, "y": 16, "sprite": "apprentice_log", "dir": "right", "move": "still", "trainer": {"name": "Wei", "cls": "Log Farmer", "team": [["shiitake", 40], ["wood_ear", 40]], "sight": 3, "money": 960, "before": ["These cellars rested shiitake logs for generations. Now they rest challengers!"], "after": ["You split my defense like an old log."]}},
-      {"id": "qa_t2", "x": 3, "y": 12, "sprite": "apprentice_pharm", "dir": "left", "move": "still", "trainer": {"name": "Mei", "cls": "Apprentice", "team": [["fu_ling", 41], ["caterpillar_club", 41]], "sight": 3, "money": 984, "before": ["Fu ling grows on pine roots, and Lan Ying uses it in remedies. Caterpillar fungus grows out of a moth larva. Strange partners, right?", "Lan Ying says a team is like a prescription. Let me test your dose!"], "after": ["Balanced... I see why she let you in."], "defeated": ["Traditional remedies are being studied in clinical trials. Some uses hold up, some don't. That's how medicine learns."]}},
-      {"id": "qa_leader", "x": 7, "y": 6, "sprite": "lan_ying", "dir": "down", "move": "still", "trainer": {"name": "Lan Ying", "cls": "Leader", "team": [["snow_fungus", 43], ["fu_ling", 43], ["caterpillar_club", 44], ["lingzhi", 45]], "sight": 0, "money": 5000, "before": ["Three badges! You've seen fungi grow, heal, harm, and remember.", "My team is snow fungus, fu ling, caterpillar fungus and lingzhi, all used in Chinese medicine for centuries. Let's see how yours balances!"], "after": ["Balance. You understand your team. Take the Balance Badge."], "defeated": ["Four badges. The gate at Cape Canaveral will open for you.", "Whatever waits up there has grown alone for a very long time. Be careful, and call me when you're back."], "leader": "badge_balance", "flag": "beat_lanying"}},
+      {"id": "qa_t1", "x": 12, "y": 16, "sprite": "apprentice_log", "dir": "right", "move": "still", "trainer": {"name": "Wei", "cls": "Log Farmer", "team": [["shiitake", 40], ["wood_ear", 40]], "sight": 3, "money": 960, "before": ["These cellars rested shiitake logs for generations. Now they rest challengers!"], "after": ["You split my defense like an old log. I feel like spent substrate."]}},
+      {"id": "qa_t2", "x": 3, "y": 12, "sprite": "apprentice_pharm", "dir": "left", "move": "still", "trainer": {"name": "Mei", "cls": "Apprentice", "team": [["fu_ling", 41], ["caterpillar_club", 41]], "sight": 3, "money": 984, "before": ["Fu ling grows on pine roots, and Lan Ying uses it in remedies. Caterpillar fungus grows out of a moth larva. Strange partners, right?", "Lan Ying says an effective team is like a prescription. Let me test your dosage!"], "after": ["Hmmm... I guess I can see why she let you in. You had the antidote to all my tricks!"], "defeated": ["Traditional remedies are being studied in clinical trials. Some uses hold up, some don't. That's how medicine learns; trials and testing."]}},
+      {"id": "qa_leader", "x": 7, "y": 6, "sprite": "lan_ying", "dir": "down", "move": "still", "trainer": {"name": "Lan Ying", "cls": "Leader", "team": [["snow_fungus", 43], ["fu_ling", 43], ["caterpillar_club", 44], ["lingzhi", 45]], "sight": 0, "money": 5000, "before": ["Three badges! You've seen fungi grow, heal, harm, and remember.", "My team is snow fungus, fu ling, caterpillar fungus and lingzhi, all used in Chinese medicine for centuries. I have a prescription for you my friend: DEFEAT!"], "after": ["Balance. You understand your team... Maybe even better than I understand my own. Take the Balance Badge; you've earned it."], "defeated": ["Four badges. Wait... That means the gate at Cape Canaveral will open for you! I'm jealous... I never got enough badges myself!", "Whatever waits up there has grown alone for a very long time. Be careful, and come see me when you're back."], "leader": "badge_balance", "flag": "beat_lanying"}},
     ],
     objects: [], signs: [], triggers: [],
 };
@@ -2193,12 +2193,12 @@ MR.MAPS.johnston = {
     props: [{ k: "great_oak", x: 16, y: 3 }, { k: "stone_wall", x: 6, y: 8 }, { k: "stone_wall", x: 10, y: 8 }, { k: "stone_wall", x: 14, y: 8 }, { k: "stone_wall", x: 18, y: 8 }, { k: "stone_wall", x: 22, y: 8 }, { k: "stone_wall", x: 26, y: 8 }, { k: "pine", x: 2, y: 8 }, { k: "pine", x: 3, y: 8 }, { k: "pine", x: 32, y: 8 }, { k: "pine", x: 33, y: 8 }, { k: "maple", x: 8, y: 3 }, { k: "maple", x: 25, y: 3 }, { k: "pine", x: 3, y: 3 }, { k: "pine", x: 32, y: 4 }, { k: "maple", x: 12, y: 2 }, { k: "park_bench", x: 22, y: 4 }, { k: "park_bench", x: 9, y: 4 }, { k: "maple", x: 28, y: 2 }, { k: "b_biolab", x: 13, y: 9 }, { k: "b_store", x: 4, y: 10 }, { k: "b_station", x: 26, y: 10 }, { k: "b_home", x: 4, y: 17 }, { k: "b_rival", x: 27, y: 17 }, { k: "lamp_post", x: 13, y: 13 }, { k: "lamp_post", x: 22, y: 13 }, { k: "lamp_post", x: 10, y: 16 }, { k: "lamp_post", x: 26, y: 16 }, { k: "maple", x: 17, y: 18 }, { k: "flower_bed", x: 15, y: 17 }, { k: "flower_bed", x: 19, y: 17 }, { k: "maple", x: 9, y: 18 }, { k: "maple", x: 22, y: 18 }, { k: "mailbox", x: 7, y: 20 }, { k: "fence_white", x: 8, y: 20 }, { k: "fence_white", x: 3, y: 20 }, { k: "fence_white", x: 26, y: 20 }, { k: "mailbox", x: 30, y: 20 }, { k: "fence_white", x: 31, y: 20 }],
     warps: [{ x: 4, y: 0, to: "trail1", tx: 11, ty: 34, face: "up" }, { x: 5, y: 0, to: "trail1", tx: 12, ty: 34, face: "up" }, { x: 16, y: 11, to: "lab", tx: 8, ty: 12, face: "up" }, { x: 17, y: 11, to: "lab", tx: 9, ty: 12, face: "up" }, { x: 6, y: 12, to: "j_shop", tx: 5, ty: 7, face: "up" }, { x: 28, y: 12, to: "j_station", tx: 7, ty: 11, face: "up" }, { x: 29, y: 12, to: "j_station", tx: 7, ty: 11, face: "up" }, { x: 6, y: 19, to: "home", tx: 5, ty: 7, face: "up" }, { x: 29, y: 19, to: "fern_house", tx: 5, ty: 7, face: "up" }],
     npcs: [
-      { id: "kid1", x: 14, y: 6, sprite: "j_kid", dir: "down", move: "wander", talk: ["Mushrooms are only the fruit! The real fungus is a web of threads underground."] },
-      { id: "old1", x: 20, y: 15, sprite: "j_oldman", dir: "left", move: "still", talk: ["After a good rain, Memorial Park is full of mushrooms.", "Follow the trail out the top-left corner of town. That's where they hide."] },
-      { id: "jog1", x: 27, y: 6, sprite: "j_jogger", dir: "left", move: "wander", talk: ["See that giant oak? Folks say its roots glow at night.", "Professor Almond says the whole forest is wired together underground."] },
+      { id: "kid1", x: 14, y: 6, sprite: "j_kid", dir: "down", move: "wander", talk: ["Mushrooms are only the fruit! The real fungus is a web of threads underground called mycelium."] },
+      { id: "old1", x: 20, y: 15, sprite: "j_oldman", dir: "left", move: "still", talk: ["After a good rain, Memorial Park is full of mushrooms. Always check a day or two after the storm!", "Follow the trail out the top-left corner of town. That's where they hide."] },
+      { id: "jog1", x: 27, y: 6, sprite: "j_jogger", dir: "left", move: "wander", talk: ["See that giant oak? Folks say its roots glow at night. What could be going on there...", "Professor Almond says the whole forest is wired together underground; like a \"WOOD WIDE WEB\"!"] },
     ],
     objects: [{ id: "oak0", x: 16, y: 4, sprite: null, script: "node", arg: "johnston" }, { id: "oak1", x: 17, y: 4, sprite: null, script: "node", arg: "johnston" }, { id: "oak2", x: 18, y: 4, sprite: null, script: "node", arg: "johnston" }, { id: "oak3", x: 19, y: 4, sprite: null, script: "node", arg: "johnston" }],
-    signs: [{ x: 3, y: 5, text: "MEMORIAL PARK\nForage trail ahead. Watch the leaf litter!" }], triggers: [4, 5].map((x) => ({ x, y: 2, if: "!heard_prof", script: "need_starter" })),
+    signs: [{ x: 3, y: 5, text: "MEMORIAL PARK\nForage trail ahead. Watch the leaf litter, it's where the mushrooms hide!" }], triggers: [4, 5].map((x) => ({ x, y: 2, if: "!heard_prof", script: "need_starter" })),
 };
 MR.MAPS.qingyuan = {
     id: "qingyuan", name: "Qingyuan", music: "town", outdoor: true, bg: "ground/qingyuan", heal: { map: "q_station", x: 7, y: 7 },
@@ -2235,7 +2235,7 @@ MR.MAPS.qingyuan = {
     props: [{ k: "node_tree", x: 16, y: 2 }, { k: "b_museum", x: 13, y: 8 }, { k: "b_pharmacy", x: 4, y: 8 }, { k: "b_renewal", x: 4, y: 2 }, { k: "cellar_cave", x: 28, y: 2 }, { k: "b_qstation", x: 26, y: 8 }, { k: "b_market", x: 25, y: 15 }, { k: "b_qhouse", x: 12, y: 15 }, { k: "b_qhouse", x: 18, y: 15 }, { k: "b_teahouse", x: 2, y: 14 }, { k: "a_frame_logs", x: 10, y: 2 }, { k: "a_frame_logs", x: 12, y: 2 }, { k: "a_frame_logs", x: 21, y: 2 }, { k: "a_frame_logs", x: 23, y: 2 }, { k: "a_frame_logs", x: 25, y: 2 }, { k: "tea_bush", x: 15, y: 4 }, { k: "tea_bush", x: 20, y: 4 }, { k: "penjing", x: 14, y: 11 }, { k: "penjing", x: 21, y: 11 }, { k: "osmanthus_tree", x: 2, y: 20 }, { k: "camphor", x: 32, y: 4 }, { k: "camphor", x: 12, y: 20 }, { k: "camphor", x: 22, y: 20 }, { k: "osmanthus_tree", x: 32, y: 9 }],
     warps: [{ x: 17, y: 10, to: "q_museum", tx: 8, ty: 12, face: "up" }, { x: 18, y: 10, to: "q_museum", tx: 9, ty: 12, face: "up" }, { x: 6, y: 10, to: "q_pharmacy", tx: 5, ty: 8, face: "up" }, { x: 7, y: 10, to: "q_pharmacy", tx: 6, ty: 8, face: "up" }, { x: 6, y: 4, to: "q_renewal", tx: 7, ty: 11, face: "up" }, { x: 29, y: 3, to: "q_cellar0", tx: 5, ty: 8, face: "up" }, { x: 30, y: 3, to: "q_cellar0", tx: 6, ty: 8, face: "up" }, { x: 28, y: 10, to: "q_station", tx: 7, ty: 11, face: "up" }, { x: 29, y: 10, to: "q_station", tx: 7, ty: 11, face: "up" }, { x: 27, y: 17, to: "q_market", tx: 7, ty: 11, face: "up" }, { x: 28, y: 17, to: "q_market", tx: 7, ty: 11, face: "up" }, { x: 14, y: 17, to: "q_home", tx: 5, ty: 8, face: "up" }, { x: 20, y: 17, to: "q_home2", tx: 5, ty: 8, face: "up" }, { x: 4, y: 16, to: "q_teahouse", tx: 7, ty: 11, face: "up" }],
     npcs: [
-      { id: "q_logfarmer", x: 11, y: 3, sprite: "apprentice_log", dir: "down", move: "still", talk: ["These oak logs are stacked in an A-frame so air flows through them.", "In the 1200s, Wu Sangong learned to cut slits in fallen logs so shiitake would grow. That's how cultivation began, right here in Qingyuan!"] },
+      { id: "q_logfarmer", x: 11, y: 3, sprite: "apprentice_log", dir: "down", move: "still", talk: ["These oak logs are stacked in an A-frame so air flows through them; a historical method still used today!", "In the 1200s, Wu Sangong learned to cut slits in fallen logs so shiitake would grow. That's how cultivation began, right here in Qingyuan!"] },
       { id: "q_student", x: 18, y: 12, sprite: "q_student", dir: "left", move: "wander", talk: ["The museum up the steps tells the whole shiitake story.", "The UN named our forest-mushroom farming a Globally Important Agricultural Heritage System!"] },
       { id: "q_elder_t", x: 25, y: 13, sprite: "q_elder", dir: "left", move: "still", talk: ["That glowing cave on the hill is the Mycelium Cellars.", "Lan Ying keeps it locked. She says come back when you have three badges."] },
     ],
@@ -2278,10 +2278,10 @@ MR.MAPS.swamp = {
     warps: [{ x: 35, y: 11, to: "cape", tx: 1, ty: 7, face: "right" }, { x: 6, y: 5, to: "s_station", tx: 7, ty: 11, face: "up" }, { x: 7, y: 5, to: "s_station", tx: 7, ty: 11, face: "up" }, { x: 13, y: 5, to: "s_market", tx: 7, ty: 10, face: "up" }, { x: 14, y: 5, to: "s_market", tx: 7, ty: 10, face: "up" }, { x: 22, y: 5, to: "s_spore", tx: 5, ty: 8, face: "up" }, { x: 29, y: 5, to: "s_tissue", tx: 5, ty: 8, face: "up" }, { x: 6, y: 16, to: "s_lagoon", tx: 7, ty: 10, face: "up" }, { x: 7, y: 16, to: "s_lagoon", tx: 7, ty: 10, face: "up" }, { x: 13, y: 16, to: "s_house", tx: 5, ty: 8, face: "up" }, { x: 22, y: 16, to: "s_arena", tx: 7, ty: 23, face: "up", if: "swamp_clear" }, { x: 23, y: 16, to: "s_arena", tx: 8, ty: 23, face: "up", if: "swamp_clear" }],
     npcs: [
       {"id": "s_intro", "x": 14, "y": 9, "sprite": "ranger_swamp", "dir": "left", "move": "still", "script": "swamp_intro"},
-      {"id": "s_captain", "x": 13, "y": 13, "sprite": "s_oldman", "dir": "down", "move": "still", "talk": ["Forty years I've run airboats in these swamps. Never saw yellow mushrooms like these till a few summers back.", "Somebody dumped a pile of used grow kits out by the canal. Now that yellow stuff is on every log."]},
-      {"id": "s_gt1", "x": 6, "y": 9, "sprite": "greenthumb_m", "dir": "right", "move": "still", "trainer": {"name": "Theo", "cls": "Green Thumb", "team": [["earthstar", 15], ["golden_oyster", 16]], "sight": 3, "money": 384, "before": ["Whoa, you've got a field guide too? Battle me and let's compare notes!"], "after": ["You know your mushrooms!"], "defeated": ["Golden oysters taste great, but they don't belong out here. Grow native pink oysters instead!"]}},
-      {"id": "s_mm1", "x": 24, "y": 13, "sprite": "mycomaniac_f", "dir": "left", "move": "still", "trainer": {"name": "Priya", "cls": "MycoManiac", "team": [["oyster", 16], ["stinkhorn", 17]], "sight": 3, "money": 408, "before": ["I cloned this oyster myself! Want to see what it can do?"], "after": ["Clean technique, clean win."], "defeated": ["Cloning only copies a mushroom if you keep everything sterile. One speck of mold and the plate's ruined."]}},
-      {"id": "s_gt2", "x": 22, "y": 9, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Sunny", "cls": "Green Thumb", "team": [["shaggy_mane", 16], ["titan_mushroom", 17]], "sight": 2, "money": 408, "before": ["Titan mushrooms pop up on lawns down here. Biggest gilled mushroom in the Americas!"], "after": ["Big isn't everything, I guess."]}},
+      {"id": "s_captain", "x": 13, "y": 13, "sprite": "s_oldman", "dir": "down", "move": "still", "talk": ["Forty years I've run airboats in these swamps. Never saw yellow mushrooms like these till a few summers back. Must mean they aren't native!", "Somebody dumped a pile of used grow kits out by the canal. Now that yellow stuff is on every log."]},
+      {"id": "s_gt1", "x": 6, "y": 9, "sprite": "greenthumb_m", "dir": "right", "move": "still", "trainer": {"name": "Theo", "cls": "Green Thumb", "team": [["earthstar", 15], ["golden_oyster", 16]], "sight": 3, "money": 384, "before": ["Whoa, you've got a MUSHDEX too? Battle me and let's compare notes!"], "after": ["You know your mushrooms! I hope my MUSHDEX is as cool as yours someday!"], "defeated": ["Golden oysters taste great, but they don't belong out here. Grow native pink oysters instead!"]}},
+      {"id": "s_mm1", "x": 24, "y": 13, "sprite": "mycomaniac_f", "dir": "left", "move": "still", "trainer": {"name": "Priya", "cls": "MycoManiac", "team": [["oyster", 16], ["stinkhorn", 17]], "sight": 3, "money": 408, "before": ["I cloned this oyster myself! Want to see what it can do?"], "after": ["Clean technique, clean win."], "defeated": ["Cloning only copies a mushroom if you keep everything sterile. One speck of bacteria or mold and the plate's ruined."]}},
+      {"id": "s_gt2", "x": 22, "y": 9, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Sunny", "cls": "Green Thumb", "team": [["shaggy_mane", 16], ["titan_mushroom", 17]], "sight": 2, "money": 408, "before": ["Titan mushrooms pop up on lawns down here. They are the biggest gilled mushroom in the Americas!"], "after": ["Being the tankiest isn't everything, I guess."]}},
     ],
     objects: [{ id: "swampnode0", x: 11, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode1", x: 12, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode2", x: 13, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "swampnode3", x: 14, y: 8, sprite: null, script: "node", arg: "swamp" }, { id: "s_locked", x: 29, y: 16, sprite: null, script: "locked_door", arg: "The door is locked. A note on it reads: GONE FISHING." }, {"id": "slog0_0", "x": 3, "y": 8, "sprite": null, "script": "golden_log", "arg": 0, "hideIf": "slog0"}, {"id": "slog0_1", "x": 4, "y": 8, "sprite": null, "script": "golden_log", "arg": 0, "hideIf": "slog0"}, {"id": "slog1_0", "x": 20, "y": 7, "sprite": null, "script": "golden_log", "arg": 1, "hideIf": "slog1"}, {"id": "slog1_1", "x": 21, "y": 7, "sprite": null, "script": "golden_log", "arg": 1, "hideIf": "slog1"}, {"id": "slog2_0", "x": 29, "y": 8, "sprite": null, "script": "golden_log", "arg": 2, "hideIf": "slog2"}, {"id": "slog2_1", "x": 30, "y": 8, "sprite": null, "script": "golden_log", "arg": 2, "hideIf": "slog2"}, {"id": "slog3_0", "x": 4, "y": 19, "sprite": null, "script": "golden_log", "arg": 3, "hideIf": "slog3"}, {"id": "slog3_1", "x": 5, "y": 19, "sprite": null, "script": "golden_log", "arg": 3, "hideIf": "slog3"}, {"id": "slog4_0", "x": 14, "y": 19, "sprite": null, "script": "golden_log", "arg": 4, "hideIf": "slog4"}, {"id": "slog4_1", "x": 15, "y": 19, "sprite": null, "script": "golden_log", "arg": 4, "hideIf": "slog4"}, {"id": "slog5_0", "x": 25, "y": 19, "sprite": null, "script": "golden_log", "arg": 5, "hideIf": "slog5"}, {"id": "slog5_1", "x": 26, "y": 19, "sprite": null, "script": "golden_log", "arg": 5, "hideIf": "slog5"}],
     signs: [], triggers: [{ x: 22, y: 16, if: "!swamp_clear", script: "swamp_gate" }, { x: 23, y: 16, if: "!swamp_clear", script: "swamp_gate" }].concat([{ x: 31, y: 11, if: "!cape_open", script: "cape_gate" }]),
@@ -2309,10 +2309,10 @@ MR.MAPS.cape = {
     props: [{ k: "b_mission", x: 3, y: 3 }, { k: "rocket", x: 15, y: 4 }, { k: "antenna", x: 10, y: 3 }, { k: "palmetto", x: 3, y: 11 }, { k: "palmetto", x: 9, y: 12 }, { k: "palmetto", x: 18, y: 12 }, { k: "antenna", x: 6, y: 11 }],
     warps: [{ x: 0, y: 7, to: "swamp", tx: 33, ty: 11, face: "left" }, { x: 5, y: 5, to: "c_hall", tx: 2, ty: 8, face: "up" }, { x: 6, y: 5, to: "c_hall", tx: 3, ty: 8, face: "up" }],
     npcs: [
-      {"id": "c_tech", "x": 8, "y": 10, "sprite": "lab_tech", "dir": "right", "move": "still", "trainer": {"name": "Nadia", "cls": "Launch Tech", "team": [["cinnabar_polypore", 40], ["zombie_ant", 41]], "sight": 3, "money": 984, "before": ["T-minus nothing! The rocket's fueled, but nobody launches without a final systems check. That's you."], "after": ["All systems... no-go."], "defeated": ["The old Mission Control wing is flooded and overgrown. Explorers cut through it to reach the pad."]}},
+      {"id": "c_tech", "x": 8, "y": 10, "sprite": "lab_tech", "dir": "right", "move": "still", "trainer": {"name": "Nadia", "cls": "Launch Tech", "team": [["cinnabar_polypore", 40], ["zombie_ant", 41]], "sight": 3, "money": 984, "before": ["T-minus nothing! The rocket's fueled, but nobody launches without a final systems check. That's you."], "after": ["All systems... no-go."], "defeated": ["The old Mission Control wing is flooded and overgrown. Explorers cut through it often!"]}},
       {"id": "c_guard", "x": 18, "y": 11, "sprite": "subway_worker", "dir": "up", "move": "still", "trainer": {"name": "Hank", "cls": "Pad Crew", "team": [["titan_mushroom", 41], ["column_stinkhorn", 41], ["green_parasol", 42]], "sight": 3, "money": 1008, "before": ["Mushrooms are cracking the concrete out here. Salt air, rain, heat: fungi love it."], "after": ["Back to sweeping spores, I guess."]}},
       {"id": "c_commander", "x": 12, "y": 8, "sprite": "commander", "dir": "down", "move": "still", "script": "commander"},
-      {"id": "c_fern", "x": 14, "y": 7, "sprite": "rival", "dir": "right", "move": "still", "script": "fern_battle", "arg": {"lv": 46, "flag": "fern_cape_done", "text": ["FERN: There you are! I got my fourth badge two days ago, so I've been waiting.", "FERN: Nobody's flying to the Moon until they've beaten me one more time!"], "win": ["FERN: ...Yeah. You earned that rocket.", "FERN: My dad works in Launch Control. I'm going to ask him if I can sit at the radio desk.", "FERN: If you're going up there, somebody down here has to have your back. See you on the radio!"], "lose": ["FERN: Ha! One more win for me before you leave Earth.", "FERN: Heal up and come back. I'll be at Launch Control either way."], "after": "Seriously? Even on launch day?"}, "hideIf": "fern_cape_done"},
+      {"id": "c_fern", "x": 14, "y": 7, "sprite": "rival", "dir": "right", "move": "still", "script": "fern_battle", "arg": {"lv": 46, "flag": "fern_cape_done", "text": ["FERN: There you are! I got my fourth badge two days ago, so I've been waiting. You're a slowpoke!", "FERN: Nobody's flying to the Moon until they've beaten me one more time!"], "win": ["FERN: ...Yeah. You earned that rocket.", "FERN: My dad works in Launch Control. I'm going to ask him if I can sit at the radio desk.", "FERN: If you're going up there, somebody down here has to have your back. See you on the radio!"], "lose": ["FERN: Ha! One more win for me before you leave Earth.", "FERN: Heal up and come back. I'll be at Launch Control either way."], "after": "Seriously? Even on launch day?"}, "hideIf": "fern_cape_done"},
     ],
     objects: [{ id: "rocket0", x: 15, y: 6, sprite: null, script: "launch" }, { id: "rocket1", x: 16, y: 6, sprite: null, script: "launch" }, { id: "rocket2", x: 17, y: 6, sprite: null, script: "launch" }, { id: "rocket3", x: 18, y: 6, sprite: null, script: "launch" }],
     signs: [], triggers: [],
@@ -2353,12 +2353,12 @@ MR.MAPS.boston = {
     warps: [{ x: 5, y: 7, to: "b_donut", tx: 5, ty: 9, face: "up" }, { x: 9, y: 6, to: "b_house", tx: 5, ty: 9, face: "up" }, { x: 10, y: 6, to: "b_house", tx: 6, ty: 9, face: "up" }, { x: 29, y: 7, to: "b_genetitech", tx: 8, ty: 14, face: "up" }, { x: 30, y: 7, to: "b_genetitech", tx: 9, ty: 14, face: "up" }, { x: 5, y: 16, to: "b_hospital", tx: 7, ty: 11, face: "up" }, { x: 6, y: 16, to: "b_hospital", tx: 7, ty: 11, face: "up" }, { x: 16, y: 16, to: "b_station", tx: 7, ty: 11, face: "up" }, { x: 17, y: 16, to: "b_station", tx: 7, ty: 11, face: "up" }, { x: 29, y: 18, to: "b_harbor", tx: 7, ty: 11, face: "up" }, { x: 30, y: 18, to: "b_harbor", tx: 7, ty: 11, face: "up" }, { x: 19, y: 18, to: "b_arena", tx: 7, ty: 24, face: "up", if: "boston_tour" }],
     npcs: [
       {"id": "b_vendor", "x": 23, "y": 13, "sprite": "newsboy", "dir": "down", "move": "still", "script": "shop", "arg": ["paper_bag", "wax_bag", "wicker", "trail_mix", "energy_bar", "antidote", "field_kit"]},
-      {"id": "b_jogger", "x": 10, "y": 19, "sprite": "j_jogger", "dir": "right", "move": "wander", "talk": ["Boston Harbor used to be one of the dirtiest harbors in the country.", "A huge cleanup started in the 1980s. Now people swim off the beaches again!"]},
+      {"id": "b_jogger", "x": 10, "y": 19, "sprite": "j_jogger", "dir": "right", "move": "wander", "talk": ["Boston Harbor used to be one of the dirtiest harbors in the country.", "A huuuuuuge cleanup started in the 1980s. Now people swim off the beaches again!"]},
       {"id": "b_park", "x": 20, "y": 6, "sprite": "b_student", "dir": "down", "move": "wander", "talk": ["That old elm's roots are glowing. Is that... mycelium?"]},
-      {"id": "b_mm", "x": 10, "y": 13, "sprite": "moldmaster_f", "dir": "down", "move": "still", "trainer": {"name": "Agatha", "cls": "Mold Master", "team": [["green_mold", 24], ["dog_vomit_slime", 25]], "sight": 3, "money": 600, "before": ["*cough* You smell that? Spores, child. Spores everywhere."], "after": ["*wheeze* Well fought."], "defeated": ["Molds made the first antibiotic. Respect the mold!"]}},
-      {"id": "b_my", "x": 32, "y": 13, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Dev", "cls": "MycoManiac", "team": [["citric_mold", 25], ["caterpillar_club", 26]], "sight": 3, "money": 624, "before": ["I just got out of a lab shift. Battle me before I fall asleep!"], "after": ["Okay, now I'm awake."]}},
-      {"id": "b_gt", "x": 22, "y": 7, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Rowan", "cls": "Green Thumb", "team": [["turkey_tail", 25], ["shaggy_mane", 26]], "sight": 3, "money": 624, "before": ["Turkey tail grows all over the Emerald Necklace parks. Want to meet mine?"], "after": ["You're good!"], "defeated": ["In Japan, a turkey tail extract called PSK has been used along with cancer treatment. It's not a cure, but it's studied a lot."]}},
-      {"id": "b_fern", "x": 19, "y": 19, "sprite": "rival", "dir": "up", "move": "still", "script": "fern_battle", "arg": {"lv": 28, "flag": "fern_boston_done", "text": ["FERN: Hey! Going into the old T tunnels? I already toured Genetitech.", "FERN: Did you see the statin exhibit? A mold gave us a heart medicine! I think I want to be a doctor. Or a mycologist. Or both!", "FERN: But first, I'm not letting you beat me to the badge!"], "win": ["FERN: Okay, okay. You beat me fair and square.", "FERN: Still not as scary as that Destroying Angel egg in Memorial Park. Go get your badge!"], "lose": ["FERN: Ha! See? Future doctor AND champion.", "FERN: Go heal up. The tunnels are dark down there."]}, "showIf": "boston_tour", "hideIf": "fern_boston_done"},
+      {"id": "b_mm", "x": 10, "y": 13, "sprite": "moldmaster_f", "dir": "down", "move": "still", "trainer": {"name": "Agatha", "cls": "Mold Master", "team": [["green_mold", 24], ["dog_vomit_slime", 25]], "sight": 3, "money": 600, "before": ["*cough* You smell that? Spores, child. Spores everywhere. Breathe them in... JOIN ME! BAHAHAHA!"], "after": ["*wheeze* Well fought."], "defeated": ["Molds made the first antibiotic; PENICILLIN. Respect the mold!"]}},
+      {"id": "b_my", "x": 32, "y": 13, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Dev", "cls": "MycoManiac", "team": [["citric_mold", 25], ["caterpillar_club", 26]], "sight": 3, "money": 624, "before": ["I just got out of a lab shift. Battle me before I fall asleep!"], "after": ["Okay, okay. Now I'm awake. And sad. Dang..."]}},
+      {"id": "b_gt", "x": 22, "y": 7, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Rowan", "cls": "Green Thumb", "team": [["turkey_tail", 25], ["shaggy_mane", 26]], "sight": 3, "money": 624, "before": ["Turkey tail grows all over the Emerald Necklace parks. Care to meet mine?"], "after": ["You're good! You beat my turkey, now I feel like a chicken..."], "defeated": ["In Japan, a turkey tail extract called PSK has been used along with cancer treatment. It's not a cure, but it's shown some real promise."]}},
+      {"id": "b_fern", "x": 19, "y": 19, "sprite": "rival", "dir": "up", "move": "still", "script": "fern_battle", "arg": {"lv": 28, "flag": "fern_boston_done", "text": ["FERN: Hey! Going into the old T tunnels? I already toured Genetitech.", "FERN: Did you see the statin exhibit? A mold gave us a heart medicine! I think I want to be a doctor. Or a mycologist. Or both!", "FERN: But first, I'm not letting you beat me to the badge! We fight for the right to go first!"], "win": ["FERN: Okay, okay. You beat me fair and square.", "FERN: Still not as scary as that Destroying Angel egg in Memorial Park. Go get your badge!"], "lose": ["FERN: Ha! See? Future doctor AND champion.", "FERN: Go heal up. The tunnels are dark down there."]}, "showIf": "boston_tour", "hideIf": "fern_boston_done"},
     ],
     objects: [{ id: "bostonnode0", x: 17, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode1", x: 18, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode2", x: 19, y: 4, sprite: null, script: "node", arg: "boston" }, { id: "bostonnode3", x: 20, y: 4, sprite: null, script: "node", arg: "boston" }],
     signs: [], triggers: [{ x: 19, y: 18, if: "!boston_tour", script: "boston_gate" }].concat([]),
@@ -2400,7 +2400,7 @@ MR.MAPS.alpine = {
     npcs: [
       {"id": "a_otzi", "x": 33, "y": 18, "sprite": "otzi", "dir": "up", "move": "still", "script": "otzi_meet", "hideIf": "otzi_found"},
       {"id": "a_trader", "x": 25, "y": 18, "sprite": "barter_trader", "dir": "left", "move": "still", "script": "shop", "arg": ["paper_bag", "wax_bag", "trail_mix", "energy_bar", "field_kit"]},
-      {"id": "a_hunter", "x": 12, "y": 10, "sprite": "hunter_beard", "dir": "down", "move": "still", "trainer": {"name": "Bern", "cls": "Hunter", "team": [["birch_polypore", 33], ["morel", 33]], "sight": 3, "money": 792, "before": ["You walked out of the glowing stones! I have hunted these slopes all my life and never seen that.", "Show me how you hunt, stranger."], "after": ["You know your partners well. You are a real hunter."]}},
+      {"id": "a_hunter", "x": 12, "y": 10, "sprite": "hunter_beard", "dir": "down", "move": "still", "trainer": {"name": "Bern", "cls": "Hunter", "team": [["birch_polypore", 33], ["morel", 33]], "sight": 3, "money": 792, "before": ["You walked out of the glowing stones! I have hunted these slopes all my life and never seen that.", "Show me how you hunt, stranger from the gateway."], "after": ["You know your partners well. You are a real hunter."]}},
       {"id": "a_fire", "x": 19, "y": 14, "sprite": "alpine_cloak", "dir": "down", "move": "still", "script": "heal_free", "arg": "Sit by the fire. The smoke keeps the flies away, and the warmth mends tired mushrooms."},
     ],
     objects: [{ id: "alpinenode0", x: 23, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode1", x: 24, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode2", x: 25, y: 6, sprite: null, script: "node", arg: "alpine" }, { id: "alpinenode3", x: 26, y: 6, sprite: null, script: "node", arg: "alpine" }],
@@ -2439,8 +2439,8 @@ MR.MAPS.moon = {
     npcs: [
       {"id": "m_cmd", "x": 19, "y": 20, "sprite": "commander", "dir": "left", "move": "still", "script": "commander_moon"},
       {"id": "m_a1", "x": 13, "y": 11, "sprite": "astro_engineer", "dir": "up", "move": "still", "trainer": {"name": "Jo", "cls": "Astronaut", "team": [["titan_mushroom", 46], ["earthstar", 46]], "sight": 2, "money": 1104, "before": ["Base camp secure! Now, let's test your team in one-sixth gravity!"], "after": ["Houston, we have a problem."]}},
-      {"id": "m_a2", "x": 22, "y": 8, "sprite": "astro_bio", "dir": "down", "move": "still", "trainer": {"name": "Imani", "cls": "Astronaut", "team": [["jack_o_lantern", 47], ["destroying_angel", 47]], "sight": 2, "money": 1128, "before": ["My sample case is full of glowing fungi from the domes. Want to see them up close?"], "after": ["Fascinating. Truly."], "defeated": ["These fungi are full of melanin, the same dark pigment in our skin. Some fungi may use it to turn radiation into energy."]}},
-      {"id": "m_a3", "x": 6, "y": 12, "sprite": "astro_rookie", "dir": "right", "move": "still", "trainer": {"name": "Sam", "cls": "Rookie", "team": [["giant_puffball", 46], ["morel", 46]], "sight": 2, "money": 1104, "before": ["I-I'm not scared of an abandoned Moon base! Battle me so I stop shaking!"], "after": ["Okay, now I'm scared."]}},
+      {"id": "m_a2", "x": 22, "y": 8, "sprite": "astro_bio", "dir": "down", "move": "still", "trainer": {"name": "Imani", "cls": "Astronaut", "team": [["jack_o_lantern", 47], ["destroying_angel", 47]], "sight": 2, "money": 1128, "before": ["My sample case is full of glowing fungi from the domes. Want to see them up close?"], "after": ["Fascinating. Truly."], "defeated": ["These fungi are full of melanin, the same dark pigment in our skin! Some fungi use it to turn radiation into energy."]}},
+      {"id": "m_a3", "x": 6, "y": 12, "sprite": "astro_rookie", "dir": "right", "move": "still", "trainer": {"name": "Sam", "cls": "Rookie", "team": [["giant_puffball", 46], ["morel", 46]], "sight": 2, "money": 1104, "before": ["I-I'm not scared of an abandoned Moon base! Battle me so I stop shaking!"], "after": ["Okay, okay... now I'm scared."]}},
     ],
     objects: [],
     signs: [], triggers: [],
@@ -2495,9 +2495,9 @@ MR.MAPS.trail1 = {
     props: [{ k: "war_memorial", x: 10, y: 27 }, { k: "trail_map", x: 13, y: 33 }, { k: "park_bench", x: 8, y: 32 }, { k: "park_bench", x: 4, y: 20 }, { k: "cattails", x: 3, y: 14 }, { k: "cattails", x: 9, y: 17 }, { k: "cattails", x: 3, y: 18 }, { k: "cattails", x: 9, y: 13 }, { k: "white_oak", x: 15, y: 13 }, { k: "picnic_table", x: 19, y: 16 }, { k: "picnic_table", x: 15, y: 18 }, { k: "park_maple", x: 19, y: 12 }, { k: "park_maple", x: 3, y: 24 }, { k: "pine", x: 6, y: 26 }, { k: "pine", x: 17, y: 27 }, { k: "park_maple", x: 18, y: 30 }, { k: "white_oak", x: 3, y: 29 }, { k: "pine", x: 20, y: 33 }, { k: "pine", x: 2, y: 33 }, { k: "mossy_log", x: 13, y: 2 }, { k: "park_maple", x: 9, y: 3 }, { k: "pine", x: 13, y: 7 }, { k: "white_oak", x: 4, y: 8 }, { k: "park_maple", x: 14, y: 10 }, { k: "mossy_log", x: 18, y: 2 }, { k: "pine", x: 21, y: 11 }],
     warps: [{ x: 11, y: 35, to: "johnston", tx: 4, ty: 1, face: "down" }, { x: 12, y: 35, to: "johnston", tx: 5, ty: 1, face: "down" }, { x: 11, y: 0, to: "hollow", tx: 11, ty: 34, face: "up" }, { x: 12, y: 0, to: "hollow", tx: 12, ty: 34, face: "up" }],
     npcs: [
-      {"id": "camper1", "x": 17, "y": 11, "sprite": "greenthumb_m", "dir": "down", "move": "still", "trainer": {"name": "Leo", "cls": "Green Thumb", "team": [["earthstar", 4], ["shaggy_mane", 5]], "sight": 4, "money": 80, "before": ["Hey! You've got a mushroom partner too? Let's battle!"], "after": ["Aw, my puffs went flat."], "defeated": ["Earthstars open up when it rains. Pretty cool, huh?"]}},
-      {"id": "lass1", "x": 13, "y": 19, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Ivy", "cls": "Green Thumb", "team": [["oyster", 5], ["dog_vomit_slime", 5]], "sight": 3, "money": 90, "before": ["I found these on my picnic. Want to see them fight?"], "after": ["My oyster mushroom was so brave!"], "defeated": ["Did you know oyster mushrooms eat tiny worms?"]}},
-      {"id": "p_walker", "x": 5, "y": 21, "sprite": "j_oldman", "dir": "right", "move": "wander", "talk": ["I walk the pond loop every morning.", "After a rain the leaf piles fill up with mushrooms. Bring a bag!"]},
+      {"id": "camper1", "x": 17, "y": 11, "sprite": "greenthumb_m", "dir": "down", "move": "still", "trainer": {"name": "Leo", "cls": "Green Thumb", "team": [["earthstar", 4], ["shaggy_mane", 5]], "sight": 4, "money": 80, "before": ["Hey! You've got a mushroom partner too? Let's throw down!"], "after": ["Aw, my puffs went flat. Guess I'm a \"SPORE\" loser."], "defeated": ["Earthstars open up when it rains. Pretty cool, huh?"]}},
+      {"id": "lass1", "x": 13, "y": 19, "sprite": "greenthumb_f", "dir": "left", "move": "still", "trainer": {"name": "Ivy", "cls": "Green Thumb", "team": [["oyster", 5], ["dog_vomit_slime", 5]], "sight": 3, "money": 90, "before": ["I found these on my picnic. I know I can't eat anything I picked, so want to see them fight?"], "after": ["My oyster mushroom was so brave!"], "defeated": ["Did you know oyster mushrooms eat tiny worms? Mmmmm, protein!"]}},
+      {"id": "p_walker", "x": 5, "y": 21, "sprite": "j_oldman", "dir": "right", "move": "wander", "talk": ["I walk the pond loop every morning. I love seeing which fungal friends will share the early sunshine with me!", "After a rain the leaf piles fill up with mushrooms. Bring a bag!"]},
       {"id": "p_prof", "x": 8, "y": 30, "sprite": "prof", "dir": "down", "move": "still", "showIf": "!prof_saved"},
     ],
     objects: [{"id": "memorial0", "x": 10, "y": 28, "sprite": null, "script": "exhibit", "arg": "A granite memorial honors the people of Johnston who served in the armed forces. Someone has left fresh flowers."}, {"id": "memorial1", "x": 11, "y": 28, "sprite": null, "script": "exhibit", "arg": "A granite memorial honors the people of Johnston who served in the armed forces. Someone has left fresh flowers."}, {"id": "memorial2", "x": 12, "y": 28, "sprite": null, "script": "exhibit", "arg": "A granite memorial honors the people of Johnston who served in the armed forces. Someone has left fresh flowers."}, {"id": "memorial3", "x": 13, "y": 28, "sprite": null, "script": "exhibit", "arg": "A granite memorial honors the people of Johnston who served in the armed forces. Someone has left fresh flowers."}, {"id": "prof_bag", "x": 10, "y": 32, "sprite": "field_kit", "script": "exhibit", "arg": "Professor Almond's field bag.", "showIf": "!prof_saved"}],
@@ -2557,12 +2557,12 @@ MR.MAPS.hollow = {
     props: [{ k: "hemlock_big", x: 14, y: 30 }, { k: "hemlock", x: 19, y: 31 }, { k: "hemlock", x: 2, y: 33 }, { k: "rock_ledge", x: 13, y: 25 }, { k: "fern", x: 10, y: 25 }, { k: "stump_conk", x: 20, y: 26 }, { k: "hemlock", x: 2, y: 21 }, { k: "hemlock", x: 8, y: 21 }, { k: "mossy_log", x: 12, y: 21 }, { k: "fern", x: 20, y: 21 }, { k: "hemlock_big", x: 19, y: 16 }, { k: "stump_conk", x: 15, y: 16 }, { k: "hemlock", x: 2, y: 13 }, { k: "hemlock", x: 2, y: 16 }, { k: "boulder", x: 8, y: 18 }, { k: "fern", x: 15, y: 12 }, { k: "hemlock_big", x: 8, y: 7 }, { k: "rock_ledge", x: 2, y: 6 }, { k: "hemlock", x: 18, y: 14 }, { k: "birch_tree", x: 13, y: 13 }, { k: "hemlock", x: 2, y: 3 }, { k: "fern", x: 14, y: 4 }, { k: "mossy_log", x: 17, y: 1 }, { k: "boulder", x: 19, y: 15 }, { k: "mossy_log", x: 15, y: 1 }],
     warps: [{ x: 11, y: 35, to: "trail1", tx: 11, ty: 1, face: "down" }, { x: 12, y: 35, to: "trail1", tx: 12, ty: 1, face: "down" }],
     npcs: [
-      {"id": "ento1", "x": 13, "y": 20, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Raj", "cls": "MycoManiac", "team": [["caterpillar_club", 8], ["stinkhorn", 8]], "sight": 4, "money": 160, "before": ["Insects and fungi are tangled together in so many ways! Let me show you!"], "after": ["Fascinating. Truly fascinating."], "defeated": ["Stinkhorns pay flies in stink to carry their spores."]}},
-      {"id": "hiker1", "x": 17, "y": 9, "sprite": "cavediver_m", "dir": "down", "move": "still", "trainer": {"name": "Dale", "cls": "Cave Diver", "team": [["turkey_tail", 9], ["tinder_conk", 9]], "sight": 3, "money": 180, "before": ["These conks have been on that birch longer than you've been alive!"], "after": ["Tough as wood, but not tough enough."], "defeated": ["Ötzi the Iceman carried tinder fungus about 5,300 years ago."]}},
+      {"id": "ento1", "x": 13, "y": 20, "sprite": "mycomaniac_m", "dir": "left", "move": "still", "trainer": {"name": "Raj", "cls": "MycoManiac", "team": [["caterpillar_club", 8], ["stinkhorn", 8]], "sight": 4, "money": 160, "before": ["Insects and fungi are tangled together in so many ways! Hehehe... Let me show you!"], "after": ["Fascinating. Truly fascinating. You really bug me..."], "defeated": ["Stinkhorns pay flies in stink to carry their spores."]}},
+      {"id": "hiker1", "x": 17, "y": 9, "sprite": "cavediver_m", "dir": "down", "move": "still", "trainer": {"name": "Dale", "cls": "Cave Diver", "team": [["turkey_tail", 9], ["tinder_conk", 9]], "sight": 3, "money": 180, "before": ["These conks have been on that birch longer than you've been alive!"], "after": ["Tough as wood, but not tough enough. You've got skills!"], "defeated": ["Ötzi the Iceman carried tinder fungus about 5,300 years ago."]}},
       {"id": "forager1", "x": 7, "y": 14, "sprite": "cavediver_f", "dir": "left", "move": "still", "trainer": {"name": "Mia", "cls": "Cave Diver", "team": [["black_trumpet", 9], ["indigo_milkcap", 10]], "sight": 4, "money": 200, "before": ["Shh! You'll scare off my black trumpets!"], "after": ["They really do vanish into the leaves..."], "defeated": ["Always go foraging with an expert. Some look-alikes are deadly."]}},
     ],
     objects: [],
-    signs: [{ x: 10, y: 28, text: "HEMLOCK HOLLOW\nMind the mushrooms. Not all of them are friendly." }, { x: 15, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }, { x: 16, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }], triggers: [],
+    signs: [{ x: 10, y: 28, text: "HEMLOCK HOLLOW\nMind the mushrooms. Not all of them are friendly!" }, { x: 15, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }, { x: 16, y: 1, text: "A huge hemlock has fallen across the trail. There is no way north." }], triggers: [],
 };
 
 // Building signs: in every town, the wall tile just left of a building's front door names the building.
@@ -2600,7 +2600,7 @@ for (const m of Object.values(MR.MAPS)) {
   // Moon: the worried assistant gets the last word, and the Radiotroph stays until it's caught
   const asst = M.m_dome.npcs.find((n) => n.id === "m_holo_a"); if (asst) asst.hideIf = "moon_done";
   npc("m_dome", { id: "m_holo_a2", x: 4, y: 12, sprite: "holo_assistant", dir: "right", showIf: "moon_done",
-    talk: ["[FILM LOG, 1971, LAST REEL] I TOLD them about the black mold in the reactor room.", "Nobody ever listens to the assistant."] });
+    talk: ["[FILM LOG, 1971, LAST REEL] I TOLD them about the black mold in the reactor room.", "Nobody ever listens to the assistant. Now, it's too late even if they did listen..."] });
   M.m_core.objects.forEach((o) => { if (o.script === "core_heart") o.hideIf = "radiotroph_caught"; });
   // Dr. Reyes clues
   obj("b_genetitech", { id: "gt_reyes_photo", x: 9, y: 4, sprite: null, script: "exhibit", arg: "An old photo on the wall: a young scientist holding a petri dish, 1965. The label reads: DR. ELIAS REYES, FUNGAL GENETICS. LEFT FOR A GOVERNMENT PROJECT IN 1966." });
@@ -2841,8 +2841,8 @@ Object.assign(MR.PROPS, {
         { id: "pr_t3", x: 18, y: 22, sprite: "greenthumb_f", dir: "up", move: "still", trainer: { name: "Svitlana", cls: "Tree Planter", team: [["saffron_milkcap", 53], ["earthball", 53], ["honey_mushroom", 54]], sight: 3, money: 1080,
           before: ["The pines over in the Red Forest died in 1986. Want to battle where the new ones grow?"], after: ["Okay, okay! You're strong."] } },
         { id: "pr_guide", x: 4, y: 14, sprite: "ranger_boston", dir: "right", move: "still", talk: ["Welcome to Pripyat. It was built in 1970 for the families who worked at the power plant. Almost 50,000 people lived here.",
-          "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
-      signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated 27 April 1986. The silver arch on the skyline covers the old reactor, 3 km away." },
+          "On 27 April 1986, the day after the explosion, buses took everyone away. They were told it was only going to be for three days.", "Today it's a ghost city. Please be respectful. People's whole lives are still in these buildings."] }],
+      signs: [{ x: 3, y: 12, text: "PRIPYAT, founded 1970. Evacuated April 1986. The old reactor sits a few kilometers away." },
         { x: 20, y: 15, text: "A few apartment stairwells are open for a history project. Please be respectful. These were people's homes." },
         { x: 25, y: 15, text: "AMUSEMENT PARK. The Ferris wheel was due to open on 1 May 1986. It never did." },
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
@@ -2862,7 +2862,7 @@ Object.assign(MR.PROPS, {
   room("or_nursery", "s_spore", { name: "Fire Recovery Nursery", music: "town", out: ["oregon", 5, 18],
     props: [{ k: "seedling_table", x: 1, y: 5 }, { k: "seedling_table", x: 7, y: 5 }, { k: "grow_rack", x: 0, y: 3 }, { k: "grow_rack", x: 10, y: 3 }, { k: "plant_pot", x: 11, y: 8 }],
     npcs: [{ id: "or_nurse2", x: 5, y: 4, sprite: "greenthumb_f", dir: "down", move: "still", talk: ["After a hot wildfire, the soil can lose most of its living fungi. Tree seedlings struggle without their fungal partners.",
-      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees. That's how a forest heals. Slowly, over many years."] }] });
+      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees living symbiotically. That's how a forest heals. Slowly, over many years. Symbiosis is a powerful force!"] }] });
   room("or_lab", "lab", { name: "Forest Science Center", out: ["oregon", 23, 18],
     props: [{ k: "specimen_shelf", x: 0, y: 3 }, { k: "specimen_shelf", x: 2, y: 3 }, { k: "computer_desk", x: 11, y: 3 }, { k: "grow_rack", x: 14, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "lab_bench", x: 14, y: 6 },
       { k: "display_case", x: 7, y: 9 }, { k: "plant_big", x: 0, y: 12 }, { k: "plant_big", x: 17, y: 12 }],
@@ -2879,11 +2879,11 @@ Object.assign(MR.PROPS, {
     npcs: [{ id: "ora_t1", x: 12, y: 18, sprite: "cavediver_f", dir: "left", move: "still", trainer: { name: "June", cls: "Cave Diver", team: [["honey_mushroom", 56], ["false_truffle", 57]], sight: 3, money: 1140,
         before: ["See the black cords on the walls? Rhizomorphs. They're how the big fungus travels from root to root."], after: ["Okay, you can pass."] } },
       { id: "ora_t2", x: 3, y: 13, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: { name: "Wes", cls: "Mycologist", team: [["lobster", 57], ["charcoal_cup", 57], ["larch_bolete", 57]], sight: 3, money: 1140,
-        before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it."] } },
+        before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it. Can't say I love losing, though..."] } },
       { id: "ora_leader", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", hideIf: "beat_calder",
         trainer: { name: "Dr. Calder", cls: "Leader", team: [["false_truffle", 59], ["honey_mushroom", 60], ["artists_conk", 60], ["burn_morel", 61]], sight: 0, money: 6100, leader: "badge_rhizo", flag: "beat_calder", win: "calder_win",
           before: ["DR. CALDER: Forty years I've studied what lives under these mountains. Root rot, fire, the fungi that come back after.", "DR. CALDER: You met the big one up north. Now meet my team!"],
-          after: ["DR. CALDER: Ha! Well played. The Rhizomorph Badge is yours."] } },
+          after: ["DR. CALDER: Ha! Well played. Your team shows signs of symbiosis within itself! Each fungi on your team works hand in hand with the next. The Rhizomorph Badge is yours."] } },
       { id: "ora_leader_post", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", showIf: "beat_calder", script: "calder_post" }] });
   room("or_lookout", "b_house", { name: "Fire Lookout", music: "route", out: ["malheur", 16, 22],
     props: [{ k: "computer_desk", x: 5, y: 4 }, { k: "bookshelf", x: 0, y: 4 }, { k: "side_lamp", x: 10, y: 6 }],
@@ -2967,8 +2967,8 @@ Object.assign(MR.PROPS, {
   openDoor("moon", [27, 28], 6, "m_dome2");
   room("s_house2", "s_house", { name: "Fishing Cabin", music: "station", out: ["swamp", 29, 17],
     props: [{ k: "crates", x: 0, y: 3 }, { k: "bed_green", x: 10, y: 3 }, { k: "oyster_log", x: 1, y: 6 }, { k: "cafe_table", x: 6, y: 4 }],
-    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire.",
-      "It's fungi in the rotting wood, making their own light. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
+    npcs: [{ id: "s_cabin_n", x: 8, y: 5, sprite: "s_oldman", dir: "left", move: "still", talk: ["Back from fishing! Come on in, dry off.", "Ever paddle the swamp on a moonless night? Some old logs glow green. Folks call it foxfire. But me? I know better than some ghost fox!",
+      "It's fungi in the rotting wood, making their own light: Bioluminescence. Nobody knows for sure why. Maybe to call in bugs that spread their spores."] }],
     signs: [{ x: 1, y: 6, text: "A log of oyster mushrooms, grown at home. Oysters can catch and digest tiny worms in the wood for extra nitrogen!" },
       { x: 0, y: 3, text: "Crates of tomatoes and watermelons from the farm stand down the road." }] });
   MR.MAPS.swamp.objects = MR.MAPS.swamp.objects.filter((o) => o.id !== "s_locked");   // the "gone fishing" note: he's home now
@@ -3025,7 +3025,7 @@ MR.NODE_EXTRA = [
 Object.assign(MR.PROPS, {
   isle_kiosk: { w: 5, d: 2, ht: 2.2, color: "#3a8aa0" },          // dockside heal + supply kiosk
   dock_post: { w: 1, d: 1, ht: 1.0, color: "#7a5a3a" },
-  luchador_ring: { w: 6, d: 4, ht: 1.0, color: "#8a3ab8", pass: true },   // Lucy's ring: flat, walkable mat
+  luchador_ring: { w: 6, d: 4, ht: 1.0, color: "#8a3ab8", pass: true },   // Liana's ring: flat, walkable mat
   toxic_barrel: { w: 1, d: 1, ht: 1.2, color: "#6a9a3a" },
   glow_lab: { w: 6, d: 3, ht: 2.6, color: "#2a4a5a" },
   glow_lamp: { w: 1, d: 1, ht: 2.0, color: "#7ed957" },
@@ -3066,9 +3066,9 @@ Object.assign(MR.PROPS, {
       objects: gate.concat(o.objects || []) }, o.map));
   };
 
-  // ================= ISLAND 1: TOXIC (Lucy) =================
+  // ================= ISLAND 1: TOXIC (Liana) =================
   build("isle_toxic", "Battle Isles: Toxic Isle", { flag: "beat_lucy",
-    gateText: "A chain stretched across the bridge, with a purple lucha mask hanging from it. A tag says: BEAT LUCY TO CROSS.",
+    gateText: "A chain stretched across the bridge, with a purple lucha mask hanging from it. A tag says: BEAT LIANA TO CROSS.",
     grass: [[4, 13, 7, 16], [16, 13, 19, 16]],
     edit: [(g) => { fill(g, 3, 9, 8, 10, ","); g[10][3] = "S"; }],
     objects: [0, 1, 2, 3].map((i) => ({ id: "isnode" + i, x: 4 + i, y: 8, sprite: null, script: "node", arg: "isle_toxic" }))
@@ -3083,8 +3083,8 @@ Object.assign(MR.PROPS, {
       npcs: [{ id: "is_nurse", x: 17, y: 9, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
         { id: "is_clerk", x: 19, y: 10, sprite: "storekeeper", dir: "left", move: "still", script: "shop", arg: ["wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
         { id: "is_guide", x: 9, y: 9, sprite: "ranger_alpine", dir: "down", move: "still", script: "isle_guide" },
-        { id: "is_lucy", x: 13, y: 7, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member", arg: "lucy", hideIf: "beat_lucy" },
-        { id: "is_lucy_post", x: 13, y: 7, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member_post", arg: "lucy", showIf: "beat_lucy" }],
+        { id: "is_lucy", x: 12, y: 12, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member", arg: "lucy", hideIf: "beat_lucy" },
+        { id: "is_lucy_post", x: 12, y: 12, sprite: "tt_lucy", dir: "down", move: "still", script: "isle_member_post", arg: "lucy", showIf: "beat_lucy" }],
       signs: [{ x: 3, y: 10, text: "BATTLE ISLES. Home of the TRIPLE THREAT. Beat all three, then face the Champion. North across the bridges." }] } });
 
   // ================= ISLAND 2: GLOW (Doc Lumen) =================
@@ -3144,7 +3144,8 @@ Object.assign(MR.PROPS, {
 
 // The Triple Threat and the champion: six each, levels 74-88 (Tom raised them 10), before the level 100 finale.
 MR.ISLES = {
-  lucy: { name: "Lucy", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
+  // Liana the luchador (was Lucy until Dec 16). Her id, flag and art keys stay "lucy" so older saves still load.
+  lucy: { name: "Liana", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
     team: [["ergot", 74], ["stachybotrys", 75], ["brown_rollrim", 76], ["green_parasol", 77], ["red_fly_agaric", 78], ["destroying_angel", 79]] },
   lumen: { name: "Doc Lumen", cls: "Triple Threat", sprite: "tt_lumen", flag: "beat_lumen", money: 7400, music: "gym",
     team: [["green_pepe", 77], ["bitter_oyster", 78], ["witchs_butter", 78], ["jack_o_lantern", 79], ["honey_mushroom", 80], ["black_mold", 81]] },
@@ -3224,8 +3225,8 @@ MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 
     props: [],
     warps: [{ x: 13, y: 0, to: "qingyuan", tx: 1, ty: 17, face: "right" }, { x: 14, y: 0, to: "qingyuan", tx: 1, ty: 17, face: "right" }],
     npcs: [
-      { id: "tt_picker", x: 16, y: 11, sprite: "q_student", dir: "left", move: "still", talk: ["We pick only the top bud and two leaves. The bush grows new ones in a week or two.", "The terrace walls hold the soil, so the rain can't wash the hillside away."] },
-      { id: "tt_gt", x: 11, y: 24, sprite: "greenthumb_f", dir: "right", move: "still", trainer: { name: "Mei", cls: "Tea Picker", team: [["lingzhi", 15], ["snow_fungus", 16]], sight: 3, money: 384, before: ["Lingzhi grows on old stumps at the edge of the tea rows. Want to see mine?"], after: ["My grandmother brews lingzhi as a bitter tea. I prefer the green kind."] } },
+      { id: "tt_picker", x: 16, y: 11, sprite: "q_student", dir: "left", move: "still", talk: ["We pick only the top bud and two leaves. The bush grows new ones in a week or two. If we pick the whole plant, it would take longer to recover and we would get less crops in the long run.", "The terrace walls hold the soil, so the rain can't wash the hillside away."] },
+      { id: "tt_gt", x: 11, y: 24, sprite: "greenthumb_f", dir: "right", move: "still", trainer: { name: "Mei", cls: "Tea Picker", team: [["lingzhi", 15], ["snow_fungus", 16]], sight: 3, money: 384, before: ["Lingzhi is a special mushroom that grows on old stumps at the edge of the tea rows. Want to see mine destroy you in battle?"], after: ["My grandmother brews lingzhi as a bitter tea. I prefer the green kind."] } },
     ],
     objects: [],
     signs: [{ x: 13, y: 39, text: "The steps down to the valley are washed out. There is no way south." }, { x: 14, y: 39, text: "The steps down to the valley are washed out. There is no way south." }],
@@ -3291,7 +3292,7 @@ MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 
             { x: 13, y: 41, to: "s_warehouse", tx: 15, ty: 3, face: "down" }, { x: 14, y: 41, to: "s_warehouse", tx: 16, ty: 3, face: "down" }],
     npcs: [
       { id: "bw_birder", x: 7, y: 14, sprite: "s_oldman", dir: "down", move: "still", talk: ["Cypress swamps soak up floodwater like a giant sponge.", "Those knobby 'knees' poking out of the water grow from the cypress roots. Nobody is quite sure what they're for."] },
-      { id: "bw_mm", x: 14, y: 26, sprite: "mycomaniac_m", dir: "up", move: "still", trainer: { name: "Luis", cls: "MycoManiac", team: [["lobster", 19], ["zombie_ant", 20]], sight: 3, money: 480, before: ["A lobster mushroom isn't one mushroom. It's a fungus that grew over another fungus!"], after: ["Okay, okay. The boardwalk's all yours."] } },
+      { id: "bw_mm", x: 14, y: 26, sprite: "mycomaniac_m", dir: "up", move: "still", trainer: { name: "Luis", cls: "MycoManiac", team: [["lobster", 19], ["zombie_ant", 20]], sight: 3, money: 480, before: ["A lobster mushroom isn't one mushroom. It's a fungus that grew over another fungus; I call that a two fer' one!"], after: ["Okay, okay. The boardwalk's all yours."] } },
     ],
     objects: [],
     signs: [],
@@ -8303,7 +8304,7 @@ MR.TitleScene = class extends Phaser.Scene {
       const ch = items[i];
       if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); MR.Audio.setVolumes(MR.G.opts.music, MR.G.opts.sfx); break; }
       if (ch === "NEW GAME") {
-        if (has && !(await MR.ask("Start a new game? The game saves by itself, so your old save will be replaced."))) continue;
+        if (has && !(await MR.ask("Start a new game? This game saves by itself (autosave), so your old save will be replaced."))) continue;
         MR.G = MR.newGame(); await this.intro(); break;
       }
       if (ch === "OPTIONS") { MR.G = MR.G || MR.newGame(); await MR.Screens.options(MR.ui); }
@@ -8374,19 +8375,19 @@ MR.TitleScene = class extends Phaser.Scene {
     const bg = this.add.rectangle(0, 0, MR.W, MR.H, 0x2a3a2a).setOrigin(0); c.add(bg);
     const oy = Math.round((MR.H - 270) / 2), prof = this.add.image(MR.W / 2, 156 + oy, MR.Tex.ensure(this, "trainers/prof")).setOrigin(0.5, 1).setScale(MR.ASSETS["trainers/prof"] ? 1.15 : 1.2); c.add(prof);
     await MR.fade(0, 300); MR.Audio.play("town");
-    await MR.sayAll(["Hello there! Welcome to the world of MushRush!", "My name is Professor Almond. I run the Johnston BioLab."]);
+    await MR.sayAll(["HEY, what's up?! You finally made it! Welcome to the world of MushRush!", "My name is Professor Almond. I run the Rhode Island BioLab's mycology department; the study of fungi!"]);
     const m = this.add.image(MR.W / 2 + 90, 150 + oy, MR.Tex.ensure(this, "species/fly_agaric_1_front")).setOrigin(0.5, 1).setAlpha(0); c.add(m);
     this.tweens.add({ targets: prof, x: MR.W / 2 - 60, duration: 300 }); this.tweens.add({ targets: m, alpha: 1, duration: 400 });
-    await MR.sayAll(["This world is home to amazing living things called fungi.", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood.",
-      "Foragers find mushrooms, catch them, and team up with them for battles.", "And every one of them is a real species, from right here in New England and around the world!"]);
+    await MR.sayAll(["This world is home to amazing living things called fungi. They come in a huge variety of forms; fungi can include everything from molds to a mushroom!", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood. So don't worry, you won't hurt the organism by picking a mushroom!",
+      "I gotta be honest, I need your help to be one of my foragers. Foragers find mushrooms, catch them, and team up with them for battles.", "And the best part? Every one of the organisms you will meet is a real species, from both right here in New England and around the world!"]);
     this.tweens.add({ targets: m, alpha: 0, duration: 300 }); this.tweens.add({ targets: prof, x: MR.W / 2, duration: 300 });
-    await MR.say("Now, tell me about yourself. Which of these looks like you?");
+    await MR.say("Now then, I've done enough yapping. Time for you to tell me about yourself! Which of these looks like you?");
     MR.G.look = await this.pickLook(c);
     MR.G.skin = await this.pickSkin(c, MR.G.look);
-    await MR.say("And what's your name?");
+    await MR.say("And oh crud, how could I forget to ask?! What's your name?");
     const name = await MR.Screens.nameEntry(MR.ui, { title: "Your name?" });
     MR.G.name = name || "Forager";
-    await MR.sayAll([`${MR.G.name}! What a fine forager's name.`, "Your own MushRush adventure is about to begin. Come see me at the BioLab!"]);
+    await MR.sayAll([`${MR.G.name}! What a fine forager's name, it would look so good on an official nametag! Here is your official Forager card, you can always check it in the START menu.`, "Your very own MushRush adventure is about to begin. Come see me at the BioLab! HUSS HUSS HUSS!"]);
     c.destroy();
   }
 };
@@ -8441,7 +8442,7 @@ MR.WorldScene = class extends Phaser.Scene {
     // bottom, depth = that bottom edge, so anything standing behind them is hidden by them.
     this.props = (map.props || []).filter((p) => MR.flag(p.showIf) && !(p.hideIf && MR.flag(p.hideIf))).map((p) => {
       const d = MR.PROPS[p.k], key = MR.Tex.ensure(this, "props/" + p.k), spr = this.add.image(p.x * 16, (p.y + d.d) * 16, key).setOrigin(0, 1);
-      spr.setScale((d.w * 16) / spr.width).setDepth(d.pass ? 1 : (p.y + d.d) * 16);   // a walkable prop (Lucy's ring) is floor, drawn under whoever stands on it
+      spr.setScale((d.w * 16) / spr.width).setDepth(d.pass ? 1 : (p.y + d.d) * 16);   // a walkable prop (Liana's ring) is floor, drawn under whoever stands on it
       return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, pass: !!d.pass, spr };
     });
     // Tall grass / leaf litter / moss: one tuft per encounter tile, drawn over the lower half of whoever stands in it
@@ -9510,22 +9511,22 @@ MR.Scripts = {
     // Secret: the SECOND time you talk to Mom she hands over Dad's old gear.
     if (MR.flag("talked_mom") && !MR.flag("mom_gift")) await MR.Scripts.momGift(w);
     MR.setFlag("talked_mom");
-    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The BioLab is the big building with the purple roof.", "MOM: Don't forget, never eat anything you find in the woods!"]);
-    await MR.say("MOM: You look tired. Let your mushrooms rest a while.");
+    if (!MR.G.party.length) return MR.sayAll(["MOM: Professor Almond called for you! The Rhode Island BioLab is the big building with the glass roof.", "MOM: Don't forget, NEVER eat anything you find in the woods!"]);
+    await MR.say("MOM: You look exhausted; have you been getting enough sleep?! Let you & your mushrooms rest a while.");
     await MR.fade(1, 250); MR.healParty(); MR.Audio.sfx("heal"); await MR.Wait.ms(900); await MR.fade(0, 250);
     MR.G.healPoint = { map: "home", x: 6, y: 5 };
     await MR.say("MOM: All better! Be careful out there.");
   },
 
   async momGift(w) {
-    await MR.sayAll(["MOM: Oh! Before you go... come here a second.", "MOM: Your dad was a forager too, you know. He'd want you to have his old gear."]);
+    await MR.sayAll(["MOM: Oh! Before you go... come here a second.", "MOM: Your dad was a forager too, you know. He told me he wanted you to have his old gear."]);
     MR.setFlag("mom_gift");
     MR.G.bag.paper_bag = Math.max(1, MR.G.bag.paper_bag || 0); MR.G.bag.trail_mix = Math.max(1, MR.G.bag.trail_mix || 0); MR.G.bag.dad_hms = 1;
     MR.Audio.sfx("catch");
     await MR.say(`${MR.poss(MR.G.name)} Paper Bags will never run out!`);
     await MR.say(`${MR.poss(MR.G.name)} Trail Mix will never run out!`);
     await MR.say(`${MR.G.name} received Dad's HM Set!`);
-    await MR.sayAll(["MOM: That bag is bottomless, and I'll keep the trail mix coming. Wax Bags and Wicker Baskets you'll have to buy at the mart, though!",
+    await MR.sayAll(["MOM: That supply of paper bags is bottomless, and I'll keep the trail mix supplied. Wax Bags and Wicker Baskets you'll have to buy at the mart, though!",
       "MOM: Dad's HM Set has three techniques any mushroom can learn: Haunted Spores, Hyphae Hammer and Biosynthesis.",
       "MOM: Open your BAG and USE it to teach them. It never runs out. Don't tell anyone, okay?"]);
   },
@@ -9549,18 +9550,18 @@ MR.Scripts = {
     // hide all three baskets
     w.objs.filter((o) => o.def.script === "starter").forEach((o) => o.spr && o.spr.destroy()); w.objs = w.objs.filter((o) => o.def.script !== "starter");
     MR.Audio.sfx("catch"); await MR.say(`${MR.G.name} received ${st.name}!`);
-    await MR.say("PROF. ALMOND: A fine choice! That mushroom will grow up as you battle together.");
+    await MR.say("PROF. ALMOND: A fine choice! That mushroom will grow up as you battle together. You two will do amazing things together!");
     // rival picks the counter
     const fern = w.npcs.find((n) => n.def.id === "fern_lab"); if (!fern) return;
     const rivalPick = MR.STARTERS[(def.arg + 2) % 3]; MR.G.rivalStarter = rivalPick;
     await MR.say(`FERN: Then I'll take this one! ${MR.SP[rivalPick].stages[0].name}!`);
-    await MR.say("FERN: Hey, let's see whose mushroom is stronger! Battle me!");
+    await MR.say("FERN: Hey, YOU! Let's see whose mushroom is stronger! Battle me, YOU WIMP!");
     const res = await w.battle({ kind: "trainer", foeTeam: [MR.makeMon(rivalPick, 5)], trainer: { name: "Fern", cls: "Rival", sprite: "rival", money: 100, after: ["Not bad... for a beginner!"], noBlackout: true } });
     MR.Audio.play("town");
-    if (res === "win") await MR.say("FERN: Hmph! Lucky win. My mushroom just needs more practice.");
+    if (res === "win") await MR.say("FERN: Hmph! Lucky win. My mushroom just needs more practice. You will never achieve victory against me again!");
     else await MR.say("FERN: Ha! Told you mine was stronger!");
     MR.healParty();
-    await MR.say("FERN: See you out on the trail! Bye, Professor Almond!");
+    await MR.say("FERN: See you out on the trail! Adiós, Professor Almond!");
     await w.walk(fern, ["down", "down", "down", "down", "down", "right", "right", "right"]);
     fern.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== fern); MR.setFlag("fern_lab_done");
     await MR.Scripts.giveDex(w);
@@ -9568,23 +9569,36 @@ MR.Scripts = {
   async giveDex(w) {
     await MR.sayAll(["PROF. ALMOND: Take this too. It's the MUSHDEX, a field guide that fills itself in.", "PROF. ALMOND: Every species you see or catch gets recorded, with real field notes."]);
     MR.setFlag("got_dex"); MR.Audio.sfx("catch"); await MR.say(`${MR.G.name} received the MUSHDEX!`);
-    MR.addItem("paper_bag", 5); await MR.say(`${MR.G.name} received 5 Paper Bags!`);
+    MR.addItem("paper_bag", 5); await MR.say(`${MR.G.name} received 5 Paper Bags! Use these to catch wild fungi!`);
     MR.addItem("exp_share", 1); await MR.say(`${MR.G.name} received the Exp. Share!`);
     await MR.say("PROF. ALMOND: With the Exp. Share on, every mushroom in your party earns full Exp. from each battle.");
-    await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Now go find the great oak at the north end of town and touch its roots. You'll see why. Good luck!"]);
+    await MR.sayAll(["PROF. ALMOND: Weaken a wild mushroom in battle, then toss a bag to catch it.", "PROF. ALMOND: Now go find the great oak at the north end of town and touch its roots. You'll see why... It's worth the surprise! Good luck!"]);
   },
   async fern_lab() {
-    if (!MR.flag("fern_lab_done")) return MR.say("FERN: Next time a slime mold attacks, I'm doing the rescuing!");
+    if (!MR.flag("fern_lab_done")) return MR.say("FERN: Next time a slime mold attacks, I'm doing the rescuing! I would've saved Professor in half the time...");
   },
   // ---------------- Opening (after Hoenn's "save the professor") ----------------
   async need_starter(w) {
-    await MR.sayAll(["That trail leads into Memorial Park.", "Mom said Professor Almond was looking for you. Better stop by the BioLab first."]);
+    await MR.sayAll(["That trail leads into Memorial Park; it's a treasure trove for hunting fungi!", "Mom said Professor Almond was looking for you. Better stop by the BioLab first."]);
     w.player.face = "down"; await w.walk(w.player, ["down"]);
   },
-  async lab_empty() {
+  async lab_empty(w) {
     MR.setFlag("heard_prof");
-    await MR.sayAll(["The BioLab is quiet. Professor Almond isn't here...", `ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
-      "ASSISTANT: After last night's rain he ran out to Memorial Park to check the leaf litter for new mushrooms.", "ASSISTANT: That was hours ago. Could you go find him? The park is north of town, past the top-left corner."]);
+    await MR.say("The BioLab is quiet. Professor Almond isn't here...");
+    // the assistant walks over from her bench and stands beside you, facing you, before she talks
+    const a = w && w.npcs.find((n) => n.def && n.def.id === "aide"), p = w && w.player;
+    if (a && p) {
+      const tx = p.x + 1, ty = p.y, dirs = [];
+      for (let y = a.y; y < ty; y++) dirs.push("down");
+      for (let y = a.y; y > ty; y--) dirs.push("up");
+      for (let x = a.x; x > tx; x--) dirs.push("left");
+      for (let x = a.x; x < tx; x++) dirs.push("right");
+      await w.walk(a, dirs);
+      a.face = "left"; w.setFrame(a, 0);
+      p.face = "right"; w.setFrame(p, 0);
+    }
+    await MR.sayAll([`ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
+      "ASSISTANT: After last night's rain he ran out to Memorial Park to check the leaf litter for new mushrooms. He's a bit impulsive... This happens every few days.", "ASSISTANT: That was hours ago. Could you go find him? He kinda gets lost in his own world; who knows what he's gotten himself into now. The park is north of town, past the top-left corner."]);
   },
   async aide() {
     if (!MR.flag("prof_saved")) { MR.setFlag("heard_prof"); return MR.sayAll(["ASSISTANT: The Professor went to Memorial Park, north of town. He should have been back by now..."]); }
@@ -9596,9 +9610,9 @@ MR.Scripts = {
     // the wild slime mold, bobbing right behind him
     const slime = w.add.image(prof.x * 16 + 8, (prof.y - 1) * 16 + 16, MR.Tex.ensure(w, `species/${foeId}_0_front`)).setOrigin(0.5, 1).setDepth((prof.y - 1) * 16 + 16);
     slime.setScale(22 / slime.width); const bob = w.tweens.add({ targets: slime, y: slime.y - 3, duration: 260, yoyo: true, repeat: -1 });
-    MR.Audio.sfx("bump"); await MR.say("PROF. ALMOND: H-help! Somebody, help me!");
+    MR.Audio.sfx("bump"); await MR.say("PROF. ALMOND: H-help! SOMEBODY, HELP MEEEEEEEE!");
     prof.face = "down"; w.setFrame(prof, 0);
-    await MR.sayAll([`PROF. ALMOND: ${MR.G.name}! Is that you? Thank goodness!`, "PROF. ALMOND: A wild Dog Vomit Slime Mold oozed out of the leaf pile and it won't let me go!",
+    await MR.sayAll([`PROF. ALMOND: ${MR.G.name}! Is that you? Thank goodness! PLEASE DON'T TELL THE LAB THIS IS HAPPENING AGAIN!`, "PROF. ALMOND: A wild Dog Vomit Slime Mold oozed out of the leaf pile and it won't let me go!",
       "PROF. ALMOND: My field bag! I dropped it by the trail. There are three young mushrooms inside. Grab one, quick!"]);
     await w.walk(w.player, w.player.x > 11 ? ["up", "left"] : ["up"]); w.player.face = "left"; w.setFrame(w.player, 0);
     await MR.say("You open the Professor's field bag. Three little baskets are tucked inside!");
@@ -9621,7 +9635,7 @@ MR.Scripts = {
     MR.setFlag("prof_saved"); MR.setFlag("got_starter"); MR.caught(id);
     prof.face = "right"; w.setFrame(prof, 0);
     await MR.sayAll(["PROF. ALMOND: Whew... Thank you! That was close.", "PROF. ALMOND: Slime molds aren't even fungi, you know. They just look like them. It was only hungry for the bacteria in my leaf sample!",
-      `PROF. ALMOND: And you and that ${MR.SP[id].stages[0].name} worked together like you'd been partners for years.`, "PROF. ALMOND: Come back to the lab with me. There's something I want to give you."]);
+      `PROF. ALMOND: And you and that ${MR.SP[id].stages[0].name} worked together like you'd been partners for years.`, "PROF. ALMOND: Come back to the lab with me. There's something I want to give you, now that you have shown you are more than worthy of being a forager!"]);
     await MR.fade(1, 400);
     w.loadMap("lab", 10, 8, "up");
     const p2 = w.npcs.find((n) => n.def.id === "prof"); if (p2) { p2.face = "down"; w.setFrame(p2, 0); }
@@ -9651,9 +9665,9 @@ MR.Scripts = {
     if (!MR.flag("node_intro")) {
       MR.setFlag("node_intro");
       await MR.sayAll(["Your phone buzzes. It's Professor Almond!", "PROF. ALMOND: You found the great oak! Look closely at its roots.",
-        "PROF. ALMOND: Fungi wrap tree roots and trade water and minerals for the tree's sugars. Their threads can link many trees together underground.",
+        "PROF. ALMOND: Fungi wrap tree roots and trade water and minerals for the tree's sugars. Their threads can link many trees together underground in what scientists like to call the \"WOOD-WIDE WEB!\"",
         "PROF. ALMOND: Scientists are still arguing about how much trees share with each other through those links. It's a big open question!",
-        "PROF. ALMOND: In a real forest, those networks reach across the woods, not across the planet. But this oak's network is... special.",
+        "PROF. ALMOND: In a real forest, those networks reach across the woods, not across the planet. But this oak's network is... magical.",
         "PROF. ALMOND: Touch the roots and the mycelium will carry you to another node tree. I call it Mycorrhizal Motion!",
         "PROF. ALMOND: Start with Qingyuan, in Zhejiang, China. It's where people first learned to grow shiitake!"]);
     }
@@ -9680,13 +9694,13 @@ MR.Scripts = {
     if (!MR.flag("met_lan_ying")) {
       MR.setFlag("met_lan_ying");
       return MR.sayAll(["LAN YING: Hi! You came through the old tree? Professor Almond texted me you might show up. I'm Lan Ying. I run this pharmacy.",
-        "LAN YING: My grandmother taught me the old remedies. Pharmacy school taught me how to test them. I need both.",
-        "LAN YING: I also lead the Mycelium Cellars. You want a battle? Not yet. A team is like a prescription: the right mix, at the right strength.",
+        "LAN YING: My grandmother taught me the old remedies, then pharmacy school taught me how to test them. I need both to be an effective doctor.",
+        "LAN YING: I also lead the Mycelium Cellars. You want a battle? Not just yet, bud. A team is like a prescription: the right mix, at the right strength.",
         "LAN YING: Travel the network and learn what fungi can do. Come back with three badges. And stop by between badges. I like hearing what you find!"]);
     }
     if (await MR.Scripts.lanYingVisit()) return;
     if (MR.Scripts.badges3() < 3) return MR.say(`LAN YING: Three badges opens the cellar door. You have ${MR.Scripts.badges3()}. You've got this!`);
-    if (MR.G.badges.includes("badge_balance")) return MR.say(MR.flag("moon_done") ? "LAN YING: You went to the Moon and came back. My grandmother wants to meet you. Seriously." : "LAN YING: The Moon is waiting. Pack some first aid, and call me when you land.");
+    if (MR.G.badges.includes("badge_balance")) return MR.say(MR.flag("moon_done") ? "LAN YING: You went to the Moon and came back. My grandmother wants to meet you. She was kind of a fangirl for the Apollo missions... You'll be her new hero!" : "LAN YING: The Moon is waiting. Pack some first aid, and call me when you land.");
     return MR.say("LAN YING: Three badges! You're ready. I'll meet you at the bottom of the Mycelium Cellars.");
   },
   async cellar_door(w) {
@@ -9725,11 +9739,11 @@ MR.Scripts = {
   // ===================================== Build 1: the four towns and the Moon =====================================
   badges3: () => ["badge_native", "badge_helix", "badge_ember"].filter((b) => MR.G.badges.includes(b)).length,
   arrive: {
-    swamp: ["Hot, wet air and the hum of insects. Spanish moss hangs from the cypress trees.", "Wait... bright yellow mushrooms are growing on every fallen log. Welcome to Cypress Landing, Florida!"],
+    swamp: ["Hot, wet air and the hum of insects. Spanish moss hangs from the cypress trees. You are on Florida's Space Coast, by the Indian River Lagoon!", "Wait... bright yellow mushrooms are growing on every fallen log. Welcome to Cypress Landing, Florida!"],
     boston: ["The roots of an old elm release you onto a city lawn. Red brick, church bells and falling leaves.", "Welcome to Boston, Massachusetts!"],
-    alpine: ["The network twists... and keeps twisting... A blast of snow and wind! The ground shakes under your feet.", "The storm clears. Your phone buzzes.", "PROF. ALMOND: Your signal's coming from the Ötztal Alps, but the date stamp says about 3300 BCE. That's 5,300 years ago!",
+    alpine: ["The network twists... and keeps twisting... A blast of snow, wind and cosmic energy! The ground shakes under your feet.", "The storm clears. Your phone buzzes.", "PROF. ALMOND: Your signal's coming from the Ötztal Alps, but the date stamp says about 3300 BCE. That's 5,300 years ago!",
              "PROF. ALMOND: That portal must be a rift in time. My field team followed your signal; they've set up a tent nearby. Stay safe!",
-             "Cold mountain air. Smoke rises from thatched roofs. This is the Copper Age."],
+             "Cold mountain air. Smoke rises from roofs. This is the Copper Age."],
   },
   async stepBack(w) { const back = { up: "down", down: "up", left: "right", right: "left" }[w.player.face] || "down"; await w.walk(w.player, [back]); },
   async exhibit(w, def) { await MR.say(def.arg); },
@@ -9745,7 +9759,7 @@ MR.Scripts = {
     if (!MR.flag("swamp_intro")) { MR.setFlag("swamp_intro"); return MR.sayAll([
       "RANGER: Whoa, you came out of the mangrove roots! You must be the trainer Professor Almond called about.",
       "RANGER: See all that yellow? Golden oyster mushrooms. They're native to East Asia and sold in home grow kits.",
-      "RANGER: A grow-kit company dumped its spent kits out here. The spores escaped, and now golden oysters are on every log, crowding out our native wood-decay fungi.",
+      "RANGER: A grow-kit company dumped its spent kits out here. The spores escaped, and now golden oysters are on every log, crowding out our native wood-decay fungi. It's an ecological disaster!",
       "RANGER: Marisol, our master cultivator, sealed her Fruiting Tunnels until the logs are cleared. Six logs. Can you help?"]); }
     const n = [0, 1, 2, 3, 4, 5].filter((i) => MR.flag("slog" + i)).length;
     return MR.say(n >= 6 ? "RANGER: All six logs are clean! Marisol's bunker is open now. Thank you!" : `RANGER: ${n} of 6 logs cleared. The big one by the bunker is the worst. Save it for last!`);
@@ -9784,16 +9798,16 @@ MR.Scripts = {
   // ---------------- Boston ----------------
   async donut_owner(w) {
     const done = [0, 1, 2].every((i) => MR.flag("bmold" + i));
-    if (MR.flag("donut_clean")) return MR.say("DUNCAN: Leak fixed, walls cleaned. We reopen tomorrow! Coffee's on me.");
-    if (!done) return MR.sayAll(["DUNCAN: Sorry, we're closed. Mold in the walls!", "DUNCAN: Mold grows wherever water collects. Could you knock it back? Check the corners."]);
+    if (MR.flag("donut_clean")) return MR.say("DUNCAN: Leak fixed, walls cleaned. We reopen tomorrow! Coffee's on me for all your help pal.");
+    if (!done) return MR.sayAll(["DUNCAN: Sorry, we're closed. Mold in the walls!", "DUNCAN: Mold grows wherever water collects. Could you help get it out of the store? Check the corners."]);
     MR.setFlag("donut_clean");
-    await MR.sayAll(["DUNCAN: You got it all! I found the problem, too: a leaky pipe behind the wall.", "DUNCAN: There's no medicine that fixes a moldy building. You remove the mold and fix the water that feeds it.",
+    await MR.sayAll(["DUNCAN: You got it all! I found the problem, too: a leaky pipe behind the wall. All fixed now!", "DUNCAN: There's no medicine that fixes a moldy building. You remove the mold and fix the water that feeds it.",
       "DUNCAN: But my plumber says spores drifted into the hospital next door. Some patients there have weak immune systems. Please check on them at Commonwealth General!"]);
     MR.addItem("energy_bar", 3); MR.Audio.sfx("catch"); await MR.say(`${MR.G.name} received 3 Energy Bars!`);
   },
   async mold_patch(w, def) {
     if (!MR.G.party.length) return MR.say("A fuzzy patch of mold. It smells musty.");
-    await MR.say("A fuzzy patch of mold spreads across the wall... and puffs out a cloud of spores!");
+    await MR.say("A fuzzy patch of mold spreads across the wall... and puffs out a cloud of spores! EW!");
     if (!(await MR.Scripts.wildSeries(w, [[def.arg === 2 ? "citric_mold" : "green_mold", 22 + def.arg]]))) return;
     MR.setFlag("bmold" + def.arg); MR.Scripts.removeHidden(w, "bmold" + def.arg); await MR.say("You scrubbed the patch clean.");
   },
@@ -9801,7 +9815,7 @@ MR.Scripts = {
     if (!MR.flag("donut_clean")) return MR.sayAll(["PHARMACIST: We've had patients with weak immune systems come down with a fungal infection from mold spores.",
       "PHARMACIST: Antifungal drugs are tricky. Fungi are eukaryotes, like us, so most of their cell parts match ours. A drug that hurts them can hurt us too.",
       "PHARMACIST: Until we find where the spores are coming from, more patients could get sick."]);
-    if (!MR.flag("got_antifungal")) { MR.setFlag("got_antifungal"); MR.Audio.sfx("catch"); return MR.sayAll(["PHARMACIST: The donut shop next door? That explains it. Thank you!",
+    if (!MR.flag("got_antifungal")) { MR.setFlag("got_antifungal"); MR.Audio.sfx("catch"); return MR.sayAll(["PHARMACIST: The donut shop next door? That explains it; these two are both regulars there. Thank you!",
       "PHARMACIST: This antifungal targets ergosterol, a molecule in fungal cell membranes that our own cells don't use.", `${MR.G.name} received the ANTIFUNGAL!`,
       "PHARMACIST: Please bring it to the two patients in the ward."]); }
     return MR.say(MR.flag("boston_ready") ? "PHARMACIST: Both patients are recovering. The president of Genetitech wants to meet you!" : "PHARMACIST: The patients are in the beds on each side of the room.");
@@ -9815,8 +9829,8 @@ MR.Scripts = {
     if (MR.flag("bpat0") && MR.flag("bpat1")) { MR.setFlag("boston_ready"); await MR.say("Your phone buzzes. A message from Genetitech: \"The president would like to meet you at our HQ.\""); }
   },
   async gt_president(w, def, npc) {
-    if (!MR.flag("boston_ready")) return MR.say("PRESIDENT: Not now, please. We have a mold crisis at the hospital next door.");
-    await MR.sayAll(["PRESIDENT: So you're the trainer who traced the hospital outbreak to a leaky donut shop. Welcome to Genetitech!", "PRESIDENT: I'm Dr. Vale. I run Genetitech, and I'm also Boston's gym leader.",
+    if (!MR.flag("boston_ready")) return MR.say("PRESIDENT: Not now, please. I am far too busy to chat with a kid. We have a mold crisis at the hospital next door.");
+    await MR.sayAll(["PRESIDENT: Wait... YOU?! You're the trainer who traced the hospital outbreak to a leaky donut shop... I'm impressed! Welcome to Genetitech!", "PRESIDENT: I'm Dr. Vale. I run Genetitech, and I'm also Boston's gym leader.",
       "PRESIDENT: Fungi can make us sick, and fungi can make us well. Look around: penicillin, transplant drugs, statins, even plastic-eating fungus.",
       "DR. VALE: My gym is in the old T tunnels under the city. Meet me at the bottom, and we'll see what your team is made of."]);
     MR.setFlag("boston_tour"); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc);
@@ -9839,7 +9853,7 @@ MR.Scripts = {
       await MR.sayAll(["The man is wrapped in grass and fur, with a copper axe and a bow at his side.", "ÖTZI: You came out of the glowing stones too? Strange... I understand your words. The stones must be speaking for us.",
         "ÖTZI: I am Ötzi. I was crossing the high pass when the light swallowed me. I woke up here in the woods, so close to home, but I cannot see the path.",
         "ÖTZI: In my belt pouch I carry tinder fungus and flint to make fire, and birch fungus on leather strips for when I am sick. Every traveler should.",
-        "ÖTZI: My village is just across the stream. Will you lead me home? My eyes are still full of that light."]);
+        "ÖTZI: My village is just across the stream. Will you lead me home? My eyes are still full of that light from your stone portal turning on."]);
     }
     if (!(await MR.ask("Lead Ötzi home to his family's house?"))) return MR.say("ÖTZI: I will rest here a little longer, then.");
     await MR.say("ÖTZI: Lead the way. I will follow your steps.");
@@ -9855,7 +9869,7 @@ MR.Scripts = {
     await MR.say("Ötzi ducks into the house. You hear a shout of joy from inside!");
   },
   async otzi_wife() {
-    if (!MR.flag("otzi_home")) return MR.sayAll(["WOMAN: My husband went over the high pass to trade. He should have been home long ago.", "WOMAN: The mountains are cruel in the cold season..."]);
+    if (!MR.flag("otzi_home")) return MR.sayAll(["WOMAN: My husband went over the high pass to trade. He should have been home long ago.", "WOMAN: The mountains are cruel in the cold season... You must go save him, PLEASE!"]);
     if (MR.flag("alpine_story")) return MR.say("WOMAN: The portal is calm now. You are always welcome at our fire.");
     MR.setFlag("alpine_story");
     await MR.sayAll(["WOMAN: You brought him home! The whole village is gathering. Come, come!", "The villagers sing and dance in a circle around the glowing stones. The portal's swirling slows... and steadies.",
@@ -9864,11 +9878,11 @@ MR.Scripts = {
     try {
       await MR.Cutscene.legend(["The village elder raises her arms. \"Sit. I will show you the story the mushrooms tell.\" The fire flickers into pictures...",
         "More than 400 million years ago, fungi partnered with the roots of the first land plants, helping them survive out of the water.",
-        "In Scotland, rocks called the Rhynie chert, about 407 million years old, still hold fungi preserved inside some of the earliest land plants.",
+        "In Scotland, rocks about 407 million years old still hold fungi preserved inside some of the earliest land plants.",
         "Around 420 to 375 million years ago, Prototaxites towers stood up to 8 meters tall, long before the dinosaurs. Scientists still debate whether it was truly a fungus.",
-        "66 million years ago an asteroid struck. Forests died, and the fossil record shows a fungal spike: fungi boomed as they broke down the dead world.",
-        "Then came people. Ötzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, penicillin.",
-        "The pictures fade. The elder smiles. \"The chief hunter will see you in the ice caves now.\""]);
+        "66 million years ago an asteroid struck. Forests died, and the fossil record shows a fungal spike: fungi boomed as they broke down & recycled the dead world.",
+        "Then came people. Ötzi's tinder fungus and birch fungus. Yeast for bread and beer. And one day, as your scientist friend tells me, penicillin.",
+        "The pictures fade. The elder smiles. \"The chief hunter will see you in the ice caves now. You are now and forever a friend of this village.\""]);
     } catch (e) { console.error(e); }
     MR.ui.fadeRect.setAlpha(1); await MR.fade(0, 500);
   },
@@ -9902,19 +9916,19 @@ MR.Scripts = {
   async cape_gate(w) {
     const n = MR.G.badges.length;
     if (n >= 4) {
-      await MR.sayAll(["A tall chain-link gate blocks the boardwalk. A speaker on the gate post crackles.", "GUARD: Hold on, let me see those badges... Native, Helix, Ember, Balance. All four!"]);
+      await MR.sayAll(["A tall chain-link gate blocks the boardwalk. A speaker on the gate post crackles.", "GUARD: Hold on there, kiddo! Let me see those badges... Native, Helix, Ember, Balance. All four!"]);
       MR.setFlag("cape_open"); MR.Audio.sfx("door");
       const pr = (w.props || []).find((p) => p.k === "cape_gate");
       if (pr) { pr.spr.setTexture(MR.Tex.ensure(w, "props/cape_gate_open")); pr.spr.setScale((pr.w * 16) / pr.spr.width); pr.pass = true; }
       return MR.sayAll(["The padlock clicks and the gate swings open!", "GUARD: Cape Canaveral is straight ahead. The commander's expecting you."]);
     }
-    await MR.sayAll(["A tall chain-link gate blocks the boardwalk. Rocket towers rise far beyond it.", "A speaker on the gate post crackles.",
-      `GUARD: Launch site's closed to visitors. Come back with all four badges. You have ${n}.`]);
+    await MR.sayAll(["A tall chain-link gate blocks the boardwalk. Rocket towers rise far beyond it, and the smell of jet fuel wafts past you.", "A speaker on the gate post crackles.",
+      `GUARD: Launch site's closed to visitors. Come back with all four badges and I might let you through. You have ${n}.`]);
     await MR.Scripts.stepBack(w);
   },
   async commander() {
-    if (!MR.flag("commander_ok")) { MR.setFlag("commander_ok"); return MR.sayAll(["COMMANDER: You must be the trainer with four badges. Professor Almond told me everything.",
-      "COMMANDER: In the 1960s, a secret program built a fungal research base on the Moon. They shut it down and left the cultures behind.",
+    if (!MR.flag("commander_ok")) { MR.setFlag("commander_ok"); return MR.sayAll(["COMMANDER: You must be the trainer with four badges. Professor Almond briefed me on everything.",
+      "COMMANDER: In the 1960s, a secret program built a fungal research base on the Moon. We were researching radiotrophic fungi for an advantage in the Cold War. They shut it down and left the cultures behind.",
       "COMMANDER: Those radio messages you've been hearing on your phone? Our dishes picked them up too. They're coming from the Moon.",
       "COMMANDER: Fifty years later, our telescopes see the domes glowing. Something up there is still growing, and maybe someone. We fly at your word.",
       "COMMANDER: The rocket's on the pad. Climb aboard when you're ready."]); }
@@ -9935,12 +9949,12 @@ MR.Scripts = {
   async commander_moon(w) {
     await MR.say("COMMANDER: I'll keep the lander warm. Rest up first.");
     MR.healParty(); MR.Audio.sfx("heal"); MR.G.healPoint = { map: "moon", x: 18, y: 20 };
-    if (await MR.ask("COMMANDER: Head back to Earth?")) { await MR.fade(1, 400); w.loadMap("cape", 17, 7, "down"); await MR.fade(0, 400); }
+    if (await MR.ask("COMMANDER: Ready to head back to Earth?")) { await MR.fade(1, 400); w.loadMap("cape", 17, 7, "down"); await MR.fade(0, 400); }
   },
   async core_heart(w) {
     const again = MR.flag("moon_done");
     await MR.sayAll(again ? ["The Radiotroph pulses softly around the old reactor. It senses you again!"] : ["A huge black fungus wraps the old reactor, pulsing with a faint purple glow.",
-      "It's the Radiotroph, a melanin-rich fungus. It seems to grow better near radiation, and scientists think its dark melanin may help it use that energy. It senses you!"]);
+      "It's the Radiotroph, a melanin-rich fungus. It seems to grow better near radiation, and scientists think its dark melanin helps it use that energy. It senses you!"]);
     const r = await w.battle({ kind: "wild", foeTeam: [MR.makeMon("black_mold", 50)] }); MR.Audio.play(w.map.music);
     if (r === "lose" || r === "run") return;
     if (r === "caught") { MR.setFlag("radiotroph_caught"); MR.Scripts.removeHidden(w, "radiotroph_caught"); }
@@ -10172,7 +10186,7 @@ MR.objective = () => {
   const f = MR.flag, B = (b) => MR.G.badges.includes(b), G = MR.G;
   if (G.follower && G.follower.id === "otzi") return "Lead Ötzi home. Cross the bridge back into the village and walk him to his family's house in the northwest corner.";
   if (!f("talked_mom") && !f("heard_prof") && !f("got_starter")) return "Go downstairs and talk to Mom.";
-  if (!f("heard_prof") && !f("got_starter")) return "Head to Professor Almond's BioLab in Johnston.";
+  if (!f("heard_prof") && !f("got_starter")) return "Head to Professor Almond's Rhode Island BioLab in Johnston.";
   if (!f("prof_saved")) return "Professor Almond went to Memorial Park, north of Johnston. Go find him!";
   if (!f("got_dex")) return "Go back to the BioLab and talk to Professor Almond.";
   if (!f("seen_qingyuan")) return "Touch the glowing roots of the great oak in Johnston to travel the fungal network to Qingyuan, China.";
@@ -10287,8 +10301,8 @@ Object.assign(MR.Scripts, {
     await w.walk(npc, ["up", "up"]); npc.spr.destroy(); w.npcs = w.npcs.filter((n) => n !== npc);
   },
   async fern_goldens(w, def, npc) {
-    await MR.sayAll(["FERN: Hey! Look at all these golden oysters! They're so pretty.", "FERN: I'm bagging a bunch to grow in my closet back home. Free mushrooms!"]);
-    const tell = await MR.ask("Tell Fern that golden oysters are invasive?");
+    await MR.sayAll(["FERN: Hey! Look at all these golden oysters! They're so pretty.", "FERN: I'm bagging a bunch to grow in my closet back home. Endless, free & fancy mushrooms for Dad to cook at dinner time!"]);
+    const tell = await MR.ask("Should you remind Fern that golden oysters are invasive? And that is a REALLY bad idea?");
     if (!tell) return MR.say("FERN: Hmm, but are they really okay to take home? Maybe I should ask someone.");
     await MR.sayAll([`${MR.G.name} explains: golden oysters came from grow kits, and their spores escaped into the wild. Now they crowd out native fungi.`,
       "FERN: Wait. So if I grow them at home and the spores get out, they could spread there too?", "FERN: People have already found them in the wild in lots of US states. ...Okay. Trash bag, not compost.",
@@ -10329,25 +10343,25 @@ Object.assign(MR.Scripts, {
 
   // ---------------- Memorial Park night walk ----------------
   async night_walk() {
-    if (!MR.isNight()) return MR.sayAll(["RANGER: I lead night walks in Memorial Park. Some mushrooms glow in the dark!",
+    if (!MR.isNight()) return MR.sayAll(["RANGER: I lead night walks in Memorial Park. Some mushrooms glow in the dark; we call this BIOLUMINESCENCE.",
       "RANGER: Rest at a Ranger Station and pick REST TILL NIGHT, then come find me here."]);
     await MR.sayAll(["RANGER: You came! Look down at that stump. See the faint green glow?", "RANGER: That's foxfire. Jack-o'-Lantern and Bitter Oyster mushrooms make their own light, called bioluminescence.",
       "RANGER: Nobody is sure why. Some scientists think the glow attracts insects that carry spores around."]);
     if (MR.flag("night_walk")) return;
-    MR.setFlag("night_walk"); MR.addItem("wax_bag", 3); MR.Audio.sfx("catch"); await MR.say(`RANGER: Thanks for coming out. ${MR.G.name} received 3 Wax Bags!`);
+    MR.setFlag("night_walk"); MR.addItem("wax_bag", 3); MR.Audio.sfx("catch"); await MR.say(`RANGER: Thanks for coming out for a night hunt. ${MR.G.name} received 3 Wax Bags!`);
   },
 
   // ---------------- Cypress Landing side quests ----------------
   async photo_kid() {
     const caught = Object.values(MR.G.dex).filter((v) => v === 2).length;
-    await MR.say("KID: I post mushroom photos to a community science app. Real scientists use them to map where every species lives!");
-    if (MR.flag("photo_done")) return MR.say("KID: Your photos are on the map now. A scientist in Brazil liked one!");
+    await MR.say("KID: I post mushroom photos I take to a community science app. Real scientists use them to map where every species lives!");
+    if (MR.flag("photo_done")) return MR.say("KID: Your photos are on the map now. A scientist in Brazil liked one! FunGuy67 commented from Australia!");
     if (caught < 20) return MR.say(`KID: Catch 20 different species and let me photograph them! You have ${caught}.`);
     MR.setFlag("photo_done"); MR.addItem("wicker", 3); MR.Audio.sfx("catch");
-    await MR.sayAll(["KID: Whoa, 20 species! Hold still... *click click click*", `KID: Thanks! Take these. ${MR.G.name} received 3 Wicker Baskets!`]);
+    await MR.sayAll(["KID: Whoa, 20 species! Hold still... Photoshoot time! *click click click*", `KID: Thanks! I'm totally gonna go viral with these! Take some gifts as a thank you. ${MR.G.name} received 3 Wicker Baskets!`]);
   },
   async parasol_lady() {
-    if (MR.flag("parasol_done")) return MR.say("WOMAN: I dug up every green-spored parasol on my lawn. My dog says thank you too.");
+    if (MR.flag("parasol_done")) return MR.say("WOMAN: I dug up every green-spored parasol on my lawn. My dog says thank you too for preventing a big tummy ache!");
     if (MR.flag("parasol_print")) {
       MR.setFlag("parasol_done"); MR.addItem("antidote", 2); MR.Audio.sfx("catch");
       return MR.sayAll(["WOMAN: A GREEN spore print? And it's the most common poisonous mushroom people eat in North America?", "WOMAN: I almost made it for dinner. Thank you!", `${MR.G.name} received 2 Antidotes!`]);
@@ -10360,7 +10374,7 @@ Object.assign(MR.Scripts, {
     MR.setFlag("parasol_print");
     await MR.sayAll(["NATURALIST: A lawn mushroom with white gills and a scaly cap? Let's make a spore print. That's the best test.", "A few hours later...",
       "NATURALIST: Look at that. The print is green!", "NATURALIST: That's Chlorophyllum molybdites, the green-spored parasol. It looks a lot like edible parasols, but it makes people very sick.",
-      "NATURALIST: It's the poisonous mushroom people eat most often in North America. The green spore print gives it away. Go tell her!"]);
+      "NATURALIST: It's the poisonous mushroom people eat most often in North America. The green spore print gives it away. Go tell her, before she spends a night over the toilet; or worse!"]);
   },
 
   // ---------------- Ötztal ----------------
@@ -10379,7 +10393,7 @@ Object.assign(MR.Scripts, {
   async otzi_kit() {
     MR.setFlag("fire_kit"); MR.Audio.sfx("catch");
     await MR.sayAll(["ÖTZI: Friend, wait. You walk far, and the nights are cold. Take my fire kit.", "ÖTZI: A flint and a lump of pyrite to strike sparks, and tinder fungus to catch them. Strike over the tinder, then blow gently.",
-      `${MR.G.name} received Ötzi's Fire Kit!`, "ÖTZI: The hunters say a great tinder fungus sleeps behind the ice in the Ember Temple. Maybe your spark can wake it."]);
+      `${MR.G.name} received Ötzi's Fire Kit!`, "ÖTZI: The hunters say a LEGENDARY tinder fungus sleeps behind the ice in the Ember Temple. Maybe your spark can wake it from its deep slumber."]);
   },
   async arak_post(w, def) {
     const lead = MR.MAPS.a_arena.npcs.find((n) => n.id === "aa_leader");
@@ -10448,7 +10462,7 @@ Object.assign(MR.Scripts, {
     w.loadMap("lab", 10, 8, "up");
     const p2 = w.npcs.find((n) => n.def.id === "prof"); if (p2) { p2.face = "down"; w.setFrame(p2, 0); }
     await MR.fade(0, 600);
-    await MR.sayAll(["A few weeks later, back at the BioLab in Johnston...", "A sealed dish of Radiotroph sits on the bench, growing slowly in the dark.",
+    await MR.sayAll(["A few weeks later, back at the Rhode Island BioLab in Johnston...", "A sealed dish of Radiotroph sits on the bench, growing slowly in the dark.",
       "PROF. ALMOND: Dr. Reyes is teaching at the university now. He says hi, and he wants his notebook back.", "PROF. ALMOND: And this is for you."]);
     MR.Audio.sfx("evolve"); await MR.say(`${MR.G.name} received a Field Mycologist Certificate!`);
     await MR.sayAll(["FERN (phone): Did you hear? Dr. Reyes is letting me help in his lab after school! Mycologist AND doctor. I'm doing both.",
@@ -10543,7 +10557,7 @@ Object.assign(MR.Scripts, {
       "PROF. ALMOND: In 1986, a reactor exploded at the Chornobyl power plant in Ukraine. You may know it as Chernobyl. Over 100,000 people had to leave their homes.",
       "PROF. ALMOND: Years later, scientists found black, melanin-rich fungi growing on the walls inside the ruined reactor building. Some even seemed to grow toward the radiation.",
       "PROF. ALMOND: Do they actually use radiation for energy? That's still an open question. A radiobiologist there, Dr. Olena Bondar, is trying to find out.",
-      "PROF. ALMOND: And here's the strange part. The network has started pulling toward Chornobyl. Touch the great oak's roots and see for yourself.",
+      "PROF. ALMOND: And here's the strange part. The network has started pulling TOWARD Chornobyl. Touch the great oak's roots and see for yourself.",
       "PROF. ALMOND: The Zone is safe to visit on the marked paths with the rangers. Listen to them, and don't eat ANYTHING that grows there. I mean it!"]);
     MR.setFlag("ch_open"); MR.autosave();
     return true;
@@ -10583,7 +10597,7 @@ Object.assign(MR.Scripts, {
   },
   async bondar_win() {
     await MR.sayAll(["DR. BONDAR: Fungi can't undo what happened here. But they show us how life comes back, slowly, in its own way.",
-      "DR. BONDAR: Your network is humming toward the west now. Toward a forest in Oregon with a fungus so big, you can spot it from an airplane."]);
+      "DR. BONDAR: Your network is humming toward the west now. Toward a forest in Oregon with a fungus so humongous, you can spot it from an airplane."]);
   },
   async bondar_post() {
     return MR.sayAll(["DR. BONDAR: Thank you for the kit. My student is very embarrassed.", "DR. BONDAR: Say hello to Professor Almond. And to your Moon fungus, from its cousins on the reactor walls."]);
@@ -10605,7 +10619,7 @@ Object.assign(MR.Scripts, {
     if (MR.flag("or_partner")) return MR.say(`${P.name.toUpperCase()}: Go on, touch the Fungus Heart! I'll be right here.`);
     MR.setFlag("or_partner");
     await MR.sayAll(["???: Oh! Did you come through the network too? I knew it!",
-      `${P.name.toUpperCase()}: I'm ${P.name}. I started out on the West Coast, with a professor's field notes and a map of glowing roots.`,
+      `${P.name.toUpperCase()}: I'm ${P.name}. I started out on the West Coast, with the professor's field notes and a map of glowing roots.`,
       `${P.name.toUpperCase()}: Everywhere I went, I found node trees. And they all seem to lead here. Look at the cords on that stump. They're pulsing!`,
       `${P.name.toUpperCase()}: I think this is the oldest node of all. Go on, touch it. I'll watch your back.`]);
   },
@@ -10625,13 +10639,13 @@ Object.assign(MR.Scripts, {
     const P = MR.partner(), n = w.npcs.find((q) => q.def.id === "ml_partner");
     await MR.sayAll([`${P.name.toUpperCase()}: Did you feel that? Every node we've touched connects to this one. Johnston, Qingyuan, Florida, Boston, the Alps, Chornobyl...`,
       `${P.name.toUpperCase()}: Real fungi can't carry people around the world, of course. But this network is special. It's like a map of everywhere fungi matter.`,
-      `${P.name.toUpperCase()}: I have to tell my professor! See you around, ${MR.G.name}!`]);
+      `${P.name.toUpperCase()}: I have to tell the professor! See you around, ${MR.G.name}!`]);
     if (n) { await MR.fade(1, 300); n.spr.destroy(); w.npcs = w.npcs.filter((q) => q !== n); await MR.fade(0, 300); }
     MR.Audio.sfx("select"); await MR.say("Your phone buzzes. A text from Ranger Dale: TUNNELS ARE OPEN. DR. CALDER IS WAITING FOR YOU.");
     MR.autosave();
   },
   async calder_win() {
-    await MR.say("DR. CALDER: That old fungus up north was growing here thousands of years before any of us showed up. Treat it with respect, and it'll outlast us all.");
+    await MR.say("DR. CALDER: That old fungus up north was growing here THOUSANDS of years before any of us showed up. Treat it with respect, and it'll outlast us all.");
   },
   async calder_post() {
     return MR.sayAll(["DR. CALDER: Fire, root rot, recovery. Out here it's all one cycle, and fungi are in every part of it.", "DR. CALDER: Professor Almond called. Sounds like you've got somewhere to be!"]);
@@ -10646,7 +10660,7 @@ Object.assign(MR.Scripts, {
         `PROF. ALMOND: While you traveled the network from the east, ${P.name} traveled it from the west. You two mapped it from both ends!`,
         "PROF. ALMOND: Every node tree, every tunnel, every town. One network, and it comes back here, to Memorial Park, where you saved me from a slime mold.",
         "PROF. ALMOND: So here's my last lesson. Fungi almost never work alone. They partner with trees, with algae, with bacteria, with each other.",
-        `PROF. ALMOND: So let's battle the way fungi live: two at a time! ${P.name} and I, against you and your team.`, `${Pn}: Don't hold back. We won't!`]);
+        `PROF. ALMOND: So let's battle the way fungi live: symbiotically! ${P.name} and I, against you and your team.`, `${Pn}: Don't hold back. We won't!`]);
     }
     const ready = G.party.filter((m) => m.hp > 0).length;
     if (ready < 2) return MR.say("PROF. ALMOND: A double battle needs at least two mushrooms that can still battle. Rest up first!");
@@ -10657,7 +10671,7 @@ Object.assign(MR.Scripts, {
       // Tom: everyone on Almond's and the partner's teams is level 100
       foeTeam: [MR.makeMon("turkey_tail", 100), MR.makeMon("lions_mane", 100), MR.makeMon("artists_conk", 100)],
       foeTeam2: [MR.makeMon("titan_mushroom", 100), MR.makeMon("american_caesars", 100), MR.makeMon(left, 100)],
-      trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Wonderful. Simply wonderful."] },
+      trainer: { name: "Almond", cls: "Professor", sprite: "prof", money: 9000, after: ["Immaculate. Simply immaculate!"] },
       trainer2: { name: P.name, sprite: P.sprite, after: ["You two make a great team. I mean you and ALL your mushrooms."] } });
     MR.Audio.play(w.map.music);
     if (res !== "win") { MR.healParty(); return MR.sayAll(["PROF. ALMOND: Ha! A good try. Partners take practice.", "PROF. ALMOND: I patched up your team. Come back when you're ready."]); }
@@ -10689,7 +10703,7 @@ Object.assign(MR.Scripts, {
         mom: ["MOM: Honey, were you really in Chornobyl? Did you eat anything you found?", "MOM: Not one mushroom? Good. ESPECIALLY there. Grandma says she's proud of you."] },
       badge_rhizo: { prof: ["PROF. ALMOND: The Rhizomorph Badge! You've done it all.", "PROF. ALMOND: I can finally see the whole map. Every town you visited is on one network.",
           "PROF. ALMOND: Meet me in Memorial Park, north of Johnston, by the war memorial. Where we first met. I'm bringing someone."],
-        mom: ["MOM: Oregon! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
+        mom: ["MOM: Oregon! How exciting! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
@@ -10704,7 +10718,7 @@ Object.assign(MR.Scripts, {
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
     if (!f("moon_done") || f("finale_done")) return objective();
-    if (!f("ch_open")) return "Talk to Professor Almond at the BioLab in Johnston.";
+    if (!f("ch_open")) return "Talk to Professor Almond at the Rhode Island BioLab in Johnston.";
     if (!B("badge_shield")) {
       if (!f("seen_chernobyl")) return "Touch the great oak's roots in Johnston and travel the network to Chornobyl, Ukraine.";
       if (!f("ch_quest")) return "In Chornobyl, visit Dr. Bondar at the Zone Fungi Lab on the south side of town.";
@@ -10751,7 +10765,7 @@ Object.assign(MR.Scripts, {
 })();
 // ===== 59c_isles.js =====
 (function(){ const MR = globalThis.MR;
-// Battle Isles scripts: the Triple Threat (Lucy, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
+// Battle Isles scripts: the Triple Threat (Liana, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
 // Maps and teams: 18b_data_isles.js. The six-badge phone call now sends you here; beating the champion opens the finale.
 
 // stand-in art until the ChatGPT sprites exist (art/chars/tt_*.png)
@@ -10763,32 +10777,32 @@ if (MR.ArtWorld && MR.ArtWorld.PAL) Object.assign(MR.ArtWorld.PAL, {
 
 MR.ISLE_TEXT = {
   lucy: {
-    before: ["LUCY: ¡Bienvenidos! I am LUCY, first of the TRIPLE THREAT!",
-      "LUCY: In the ring, I wear a mask. In the forest, the deadliest mushrooms wear no warning at all.",
-      "LUCY: The Destroying Angel is pure white and smells like nothing much. One cap holds enough amatoxin to destroy a person's liver.",
-      "LUCY: Strong muscles, strong team. Let's wrestle!"],
-    after: ["LUCY: ¡Qué fuerza! You pinned me fair and square."],
-    defeated: ["LUCY: Amatoxins stop your cells from copying their genes into RNA. No RNA, no new proteins, and liver cells start to die. Cooking does not destroy them.",
-      "LUCY: About nine out of ten deaths from mushroom poisoning come from amatoxins. So: never eat a wild mushroom unless an expert checks it.",
-      "LUCY: The bridge is open. Doc Lumen is next. Bring sunglasses!"],
-    post: ["LUCY: I train every morning on this island. Push-ups, squats, and identifying white mushrooms.", "LUCY: Mostly identifying white mushrooms."],
+    before: ["LIANA: ¡Bienvenidos! I am LIANA, first of the TRIPLE THREAT!",
+      "LIANA: In the ring, I wear a mask. In the forest, the deadliest mushrooms wear no warning at all.",
+      "LIANA: The Destroying Angel is pure white and smells like nothing much. One cap holds enough amatoxin to destroy a person's liver.",
+      "LIANA: Strong muscles, strong team. Let's wrestle!"],
+    after: ["LIANA: ¡Qué fuerza! You pinned me fair and square."],
+    defeated: ["LIANA: Amatoxins stop your cells from copying their genes into RNA. No RNA, no new proteins, and liver cells start to die. Cooking does not destroy them.",
+      "LIANA: About nine out of ten deaths from mushroom poisoning come from amatoxins. So: never eat a wild mushroom unless an expert checks it.",
+      "LIANA: The bridge is open. Doc Lumen is next. Bring sunglasses!"],
+    post: ["LIANA: I train every morning on this island. Push-ups, squats, and identifying white mushrooms.", "LIANA: Mostly identifying white mushrooms."],
   },
   lumen: {
     before: ["DOC LUMEN: Ah, a visitor! Forgive the brightness. I am Doc Lumen, second of the Triple Threat.",
       "DOC LUMEN: Glowing fungi make light with a molecule called luciferin. An enzyme called luciferase joins it with oxygen, and out comes green light.",
       "DOC LUMEN: In 2018, scientists finally worked out the fungal luciferin. Fungi build it from caffeic acid, a molecule plants make too.",
-      "DOC LUMEN: Shall we run an experiment? You, me, and our teams!"],
+      "DOC LUMEN: Shall we run an experiment? You, me, and our teams are the experimental variables!"],
     after: ["DOC LUMEN: Remarkable data. You win."],
     defeated: ["DOC LUMEN: In Brazil, scientists set glowing fake mushrooms in the forest at night. Insects visited the lit ones more than the dark ones.",
       "DOC LUMEN: The insects may carry spores to new places. Light as a lure! We think so, anyway. Good science always leaves a question.",
       "DOC LUMEN: The light wall is down. Lit Lucy is warming up on the next island."],
-    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it Tuesday."],
+    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it a friend."],
   },
   litlucy: {
     before: ["LIT LUCY: Is this thing on? Battle Isles, make some NOISE! I'm Lit Lucy, last of the Triple Threat!",
       "LIT LUCY: My band plays songs about fungi that love fire. After a forest burns, burn morels and charcoal cups pop right up out of the ash.",
       "LIT LUCY: And tinder fungus? People carried it to start fires for thousands of years. Ötzi had some in his pouch!",
-      "LIT LUCY: This next song is called Your Team Is Toast. One, two, three, four!"],
+      "LIT LUCY: This next song is called Your Team Is Cooked. One, two, three, four, YOU'LL BE CRYING ON THE FLOOR!"],
     after: ["LIT LUCY: Okay, that was a killer set. You win!"],
     defeated: ["LIT LUCY: Why do fire fungi wait for a fire? The heat clears out their competition, and the ash changes the soil. For a spring or two, they get the place to themselves.",
       "LIT LUCY: The last bridge is open. The champion is on the next island. Fair warning: they've never lost."],
@@ -10809,11 +10823,11 @@ Object.assign(MR.Scripts, {
     if (!MR.flag("isle_met_guide")) {
       MR.setFlag("isle_met_guide");
       return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with six badges can reach these islands.",
-        "GUIDE: Each island belongs to one member of the Triple Threat: Lucy, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
+        "GUIDE: Each island belongs to one member of the Triple Threat: Liana, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
         `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a few days ago and beat everybody.`,
         "GUIDE: The kiosk by the pier heals your team and sells supplies. The wild mushrooms out here are tough, so it's a good place to train."]);
     }
-    return MR.say("GUIDE: Lucy's ring is right in the middle of this island. Heal at the kiosk first!");
+    return MR.say("GUIDE: Liana's ring is right in the middle of this island. Heal at the kiosk first!");
   },
   async isle_member(w, def) {
     const id = def.arg, T = MR.ISLES[id], X = MR.ISLE_TEXT[id];
@@ -10837,7 +10851,7 @@ Object.assign(MR.Scripts, {
     if (!MR.flag("champ_intro")) {
       MR.setFlag("champ_intro");
       await MR.sayAll([`${Pn}: ${G.name}! I hoped it would be you.`,
-        `${Pn}: After the Fungus Heart, I came straight here. I beat Lucy, Doc Lumen and Lit Lucy, and the Battle Isles made me champion.`,
+        `${Pn}: After the Fungus Heart, I came straight here. I beat Liana, Doc Lumen and Lit Lucy, and the Battle Isles made me champion.`,
         `${Pn}: Look at these towers. They're Prototaxites. Around 400 million years ago, they stood up to 8 meters tall, back when most land plants were shorter than your knee.`,
         `${Pn}: For years, most scientists called Prototaxites a giant fungus. A 2025 study argued it might be a kind of life with no living relatives at all. The argument isn't over.`,
         `${Pn}: The Professor sent us both out into the network. Let's find out which of us learned more!`], { face: P.sprite });
@@ -10851,7 +10865,7 @@ Object.assign(MR.Scripts, {
     MR.Audio.play(w.map.music);
     if (res !== "win") return;
     MR.setFlag(C.flag); MR.G.defeated[w.map.id + ":" + def.id] = true;
-    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm really happy it's you.`,
+    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm happy it's you. You & your team earned it!`,
       `${Pn}: Prototaxites ruled the land for millions of years, and then forests of real trees took over. Every champion gets beaten someday.`,
       `${Pn}: Oh! My phone's buzzing. It's the Professor.`], { face: P.sprite });
     if (!MR.flag("finale_done")) {
@@ -10887,7 +10901,7 @@ Object.assign(MR.Scripts, {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
     if (!f("moon_done") || f("finale_done") || !B("badge_rhizo") || f("finale_ready")) return objective();
     if (!(MR.G.nodes || []).includes("isle_toxic")) return "Touch any node tree and travel the network to the Battle Isles.";
-    if (!f("beat_lucy")) return "Beat Lucy of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
+    if (!f("beat_lucy")) return "Beat Liana of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
     if (!f("beat_lumen")) return "Cross the bridge north and beat Doc Lumen on Glow Isle.";
     if (!f("beat_litlucy")) return "Cross the bridge north and beat Lit Lucy on Ember Isle.";
     return "Cross the last bridge and battle the champion on Champion's Isle.";
@@ -10905,16 +10919,16 @@ Object.assign(MR.Scripts, {
   S.dad = async function (w) {
     if (!MR.flag("dad_met")) {
       await MR.sayAll(["DAD: There's my explorer! Come here!",
-        "DAD: I was out on a long fungus survey in the far north. No phone, no radio, just me and a lot of lichen.",
-        "DAD: Then a ranger told me a kid from Johnston flew to the Moon. I knew it had to be you. I came straight home."]);
-      if (MR.flag("mom_gift")) await MR.say("DAD: And I hear Mom gave you my old HM Set. Good. It was gathering dust in the closet.");
-      await MR.sayAll(["DAD: Here's something I learned in the field. A mushroom never really forgets a move. It just needs reminding.",
-        "DAD: Any move your mushrooms learned as they grew, I can help them remember. Free, of course. I'm your dad."]);
+        "DAD: I was out on a long fungus survey in the far north. No phone, no radio, just me and a whole HECK of a lot of lichen. They are a fascinating case study of how symbiosis in nature can lead to a creature stronger than the sum of its parts.",
+        "DAD: Then a ranger told me a kid from Johnston flew to the Moon. I KNEW it had to be you. I came straight home."]);
+      if (MR.flag("mom_gift")) await MR.say("DAD: And I hear Mom gave you my old HM Set. Good. It was gathering dust in the closet. I hung up my foraging boots a long time ago to take up my research... but I'm \"LICHEN\" it so far!");
+      await MR.sayAll(["DAD: Here's something I learned in the field. A mushroom never really forgets a move. It just needs reminding. Mycelium NEVER forgets.",
+        "DAD: Any move your mushrooms learned as they grew, I can help them remember. Free, of course. I'm your dad. That little punk Fern, though? $50,000 per move, minimum! BAHAHA!!!"]);
       MR.setFlag("dad_met");
-    } else await MR.say("DAD: Hey, kiddo! How's the team?");
+    } else await MR.say("DAD: Hey, kiddo! How's the team? Those HM's helping to give you a boost?");
     if (!(await MR.ask("DAD: Want me to help a mushroom remember a move?"))) return MR.say("DAD: Okay. I'll be right here if you need me.");
     do await remind(); while (await MR.ask("DAD: Anyone else need reminding?"));
-    return MR.say("DAD: Go get 'em. And listen to your mom about eating wild mushrooms.");
+    return MR.say("DAD: Go get 'em. And listen to your mom about never eating wild mushrooms. I ignored her advice on our first date... then I had to cancel our second & third date while I was in the hospital!");
   };
 
   async function remind() {
@@ -10964,7 +10978,7 @@ Object.assign(MR.Scripts, {
 
   // a word from Mom at the end of the Moon trip, so players know to go home
   const ending = S.ending;
-  S.ending = async function (w) { await ending.apply(this, arguments); if (!MR.flag("dad_met")) await MR.say("MOM (phone): Oh, and come home soon, sweetie. Someone's here who really wants to see you."); };
+  S.ending = async function (w) { await ending.apply(this, arguments); if (!MR.flag("dad_met")) await MR.say("MOM (phone): Oh, and come home soon, sweetie. Someone's here who REALLYYYYY wants to see you!"); };
 })();
 
 })();
