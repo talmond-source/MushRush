@@ -1,4 +1,4 @@
-// Battle Isles scripts: the Triple Threat (Lucy, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
+// Battle Isles scripts: the Triple Threat (Liana, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
 // Maps and teams: 18b_data_isles.js. The six-badge phone call now sends you here; beating the champion opens the finale.
 
 // stand-in art until the ChatGPT sprites exist (art/chars/tt_*.png)
@@ -10,32 +10,32 @@ if (MR.ArtWorld && MR.ArtWorld.PAL) Object.assign(MR.ArtWorld.PAL, {
 
 MR.ISLE_TEXT = {
   lucy: {
-    before: ["LUCY: ¡Bienvenidos! I am LUCY, first of the TRIPLE THREAT!",
-      "LUCY: In the ring, I wear a mask. In the forest, the deadliest mushrooms wear no warning at all.",
-      "LUCY: The Destroying Angel is pure white and smells like nothing much. One cap holds enough amatoxin to destroy a person's liver.",
-      "LUCY: Strong muscles, strong team. Let's wrestle!"],
-    after: ["LUCY: ¡Qué fuerza! You pinned me fair and square."],
-    defeated: ["LUCY: Amatoxins stop your cells from copying their genes into RNA. No RNA, no new proteins, and liver cells start to die. Cooking does not destroy them.",
-      "LUCY: About nine out of ten deaths from mushroom poisoning come from amatoxins. So: never eat a wild mushroom unless an expert checks it.",
-      "LUCY: The bridge is open. Doc Lumen is next. Bring sunglasses!"],
-    post: ["LUCY: I train every morning on this island. Push-ups, squats, and identifying white mushrooms.", "LUCY: Mostly identifying white mushrooms."],
+    before: ["LIANA: ¡Bienvenidos! I am LIANA, first of the TRIPLE THREAT!",
+      "LIANA: In the ring, I wear a mask. In the forest, the deadliest mushrooms wear no warning at all.",
+      "LIANA: The Destroying Angel is pure white and smells like nothing much. One cap holds enough amatoxin to destroy a person's liver.",
+      "LIANA: Strong muscles, strong team. Let's wrestle!"],
+    after: ["LIANA: ¡Qué fuerza! You pinned me fair and square."],
+    defeated: ["LIANA: Amatoxins stop your cells from copying their genes into RNA. No RNA, no new proteins, and liver cells start to die. Cooking does not destroy them.",
+      "LIANA: About nine out of ten deaths from mushroom poisoning come from amatoxins. So: never eat a wild mushroom unless an expert checks it.",
+      "LIANA: The bridge is open. Doc Lumen is next. Bring sunglasses!"],
+    post: ["LIANA: I train every morning on this island. Push-ups, squats, and identifying white mushrooms.", "LIANA: Mostly identifying white mushrooms."],
   },
   lumen: {
     before: ["DOC LUMEN: Ah, a visitor! Forgive the brightness. I am Doc Lumen, second of the Triple Threat.",
       "DOC LUMEN: Glowing fungi make light with a molecule called luciferin. An enzyme called luciferase joins it with oxygen, and out comes green light.",
       "DOC LUMEN: In 2018, scientists finally worked out the fungal luciferin. Fungi build it from caffeic acid, a molecule plants make too.",
-      "DOC LUMEN: Shall we run an experiment? You, me, and our teams!"],
+      "DOC LUMEN: Shall we run an experiment? You, me, and our teams are the experimental variables!"],
     after: ["DOC LUMEN: Remarkable data. You win."],
     defeated: ["DOC LUMEN: In Brazil, scientists set glowing fake mushrooms in the forest at night. Insects visited the lit ones more than the dark ones.",
       "DOC LUMEN: The insects may carry spores to new places. Light as a lure! We think so, anyway. Good science always leaves a question.",
       "DOC LUMEN: The light wall is down. Lit Lucy is warming up on the next island."],
-    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it Tuesday."],
+    post: ["DOC LUMEN: Real glowing fungi are dim. Sit in a dark forest for twenty minutes and your eyes adjust. Then the logs start to glow.", "DOC LUMEN: People called it foxfire. I call it a friend."],
   },
   litlucy: {
     before: ["LIT LUCY: Is this thing on? Battle Isles, make some NOISE! I'm Lit Lucy, last of the Triple Threat!",
       "LIT LUCY: My band plays songs about fungi that love fire. After a forest burns, burn morels and charcoal cups pop right up out of the ash.",
       "LIT LUCY: And tinder fungus? People carried it to start fires for thousands of years. Ötzi had some in his pouch!",
-      "LIT LUCY: This next song is called Your Team Is Toast. One, two, three, four!"],
+      "LIT LUCY: This next song is called Your Team Is Cooked. One, two, three, four, YOU'LL BE CRYING ON THE FLOOR!"],
     after: ["LIT LUCY: Okay, that was a killer set. You win!"],
     defeated: ["LIT LUCY: Why do fire fungi wait for a fire? The heat clears out their competition, and the ash changes the soil. For a spring or two, they get the place to themselves.",
       "LIT LUCY: The last bridge is open. The champion is on the next island. Fair warning: they've never lost."],
@@ -56,11 +56,11 @@ Object.assign(MR.Scripts, {
     if (!MR.flag("isle_met_guide")) {
       MR.setFlag("isle_met_guide");
       return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with six badges can reach these islands.",
-        "GUIDE: Each island belongs to one member of the Triple Threat: Lucy, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
+        "GUIDE: Each island belongs to one member of the Triple Threat: Liana, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
         `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a few days ago and beat everybody.`,
         "GUIDE: The kiosk by the pier heals your team and sells supplies. The wild mushrooms out here are tough, so it's a good place to train."]);
     }
-    return MR.say("GUIDE: Lucy's ring is right in the middle of this island. Heal at the kiosk first!");
+    return MR.say("GUIDE: Liana's ring is right in the middle of this island. Heal at the kiosk first!");
   },
   async isle_member(w, def) {
     const id = def.arg, T = MR.ISLES[id], X = MR.ISLE_TEXT[id];
@@ -84,7 +84,7 @@ Object.assign(MR.Scripts, {
     if (!MR.flag("champ_intro")) {
       MR.setFlag("champ_intro");
       await MR.sayAll([`${Pn}: ${G.name}! I hoped it would be you.`,
-        `${Pn}: After the Fungus Heart, I came straight here. I beat Lucy, Doc Lumen and Lit Lucy, and the Battle Isles made me champion.`,
+        `${Pn}: After the Fungus Heart, I came straight here. I beat Liana, Doc Lumen and Lit Lucy, and the Battle Isles made me champion.`,
         `${Pn}: Look at these towers. They're Prototaxites. Around 400 million years ago, they stood up to 8 meters tall, back when most land plants were shorter than your knee.`,
         `${Pn}: For years, most scientists called Prototaxites a giant fungus. A 2025 study argued it might be a kind of life with no living relatives at all. The argument isn't over.`,
         `${Pn}: The Professor sent us both out into the network. Let's find out which of us learned more!`], { face: P.sprite });
@@ -98,7 +98,7 @@ Object.assign(MR.Scripts, {
     MR.Audio.play(w.map.music);
     if (res !== "win") return;
     MR.setFlag(C.flag); MR.G.defeated[w.map.id + ":" + def.id] = true;
-    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm really happy it's you.`,
+    await MR.sayAll([`${Pn}: You're the champion now. And honestly? I'm happy it's you. You & your team earned it!`,
       `${Pn}: Prototaxites ruled the land for millions of years, and then forests of real trees took over. Every champion gets beaten someday.`,
       `${Pn}: Oh! My phone's buzzing. It's the Professor.`], { face: P.sprite });
     if (!MR.flag("finale_done")) {
@@ -134,7 +134,7 @@ Object.assign(MR.Scripts, {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
     if (!f("moon_done") || f("finale_done") || !B("badge_rhizo") || f("finale_ready")) return objective();
     if (!(MR.G.nodes || []).includes("isle_toxic")) return "Touch any node tree and travel the network to the Battle Isles.";
-    if (!f("beat_lucy")) return "Beat Lucy of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
+    if (!f("beat_lucy")) return "Beat Liana of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
     if (!f("beat_lumen")) return "Cross the bridge north and beat Doc Lumen on Glow Isle.";
     if (!f("beat_litlucy")) return "Cross the bridge north and beat Lit Lucy on Ember Isle.";
     return "Cross the last bridge and battle the champion on Champion's Isle.";

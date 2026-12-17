@@ -92,7 +92,7 @@ MR.TitleScene = class extends Phaser.Scene {
       const ch = items[i];
       if (ch === "CONTINUE" && MR.load()) { MR.Audio.setOn(MR.G.opts.sound); MR.Audio.setVolumes(MR.G.opts.music, MR.G.opts.sfx); break; }
       if (ch === "NEW GAME") {
-        if (has && !(await MR.ask("Start a new game? The game saves by itself, so your old save will be replaced."))) continue;
+        if (has && !(await MR.ask("Start a new game? This game saves by itself (autosave), so your old save will be replaced."))) continue;
         MR.G = MR.newGame(); await this.intro(); break;
       }
       if (ch === "OPTIONS") { MR.G = MR.G || MR.newGame(); await MR.Screens.options(MR.ui); }
@@ -163,19 +163,19 @@ MR.TitleScene = class extends Phaser.Scene {
     const bg = this.add.rectangle(0, 0, MR.W, MR.H, 0x2a3a2a).setOrigin(0); c.add(bg);
     const oy = Math.round((MR.H - 270) / 2), prof = this.add.image(MR.W / 2, 156 + oy, MR.Tex.ensure(this, "trainers/prof")).setOrigin(0.5, 1).setScale(MR.ASSETS["trainers/prof"] ? 1.15 : 1.2); c.add(prof);
     await MR.fade(0, 300); MR.Audio.play("town");
-    await MR.sayAll(["Hello there! Welcome to the world of MushRush!", "My name is Professor Almond. I run the Johnston BioLab."]);
+    await MR.sayAll(["HEY, what's up?! You finally made it! Welcome to the world of MushRush!", "My name is Professor Almond. I run the Rhode Island BioLab's mycology department; the study of fungi!"]);
     const m = this.add.image(MR.W / 2 + 90, 150 + oy, MR.Tex.ensure(this, "species/fly_agaric_1_front")).setOrigin(0.5, 1).setAlpha(0); c.add(m);
     this.tweens.add({ targets: prof, x: MR.W / 2 - 60, duration: 300 }); this.tweens.add({ targets: m, alpha: 1, duration: 400 });
-    await MR.sayAll(["This world is home to amazing living things called fungi.", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood.",
-      "Foragers find mushrooms, catch them, and team up with them for battles.", "And every one of them is a real species, from right here in New England and around the world!"]);
+    await MR.sayAll(["This world is home to amazing living things called fungi. They come in a huge variety of forms; fungi can include everything from molds to a mushroom!", "A mushroom is only the fruit. The fungus itself is a web of threads in the soil and wood. So don't worry, you won't hurt the organism by picking a mushroom!",
+      "I gotta be honest, I need your help to be one of my foragers. Foragers find mushrooms, catch them, and team up with them for battles.", "And the best part? Every one of the organisms you will meet is a real species, from both right here in New England and around the world!"]);
     this.tweens.add({ targets: m, alpha: 0, duration: 300 }); this.tweens.add({ targets: prof, x: MR.W / 2, duration: 300 });
-    await MR.say("Now, tell me about yourself. Which of these looks like you?");
+    await MR.say("Now then, I've done enough yapping. Time for you to tell me about yourself! Which of these looks like you?");
     MR.G.look = await this.pickLook(c);
     MR.G.skin = await this.pickSkin(c, MR.G.look);
-    await MR.say("And what's your name?");
+    await MR.say("And oh crud, how could I forget to ask?! What's your name?");
     const name = await MR.Screens.nameEntry(MR.ui, { title: "Your name?" });
     MR.G.name = name || "Forager";
-    await MR.sayAll([`${MR.G.name}! What a fine forager's name.`, "Your own MushRush adventure is about to begin. Come see me at the BioLab!"]);
+    await MR.sayAll([`${MR.G.name}! What a fine forager's name, it would look so good on an official nametag! Here is your official Forager card, you can always check it in the START menu.`, "Your very own MushRush adventure is about to begin. Come see me at the BioLab! HUSS HUSS HUSS!"]);
     c.destroy();
   }
 };

@@ -3,7 +3,7 @@ MR.objective = () => {
   const f = MR.flag, B = (b) => MR.G.badges.includes(b), G = MR.G;
   if (G.follower && G.follower.id === "otzi") return "Lead Ötzi home. Cross the bridge back into the village and walk him to his family's house in the northwest corner.";
   if (!f("talked_mom") && !f("heard_prof") && !f("got_starter")) return "Go downstairs and talk to Mom.";
-  if (!f("heard_prof") && !f("got_starter")) return "Head to Professor Almond's BioLab in Johnston.";
+  if (!f("heard_prof") && !f("got_starter")) return "Head to Professor Almond's Rhode Island BioLab in Johnston.";
   if (!f("prof_saved")) return "Professor Almond went to Memorial Park, north of Johnston. Go find him!";
   if (!f("got_dex")) return "Go back to the BioLab and talk to Professor Almond.";
   if (!f("seen_qingyuan")) return "Touch the glowing roots of the great oak in Johnston to travel the fungal network to Qingyuan, China.";

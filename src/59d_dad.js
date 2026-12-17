@@ -6,16 +6,16 @@
   S.dad = async function (w) {
     if (!MR.flag("dad_met")) {
       await MR.sayAll(["DAD: There's my explorer! Come here!",
-        "DAD: I was out on a long fungus survey in the far north. No phone, no radio, just me and a lot of lichen.",
-        "DAD: Then a ranger told me a kid from Johnston flew to the Moon. I knew it had to be you. I came straight home."]);
-      if (MR.flag("mom_gift")) await MR.say("DAD: And I hear Mom gave you my old HM Set. Good. It was gathering dust in the closet.");
-      await MR.sayAll(["DAD: Here's something I learned in the field. A mushroom never really forgets a move. It just needs reminding.",
-        "DAD: Any move your mushrooms learned as they grew, I can help them remember. Free, of course. I'm your dad."]);
+        "DAD: I was out on a long fungus survey in the far north. No phone, no radio, just me and a whole HECK of a lot of lichen. They are a fascinating case study of how symbiosis in nature can lead to a creature stronger than the sum of its parts.",
+        "DAD: Then a ranger told me a kid from Johnston flew to the Moon. I KNEW it had to be you. I came straight home."]);
+      if (MR.flag("mom_gift")) await MR.say("DAD: And I hear Mom gave you my old HM Set. Good. It was gathering dust in the closet. I hung up my foraging boots a long time ago to take up my research... but I'm \"LICHEN\" it so far!");
+      await MR.sayAll(["DAD: Here's something I learned in the field. A mushroom never really forgets a move. It just needs reminding. Mycelium NEVER forgets.",
+        "DAD: Any move your mushrooms learned as they grew, I can help them remember. Free, of course. I'm your dad. That little punk Fern, though? $50,000 per move, minimum! BAHAHA!!!"]);
       MR.setFlag("dad_met");
-    } else await MR.say("DAD: Hey, kiddo! How's the team?");
+    } else await MR.say("DAD: Hey, kiddo! How's the team? Those HM's helping to give you a boost?");
     if (!(await MR.ask("DAD: Want me to help a mushroom remember a move?"))) return MR.say("DAD: Okay. I'll be right here if you need me.");
     do await remind(); while (await MR.ask("DAD: Anyone else need reminding?"));
-    return MR.say("DAD: Go get 'em. And listen to your mom about eating wild mushrooms.");
+    return MR.say("DAD: Go get 'em. And listen to your mom about never eating wild mushrooms. I ignored her advice on our first date... then I had to cancel our second & third date while I was in the hospital!");
   };
 
   async function remind() {
@@ -65,5 +65,5 @@
 
   // a word from Mom at the end of the Moon trip, so players know to go home
   const ending = S.ending;
-  S.ending = async function (w) { await ending.apply(this, arguments); if (!MR.flag("dad_met")) await MR.say("MOM (phone): Oh, and come home soon, sweetie. Someone's here who really wants to see you."); };
+  S.ending = async function (w) { await ending.apply(this, arguments); if (!MR.flag("dad_met")) await MR.say("MOM (phone): Oh, and come home soon, sweetie. Someone's here who REALLYYYYY wants to see you!"); };
 })();

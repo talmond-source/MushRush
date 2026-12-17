@@ -33,7 +33,7 @@ room("home2", "Your Room", "j_home2", "home", (15, 5), extra_warps=['{ x: 13, y:
 M["home2"] = M["home2"].replace("    warps: [\n      ,\n", "    warps: [\n")
 room("fern_house", "Fern's House", "j_rival", "johnston", (63, 36),
      npcs=['{ id: "fern_dad", x: 11, y: 10, sprite: "j_jogger", dir: "left", move: "still", talk: ["Fern left early to see Professor Almond.", "That kid has been reading field guides since before breakfast."] }'])
-room("lab", "Johnston BioLab", "j_lab", "johnston", (36, 26),
+room("lab", "Rhode Island BioLab", "j_lab", "johnston", (36, 26),
      objects=[f'{{ id: "basket{i}", x: {x}, y: 6, sprite: null, script: "starter", arg: {i}, hideIf: "got_starter" }}' for i, x in enumerate((7, 9, 11))],
      npcs=['{ id: "prof", x: 13, y: 7, sprite: "prof", dir: "left", move: "still", script: "prof" }',
            '{ id: "fern_lab", x: 5, y: 8, sprite: "rival", dir: "right", move: "still", script: "fern_lab", hideIf: "fern_lab_done" }',

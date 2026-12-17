@@ -45,7 +45,7 @@ MR.WorldScene = class extends Phaser.Scene {
     // bottom, depth = that bottom edge, so anything standing behind them is hidden by them.
     this.props = (map.props || []).filter((p) => MR.flag(p.showIf) && !(p.hideIf && MR.flag(p.hideIf))).map((p) => {
       const d = MR.PROPS[p.k], key = MR.Tex.ensure(this, "props/" + p.k), spr = this.add.image(p.x * 16, (p.y + d.d) * 16, key).setOrigin(0, 1);
-      spr.setScale((d.w * 16) / spr.width).setDepth(d.pass ? 1 : (p.y + d.d) * 16);   // a walkable prop (Lucy's ring) is floor, drawn under whoever stands on it
+      spr.setScale((d.w * 16) / spr.width).setDepth(d.pass ? 1 : (p.y + d.d) * 16);   // a walkable prop (Liana's ring) is floor, drawn under whoever stands on it
       return { k: p.k, x: p.x, y: p.y, w: d.w, d: d.d, counter: !!d.counter, pass: !!d.pass, spr };
     });
     // Tall grass / leaf litter / moss: one tuft per encounter tile, drawn over the lower half of whoever stands in it

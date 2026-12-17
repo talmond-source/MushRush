@@ -70,7 +70,7 @@ prop("log_stack", 2, 1, 2.0, "#7a5a3a", "leaning stack of oak logs sprouting shi
 
 # ---------- town objects ----------
 K = "j_town"
-prop("b_biolab", 10, 3, 3.5, "#a85a3a", "the Johnston BioLab: brick building with a glass atrium, a mushroom emblem over glass double doors, a glass greenhouse wing", kit=K)
+prop("b_biolab", 10, 3, 3.5, "#a85a3a", "the Rhode Island BioLab in Johnston: brick building with a glass atrium, a mushroom emblem over glass double doors, a glass greenhouse wing", kit=K)
 prop("b_store", 5, 3, 2.5, "#7a9a6a", "small New England general store with a red-and-white striped awning and crates out front", kit=K)
 prop("b_station", 6, 3, 2.6, "#4a7a4a", "log-cabin ranger station with a green roof, a tree emblem over the door and a radio antenna", kit=K)
 prop("b_home", 5, 3, 2.8, "#e8e4d8", "white colonial house with black shutters and a red front door", kit=K)
