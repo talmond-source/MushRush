@@ -103,8 +103,74 @@ MR.Cutscene = (() => {
     await tw(s, { targets: c, alpha: 0, duration: 600 }); c.destroy(); cap2.forEach((o) => o.destroy && o.destroy());
   }
 
-  // ---- Otzi's village: the elder's fire tells the story of fungi (pictures in the smoke, one per line) ----
+  // ---- Otzi's village: the elder's fire tells the story of fungi ----
+  // The pictures are MR.FungiFilm (56b): a glowing time-lapse painted at full screen resolution on a canvas laid over the game,
+  // one scene per line. The story text is the normal text box, drawn by Phaser underneath and left uncovered.
+  let filmFont = null;
+  function loadFilmFont() {
+    if (filmFont) return filmFont;
+    filmFont = (async () => {
+      try {
+        const face = new FontFace("MRFilm", `url(${MR.FungiFilm.fontData})`);
+        await Promise.race([face.load(), new Promise((_, no) => setTimeout(() => no(new Error("font timeout")), 1500))]);
+        document.fonts.add(face); return '"MRFilm", sans-serif';
+      } catch (e) { console.warn("fire story font:", e); return "sans-serif"; }
+    })();
+    return filmFont;
+  }
   async function legend(lines) {
+    if (typeof document === "undefined" || !MR.FungiFilm || !MR.game || !MR.game.canvas) return legendEmber(lines);
+    const s = MR.ui, W = MR.W, H = MR.H, c = stage(s);
+    MR.ui.fadeRect.setAlpha(1);
+    c.add(s.add.rectangle(0, 0, W, H, 0x000000).setOrigin(0));   // black behind everything (shows only at the text box's corners)
+    const cv = document.createElement("canvas"), out = cv.getContext("2d");
+    Object.assign(cv.style, { position: "fixed", zIndex: 5, pointerEvents: "none", imageRendering: "auto", opacity: 0, left: "0px", top: "0px" });
+    let raf = 0, film = null, done = false, alpha = 0, fadeTo = 1, fadeFrom = 0, fadeT0 = 0, fadeMs = 700;
+    let maxPx = 960, avg = 0, frames = 0, lastPx = 0;
+    const now = () => performance.now() / 1000;
+    const fit = (rect) => {   // canvas pixels: the screen size of the game, capped, and lowered if frames run slow
+      const want = Math.max(480, Math.min(maxPx, Math.round(rect.width * (window.devicePixelRatio || 1))));
+      if (want !== lastPx) { lastPx = want; film.resize(want); cv.width = film.width; cv.height = film.height; }
+    };
+    const frame = () => {
+      if (done) return;
+      raf = requestAnimationFrame(frame);
+      const rect = MR.game.canvas.getBoundingClientRect();
+      cv.style.left = rect.left + "px"; cv.style.top = rect.top + "px"; cv.style.width = rect.width + "px"; cv.style.height = rect.height + "px";
+      fit(rect);
+      const p = Math.min(1, (performance.now() - fadeT0) / fadeMs); alpha = fadeFrom + (fadeTo - fadeFrom) * p; cv.style.opacity = alpha;
+      const t0 = performance.now();
+      try { film.draw(out, now()); } catch (e) { console.error(e); done = true; cv.remove(); return; }   // a broken frame: keep the story going without pictures
+      const box = MR.ui.box, k = film.k;
+      if (box && box.c.visible) out.clearRect(Math.floor(box.x * k), Math.floor(box.y * k), Math.ceil(box.w * k) + 1, Math.ceil(box.h * k) + 1);   // let the text box show through
+      const ms = performance.now() - t0; avg = frames ? avg * 0.9 + ms * 0.1 : ms;
+      if (++frames > 20 && avg > 22 && lastPx > 480) { maxPx = Math.max(480, Math.round(lastPx * 0.8)); frames = 0; }
+    };
+    const fade = (to, ms) => { fadeFrom = alpha; fadeTo = to; fadeT0 = performance.now(); fadeMs = ms; return sleep(s, ms); };
+    let hit = null, line = -1;
+    try {
+      const font = await loadFilmFont();
+      film = MR.FungiFilm.create({ makeCanvas: (w, h) => { const e = document.createElement("canvas"); e.width = w; e.height = h; return e; }, H, pxW: 480, font });
+      film.warm();
+    } catch (e) { console.error(e); c.destroy(); return legendEmber(lines); }
+    try {
+      document.body.appendChild(cv);
+      film.show(0, now()); fadeT0 = performance.now(); raf = requestAnimationFrame(frame);
+      MR.Audio.sfx("crackle");
+      await fade(1, 700);
+      for (let i = 0; i < lines.length; i++) {
+        line = i; film.show(Math.min(i, film.panels - 1), now());
+        if (i === 4) hit = s.time.delayedCall(1500, () => { if (line === 4) MR.Audio.sfx("superhit"); });   // the asteroid lands
+        await MR.say(lines[i], { top: true, face: null });
+      }
+      await fade(0, 700);
+    } finally {
+      done = true; cancelAnimationFrame(raf); if (hit) hit.remove(); cv.remove(); c.destroy();
+    }
+  }
+
+  // The older version (ember line drawings in Phaser), kept as a fallback if the film can't run.
+  async function legendEmber(lines) {
     const s = MR.ui, W = MR.W, H = MR.H, c = stage(s), cx = W / 2, top = 8, bot = H - 64, cy = (top + bot) / 2 - 6;
     MR.ui.fadeRect.setAlpha(1); c.setAlpha(0);
     const bg = s.add.graphics(); c.add(bg);
