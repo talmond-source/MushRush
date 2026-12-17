@@ -328,6 +328,7 @@ MR.BattleScene = class extends Phaser.Scene {
       await this.say(`Gotcha! ${MR.monName(foe)} was caught!`, 0);
       if (isNew) { await this.say(`${MR.poss(MR.monName(foe))} field notes were added to the Mushdex.`, 0); if (MR.flag("got_dex")) { this.tb.hide(); await MR.Screens.dexEntry(MR.ui, MR.SP[foe.sp]); this.tb.show(); } }
       foe.status = foe.status === "FRZ" ? null : foe.status;
+      MR.restoreOwnMoves(foe);   // it fought without its healing moves; now it's yours, it has them back
       const where = MR.addMon(foe);
       if (where === "box") await this.say(`${MR.monName(foe)} was sent to the Specimen Cabinet.`, 0);
       ball.destroy(); return true;

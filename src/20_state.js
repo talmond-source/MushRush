@@ -32,6 +32,27 @@ MR.makeMon = (spId, lvl, stage) => {
   m.stats = MR.calcStats(m); m.hp = m.stats.hp;
   return m;
 };
+// Self-healing moves (Tom, Dec 17): wild and trainer mushrooms never get them, because foes healing made the playthrough
+// too hard. The player's own mushrooms keep them. A move counts if it restores its user's HP in any way: a heal (Mycorrhizal
+// Web, Algal Boost, Rehydrate, Biosynthesis), an HP drain on a hit (Nutrient Swap, Pathogen Bite) or Hyphal Leech's HP steal.
+MR.isSelfHeal = (id) => { const e = (MR.MOVES[id] && MR.MOVES[id].eff) || {}; return !!(e.heal || e.healMissing || e.drain || e.leech); };
+// Swaps a foe's self-healing moves for its latest other level-up moves (never a signature move). The moves it had are kept
+// in m._ownMoves so a caught mushroom gets its usual moveset back (MR.restoreOwnMoves).
+MR.noFoeHeals = (m) => {
+  if (!m || !m.moves || !m.moves.some((mv) => MR.isSelfHeal(mv.id))) return m;
+  if (!m._ownMoves) m._ownMoves = m.moves.map((mv) => ({ id: mv.id, pp: mv.pp }));
+  const keep = m.moves.filter((mv) => !MR.isSelfHeal(mv.id)), have = new Set(keep.map((mv) => mv.id));
+  const extra = MR.SP[m.sp].learn.filter(([l, id]) => l <= m.lvl && MR.MOVES[id] && !MR.MOVES[id].sig && !MR.isSelfHeal(id) && !have.has(id)).map(([, id]) => id);
+  for (const id of [...new Set(extra)].reverse()) { if (keep.length >= m._ownMoves.length) break; keep.push({ id, pp: MR.MOVES[id].pp }); have.add(id); }
+  m.moves = keep.length ? keep : [{ id: "tumble", pp: MR.MOVES.tumble.pp }];
+  return m;
+};
+MR.restoreOwnMoves = (m) => {
+  if (!m || !m._ownMoves) return m;
+  const pp = new Map(m.moves.map((mv) => [mv.id, mv.pp]));
+  m.moves = m._ownMoves.map((mv) => ({ id: mv.id, pp: pp.has(mv.id) ? pp.get(mv.id) : MR.MOVES[mv.id].pp }));
+  delete m._ownMoves; return m;
+};
 // battle sprite size: E.F. Radiotroph is drawn bigger than everything else
 MR.battleScale = (m) => (MR.SP[m.sp] && MR.SP[m.sp].battleScale) || 1;
 MR.refreshStats = (m) => { const old = m.stats ? m.stats.hp : 0; m.stats = MR.calcStats(m); if (old) m.hp = Math.min(m.stats.hp, m.hp + (m.stats.hp - old)); };

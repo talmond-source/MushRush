@@ -15,6 +15,7 @@ MR.Battle = (() => {
       party: opts.party, meIdx: Math.max(0, opts.party.findIndex((m) => m.hp > 0)),
       weather: null, vol: { p: newVol(), f: newVol() }, participants: new Set(), runTries: 0, turn: 0, over: null,
     };
+    (opts.foeTeam || []).forEach(MR.noFoeHeals);   // foes never heal themselves (20_state.js)
     B.participants.add(B.meIdx);
     return B;
   }

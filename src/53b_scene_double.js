@@ -8,7 +8,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     const o = this.opts, party = MR.G.party;
     this.B = MR.Battle.create({ kind: "trainer", foeTeam: o.foeTeam, trainer: o.trainer, party });
     const B = this.B;
-    B.foeTeam2 = o.foeTeam2; B.foeIdx2 = 0;
+    B.foeTeam2 = o.foeTeam2; B.foeTeam2.forEach(MR.noFoeHeals); B.foeIdx2 = 0;
     const second = party.findIndex((m, i) => m.hp > 0 && i !== B.meIdx);
     B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
     B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
