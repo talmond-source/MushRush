@@ -54,6 +54,10 @@ MR.Touch = (() => {
     // Phaser sizes the canvas from #game: tell it when the phone turns
     const refit = () => setTimeout(() => MR.game && MR.game.scale && MR.game.scale.refresh(), 60);
     window.addEventListener("orientationchange", refit); window.addEventListener("resize", refit);
+    // and whenever #game itself changes size (the sideways layout sizes it from the screen, which Phaser can miss at start-up)
+    const gEl = document.getElementById("game");
+    if (gEl && window.ResizeObserver) new ResizeObserver(refit).observe(gEl);
+    [300, 1500].forEach((ms) => setTimeout(refit, ms));
   }
   return { mount };
 })();
