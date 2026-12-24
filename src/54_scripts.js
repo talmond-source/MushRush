@@ -79,17 +79,18 @@ MR.Scripts = {
   async lab_empty(w) {
     MR.setFlag("heard_prof");
     await MR.say("The BioLab is quiet. Professor Almond isn't here...");
-    // the assistant walks over from her bench and stands beside you, facing you, before she talks
+    // you walk in a little way, and the assistant walks over from her bench and stands beside you, facing you, before she talks
+    // (two rows in from the door, so the text box doesn't cover the two of you)
     const a = w && w.npcs.find((n) => n.def && n.def.id === "aide"), p = w && w.player;
     if (a && p) {
+      await w.walk(p, ["up", "up"]);
       const tx = p.x + 1, ty = p.y, dirs = [];
       for (let y = a.y; y < ty; y++) dirs.push("down");
       for (let y = a.y; y > ty; y--) dirs.push("up");
       for (let x = a.x; x > tx; x--) dirs.push("left");
       for (let x = a.x; x < tx; x++) dirs.push("right");
       await w.walk(a, dirs);
-      a.face = "left"; w.setFrame(a, 0);
-      p.face = "right"; w.setFrame(p, 0);
+      w.faceTo(a, p); w.faceTo(p, a);
     }
     await MR.sayAll([`ASSISTANT: Oh! You must be ${MR.G.name}. The Professor was expecting you!`,
       "ASSISTANT: After last night's rain he ran out to Memorial Park to check the leaf litter for new mushrooms. He's a bit impulsive... This happens every few days.", "ASSISTANT: That was hours ago. Could you go find him? He kinda gets lost in his own world; who knows what he's gotten himself into now. The park is north of town, past the top-left corner."]);
