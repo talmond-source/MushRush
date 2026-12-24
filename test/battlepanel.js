@@ -21,55 +21,56 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
     await pg.evaluate(() => { MR.DEBUG_NOENC = true; });
     return pg;
   };
+  const settle = () => new Promise((r) => setTimeout(r, 350));
   const vis = (pg, sel) => pg.locator(sel).first().isVisible().catch(() => false);
   const until = async (pg, fn, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await pg.waitForTimeout(120); } return false; };
   // tap the panel (not a button) to move the text along, until cond() holds
   const tapOn = async (pg, cond, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await cond()) return true;
-    if (await vis(pg, "#battlePanel .bpText")) await pg.tap("#battlePanel .bpScreen", { position: { x: 20, y: 20 } }).catch(() => {}); await pg.waitForTimeout(160); } return false; };
+    if (await vis(pg, "#battlePanel .bpText")) await pg.tap("#battlePanel .bpText", { timeout: 1500 }).catch(() => {}); await pg.waitForTimeout(160); } return false; };
   const atCmd = (pg) => () => vis(pg, "#battlePanel .bpCmd");
   const inBattle = (pg) => pg.evaluate(() => MR.game.scene.isActive("Battle") || MR.game.scene.isActive("Battle2"));
 
   // ---------- upright iPhone: a wild battle ----------
-  const pg = await page({ width: 390, height: 844 });
+  const [UW, UH] = (process.env.UPRIGHT || "390x844").split("x").map(Number), pg = await page({ width: UW, height: UH });
   ok(await vis(pg, "#padArt") && !(await vis(pg, "#battlePanel")), "overworld shows the handheld, no panel");
   const foe = await pg.evaluate(() => { const s = MR.SPECIES.find((s) => s.catchRate >= 30 && s.id !== "chicken_woods"); MR.world.wildBattle(MR.makeMon(s.id, 8)); return s.id; });
   ok(await until(pg, () => inBattle(pg)), "wild battle started (" + foe + ")");
   ok(await until(pg, () => vis(pg, "#battlePanel")) && !(await vis(pg, "#padArt")), "in battle the panel replaces the handheld");
   ok(await tapOn(pg, atCmd(pg)), "taps move the opening text along to FIGHT / BAG / TEAM / RUN");
-  const labels = await pg.locator("#battlePanel .bpCmd .cap").allInnerTexts();
+  const labels = await pg.locator("#battlePanel .bpCmd .cmd .lb").allInnerTexts();
   ok(labels.join(",") === "FIGHT,BAG,TEAM,RUN", "four big buttons: " + labels.join(", "));
   ok((await pg.locator("#battlePanel .bpPrompt").innerText()).startsWith("What will"), "prompt: What will ... do?");
   ok(await pg.evaluate(() => { const s = MR.game.scene.getScene("Battle"); return !s.children.list.some((o) => o.type === "Container" && o.depth === 600 && o.visible); }), "the small menu on the game is hidden while the panel shows it");
   await pg.waitForTimeout(300); await pg.screenshot({ path: OUT + "/1-main-panel.png" });
 
-  await pg.tap("#battlePanel .cap.fight"); ok(await until(pg, () => vis(pg, "#battlePanel .bpMoves")), "FIGHT opens the four moves");
+  await settle(); await pg.tap("#battlePanel .cmd.fight"); ok(await until(pg, () => vis(pg, "#battlePanel .bpMoves")), "FIGHT opens the four moves");
   const moves = await pg.locator("#battlePanel .move:not(.empty) .nm").allInnerTexts();
   const want = await pg.evaluate(() => MR.G.party[0].moves.map((s) => MR.MOVES[s.id].name));
   ok(moves.join("|") === want.join("|"), "move buttons match the mushroom's moves: " + moves.join(", "));
   ok((await pg.locator("#battlePanel .move .pp").count()) === want.length, "each move shows its PP");
   await pg.waitForTimeout(250); await pg.screenshot({ path: OUT + "/2-move-menu.png" });
-  await pg.tap("#battlePanel .back"); ok(await until(pg, atCmd(pg)), "BACK returns to FIGHT / BAG / TEAM / RUN");
+  await settle(); await pg.tap("#battlePanel .back"); ok(await until(pg, atCmd(pg)), "BACK returns to FIGHT / BAG / TEAM / RUN");
 
-  await pg.tap("#battlePanel .cap.bag");
+  await settle(); await pg.tap("#battlePanel .cmd.bag");
   ok(await until(pg, () => vis(pg, "#padArt")) && !(await vis(pg, "#battlePanel")), "BAG opens the bag screen, with the handheld back for it");
   await pg.waitForTimeout(400); await pg.screenshot({ path: OUT + "/3-bag.png" });
   await pg.tap("#touchpad [data-b=b] >> visible=true"); ok(await until(pg, atCmd(pg)), "B closes the bag, panel back");
 
-  await pg.tap("#battlePanel .cap.team");
+  await settle(); await pg.tap("#battlePanel .cmd.team");
   ok(await until(pg, () => vis(pg, "#padArt")), "TEAM opens the team screen, with the handheld back for it");
   await pg.waitForTimeout(400); await pg.screenshot({ path: OUT + "/4-team.png" });
   await pg.tap("#touchpad [data-b=b] >> visible=true"); ok(await until(pg, atCmd(pg)), "B closes the team screen, panel back");
 
   // a real turn: tap a damaging move, then read the text big on the panel
   const mi = await pg.evaluate(() => Math.max(0, MR.G.party[0].moves.findIndex((s) => MR.MOVES[s.id].cat !== "X" && s.pp > 0)));
-  await pg.tap("#battlePanel .cap.fight"); await until(pg, () => vis(pg, "#battlePanel .bpMoves"));
-  await pg.tap(`#battlePanel .move[data-i="${mi}"]`);
+  await settle(); await pg.tap("#battlePanel .cmd.fight"); await until(pg, () => vis(pg, "#battlePanel .bpMoves"));
+  await settle(); await pg.tap(`#battlePanel .move[data-i="${mi}"]`);
   ok(await until(pg, () => vis(pg, "#battlePanel .bpText"), 5000), "after a move the panel shows the battle text");
   await until(pg, async () => (await pg.locator("#battlePanel .bpText .t").innerText()).length > 12, 4000); await pg.waitForTimeout(200);
   await pg.screenshot({ path: OUT + "/5-battle-text.png" });
   const used = await pg.evaluate(() => (MR.textLog || []).slice(-8).join(" | ")); ok(/used/.test(used), "the move was used: " + used.slice(0, 90));
   // RUN (taps only) until the battle is over
-  let t = 0; while ((await inBattle(pg)) && t++ < 30) { if (await atCmd(pg)()) await pg.tap("#battlePanel .cap.run"); else await tapOn(pg, async () => (await atCmd(pg)()) || !(await inBattle(pg)), 8000); }
+  let t = 0; while ((await inBattle(pg)) && t++ < 30) { if (await atCmd(pg)()) { await settle(); await pg.tap("#battlePanel .cmd.run"); } else await tapOn(pg, async () => (await atCmd(pg)()) || !(await inBattle(pg)), 8000); }
   ok(!(await inBattle(pg)), "RUN ends the wild battle");
   ok(await until(pg, () => vis(pg, "#padArt")) && !(await vis(pg, "#battlePanel")), "after the battle the handheld is back");
 
@@ -79,20 +80,20 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
       trainer: { name: "Almond", cls: "Prof.", sprite: "prof", money: 0, after: [] }, trainer2: { name: "Fern", sprite: "rival" } }); });
   ok(await until(pg, () => pg.evaluate(() => MR.game.scene.isActive("Battle2")), 20000), "double battle started");
   ok(await tapOn(pg, atCmd(pg), 40000), "double battle reaches FIGHT / BAG / TEAM / RUN on the panel");
-  await pg.tap("#battlePanel .cap.fight"); await until(pg, () => vis(pg, "#battlePanel .bpMoves"));
+  await settle(); await pg.tap("#battlePanel .cmd.fight"); await until(pg, () => vis(pg, "#battlePanel .bpMoves"));
   const di = await pg.evaluate(() => { const m = MR.game.scene.getScene("Battle2").slotMon("p"); return Math.max(0, m.moves.findIndex((s) => MR.MOVES[s.id].cat !== "X" && s.pp > 0)); });
-  await pg.tap(`#battlePanel .move[data-i="${di}"]`);
+  await settle(); await pg.tap(`#battlePanel .move[data-i="${di}"]`);
   ok(await until(pg, () => vis(pg, "#battlePanel .bpList"), 4000), "the double battle asks which foe on the panel");
   ok((await pg.locator("#battlePanel .bpList .item").count()) === 2, "two foes to pick from");
   await pg.waitForTimeout(200); await pg.screenshot({ path: OUT + "/6-double-target.png" });
-  await pg.tap("#battlePanel .bpList .item >> nth=0");
-  ok(await until(pg, async () => (await atCmd(pg)()) && (await pg.locator("#battlePanel .bpCmd .cap").allInnerTexts()).includes("BACK"), 5000), "second mushroom's turn shows BACK in place of RUN");
-  await pg.tap("#battlePanel .cap.run"); ok(await until(pg, async () => (await pg.locator("#battlePanel .bpCmd .cap").allInnerTexts().catch(() => [])).includes("RUN"), 4000), "BACK goes back to the first mushroom");
+  await settle(); await pg.tap("#battlePanel .bpList .item >> nth=0");
+  ok(await until(pg, async () => (await atCmd(pg)()) && (await pg.locator("#battlePanel .bpCmd .cmd .lb").allInnerTexts()).includes("BACK"), 5000), "second mushroom's turn shows BACK in place of RUN");
+  await settle(); await pg.tap("#battlePanel .cmd.run"); ok(await until(pg, async () => (await pg.locator("#battlePanel .bpCmd .cmd .lb").allInnerTexts().catch(() => [])).includes("RUN"), 4000), "BACK goes back to the first mushroom");
   // YES / NO (as when a mushroom wants to learn a fifth move) shows as two big buttons, and a tap answers it
   await pg.evaluate(() => { window.__yn = null; MR.UI.yesNo(MR.game.scene.getScene("Battle2"), { depth: 700, panel: { kind: "list", prompt: "Forget an older move to make room for Spore Cloud?" } }).then((r) => (window.__yn = r)); });
   ok(await until(pg, () => vis(pg, "#battlePanel .bpList.pair"), 3000), "YES / NO show side by side");
   await pg.waitForTimeout(200); await pg.screenshot({ path: OUT + "/7-yes-no.png" });
-  await pg.tap("#battlePanel .bpList .item >> nth=0"); ok(await until(pg, () => pg.evaluate(() => window.__yn === true), 3000), "tapping YES answers yes");
+  await settle(); await pg.tap("#battlePanel .bpList .item >> nth=0"); ok(await until(pg, () => pg.evaluate(() => window.__yn === true), 3000), "tapping YES answers yes");
   ok(await until(pg, atCmd(pg), 3000), "back to the battle menu after YES / NO");
   ok(!pg.errs.length, "no page errors (upright)" + (pg.errs.length ? ": " + pg.errs.join(" / ") : ""));
 

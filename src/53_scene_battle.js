@@ -128,7 +128,7 @@ MR.BattleScene = class extends Phaser.Scene {
       const me = MR.Battle.mon(B, "p");
       this.tb.set(`What will ${MR.monName(me)} do?`); this.tb.l1.setText(`What will`); this.tb.l2.setText(`${MR.monName(me)} do?`);
       const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: false, start: this.lastCmd || 0,
-        panel: { kind: "cmd", prompt: `What will ${MR.monName(me)} do?` } });
+        panel: { kind: "cmd", prompt: `What will ${MR.monName(me)} do?`, mon: me } });
       this.lastCmd = cmd;
       if (cmd === 0) {
         if (!me.moves.some((s) => s.pp > 0)) { await this.say(`${MR.monName(me)} has no moves left!`); pAct = { type: "move", idx: "struggle" }; break; }

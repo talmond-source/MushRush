@@ -1,6 +1,6 @@
 // Portrait battle panel (APP BUILD ONLY: "touch" in the file name keeps it out of the student build).
 // Phone upright, in a battle: the painted handheld under the game gives way to a big touch panel, like the bottom
-// screen of a DS-era handheld. FIGHT / BAG / TEAM / RUN as large mushroom-cap buttons; FIGHT opens the four moves
+// screen of a DS-era handheld. FIGHT / BAG / TEAM / RUN as large pixel-art buttons; FIGHT opens the four moves
 // (type, PP and how well each would land); battle text is repeated in large type, and a tap anywhere continues.
 // Nothing here runs the battle: every battle menu is still MR.UI.menu, which asks this panel to show it (o.panel)
 // and takes the panel's tap as its answer, so the keyboard, a controller and taps on the game all keep working.
@@ -41,6 +41,7 @@ MR.BattlePanel = (() => {
       const top = stack[stack.length - 1];
       if (btn.dataset.k === "stop") { press("b", true); setTimeout(() => press("b", false), 120); return; }
       if (!top) return;
+      if (performance.now() - (top.shownAt || 0) < 300) return;   // a tap meant for the text that lands as the menu appears doesn't pick anything
       MR.haptic();
       if (btn.dataset.k === "back") top.answer = -1;
       else if (btn.dataset.i !== undefined) top.answer = +btn.dataset.i;
@@ -68,15 +69,74 @@ MR.BattlePanel = (() => {
     body.querySelector(".bpHint") && body.querySelector(".bpHint").classList.toggle("show", arrow);
   }
 
-  const CMD = { FIGHT: "fight", BAG: "bag", TEAM: "team", RUN: "run", BACK: "run" };
+  // ---------- art for the main buttons, taken from the game's own pictures ----------
+  // FIGHT shows your mushroom, TEAM your whole team, RUN you mid-stride; BAG a forager's satchel (pixel art below).
+  const artCache = {};
+  function dataOf(sc, key, crop) {
+    const id = key + (crop ? "|" + crop.join(",") : "");
+    if (artCache[id]) return artCache[id];
+    try {
+      const T = sc.textures; if (!T.exists(key)) return "";
+      const src = T.get(key).getSourceImage(), [x, y, w, h] = crop || [0, 0, src.width, src.height];
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(src, x, y, w, h, 0, 0, w, h);
+      return (artCache[id] = cv.toDataURL());
+    } catch (e) { return ""; }
+  }
+  const monArt = (sc, m) => { try { return dataOf(sc, MR.Tex.species(sc, m, "front")); } catch (e) { return ""; } };
+  function runnerArt(sc) {   // the player's overworld sprite, facing right, mid-step (row 4, middle frame of the 3x4 sheet)
+    try { const key = MR.Tex.ensure(sc, "chars/" + MR.playerSprite()), src = sc.textures.get(key).getSourceImage(), fw = src.width / 3, fh = src.height / 4;
+      return dataOf(sc, key, [fw, fh * 3, fw, fh]); } catch (e) { return ""; }
+  }
+  // a leather forager's satchel with a fly agaric peeking out, 22x20, outlined and shaded
+  const SATCHEL = [
+    "......rRRRr...........",
+    ".....rRWRRRr..........",
+    "....rRRRRWRRr.........",
+    "....kkkkkkkkk.........",
+    ".....ccfcc...oooooo...",
+    "......cfc...osssssso..",
+    ".oooooooooooosoooooso.",
+    "oLLLLLLLLLLLLLLLLLLLLo",
+    "oLHHHHHHHHHHHHHHHHHLMo",
+    "oLLLLLLLLLLLLLLLLLLLMo",
+    "oMMMMMMMMoBBBoMMMMMMMo",
+    "oDDDDDDDDoBYBoDDDDDDDo",
+    "oMMMMMMMMMoBoMMMMMMMMo",
+    "oMLMMMMMMMMMMMMMMMMMDo",
+    "oMLMMMMMMMMMMMMMMMMMDo",
+    "oMMMMMMMMMMMMMMMMMMMDo",
+    "oMMMMMMMMMMMMMMMMMMDDo",
+    "oDDDDDDDDDDDDDDDDDDDDo",
+    ".oooooooooooooooooooo.",
+    "......................",
+  ];
+  const PAL = { o: "#2e1c10", L: "#c8935a", H: "#e9c48c", M: "#9a6436", D: "#6b4423", s: "#5a3a1c", B: "#7a5a20", Y: "#f0d060",
+    r: "#6a1810", R: "#d8392b", W: "#fff6e8", k: "#6a1810", c: "#e8dcc0", f: "#b8ab90" };
+  let satchel = null;
+  function satchelArt() {
+    if (satchel) return satchel;
+    const cv = document.createElement("canvas"); cv.width = SATCHEL[0].length; cv.height = SATCHEL.length; const x = cv.getContext("2d");
+    SATCHEL.forEach((row, y) => [...row].forEach((ch, i) => { if (PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(i, y, 1, 1); } }));
+    return (satchel = cv.toDataURL());
+  }
+  const img = (src, cls = "") => src ? `<img class="px ${cls}" src="${src}" alt="">` : "";
+  function cmdButton(i, it, s, sc) {
+    const k = it.label === "FIGHT" ? "fight" : it.label === "BAG" ? "bag" : it.label === "TEAM" ? "team" : "run";
+    let pic = "";
+    if (k === "fight" && s.mon) pic = img(monArt(sc, s.mon), "mon");
+    else if (k === "bag") pic = img(satchelArt(), "sat");
+    else if (k === "team") pic = `<span class="party n${Math.min(MR.G.party.length, 6)}">${MR.G.party.map((m) => img(monArt(sc, m), m.hp > 0 ? "" : "out")).join("")}</span>`;
+    else if (it.label === "RUN") pic = img(runnerArt(sc), "runner");
+    else pic = `<span class="arrowBack">◀</span>`;   // BACK (the second mushroom's turn in the double battle)
+    return `<button class="bpBtn cmd ${k}" data-i="${i}"><span class="pic">${pic}</span><span class="lb">${esc(it.label)}</span></button>`;
+  }
   function render(m) {
     const s = m.spec, items = m.items, cancel = m.cancel;
     let h = "";
     if (s.prompt) h += `<div class="bpWin bpPrompt">${esc(s.prompt)}</div>`;
     if (s.kind === "cmd") {
       body.className = "bpBody cmd";
-      const btn = (i) => { const it = items[i]; if (!it) return ""; const k = CMD[it.label] || "run";
-        return `<button class="bpBtn cap ${k}" data-i="${i}"><span>${esc(it.label)}</span></button>`; };
+      const sc = battleScene(), btn = (i) => (items[i] ? cmdButton(i, items[i], s, sc) : "");
       h += `<div class="bpCmd">${btn(0)}<div class="row">${btn(1)}${btn(2)}${btn(3)}</div></div>`;
     } else if (s.kind === "moves") {
       body.className = "bpBody moves";
@@ -95,7 +155,7 @@ MR.BattlePanel = (() => {
       h += `<div class="bpList${pair ? " pair" : ""}">` + items.map((it, i) => `<button class="bpBtn item${it.disabled ? " dis" : ""}" data-i="${i}"><span>${esc(it.label)}</span>${it.right ? `<em>${esc(it.right)}</em>` : ""}</button>`).join("") + `</div>`;
       if (cancel && !pair) h += `<button class="bpBtn back" data-k="back"><span>BACK</span></button>`;   // NO already says it for YES / NO
     }
-    body.innerHTML = h;
+    body.innerHTML = h; m.shownAt = performance.now();
     cursor(m, m.idx);
   }
   function cursor(m, i) { m.idx = i; if (stack[stack.length - 1] !== m || !shown) return; body.querySelectorAll("[data-i]").forEach((b) => b.classList.toggle("sel", +b.dataset.i === i)); }
