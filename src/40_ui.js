@@ -194,11 +194,19 @@ MR.UI = (() => {
       const z = scene.add.zone(tx - 14, ty - 2, (colW || (w - 20) / cols), rowH).setOrigin(0).setInteractive(); z.on("pointerdown", () => { tapIdx = i; }); c.add(z); return t; });
     const cur = text(scene, 0, 0, "▶", { color: COL.text }); c.add(cur);
     let idx = MR.clamp(o.start || 0, 0, items.length - 1), tapIdx = null, result = null;
-    const place = () => { const [tx, ty] = pos(idx); cur.setPosition(tx - 12, ty); MR.UI.cur = idx; if (o.onMove) o.onMove(idx); };
+    // o.panel: in portrait on a phone, battles show this menu as big buttons on the touch panel under the game (55b_touch_battle.js)
+    const P = o.panel && MR.BattlePanel ? MR.BattlePanel.open(o.panel, items, { cancel: o.cancel, start: idx }) : null;
+    const place = () => { const [tx, ty] = pos(idx); cur.setPosition(tx - 12, ty); MR.UI.cur = idx; if (P) P.cursor(idx); if (o.onMove) o.onMove(idx); };
     place();
     await MR.Wait.frame();
     while (result === null) {
       if (o.abort && o.abort()) { result = -2; break; }
+      if (P) {   // the panel shows it: hide the small copy on the game, and take the panel's tap as the answer
+        const on = P.on(); c.setVisible(!on); (o.extra || []).forEach((e) => e.setVisible(!on));
+        const pick = P.take();
+        if (pick === -1) { if (o.cancel !== false) { result = -1; MR.Audio.sfx("cancel"); break; } }
+        else if (pick !== null) { if (pick !== idx) { idx = pick; place(); } if (!items[idx].disabled) { result = idx; MR.Audio.sfx("select"); break; } MR.Audio.sfx("bump"); }
+      }
       let moved = false;
       if (MR.Input.repeat("down")) { idx = (idx + cols) % (rows * cols); if (idx >= items.length) idx = idx % cols; moved = true; }
       else if (MR.Input.repeat("up")) { idx = idx - cols; if (idx < 0) { idx += rows * cols; if (idx >= items.length) idx -= cols; } moved = true; }
@@ -210,6 +218,7 @@ MR.UI = (() => {
       else if (MR.Input.pressed.b && o.cancel !== false) { result = -1; MR.Audio.sfx("cancel"); }
       await MR.Wait.frame();
     }
+    if (P) { P.close(); c.setVisible(true); (o.extra || []).forEach((e) => e.setVisible(true)); }
     if (!o.keep) c.destroy(); else MR.UI.kept = c;
     MR.Input.clear();
     return result;

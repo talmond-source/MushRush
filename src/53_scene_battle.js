@@ -80,7 +80,7 @@ MR.BattleScene = class extends Phaser.Scene {
     this.disp[side] = to; this.refreshInfo(side);
   }
   say(s, auto = 1100) { return this.tb.say(s, { auto }); }
-  ask(s) { return (async () => { await this.tb.say(s, { keep: true }); const r = await MR.UI.yesNo(this, { y: MR.H - 56 - 52, depth: 600 }); return r; })(); }
+  ask(s) { return (async () => { await this.tb.say(s, { keep: true }); const r = await MR.UI.yesNo(this, { y: MR.H - 56 - 52, depth: 600, panel: { kind: "list", prompt: s } }); return r; })(); }
   // ---------- sending out ----------
   async sendOut(side, idx) {
     if (idx !== undefined) MR.Battle.switchIn(this.B, side, idx);
@@ -127,7 +127,8 @@ MR.BattleScene = class extends Phaser.Scene {
     while (!pAct) {
       const me = MR.Battle.mon(B, "p");
       this.tb.set(`What will ${MR.monName(me)} do?`); this.tb.l1.setText(`What will`); this.tb.l2.setText(`${MR.monName(me)} do?`);
-      const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: false, start: this.lastCmd || 0 });
+      const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: false, start: this.lastCmd || 0,
+        panel: { kind: "cmd", prompt: `What will ${MR.monName(me)} do?` } });
       this.lastCmd = cmd;
       if (cmd === 0) {
         if (!me.moves.some((s) => s.pp > 0)) { await this.say(`${MR.monName(me)} has no moves left!`); pAct = { type: "move", idx: "struggle" }; break; }
@@ -175,16 +176,24 @@ MR.BattleScene = class extends Phaser.Scene {
     const pp = MR.UI.text(this, MR.W - 128, MR.BH - 66, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ef = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty, ef]);
     const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id]; pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
       ty.setText(mv.type ? MR.TYPES[mv.type].name : "Normal");
-      if (mv.cat === "X") ef.setText("Status").setColor(0x707070);
-      else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
-      else if (mv.eff.ohko) ef.setText("One-hit KO").setColor(0xd04040);
-      else { const e = mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
-        if (e === 0) ef.setText("No effect").setColor(0x808080);
-        else if (e > 1) ef.setText("Super effective").setColor(0x2a8a2a);
-        else if (e < 1) ef.setText("Not very eff.").setColor(0xc03030);
-        else ef.setText("Normal damage").setColor(MR.UI.COL.text); } };
-    const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: this.lastMove || 0 });
+      const [t, col] = this.moveHint(mv); ef.setText(t).setColor(col); };
+    const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: this.lastMove || 0,
+      panel: this.movePanel(me), extra: [info] });
     info.destroy(); if (i >= 0) this.lastMove = i; return i;
+  }
+  // how well a move would land on the foe: [text, colour] for the move info box and the portrait touch panel
+  moveHint(mv) {
+    if (mv.cat === "X") return ["Status", 0x707070];
+    if (mv.eff.toOne) return ["Sets foe to 1 HP", 0x707070];
+    if (mv.eff.ohko) return ["One-hit KO", 0xd04040];
+    const e = mv.type ? MR.typeEff(mv.type, MR.monTypes(MR.Battle.mon(this.B, "f"))) : 1;
+    return e === 0 ? ["No effect", 0x808080] : e > 1 ? ["Super effective", 0x2a8a2a] : e < 1 ? ["Not very eff.", 0xc03030] : ["Normal damage", MR.UI.COL.text];
+  }
+  // the four moves as the touch panel shows them (big buttons in each move's type colour)
+  movePanel(me) {
+    const hex = (c) => "#" + c.toString(16).padStart(6, "0");
+    return { kind: "moves", prompt: `What will ${MR.monName(me)} do?`, moves: me.moves.map((s) => { const mv = MR.MOVES[s.id], T = mv.type && MR.TYPES[mv.type], [hint, hc] = this.moveHint(mv);
+      return { name: mv.name, type: T ? T.name : "Normal", color: T ? T.color : "#9a9a9a", pp: s.pp, max: mv.pp, hint, hintColor: hex(hc) }; }) };
   }
   // ---------- event playback ----------
   sprOf(side) { return side === "p" ? this.meSpr : this.foeSpr; }
@@ -305,7 +314,8 @@ MR.BattleScene = class extends Phaser.Scene {
     await this.say(`${nm} wants to learn ${mv.name}.`, 0); await this.say(`But ${nm} can't learn more than four moves.`, 0);
     if (await this.ask(`Forget an older move to make room for ${mv.name}?`)) {
       this.tb.set("Which move should be forgotten?");
-      const i = await MR.UI.menu(this, { items: m.moves.map((s) => ({ label: MR.MOVES[s.id].name, right: MR.MOVES[s.id].type ? MR.TYPES[MR.MOVES[s.id].type].name : "" })), x: MR.W - 230, y: 60, w: 226, depth: 650 });
+      const i = await MR.UI.menu(this, { items: m.moves.map((s) => ({ label: MR.MOVES[s.id].name, right: MR.MOVES[s.id].type ? MR.TYPES[MR.MOVES[s.id].type].name : "" })), x: MR.W - 230, y: 60, w: 226, depth: 650,
+        panel: { kind: "list", prompt: `Which move should ${nm} forget for ${mv.name}?` } });
       if (i >= 0) { const old = MR.MOVES[m.moves[i].id].name; m.moves[i] = { id, pp: mv.pp }; await this.say(`1, 2, and... Poof! ${nm} forgot ${old}.`, 0); MR.Audio.sfx("levelup"); return this.say(`And... ${nm} learned ${mv.name}!`, 0); }
     }
     await this.say(`${nm} did not learn ${mv.name}.`, 0);
@@ -387,12 +397,14 @@ MR.BattleScene = class extends Phaser.Scene {
     const a = this.add.image(MR.W / 2, 170, MR.Tex.species(this, m, "front")).setOrigin(0.5, 1).setDepth(301).setScale(1.4);
     const b = this.add.image(MR.W / 2, 170, MR.Tex.ensure(this, `species/${m.sp}_${m.stage + 1}_front`)).setOrigin(0.5, 1).setDepth(301).setScale(1.4).setVisible(false);
     MR.Audio.stop(true); await this.say(`What? ${before} is growing up!`, 0);
+    this.evolving = true;   // the portrait touch panel offers STOP (the B button) while this is on
     MR.Audio.sfx("evolve"); a.setTintFill(0xffffff); b.setTintFill(0xffffff);
     let cancelled = false;
     for (let i = 0; i < 14 && !cancelled; i++) {
       const d = Math.max(60, 400 - i * 26); a.setVisible(i % 2 === 0); b.setVisible(i % 2 === 1);
       const end = performance.now() + d; while (performance.now() < end) { if (MR.Input.pressed.b) cancelled = true; await MR.Wait.frame(); }
     }
+    this.evolving = false;
     if (cancelled) { a.setVisible(true).clearTint(); b.destroy(); await this.say(`Huh? ${before} stopped growing.`, 0); bg.destroy(); a.destroy(); return; }
     a.destroy(); b.setVisible(true); await MR.fade(0.9, 150, 0xffffff); b.clearTint(); await MR.fade(0, 300, 0xffffff);
     m.stage++; MR.refreshStats(m); MR.caught(m.sp);

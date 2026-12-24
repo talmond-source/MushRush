@@ -111,7 +111,8 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     const B = this.B, me = this.slotMon(side);
     while (true) {
       this.tb.set(`What will ${MR.monName(me)} do?`); this.tb.l1.setText("What will"); this.tb.l2.setText(`${MR.monName(me)} do?`);
-      const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", side === "p2" ? "BACK" : "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: side === "p2", start: 0 });
+      const cmd = await MR.UI.menu(this, { items: ["FIGHT", "BAG", "TEAM", side === "p2" ? "BACK" : "RUN"], cols: 2, x: MR.W - 200, y: MR.H - 56, w: 196, h: 52, depth: 600, cancel: side === "p2", start: 0,
+        panel: { kind: "cmd", prompt: `What will ${MR.monName(me)} do?` } });
       if (cmd === -1 || (cmd === 3 && side === "p2")) return "back";
       if (cmd === 0) {
         if (!me.moves.some((s) => s.pp > 0)) { await this.say(`${MR.monName(me)} has no moves left!`); return { type: "move", idx: "struggle", target: this.foeSlots()[0] }; }
@@ -122,7 +123,8 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
         let target = this.foeSlots()[0];
         if (hitsFoe && this.foeSlots().length > 1) {
           this.tb.set("Which one?");
-          const opts = this.foeSlots(), i = await MR.UI.menu(this, { items: opts.map((s) => `${MR.monName(this.slotMon(s))} (${this.trainerOf(s).name})`), x: MR.W - 300, y: MR.H - 56 - 60, w: 296, depth: 620 });
+          const opts = this.foeSlots(), i = await MR.UI.menu(this, { items: opts.map((s) => `${MR.monName(this.slotMon(s))} (${this.trainerOf(s).name})`), x: MR.W - 300, y: MR.H - 56 - 60, w: 296, depth: 620,
+            panel: { kind: "list", prompt: `Use ${mv.name} on which one?` } });
           if (i < 0) continue; target = opts[i];
         }
         return { type: "move", idx: mi, target };
@@ -154,19 +156,19 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     while (items.length < 4) items.push({ label: "-", disabled: true });
     const info = this.add.container(0, 0).setDepth(610), g = MR.UI.windowG(this, MR.W - 140, MR.BH - 74, 136, 70); info.add(g);
     const pp = MR.UI.text(this, MR.W - 128, MR.BH - 66, ""), ty = MR.UI.text(this, MR.W - 128, MR.BH - 48, ""), ef = MR.UI.text(this, MR.W - 128, MR.BH - 30, ""); info.add([pp, ty, ef]);
-    // effectiveness against the foe it would hit best, so the hint stays honest with two foes out
     const show = (i) => { const s = me.moves[i]; if (!s) return; const mv = MR.MOVES[s.id];
       pp.setText(`PP ${s.pp}/${mv.pp}`).setColor(s.pp === 0 ? 0xd04040 : s.pp <= mv.pp / 4 ? 0xd08020 : MR.UI.COL.text);
       ty.setText(mv.type ? MR.TYPES[mv.type].name : "Normal");
-      if (mv.cat === "X") ef.setText("Status").setColor(0x707070);
-      else if (mv.eff.toOne) ef.setText("Sets foe to 1 HP").setColor(0x707070);
-      else { const e = Math.max(...this.foeSlots().map((f) => (mv.type ? MR.typeEff(mv.type, MR.monTypes(this.slotMon(f))) : 1)), 0);
-        if (e === 0) ef.setText("No effect").setColor(0x808080);
-        else if (e > 1) ef.setText("Super effective").setColor(0x2a8a2a);
-        else if (e < 1) ef.setText("Not very eff.").setColor(0xc03030);
-        else ef.setText("Normal damage").setColor(MR.UI.COL.text); } };
-    const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: 0 });
+      const [t, col] = this.moveHint(mv); ef.setText(t).setColor(col); };
+    const i = await MR.UI.menu(this, { items, cols: 2, x: 4, y: MR.H - 56, w: MR.W - 148, h: 52, depth: 600, onMove: show, start: 0, panel: this.movePanel(me), extra: [info] });
     info.destroy(); return i;
+  }
+  // effectiveness against the foe it would hit best, so the hint stays honest with two foes out
+  moveHint(mv) {
+    if (mv.cat === "X") return ["Status", 0x707070];
+    if (mv.eff.toOne) return ["Sets foe to 1 HP", 0x707070];
+    const e = Math.max(...this.foeSlots().map((f) => (mv.type ? MR.typeEff(mv.type, MR.monTypes(this.slotMon(f))) : 1)), 0);
+    return e === 0 ? ["No effect", 0x808080] : e > 1 ? ["Super effective", 0x2a8a2a] : e < 1 ? ["Not very eff.", 0xc03030] : ["Normal damage", MR.UI.COL.text];
   }
   // the foe pair picks moves and targets like the single-battle trainer AI, but weighs both of your mushrooms
   foeAction(side) {

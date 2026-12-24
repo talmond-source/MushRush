@@ -47,12 +47,13 @@ node test/play.js dev explore   # wild battle + catch, trainer, menus
 node test/play.js dev leader    # heal station, trial hall, blackout
 node test/play.js dev badge     # beating the Trial Captain
 node test/phone.js              # touch controls on portrait/landscape phone viewports
+node test/battlepanel.js        # portrait touch battle panel: FIGHT/BAG/TEAM/RUN, moves, double-battle targets, YES/NO, taps only
 ```
 
 ## iPhone app (TestFlight)
 `.github/workflows/ios.yml` builds `dist/app`, wraps it with Capacitor (`mobile/`, bundle ID `com.zanmannstudios.mushrush`) and uploads to TestFlight. It runs on pushes to `main` that touch the game, or by hand. It needs the repository secret `ASC_KEY_P8` (the App Store Connect API key file). `TestFlight setup` (run by hand) registers the bundle ID and, once the App Store Connect app record exists, adds the internal tester group.
 
-Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). Turned sideways (iPhone or iPad), the game sits in the screen of a wide Micro-style handheld drawn in CSS (`#microShell` and `#padMicro` in `src/index.template.html`): D-pad on the left, A and B on the right with SELECT and START under them. `node test/phone.js` and `node test/padmove.js` check them.
+Touch controls (app build only): upright phones show the painted MushRush handheld (`art/ui/pad.webp`, hit zones in `src/55_touch.js`). Turned sideways (iPhone or iPad), the game sits in the screen of a wide Micro-style handheld drawn in CSS (`#microShell` and `#padMicro` in `src/index.template.html`): D-pad on the left, A and B on the right with SELECT and START under them. `node test/phone.js` and `node test/padmove.js` check them. In a battle with the phone upright, the handheld gives way to a touch battle panel (`src/55b_touch_battle.js`): big mushroom-cap FIGHT, BAG, TEAM and RUN buttons, the four moves as type-coloured buttons with PP, and the battle text in large type (tap to continue). Battle menus still run through `MR.UI.menu` (its `panel` option), so keys and controllers work the same; the handheld comes back for the bag and team screens. `node test/battlepanel.js` checks it.
 
 ## Music
 The soundtrack is in `music/` (one looping mp3 per area and battle type, composed in code; see `music/README.md`). The build copies it to `dist/<flavor>/music/`, and the game loads each track when it's first needed. After a build, also copy `dist/student/music/` to `docs/music/` with the index.html. Each track loads into Web Audio for seamless loops; if a device can't load or decode it that way (or the game is opened from a file), the browser's own audio player plays the same file instead. There is no chiptune music any more. MUSIC in Options sets the volume (OFF, LOW, MID, HIGH), and the box under the Options menu says which player is in use and, if the main one failed, why.

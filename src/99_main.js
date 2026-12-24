@@ -9,6 +9,7 @@ MR.start = () => {
   game.events.on("prestep", (time) => { MR.Input.poll(time); MR.Wait.tick(); });
   MR.game = game;
   if (MR.Touch) MR.Touch.mount();  // app build only
+  if (MR.BattlePanel) MR.BattlePanel.mount();  // portrait battle panel, app build only
   // autosave safety: warn before closing with unsaved progress is annoying in class, so we don't; saving is manual (START > SAVE).
   if (MR.BUILD.debug) {
     MR.debug = {
