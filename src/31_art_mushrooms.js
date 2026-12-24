@@ -1125,8 +1125,11 @@ MR.ArtMush = (() => {
     for (const [x, y] of edge) { const c = p.get(x, y); if (c[3] < 255 || p.tag[y * S + x] === 2) continue; const lit_ = !p.filled(x - 1, y - 1) && x < S / 2 && y < S * 0.6 && hash(x, y) > 0.55;
       p.set(x, y, lit_ ? [c[0], c[1], c[2]] : [c[0] * 0.32 + 10, c[1] * 0.3 + 6, c[2] * 0.34 + 14]); }
   }
-  // back view: mirrored, larger and cropped at the bottom, slightly darker (seen against the light)
-  function back(front) { const b = front.flipped().scaled(1.2, -12, 6); return b.tint(0.88); }
+  // back view: mirrored, larger and slightly darker (seen against the light). The canvas grows with the scale (128 -> 154)
+  // so nothing is cropped: your mushroom stands above the text box, so a cropped base showed as cut-off feet.
+  // Its ground line sits backGround px above the canvas bottom (the battle scene puts a shadow there).
+  const BS = 1.2, BW = Math.ceil(S * BS);
+  function back(front) { const b = front.flipped().scaled(BS, 0, 0, BW, BW); return b.tint(0.88); }
   // D and kit let later files (59_postgame.js) add painters for their own species with the same tools.
-  return { paint, back, size: S, D, kit: { CX, G, hash, tone, px, blob, stem, poly, line, shade, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet } };
+  return { paint, back, size: S, backGround: Math.round(BW - G * BS), D, kit: { CX, G, hash, tone, px, blob, stem, poly, line, shade, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet } };
 })();

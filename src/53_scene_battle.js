@@ -32,9 +32,11 @@ MR.BattleScene = class extends Phaser.Scene {
     // 40 px low: the foe pad lands under the foe's feet and the top still covers the phone's extra sky.
     this.add.image(0, MR.BH + 40, key).setOrigin(0, 1).setDepth(0);
     this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(this.FOE.x, this.FOE.y - 1, 110, 20);
+    this.groundShadow(this.ME);   // your mushroom shows its whole base now, so it gets the same soft pad as the foe
     const indoor = MR.BATTLE_BG_INDOOR.includes(key.slice(7));
     if (MR.isNight() && !indoor) this.add.rectangle(0, -this.OY, MR.W, MR.H, 0x1a2a6c, 0.3).setOrigin(0).setDepth(55);
   }
+  groundShadow(pos) { this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(pos.x, pos.y - MR.ArtMush.backGround, 120, 20); }
   drawBackground(kind) {
     const g = this.add.graphics().setDepth(0), night = MR.isNight() && kind !== "indoor";
     const sky = kind === "forest" ? [0x2f5a3a, 0x6a9a5a] : kind === "indoor" ? [0xd8c8a0, 0xe8dcc0] : night ? [0x1a2450, 0x46508a] : [0x8fd0f0, 0xd8f0f8];
@@ -100,7 +102,7 @@ MR.BattleScene = class extends Phaser.Scene {
   async flow() {
     const B = this.B, o = this.opts, foe = B.foeTeam[0];
     const trainerImg = o.kind === "trainer" ? this.add.image(560, this.FOE.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "camper"))).setOrigin(0.5, 1).setDepth(25) : null;
-    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.ME.y + 4, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
+    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.ME.y + 2, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
     if (o.kind === "wild") { this.foeSpr.setTexture(MR.Tex.species(this, foe, "front")).setVisible(true).setPosition(560, this.FOE.y).setScale(MR.battleScale(foe)).setTint(0x202020); MR.seen(foe.sp); }
     await MR.fade(0, 200);
     await Promise.all([MR.tween(this, { targets: o.kind === "wild" ? this.foeSpr : trainerImg, x: this.FOE.x, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: back, x: this.ME.x, duration: 700, ease: "Quad.out" })]);
