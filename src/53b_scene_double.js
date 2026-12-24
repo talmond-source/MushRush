@@ -18,6 +18,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);
     if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);
     if (o.bgArt && this.textures.exists(o.bgArt)) this.add.graphics().setDepth(1).fillStyle(0x000000, 0.2).fillEllipse(this.POS.f2.x, this.POS.f2.y - 1, 96, 18);
+    if (o.bgArt && this.textures.exists(o.bgArt)) this.groundShadow(this.POS.p2);
     if (!this.textures.exists("px")) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff).fillRect(0, 0, 4, 4); g.generateTexture("px", 4, 4); g.clear().fillStyle(0xffffff).fillCircle(6, 6, 6); g.generateTexture("orb", 12, 12); g.destroy(); }
     this.spr = {}; this.sway = {};
     for (const [k, d] of [["f2", 18], ["f", 20], ["p", 30], ["p2", 31]]) {
@@ -86,7 +87,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     const B = this.B, o = this.opts;
     const t1 = this.add.image(560, this.POS.f.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "prof"))).setOrigin(0.5, 1).setDepth(25);
     const t2 = this.add.image(620, this.POS.f2.y, MR.Tex.ensure(this, "trainers/" + (o.trainer2.sprite || "rival"))).setOrigin(0.5, 1).setDepth(24);
-    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 4, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
+    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 2, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
     this.trainerImgs = [t1, t2];
     await MR.fade(0, 200);
     await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 30, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: t2, x: Math.min(this.POS.f2.x - 16, MR.W - 4 - t2.displayWidth / 2), duration: 760, ease: "Quad.out" }),
