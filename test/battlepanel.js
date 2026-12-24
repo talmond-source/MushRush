@@ -16,6 +16,7 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
     await pg.evaluate(() => { localStorage.clear(); MR.G = MR.newGame("Tom"); ["got_starter", "got_dex", "node_intro", "met_lan_ying"].forEach((f) => MR.setFlag(f));
       MR.G.party = [MR.makeMon("chicken_woods", 40), MR.makeMon("king_bolete", 38), MR.makeMon("fly_agaric", 36)]; MR.G.party.forEach((m) => MR.caught(m.sp));
       MR.addItem("rain_drop", 3); MR.save(); });
+    if (process.env.LOOK) await pg.evaluate(([look, skin]) => { MR.G.look = look; MR.G.skin = +skin; MR.save(); }, process.env.LOOK.split(":"));   // e.g. LOOK=f:4
     await pg.reload(); await pg.waitForTimeout(2200);
     for (let i = 0; i < 60 && !(await pg.evaluate(() => MR.game.scene.isActive("World") && MR.world && !MR.world.busy)); i++) { await pg.keyboard.press(i ? "KeyZ" : "Enter"); await pg.waitForTimeout(250); }
     await pg.evaluate(() => { MR.DEBUG_NOENC = true; });
@@ -80,6 +81,8 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
       trainer: { name: "Almond", cls: "Prof.", sprite: "prof", money: 0, after: [] }, trainer2: { name: "Fern", sprite: "rival" } }); });
   ok(await until(pg, () => pg.evaluate(() => MR.game.scene.isActive("Battle2")), 20000), "double battle started");
   ok(await tapOn(pg, atCmd(pg), 40000), "double battle reaches FIGHT / BAG / TEAM / RUN on the panel");
+  const fightPic = () => pg.locator("#battlePanel .cmd.fight img").getAttribute("src").catch(() => "");
+  const pic1 = await fightPic();
   await settle(); await pg.tap("#battlePanel .cmd.fight"); await until(pg, () => vis(pg, "#battlePanel .bpMoves"));
   const di = await pg.evaluate(() => { const m = MR.game.scene.getScene("Battle2").slotMon("p"); return Math.max(0, m.moves.findIndex((s) => MR.MOVES[s.id].cat !== "X" && s.pp > 0)); });
   await settle(); await pg.tap(`#battlePanel .move[data-i="${di}"]`);
@@ -88,6 +91,7 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
   await pg.waitForTimeout(200); await pg.screenshot({ path: OUT + "/6-double-target.png" });
   await settle(); await pg.tap("#battlePanel .bpList .item >> nth=0");
   ok(await until(pg, async () => (await atCmd(pg)()) && (await pg.locator("#battlePanel .bpCmd .cmd .lb").allInnerTexts()).includes("BACK"), 5000), "second mushroom's turn shows BACK in place of RUN");
+  const pic2 = await fightPic(); ok(pic1 && pic2 && pic1 !== pic2, "FIGHT shows whichever mushroom is choosing (first, then second)");
   await settle(); await pg.tap("#battlePanel .cmd.run"); ok(await until(pg, async () => (await pg.locator("#battlePanel .bpCmd .cmd .lb").allInnerTexts().catch(() => [])).includes("RUN"), 4000), "BACK goes back to the first mushroom");
   // YES / NO (as when a mushroom wants to learn a fifth move) shows as two big buttons, and a tap answers it
   await pg.evaluate(() => { window.__yn = null; MR.UI.yesNo(MR.game.scene.getScene("Battle2"), { depth: 700, panel: { kind: "list", prompt: "Forget an older move to make room for Spore Cloud?" } }).then((r) => (window.__yn = r)); });
