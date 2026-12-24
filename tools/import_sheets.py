@@ -9,6 +9,7 @@ UP = "/mnt/user-data/uploads/"
 FW, FH = 40, 58          # frame size in game pixels (1 px = 1 screen px at world zoom 2, drawn at scale 0.5)
 NOQUANT = set()   # sprites captured from screenshots: the palette squeeze washes their colors out
 SWAPLR = set()    # source sheets drawn with the right-facing row above the left-facing one (Otzi, Johnston ranger)
+MIRRORR = set()   # source sheets whose right-facing view turns away from the camera: use the left view mirrored
 SCALE = None             # image px -> sprite px, set from the Professor's sheet so every character matches him
 
 def cells(im, cols, rows):
@@ -54,6 +55,7 @@ def walk(src, name):
     for r in (0, 1): fr[r][2] = fr[r][1].transpose(Image.FLIP_LEFT_RIGHT)   # ChatGPT draws the same step twice: mirror for the other foot
     for r in (2, 3): fr[r][2] = fr[r][1]                                     # side views: one stride frame reads fine
     if name in SWAPLR: fr[2], fr[3] = fr[3], fr[2]                          # game rows are down, up, left, right
+    if name in MIRRORR: fr[3] = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in fr[2]]
     sh = Image.new("RGBA", (FW * 3, FH * 4))
     for r in range(4):
         for c in range(3): sh.paste(fr[r][c], (c * FW, r * FH))
@@ -76,7 +78,7 @@ def room(src, name, tw, th):
 if __name__ == "__main__":
     cfg = json.load(open(os.path.join(ROOT, "tools", "sheets.json")))
     prof = remove_bg(cells(Image.open(UP + cfg["walk"]["prof"]).convert("RGBA"), 3, 4)[0][0]); bb = prof.getbbox()
-    SCALE = 50 / (bb[3] - bb[1]); NOQUANT.update(cfg.get("noquant", [])); SWAPLR.update(cfg.get("swaplr", []))
+    SCALE = 50 / (bb[3] - bb[1]); NOQUANT.update(cfg.get("noquant", [])); SWAPLR.update(cfg.get("swaplr", [])); MIRRORR.update(cfg.get("mirrorright", []))
     only = sys.argv[1:]
     for name, src in cfg["walk"].items():
         if not only or name in only: walk(src, name)

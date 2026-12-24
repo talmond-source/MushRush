@@ -90,6 +90,12 @@ MR.WorldScene = class extends Phaser.Scene {
     spr.setDepth(y * 16 + 16); return a;
   }
   setFrame(a, f = 0) { a.spr.setFrame(ROW[a.face] * 3 + f); }
+  // Turn actor a to look at b (the side b is mostly on). Everyone who talks or battles turns this way first.
+  faceTo(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y; if (!dx && !dy) return;
+    a.face = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+    if (!a.moving) this.setFrame(a, 0);
+  }
   tileAt(x, y) { if (x < 0 || y < 0 || x >= this.mw || y >= this.mh) return null; return MR.TILES[this.grid[y][x]]; }
   npcAt(x, y) { return this.npcs.find((n) => (n.x === x && n.y === y) || (n.moving && n.moving.tx === x && n.moving.ty === y)); }
   objAt(x, y) { return this.objs.find((o) => o.x === x && o.y === y && !o.def.pass); }
@@ -237,7 +243,8 @@ MR.WorldScene = class extends Phaser.Scene {
     if (!obj && !npc && ((t && t.counter) || (pr && pr.counter))) { obj = this.objAt(fx + dx, fy + dy); npc = this.npcAt(fx + dx, fy + dy); }
     if (obj) return MR.Scripts[obj.def.script](this, obj.def, obj);
     if (npc) {
-      if (!npc.moving) { npc.face = OPP[p.face]; this.setFrame(npc, 0); }
+      if (npc.moving) await MR.Wait.until(() => !npc.moving);   // someone mid-step finishes the step first
+      this.faceTo(npc, p); this.faceTo(p, npc);
       const d = npc.def;
       if (d.trainer) { if (MR.G.defeated[this.map.id + ":" + d.id]) { if (d.trainer.leader && MR.flag("moon_done")) return MR.Scripts.rematch(this, d); return MR.sayAll(d.trainer.defeated || d.trainer.after, { face: d.sprite }); } return this.trainerBattle(npc); }
       if (d.script) { MR.UI.npcFace = d.sprite; try { return await MR.Scripts[d.script](this, d, npc); } finally { MR.UI.npcFace = null; } }
@@ -296,6 +303,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   async trainerBattle(n) {
     const d = n.def, tr = d.trainer;
+    this.faceTo(n, this.player); this.faceTo(this.player, n);
     MR.Audio.play(tr.cls === "Leader" ? "gym" : "trainer");
     await MR.sayAll(tr.before, { face: d.sprite });
     const team = tr.team.map(([sp, lv, st]) => MR.makeMon(sp, lv, st));
