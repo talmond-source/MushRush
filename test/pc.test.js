@@ -42,4 +42,43 @@ ok(MR.pcMove(MR.G, { a: "box", b: 3, i: 0 }, { a: "team", i: 0 }) !== null && P[
 while (P.length < 6) P.push(mk(9));
 ok(MR.pcMove(MR.G, { a: "box", b: 3, i: 0 }, { a: "team", i: 6 }) !== null && P.length === 6, "can't add a 7th team member");
 const all = new Set([...P, ...B.flat().filter(Boolean)].map((m) => m.uid)); ok(all.size === P.length + MR.pcCount(), "no mushroom duplicated");
+
+// 4. the box screen keeps the team and box arrays it opened with and redraws from them after every move (it counts
+// the cabinet each redraw). Counting must not swap those arrays out, or the screen shows a stale copy: Tom saw a
+// mushroom he'd moved still sitting in its old slot until he reopened the PC.
+MR.G = MR.newGame("T"); MR.pcMigrate(MR.G);
+MR.G.party.push(mk(0), mk(1), mk(2)); for (let i = 0; i < 40; i++) MR.pcAddIn(MR.G, mk(10 + i));
+const viewParty = MR.G.party, viewBoxes = MR.G.boxes, viewBox0 = MR.G.boxes[0];
+const redraw = () => { MR.pcCount(); MR.pcFree(); MR.pcAll(); MR.pcMigrate(MR.G); };   // everything the screen and battles call
+redraw();
+ok(MR.G.boxes === viewBoxes && MR.G.boxes[0] === viewBox0 && MR.G.party === viewParty, "counting the cabinet keeps the same box and team arrays");
+const tm = viewParty[0], bm = viewBox0[0];
+ok(MR.pcMove(MR.G, { a: "team", i: 0 }, { a: "box", b: 0, i: 0 }) === null, "team/box swap allowed"); redraw();
+ok(viewBox0[0] === tm && viewParty[0] === bm, "swap shows right away: team mushroom in the box slot, box mushroom on the team");
+ok(MR.G.boxes[0][0] === tm && MR.G.party[0] === bm, "and the save holds exactly what the screen shows");
+// withdraw and deposit go through the same move, so the screen and the save can't disagree
+const wm = viewBoxes[1][3]; ok(MR.pcMove(MR.G, { a: "box", b: 1, i: 3 }, { a: "team", i: viewParty.length }) === null, "withdraw"); redraw();
+ok(viewParty.includes(wm) && !viewBoxes[1][3] && !MR.G.boxes.flat().includes(wm), "withdrawn mushroom left the box (screen and save)");
+const dm = viewParty[1]; ok(MR.pcMove(MR.G, { a: "team", i: 1 }, { a: "box", b: 2, i: 29 }) === null, "deposit"); redraw();
+ok(MR.G.boxes[2][29] === dm && viewBoxes[2][29] === dm && !MR.G.party.includes(dm), "deposited mushroom is in the box (screen and save)");
+// a long random session of moves, each followed by a redraw: every mushroom is always in exactly one place
+const total = MR.G.party.length + MR.pcCount(); let seed = 7; const rnd = (n) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % n);
+for (let k = 0; k < 2000; k++) {
+  const pick = () => (rnd(3) === 0 ? { a: "team", i: rnd(6) } : { a: "box", b: rnd(MR.G.boxes.length), i: rnd(30) });
+  MR.pcMove(MR.G, pick(), pick()); redraw();
+  const ids = [...MR.G.party, ...MR.G.boxes.flat().filter(Boolean)].map((m) => m.uid);
+  if (new Set(ids).size !== ids.length || ids.length !== total || MR.G.boxes !== viewBoxes || MR.G.party !== viewParty) { ok(false, "random moves broke at step " + k); break; }
+}
+ok(MR.G.party.length >= 1 && MR.G.party.length <= 6 && MR.G.party.some((m) => m.hp > 0), "team stays legal through 2000 random moves");
+// save and load gives back what was on screen
+const shown = JSON.stringify([MR.G.party.map((m) => m.uid), MR.G.boxes.map((b) => b.map((m) => m && m.uid))]); MR.save(); MR.load();
+ok(JSON.stringify([MR.G.party.map((m) => m.uid), MR.G.boxes.map((b) => b.map((m) => m && m.uid))]) === shown, "save and load match the screen exactly");
+
+// 5. saves made with the old bug: a mushroom in two places (same uid) loads as one; a box past 30 keeps its extras
+MR.G = MR.newGame("T"); MR.pcMigrate(MR.G); const twin = mk(3); MR.G.party.push(twin, mk(4));
+MR.G.boxes[0][0] = JSON.parse(JSON.stringify(twin)); MR.G.boxes[1][5] = mk(6); MR.G.boxes[2][2] = JSON.parse(JSON.stringify(MR.G.boxes[1][5]));
+MR.save(); MR.load();
+ok(MR.G.party.length === 2 && !MR.G.boxes[0][0] && MR.G.boxes[1][5] && !MR.G.boxes[2][2] && MR.pcCount() === 1, "phantom twins cleared on load, team copy kept");
+MR.G = MR.newGame("T"); MR.G.boxes = [Array.from({ length: 33 }, (_, i) => mk(i))]; MR.pcMigrate(MR.G);
+ok(MR.pcCount() === 33 && MR.G.boxes.every((b) => b.length === 30), "an overfull box spills into the next instead of losing mushrooms");
 console.log(fails ? fails + " PC TEST(S) FAILED" : "ALL PC TESTS PASSED"); process.exit(fails ? 1 : 0);

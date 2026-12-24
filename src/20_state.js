@@ -89,13 +89,29 @@ MR.boxName = (i) => "BOX " + (i + 1);
 // g.box as an empty list so an older build that opens this save still works (and anything it deposits is picked up here).
 MR.pcMigrate = (g) => {
   if (!Array.isArray(g.boxes)) g.boxes = [];
-  const flat = Array.isArray(g.box) ? g.box : [];
+  // Pad the boxes IN PLACE. The box screen holds on to these arrays while you move mushrooms, so replacing them here
+  // (as this used to) left the screen drawing and editing an old copy: a swap didn't show until you reopened the PC,
+  // a withdrawn mushroom stayed in the real box, and a deposited one could be lost.
+  const flat = Array.isArray(g.box) ? g.box.slice() : [];
+  for (let k = 0; k < g.boxes.length; k++) {
+    let b = g.boxes[k]; if (!Array.isArray(b)) b = g.boxes[k] = [];
+    if (b.length > MR.BOX_SLOTS) flat.push(...b.splice(MR.BOX_SLOTS).filter(Boolean));   // never drop a mushroom
+    for (let i = 0; i < b.length; i++) if (!b[i]) b[i] = null;
+    while (b.length < MR.BOX_SLOTS) b.push(null);
+  }
   const need = Math.max(MR.BOX_COUNT, Math.ceil((MR.pcCountIn(g) + flat.length) / MR.BOX_SLOTS));
-  while (g.boxes.length < need) g.boxes.push([]);
-  g.boxes = g.boxes.map((b) => { const out = Array.isArray(b) ? b.slice(0, MR.BOX_SLOTS) : []; while (out.length < MR.BOX_SLOTS) out.push(null); return out.map((m) => m || null); });
+  while (g.boxes.length < need) g.boxes.push(Array(MR.BOX_SLOTS).fill(null));
   for (const m of flat) MR.pcAddIn(g, m);
-  g.box = []; if (typeof g.boxAt !== "number" || !g.boxes[g.boxAt]) g.boxAt = 0;
+  if (!Array.isArray(g.box) || g.box.length) g.box = [];
+  if (typeof g.boxAt !== "number" || !g.boxes[g.boxAt]) g.boxAt = 0;
   return g;
+};
+// The old box screen bug above could leave one mushroom in two places at once (same uid). Keep the team copy, or the
+// first box copy, and clear the rest, so a save never holds a phantom twin.
+MR.pcDedupe = (g) => {
+  const seen = new Set(g.party.map((m) => m && m.uid).filter(Boolean)); let n = 0;
+  for (const b of g.boxes) for (let i = 0; i < b.length; i++) { const m = b[i]; if (!m || !m.uid) continue; if (seen.has(m.uid)) { b[i] = null; n++; } else seen.add(m.uid); }
+  return n;
 };
 MR.pcCountIn = (g) => (g.boxes || []).reduce((n, b) => n + (b || []).filter(Boolean).length, 0);
 MR.pcAddIn = (g, m) => {
@@ -163,7 +179,7 @@ MR.load = () => {
     const ok = (m) => MR.SP[m.sp] && m.stage < MR.SP[m.sp].stages.length;
     g.party = g.party.filter(ok); g.box = (g.box || []).filter(ok);
     g.boxes = (g.boxes || []).map((b) => (b || []).map((m) => (m && ok(m) ? m : null)));
-    MR.pcMigrate(g);
+    MR.pcMigrate(g); MR.pcDedupe(g);
     for (const m of [...g.party, ...g.boxes.flat().filter(Boolean)]) { m.moves = m.moves.filter((mv) => MR.MOVES[mv.id]); if (!m.moves.length) m.moves = [{ id: "tumble", pp: 35 }]; MR.refreshStats(m); m.hp = Math.min(m.hp, m.stats.hp); }
     for (const k of Object.keys(g.bag)) if (!MR.ITEMS[k]) delete g.bag[k];
     if (!MR.MAPS[g.map]) Object.assign(g, { map: "home2", x: 6, y: 4 });
