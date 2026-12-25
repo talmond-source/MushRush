@@ -10,7 +10,7 @@ Object.assign(MR.Scripts, {
     if (p.x !== P.start[0] || p.y !== P.start[1]) return MR.say("Stand on the soil just above the stump to start a cord.");
     await MR.sayAll(a.slice(0, -1));
     if (!(await MR.ask(a[a.length - 1]))) return;
-    await MR.sayAll(["The number over the tip shows how far the cord can still grow. Grow it right next to a dead stump, and it feeds and grows farther.", "Step back onto the cord to pull it back one tile."]);
+    await MR.sayAll(["The number over the tip shows how far the cord can still grow. Grow it next to a dead stump to feed it and grow farther.", "Step back onto the cord to pull it back one tile."]);
     w.cordBegin(); MR.Audio.sfx("heal");
   },
   async ora_solved(w, P) {
