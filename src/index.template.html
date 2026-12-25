@@ -15,7 +15,7 @@
   /*TOUCH-CSS*/
   #touchpad { position: fixed; inset: 0; pointer-events: none; z-index: 10; font-family: -apple-system, system-ui, sans-serif; }
   #touchpad button { -webkit-tap-highlight-color: transparent; }
-  #padArt { display: none; }
+  #padArt, #padArea { display: none; }
   /* sideways (widescreen): a wide Micro-style handheld. The game sits in a dark glass screen in the middle,
      the D-pad on the left, the red mushroom A and B on the right with small SELECT and START under them. */
   #padMicro, #microShell { display: none; }
@@ -79,10 +79,13 @@
   @media (orientation: portrait) {
     body.touch { background: #1d1a17; }
     body.touch #game { top: env(safe-area-inset-top); bottom: auto; height: 90vw; background: #000; }
-    #padArt { display: block; position: absolute; pointer-events: auto; container-type: size; left: 50%; translate: -50% 0;
-      top: calc(env(safe-area-inset-top) + 90vw); height: calc(100% - env(safe-area-inset-top) - 90vw);
-      max-width: 100%; aspect-ratio: 1024 / 1326; background: center top / 100% 100% no-repeat; }
-    @supports (height: 100dvh) { #padArt { height: calc(100dvh - env(safe-area-inset-top) - 90vw); } }
+    /* the space under the game: the painted handheld fills it edge to edge (55_touch.js sizes it to the full width and
+       trims the speaker grille, or the band, off the bottom or top when the space is short), and on very wide screens
+       like an iPad the faceplate's cream carries on past its sides, so there are never black strips beside it */
+    #padArea { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 90vw); overflow: hidden;
+      background: radial-gradient(120% 80% at 50% 40%, #e2d1ab 0, #d8c59c 70%, #c9b487 100%); }
+    #padArt { display: block; position: absolute; pointer-events: auto; container-type: size; left: 0; top: 0; width: 100%; aspect-ratio: 1024 / 1326;
+      background: center top / 100% 100% no-repeat; }
     #padArt .hz, #padArt .dz { position: absolute; border: 0; padding: 0; background: none; border-radius: 50%; }
     #padArt .hz.select, #padArt .hz.start { border-radius: 999px; }
     #padArt .hz.on { background: radial-gradient(circle, rgba(0,0,0,.28) 40%, transparent 72%); }
@@ -101,7 +104,7 @@
     #padArt .lbl { position: absolute; translate: -50% -50%; color: #5b3a4a; font: 800 3.2cqw / 1 -apple-system, system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; opacity: .85; }
     /* in a battle the handheld gives way to the touch battle panel (src/55b_touch_battle.js): a cream faceplate like the
        handheld's, its striped band with the little mushroom, and a dark "lower screen" holding big pixel-art buttons */
-    body.bpanel #padArt { display: none; }
+    body.bpanel #padArt, body.bpanel #padArea { display: none; }
     body.bpanel #battlePanel { display: flex; }
     #battlePanel { position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 90vw); pointer-events: auto; container-type: size;
       flex-direction: column; gap: 2.2cqw; box-sizing: border-box; padding: 2.6cqw 3cqw calc(2.6cqw + env(safe-area-inset-bottom));

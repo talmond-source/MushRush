@@ -16,12 +16,12 @@ MR.Touch = (() => {
     document.body.classList.add("touch");
     const pad = document.createElement("div"); pad.id = "touchpad";
     const art = MR.ASSETS && MR.ASSETS["ui/pad"];
-    pad.innerHTML = `<div id="padArt" style="background-image:url(${art})">
+    pad.innerHTML = `<div id="padArea"><div id="padArt" style="background-image:url(${art})">
         <div class="dz" style="${pct(Z.dpad)}"></div>
         ${["a", "b", "select", "start"].map((k) => `<button data-b="${k}" class="hz ${k}" style="${pct(Z[k])}"></button>`).join("")}
         ${Object.entries(CAP).map(([k, [x, y, w]]) => `<span class="cap ${k}" style="left:${x}%;top:${y}%;width:${w}%">${k.toUpperCase()}</span>`).join("")}
         ${Object.values(LBL).map(([x, y, t]) => `<span class="lbl" style="left:${x}%;top:${y}%">${t}</span>`).join("")}
-      </div>
+      </div></div>
       <div id="padMicro">
         <div class="wing l"><div class="dwell"></div><div class="dz"><i class="h"></i><i class="v"></i><div class="knob"></div></div>
           <div class="grill">${"<s></s>".repeat(5)}</div></div>
@@ -52,12 +52,26 @@ MR.Touch = (() => {
     });
     document.addEventListener("contextmenu", (e) => e.preventDefault());
     // Phaser sizes the canvas from #game: tell it when the phone turns
-    const refit = () => setTimeout(() => MR.game && MR.game.scale && MR.game.scale.refresh(), 60);
+    const refit = () => setTimeout(() => { MR.game && MR.game.scale && MR.game.scale.refresh(); fitPad(); }, 60);
     window.addEventListener("orientationchange", refit); window.addEventListener("resize", refit);
     // and whenever #game itself changes size (the sideways layout sizes it from the screen, which Phaser can miss at start-up)
     const gEl = document.getElementById("game");
     if (gEl && window.ResizeObserver) new ResizeObserver(refit).observe(gEl);
     [300, 1500].forEach((ms) => setTimeout(refit, ms));
+    fitPad(); const pa = document.getElementById("padArea"); if (pa && window.ResizeObserver) new ResizeObserver(fitPad).observe(pa);
   }
-  return { mount };
+  // Upright: size the painted handheld to the full width of the screen. The painting is taller than most phones have room
+  // for, so trim it: first the speaker grille at the bottom, then the top of the band, never the buttons (they sit
+  // between SHOW_TOP and SHOW_BOT of its height). Only when even that won't fit (an iPad) is it drawn narrower, centred
+  // on the cream faceplate, which then runs on to the screen edges.
+  const ART = 1326 / 1024, SHOW_TOP = 0.165, SHOW_BOT = 0.8;
+  function fitPad() {
+    const area = document.getElementById("padArea"), art = document.getElementById("padArt");
+    if (!area || !art || !area.clientHeight) return;
+    const W = area.clientWidth, H = area.clientHeight;
+    const w = Math.min(W, H / ((SHOW_BOT - SHOW_TOP) * ART)), h = w * ART;
+    const top = h <= H ? 0 : -Math.min(SHOW_TOP * h, Math.max(0, SHOW_BOT * h - H));
+    Object.assign(art.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + "px", top: top + "px" });
+  }
+  return { mount, fitPad };
 })();
