@@ -9,6 +9,8 @@
     pz_gate: { w: 3, d: 1, ht: 0.8, color: "#d8b020" }, pz_gate_open: { w: 3, d: 1, ht: 1.5, color: "#707070" }, pz_gate_arm: { w: 3, d: 1, ht: 1.5, color: "#d8b020" },
     // post-Moon gyms (drawn by tools/art/gym_puzzles.py)
     pz_hot: { w: 1, d: 1, ht: 0.2, color: "#9a9ea0" }, pz_hot_on: { w: 1, d: 1, ht: 0.5, color: "#2a2030" },
+    pz_plate: { w: 1, d: 1, ht: 0.2, color: "#9a9ea0" }, pz_tray: { w: 1, d: 1, ht: 0.5, color: "#2a2030" }, pz_tray_on: { w: 1, d: 1, ht: 0.5, color: "#2a2030" },
+    pz_blast: { w: 2, d: 1, ht: 1.8, color: "#7a8288" }, pz_blast_open: { w: 2, d: 1, ht: 1.8, color: "#303030" }, reset_lever: { w: 1, d: 1, ht: 1.2, color: "#c83a2a" },
     pz_stump: { w: 1, d: 1, ht: 0.8, color: "#7a5a3a" }, pz_stump_food: { w: 1, d: 1, ht: 0.8, color: "#c8923a" }, pz_stump_on: { w: 1, d: 1, ht: 0.8, color: "#c8923a" },
     ...Object.fromEntries(["h", "v", "lu", "ld", "ru", "rd"].map((k) => ["pz_cords_" + k, { w: 1, d: 1, ht: 0, color: "#20140c" }])), pz_roots: { w: 2, d: 1, ht: 1.2, color: "#8a6a4a" },
   });
@@ -57,20 +59,22 @@
   }
   for (let x = 0; x < 16; x++) A.objects.push({ id: `as_${x}`, x, y: 13, sprite: "pz_snow", floor: true, pass: true });
 
-  // Chornobyl: Polissya Root Tunnels. Shield three hot spots with trays of melanized (black) fungus. Melanin soaks up some
-  // radiation: the black fungi that grew on the reactor walls seem to use it, and a thin layer of one was tested as a shield
-  // on the International Space Station. Any order, like the first gyms.
-  const chDone = ["All three hot spots are covered. The Geiger counter on the shutter drops to safe, and the shutter rolls open!",
-    "A real layer of fungus only blocks a little radiation. Scientists are still testing it as a shield for astronauts."];
-  MR.MAPS.ch_arena.objects.push(
-    ...sw("cha", 1, 5, 15, "pz_hot", "pz_hot_on", ["A steel plate in the floor. The Geiger counter beside it clicks fast: this spot is still a little radioactive.",
-      "A tray of black fungus sits nearby. You slide it over the plate. Its dark melanin soaks up some radiation. The clicks slow."],
-      "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
-    ...sw("cha", 2, 9, 10, "pz_hot", "pz_hot_on", ["A hot spot near the middle of the room. Click, click, click.", "You cover it with a tray of black fungus. The clicks slow down."],
-      "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
-    ...sw("cha", 3, 15, 11, "pz_hot", "pz_hot_on", ["A hot spot by the counter. A note there says: black fungi were found growing on the walls of the wrecked reactor.",
-      "You set a tray of the black fungus over the plate. Click... click..."], "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly now.", chDone),
-    ...gate("cha", 13, 8, ["A heavy shutter with yellow and black stripes. Its sign says: RADIATION TOO HIGH.", "Shield the three hot spots in this tunnel to open it."]));
+  // Chornobyl: Polissya Shelter. Push three trays of melanized (black) fungus onto the three hot spots to open the blast door.
+  // Melanin soaks up some radiation: black fungi grew on the walls of the wrecked reactor, and a thin layer of one was tested
+  // as a shield on the International Space Station. The trays roll one cell per push (52_scene_world.js tryPush) and stay
+  // inside the tray room; leaving the room or pulling the lever puts them back. test/puzzles.test.js solves it.
+  const CH = MR.MAPS.ch_arena;
+  CH.push = { box: [0, 9, 15, 15], plates: [[7, 9], [2, 10], [13, 10]], on: "pz_tray_on", flag: "cha_open", solved: "cha_solved" };
+  const trayTalk = ["A heavy steel tray on little wheels, crusted with black fungus. It soaks up some radiation.", "Walk into it to push it. Get one onto each hot spot."];
+  CH.objects.push(
+    ...CH.push.plates.map(([x, y], i) => ({ id: "cha_plate" + i, x, y, sprite: "pz_plate", floor: true, pass: true, hideIf: "cha_open" })),
+    ...[[6, 11], [3, 12], [10, 12]].map(([x, y], i) => ({ id: "cha_tray" + i, x, y, sprite: "pz_tray", oy: 14, push: true, script: "pz_say", arg: trayTalk, hideIf: "cha_open" })),
+    ...CH.push.plates.map(([x, y], i) => ({ id: "cha_done" + i, x, y, sprite: "pz_tray_on", oy: 14, script: "pz_say", arg: "A tray of black fungus covers this hot spot. The Geiger counter clicks slowly here now.", showIf: "cha_open" })),
+    { id: "cha_lever", x: 6, y: 17, sprite: "reset_lever", oy: 14, script: "push_reset", arg: ["A red lever by the tray room door. A label shows the trays rolling back to the start.", "Pull it?"] },
+    { id: "cha_blast", x: 7, y: 8, sprite: "pz_blast", w: 2, oy: 15, script: "pz_say", hideIf: "cha_open",
+      arg: ["A round steel blast door. The lamp above it is red, and a Geiger counter beside it clicks fast.", "A note: SHIELD ALL THREE HOT SPOTS IN THE TRAY ROOM, THEN THE DOOR OPENS."] },
+    { id: "cha_blast1", x: 8, y: 8, sprite: null, script: "pz_say", hideIf: "cha_open", arg: "The blast door is shut tight." },
+    { id: "cha_blast_open", x: 7, y: 8, sprite: "pz_blast_open", w: 2, oy: 15, pass: true, depth: 6 * 16, showIf: "cha_open" });
 
   // Oregon: Rhizomorph Tunnels. Grow the honey fungus's network stump to stump, in order, until it reaches the dead roots
   // plugging the tunnel and rots them away. Armillaria spreads through the soil by black "bootlace" cords called

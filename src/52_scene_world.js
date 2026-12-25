@@ -133,7 +133,8 @@ MR.WorldScene = class extends Phaser.Scene {
     }
     if (t && t.ledge && a === this.player) { this.bump(a); return false; }
     if (a === this.player && !t) { const w = this.map.warps.find((q) => q.x === a.x && q.y === a.y); if (w) { this.run(this.warp(w)); return false; } }
-    if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
+    if (a === this.player && this.tryPush(nx, ny, dx, dy)) { /* the tray rolled ahead: the player follows it in */ }
+    else if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
     a.moving = { fx: a.x, fy: a.y, tx: nx, ty: ny, t: 0, dur: a === this.player ? (run ? 0.11 : 0.2) : 0.26, run };
     a.stepAlt ^= 1; this.rustle(nx, ny, a.moving.dur); if (a === this.player) this.followStep(a); return true;
   }
@@ -143,6 +144,23 @@ MR.WorldScene = class extends Phaser.Scene {
     if (Math.abs(f.x - tx) + Math.abs(f.y - ty) > 1) { f.x = tx; f.y = ty; f.spr.setPosition(tx * 16 + 8, ty * 16 + 17); return; }
     f.face = tx > f.x ? "right" : tx < f.x ? "left" : ty > f.y ? "down" : "up";
     f.moving = { fx: f.x, fy: f.y, tx, ty, t: 0, dur: p.moving.dur }; f.stepAlt ^= 1;
+  }
+  // Push puzzles (map.push): walking into a pushable object rolls it one cell ahead, if that cell is open and inside the
+  // puzzle's box. Positions live on the room's objects only, so leaving the room puts everything back where it started.
+  tryPush(x, y, dx, dy) {
+    const P = this.map.push, o = P && this.objAt(x, y); if (!o || !o.def.push) return false;
+    const tx = x + dx, ty = y + dy, [x0, y0, x1, y1] = P.box;
+    if (tx < x0 || ty < y0 || tx > x1 || ty > y1 || this.blocked(tx, ty, o) || (this.propAt(tx, ty))) return false;
+    o.x = tx; o.y = ty; MR.Audio.sfx("bump");
+    const tw = o.def.w || 1, on = P.plates.some(([px, py]) => px === tx && py === ty);
+    if (o.spr) {
+      o.spr.setTexture(MR.Tex.ensure(this, "props/" + (on ? P.on : o.def.sprite))); o.spr.setScale((tw * 16) / o.spr.width);
+      this.tweens.add({ targets: o.spr, x: tx * 16 + tw * 8, y: ty * 16 + (o.def.oy || 12), duration: 200 });
+      o.spr.setDepth(ty * 16 + 17);
+    }
+    const left = P.plates.filter(([px, py]) => !this.objs.some((q) => q.def.push && q.x === px && q.y === py)).length;
+    if (on) this.pushNews = left ? () => MR.say(`(${P.plates.length - left} of ${P.plates.length} hot spots covered.)`) : () => MR.Scripts[P.solved](this, P);
+    return true;
   }
   bump(a) { const now = performance.now(); if (!this._bump || now - this._bump > 400) { MR.Audio.sfx("bump"); this._bump = now; } }
   stepActor(a, dt) {
@@ -186,6 +204,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   async afterStep() {
     const p = this.player, G = MR.G; Object.assign(G, { x: p.x, y: p.y, face: p.face }); G.steps++;
+    if (Object.prototype.hasOwnProperty.call(this, "pushNews") && this.pushNews) { const f = this.pushNews; this.pushNews = null; return this.run(f()); }   // a tray just landed on a plate
     const w = this.map.warps.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
     if (w) return this.run(this.warp(w));
     const tr = this.map.triggers.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));

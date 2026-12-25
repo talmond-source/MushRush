@@ -82,7 +82,7 @@ Object.assign(MR.Scripts, {
     if (MR.flag("ch_kit_found")) {
       MR.setFlag("ch_kit"); MR.Scripts.removeHidden(w, "ch_kit"); MR.Audio.sfx("catch");
       return MR.sayAll([`${MR.G.name} handed over the sample kit.`, "DR. BONDAR: The kit! And every vial still sealed. Thank you!",
-        "DR. BONDAR: I've opened the hatch to the Root Tunnels. It's by the road, south of the great oak. Meet me at the bottom, and bring your best team!"]);
+        "DR. BONDAR: I've opened the old bomb shelter. Its door is by the road, south of the great oak. Meet me down there, and bring your best team!"]);
     }
     if (MR.flag("ch_quest")) return MR.say("DR. BONDAR: The school is in Pripyat, east of town. The kit should still be in one of the classrooms.");
     MR.setFlag("ch_quest");
@@ -92,7 +92,7 @@ Object.assign(MR.Scripts, {
       "DR. BONDAR: In 2007, a lab in New York found that some melanin-rich fungi grew faster under radiation. Do they feed on it? Maybe. We're still testing that.",
       "DR. BONDAR: And in 2018, a fungus like these, Cladosporium, flew on the International Space Station to see if it could block radiation. It blocked a little!",
       "DR. BONDAR: Now, a favor. My student left our sample kit in the old school in Pripyat when a storm rolled in. Could you bring it back?",
-      "DR. BONDAR: Pripyat is east of town. Bring the kit back, and I'll open the Root Tunnels so we can battle."]);
+      "DR. BONDAR: Pripyat is east of town. Bring the kit back, and I'll open the old shelter so we can battle."]);
   },
   async pr_kit(w) {
     MR.setFlag("ch_kit_found"); MR.Scripts.removeHidden(w, "ch_kit_found"); MR.Audio.sfx("catch");
@@ -228,7 +228,7 @@ Object.assign(MR.Scripts, {
       if (!f("ch_quest")) return "In Chornobyl, visit Dr. Bondar at the Zone Fungi Lab on the south side of town.";
       if (!f("ch_kit_found")) return "Find Dr. Bondar's sample kit in the old school in Pripyat, east of Chornobyl.";
       if (!f("ch_kit")) return "Bring the sample kit back to Dr. Bondar at the Zone Fungi Lab in Chornobyl.";
-      return "Beat Dr. Bondar in the Polissya Root Tunnels. The hatch is by the road, south of the great oak in Chornobyl.";
+      return "Beat Dr. Bondar in the Polissya Shelter. Its door is by the road, south of the great oak in Chornobyl.";
     }
     if (!B("badge_rhizo")) {
       if (!f("seen_oregon")) return "Travel the fungal network to the Blue Mountains of Oregon.";
