@@ -83,7 +83,9 @@
        trims the speaker grille, or the band, off the bottom or top when the space is short), and on very wide screens
        like an iPad the faceplate's cream carries on past its sides, so there are never black strips beside it */
     #padArea { display: block; position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 90vw); overflow: hidden;
-      background: radial-gradient(120% 80% at 50% 40%, #e2d1ab 0, #d8c59c 70%, #c9b487 100%); }
+      background: #dcc6a2 linear-gradient(90deg, rgba(90,60,20,.18), transparent 12%, transparent 88%, rgba(90,60,20,.18)); }
+    /* when the painting is narrower than the screen (iPad), fade its own edge shading into the faceplate so there is no seam */
+    #padArt.narrow { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
     #padArt { display: block; position: absolute; pointer-events: auto; container-type: size; left: 0; top: 0; width: 100%; aspect-ratio: 1024 / 1326;
       background: center top / 100% 100% no-repeat; }
     #padArt .hz, #padArt .dz { position: absolute; border: 0; padding: 0; background: none; border-radius: 50%; }

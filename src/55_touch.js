@@ -72,6 +72,7 @@ MR.Touch = (() => {
     const w = Math.min(W, H / ((SHOW_BOT - SHOW_TOP) * ART)), h = w * ART;
     const top = h <= H ? 0 : -Math.min(SHOW_TOP * h, Math.max(0, SHOW_BOT * h - H));
     Object.assign(art.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + "px", top: top + "px" });
+    art.classList.toggle("narrow", w < W - 1);
   }
   return { mount, fitPad };
 })();
