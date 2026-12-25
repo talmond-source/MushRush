@@ -122,48 +122,50 @@ Object.assign(MR.PROPS, {
     m.entry = [exits[0][0], exits[0][1] - 1];
     delete m.out; m.id = id; MR.MAPS[id] = m; return m;
   };
+  // the walls-and-floor grid of a room whose shell was painted for it: wall rows on top, doormat cells on the bottom row
+  const shellRows = (w, h, wall, doors) => Array.from({ length: h }, (_, y) => (y < wall ? "X".repeat(w) : y < h - 1 ? "_".repeat(w) : [...Array(w)].map((_, x) => (doors.includes(x) ? "E" : "_")).join("")));
   const into = (id) => { const m = MR.MAPS[id]; return { to: id, tx: m.entry[0], ty: m.entry[1], face: "up" }; };
   const door = (x, y, id) => Object.assign({ x, y }, into(id));
 
   // ================= CHORNOBYL =================
-  room("ch_station", "b_station", { name: "Chornobyl Ranger Station", bg: "shells/ch_station", heal: { map: "ch_station", x: 7, y: 7 }, out: ["chernobyl", 5, 6],
-    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "zone_map", x: 1, y: 9 }, { k: "rad_portal", x: 11, y: 9 }],
-    npcs: [{ id: "ch_nurse", x: 7, y: 4, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
-      { id: "ch_st_worker", x: 10, y: 7, sprite: "subway_worker", dir: "left", move: "still", talk: ["I drive the bus for the scientists who work in the Zone. Every visitor gets scanned before they leave.",
+  room("ch_station", "b_station", { name: "Chornobyl Ranger Station", bg: "shells/ch_station", rows: shellRows(15, 12, 5, [7]), heal: { map: "ch_station", x: 7, y: 8 }, out: ["chernobyl", 5, 6],
+    props: [{ k: "heal_counter", x: 5, y: 6 }, { k: "pc_terminal", x: 13, y: 5 }, { k: "plant_pot", x: 0, y: 5 }, { k: "bench", x: 1, y: 8 }, { k: "zone_map", x: 1, y: 10 }, { k: "rad_portal", x: 11, y: 9 }],
+    npcs: [{ id: "ch_nurse", x: 7, y: 5, sprite: "ranger_boston", dir: "down", move: "still", script: "heal" },
+      { id: "ch_st_worker", x: 10, y: 8, sprite: "subway_worker", dir: "left", move: "still", talk: ["I drive the bus for the scientists who work in the Zone. Every visitor gets scanned before they leave.",
         "Dust on your boots is the main thing. That's why the rule is simple: stay on the paths, and don't sit on the moss."] }],
     signs: [{ x: 11, y: 9, text: "A radiation scanner you walk through. Green light: clean. Everyone leaving the Zone steps through one of these." },
-      { x: 1, y: 9, text: "A map of the Exclusion Zone. The colored patches show where more radioactive dust fell in 1986, in long streaks blown by the wind." }],
-    objects: [{ id: "ch_pc", x: 13, y: 4, sprite: null, script: "pc" }] });
-  room("ch_market", "j_shop", { name: "Chornobyl Supply Shop", bg: "shells/ch_market", music: "town", out: ["chernobyl", 23, 6],
-    props: [{ k: "village_counter", x: 0, y: 3 }, { k: "grocery_shelf", x: 5, y: 3 }, { k: "water_jugs", x: 10, y: 2 }, { k: "water_jugs", x: 11, y: 2 }, { k: "produce_crates", x: 10, y: 5 }],
-    npcs: [{ id: "ch_vendor", x: 1, y: 2, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] },
-      { id: "ch_mk_bio", x: 8, y: 5, sprite: "astro_bio", dir: "left", move: "still", talk: ["Everything here is shipped in from outside the Zone. Nobody sells food grown here.",
+      { x: 1, y: 10, text: "A map of the Exclusion Zone. The colored patches show where more radioactive dust fell in 1986, in long streaks blown by the wind." }],
+    objects: [{ id: "ch_pc", x: 13, y: 5, sprite: null, script: "pc" }] });
+  room("ch_market", "j_shop", { name: "Chornobyl Supply Shop", bg: "shells/ch_market", rows: shellRows(12, 9, 4, [5, 6]), music: "town", out: ["chernobyl", 23, 6],
+    props: [{ k: "village_counter", x: 0, y: 5 }, { k: "grocery_shelf", x: 5, y: 4 }, { k: "water_jugs", x: 10, y: 4 }, { k: "water_jugs", x: 11, y: 4 }, { k: "produce_crates", x: 10, y: 7 }],
+    npcs: [{ id: "ch_vendor", x: 1, y: 4, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] },
+      { id: "ch_mk_bio", x: 8, y: 6, sprite: "astro_bio", dir: "left", move: "still", talk: ["Everything here is shipped in from outside the Zone. Nobody sells food grown here.",
         "Cesium-137 from 1986 is still in the soil. It takes about 30 years for half of it to decay, so a lot of it is still here."] }] });
-  room("ch_lab", "s_tissue", { name: "Zone Fungi Lab", bg: "shells/ch_lab", out: ["chernobyl", 5, 18],
-    props: [{ k: "glovebox", x: 1, y: 3 }, { k: "gamma_counter", x: 4, y: 3 }, { k: "sample_shelf", x: 9, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "water_jugs", x: 11, y: 6 }],
-    signs: [{ x: 1, y: 3, text: "A sealed glovebox. You handle the mushrooms through the rubber gloves, so no dust gets out." },
-      { x: 4, y: 3, text: "A detector inside a little castle of lead bricks. It counts the gamma rays from cesium in each mushroom sample." },
-      { x: 9, y: 3, text: "Jars of dried mushrooms from all over the Zone, each tagged with how much cesium it holds. Bay boletes are near the top." }],
-    npcs: [{ id: "ch_bondar", x: 7, y: 4, sprite: "fruit_tech", dir: "down", move: "still", script: "bondar_lab", hideIf: "ch_kit" },
-      { id: "ch_lab_student", x: 9, y: 6, sprite: "b_student", dir: "left", move: "still", talk: ["Fungi soak up cesium into their mushrooms. Some people hoped we could use them to clean the soil.",
+  room("ch_lab", "s_tissue", { name: "Zone Fungi Lab", bg: "shells/ch_lab", rows: shellRows(12, 9, 4, [5, 6]), out: ["chernobyl", 5, 18],
+    props: [{ k: "glovebox", x: 1, y: 4 }, { k: "gamma_counter", x: 4, y: 4 }, { k: "sample_shelf", x: 9, y: 4 }, { k: "lab_bench", x: 1, y: 7 }, { k: "water_jugs", x: 11, y: 7 }],
+    signs: [{ x: 1, y: 4, text: "A sealed glovebox. You handle the mushrooms through the rubber gloves, so no dust gets out." },
+      { x: 4, y: 4, text: "A detector inside a little castle of lead bricks. It counts the gamma rays from cesium in each mushroom sample." },
+      { x: 9, y: 4, text: "Jars of dried mushrooms from all over the Zone, each tagged with how much cesium it holds. Bay boletes are near the top." }],
+    npcs: [{ id: "ch_bondar", x: 7, y: 5, sprite: "fruit_tech", dir: "down", move: "still", script: "bondar_lab", hideIf: "ch_kit" },
+      { id: "ch_lab_student", x: 9, y: 7, sprite: "b_student", dir: "left", move: "still", talk: ["Fungi soak up cesium into their mushrooms. Some people hoped we could use them to clean the soil.",
         "But a fungus can't destroy cesium. It only moves it. You'd have to pick every mushroom and store them safely, forever. So far, nature mostly just holds it in place."] }] });
-  room("ch_memorial", "q_museum", { name: "Chornobyl Museum", bg: "shells/ch_memorial", music: "town", out: ["chernobyl", 23, 18],
-    props: [{ k: "liquidator_suit", x: 0, y: 3 }, { k: "helmet_case", x: 2, y: 3 }, { k: "candle_stand", x: 8, y: 3 }, { k: "candle_stand", x: 9, y: 3 }, { k: "museum_desk", x: 15, y: 3 },
-      { k: "dosimeter_case", x: 2, y: 6 }, { k: "reactor_model", x: 7, y: 6 }, { k: "nsc_model", x: 12, y: 6 },
-      { k: "evac_case", x: 2, y: 9 }, { k: "museum_bench", x: 4, y: 10 }, { k: "museum_bench", x: 12, y: 10 }],
-    npcs: [{ id: "ch_curator", x: 16, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Welcome. This museum remembers the people of 26 April 1986.",
+  room("ch_memorial", "q_museum", { name: "Chornobyl Museum", bg: "shells/ch_memorial", rows: shellRows(18, 13, 5, [8, 9]), music: "town", out: ["chernobyl", 23, 18],
+    props: [{ k: "liquidator_suit", x: 0, y: 5 }, { k: "helmet_case", x: 2, y: 5 }, { k: "candle_stand", x: 8, y: 5 }, { k: "candle_stand", x: 9, y: 5 }, { k: "museum_desk", x: 15, y: 5 },
+      { k: "dosimeter_case", x: 2, y: 7 }, { k: "reactor_model", x: 7, y: 7 }, { k: "nsc_model", x: 12, y: 7 },
+      { k: "evac_case", x: 2, y: 10 }, { k: "museum_bench", x: 4, y: 11 }, { k: "museum_bench", x: 12, y: 11 }],
+    npcs: [{ id: "ch_curator", x: 17, y: 6, sprite: "j_oldman", dir: "left", move: "still", talk: ["Welcome. This museum remembers the people of 26 April 1986.",
       "That night Reactor 4 exploded during a safety test. Firefighters climbed onto the burning roof without knowing how deadly the radiation was.",
       "Two plant workers died that night. Within months, 28 more firefighters and workers died of radiation sickness.",
       "Afterward, hundreds of thousands of people, called liquidators, came to clean up and build a shelter over the reactor.",
       "The signs up high are the names of the towns and villages that were emptied. More than 100,000 people had to leave their homes for good. Please walk quietly here."] },
-      { id: "ch_mem_kid", x: 5, y: 9, sprite: "j_kid", dir: "up", move: "still", talk: ["My great-grandpa was a liquidator. He drove a truck here for three months.", "His village's sign is up there on the wall. I came to find it."] }],
-    signs: [{ x: 8, y: 7, text: "A model of Reactor 4 the morning after the explosion: the roof blown open, the core exposed, and graphite from inside thrown across the roof." },
-      { x: 12, y: 6, text: "A model of the New Safe Confinement: a steel arch taller than the Statue of Liberty, slid over the old reactor shelter in 2016." },
-      { x: 2, y: 3, text: "A firefighter's helmet and coat, and a photo of the crew from the plant's fire station, 1986." },
-      { x: 0, y: 3, text: "A liquidator's protective suit and gas mask. Soldiers, miners, drivers and scientists all wore gear like this during the cleanup." },
-      { x: 2, y: 6, text: "Old radiation meters. Most of the ones at the plant that night could only read low levels, so they showed far less than the real radiation." },
-      { x: 2, y: 9, text: "A suitcase from Pripyat's evacuation, 27 April 1986. Families were told: \"Take documents and food for three days.\" No one went back." },
-      { x: 8, y: 3, text: "Candles for the firefighters and workers who died. Visitors leave red viburnum berries, a symbol of Ukraine." }] });
+      { id: "ch_mem_kid", x: 5, y: 10, sprite: "j_kid", dir: "up", move: "still", talk: ["My great-grandpa was a liquidator. He drove a truck here for three months.", "His village's sign is up there on the wall. I came to find it."] }],
+    signs: [{ x: 8, y: 8, text: "A model of Reactor 4 the morning after the explosion: the roof blown open, the core exposed, and graphite from inside thrown across the roof." },
+      { x: 12, y: 7, text: "A model of the New Safe Confinement: a steel arch taller than the Statue of Liberty, slid over the old reactor shelter in 2016." },
+      { x: 2, y: 5, text: "A firefighter's helmet and coat, and a photo of the crew from the plant's fire station, 1986." },
+      { x: 0, y: 5, text: "A liquidator's protective suit and gas mask. Soldiers, miners, drivers and scientists all wore gear like this during the cleanup." },
+      { x: 2, y: 7, text: "Old radiation meters. Most of the ones at the plant that night could only read low levels, so they showed far less than the real radiation." },
+      { x: 2, y: 10, text: "A suitcase from Pripyat's evacuation, 27 April 1986. Families were told: \"Take documents and food for three days.\" No one went back." },
+      { x: 8, y: 5, text: "Candles for the firefighters and workers who died. Visitors leave red viburnum berries, a symbol of Ukraine." }] });
   // The gym: an old civil-defense bomb shelter under the town. Bondar's chamber at the top sits behind a blast door; the middle
   // is the tray room (push puzzle in 19b_data_puzzles.js); the entry hall at the bottom has two trainers.
   {
@@ -208,7 +210,7 @@ Object.assign(MR.PROPS, {
     fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D"); g[9][27] = "D";
     fill(g, 18, 19, 27, 20, '"'); fill(g, 3, 19, 9, 20, '"');                          // overgrown gardens (wild)
     g[8][13] = "S"; g[13][28] = "S"; g[9][10] = "S";
-    MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
+    MR.MAPS.chernobyl = town({ id: "chernobyl", name: "Chornobyl", bg: "ground/chernobyl", rows: rows(g), heal: { map: "ch_station", x: 7, y: 8 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
         day: [{ sp: "king_bolete", min: 48, max: 52, w: 10 }, { sp: "bay_bolete", min: 48, max: 52, w: 16 }, { sp: "brown_rollrim", min: 48, max: 52, w: 14 }, { sp: "saffron_milkcap", min: 48, max: 51, w: 10 },
           { sp: "red_fly_agaric", min: 48, max: 52, w: 10 }, { sp: "birch_polypore", min: 48, max: 52, w: 12 }, { sp: "parasol", min: 48, max: 51, w: 8 }, { sp: "earthball", min: 48, max: 51, w: 8 }, { sp: "sickener", min: 48, max: 51, w: 8 }],
@@ -235,22 +237,21 @@ Object.assign(MR.PROPS, {
   // Pripyat: the city built for the power plant's workers, evacuated the day after the explosion
   // the school sits in an old, overgrown hall: broken windows, cracked tiles and moss where the desks stood
   room("pr_school", "c_hall", { name: "Pripyat School No. 3", bg: "shells/pr_school", music: "station", dark: 0.25, out: ["pripyat", 9, 21],
-    rows: [
-      "XXXXXXXXXXXXXXXXXX", "XXXXXXXXXXXXXXXXXX", "XXXXXXXXXXXXXXXXXX",
+    rows: [...shellRows(18, 5, 5, []),
       "__________________", "__mm__________mm__", "__________________", "_mm____mm_mm____m_",
-      "__________________", "_mmm_mm_____mm_mm_", "___mm__________m__", "_m______________m_", "________EE________"],
-    props: [{ k: "bookshelf", x: 0, y: 3 }, { k: "teacher_desk", x: 7, y: 3 }, { k: "school_piano", x: 15, y: 3 },
-      { k: "school_desk", x: 2, y: 5 }, { k: "school_desk", x: 5, y: 5 }, { k: "school_desk", x: 11, y: 5 }, { k: "school_desk", x: 14, y: 5 },
-      { k: "school_desk", x: 2, y: 7 }, { k: "school_desk", x: 5, y: 7 }, { k: "school_desk", x: 11, y: 7 }, { k: "school_desk", x: 14, y: 7 }, { k: "chair_pile", x: 0, y: 9 }],
+      "__________________", "_mmm_mm_____mm_mm_", "___mm__________m__", "________EE________"],
+    props: [{ k: "bookshelf", x: 0, y: 5 }, { k: "teacher_desk", x: 7, y: 5 }, { k: "school_piano", x: 15, y: 5 },
+      { k: "school_desk", x: 2, y: 7 }, { k: "school_desk", x: 5, y: 7 }, { k: "school_desk", x: 11, y: 7 }, { k: "school_desk", x: 14, y: 7 },
+      { k: "school_desk", x: 2, y: 9 }, { k: "school_desk", x: 5, y: 9 }, { k: "school_desk", x: 11, y: 9 }, { k: "school_desk", x: 14, y: 9 }, { k: "chair_pile", x: 0, y: 11 }],
     enc: { moss: { rate: 0.12, day: [{ sp: "green_mold", min: 50, max: 53, w: 20 }, { sp: "wolfs_milk", min: 50, max: 53, w: 14 }, { sp: "chocolate_tube", min: 50, max: 53, w: 14 }, { sp: "turkey_tail", min: 50, max: 52, w: 8 }],
       night: [{ sp: "green_mold", min: 50, max: 53, w: 16 }, { sp: "wolfs_milk", min: 50, max: 53, w: 12 }, { sp: "chocolate_tube", min: 50, max: 53, w: 12 }] } },
     tuft: "moss_tuft",
-    objects: [{ id: "pr_kit", x: 13, y: 3, sprite: "field_kit", script: "pr_kit", hideIf: "ch_kit_found" }],
-    signs: [{ x: 0, y: 3, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." },
-      { x: 7, y: 3, text: "The teacher's desk. A globe, and a stack of spelling tests that were never handed back." },
-      { x: 15, y: 3, text: "An old upright piano. A few keys still play, out of tune." },
-      { x: 2, y: 5, text: "Two-seat school desks, the kind every Soviet classroom had. An exercise book is still open on this one." }],
-    npcs: [{ id: "pr_sch_t", x: 9, y: 6, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
+    objects: [{ id: "pr_kit", x: 13, y: 5, sprite: "field_kit", script: "pr_kit", hideIf: "ch_kit_found" }],
+    signs: [{ x: 0, y: 5, text: "Children's books, still on the shelf. The calendar on the wall stops at April 1986." },
+      { x: 7, y: 5, text: "The teacher's desk. A globe, and a stack of spelling tests that were never handed back." },
+      { x: 15, y: 5, text: "An old upright piano. A few keys still play, out of tune." },
+      { x: 2, y: 7, text: "Two-seat school desks, the kind every Soviet classroom had. An exercise book is still open on this one." }],
+    npcs: [{ id: "pr_sch_t", x: 9, y: 8, sprite: "mycomaniac_m", dir: "down", move: "still", trainer: { name: "Petro", cls: "Mycologist", team: [["amethyst_deceiver", 52], ["sickener", 52], ["bay_bolete", 53]], sight: 2, money: 1060,
       before: ["Slime molds love this old wood floor. Careful where you step!"], after: ["The sample kit? It's by the window. Dr. Bondar's student dropped it during the storm."] } }] });
   room("pr_flat", "b_house", { name: "Apartment, 4th Floor", bg: "shells/pr_flat", music: "station", dark: 0.2, out: ["pripyat", 7, 6],
     props: [{ k: "bookshelf", x: 0, y: 4 }, { k: "couch_green", x: 4, y: 6 }, { k: "tv_stand", x: 5, y: 4 }, { k: "dining_set", x: 8, y: 7 }],
@@ -278,7 +279,7 @@ Object.assign(MR.PROPS, {
     fill(g, 20, 21, 32, 25, "m"); fill(g, 2, 22, 6, 25, "m");                           // moss over old car parks
     fill(g, 32, 16, 33, 25, "T");                                                       // Red Forest edge
     g[12][3] = "S"; g[15][20] = "S"; g[20][30] = "S"; g[15][25] = "S";
-    MR.MAPS.pripyat = town({ id: "pripyat", name: "Pripyat", music: "route", bg: "ground/pripyat", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
+    MR.MAPS.pripyat = town({ id: "pripyat", name: "Pripyat", music: "route", bg: "ground/pripyat", rows: rows(g), heal: { map: "ch_station", x: 7, y: 8 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
           day: [{ sp: "birch_polypore", min: 50, max: 54, w: 14 }, { sp: "chaga", min: 51, max: 55, w: 8 }, { sp: "bay_bolete", min: 50, max: 54, w: 14 }, { sp: "brown_rollrim", min: 50, max: 54, w: 14 },
             { sp: "red_fly_agaric", min: 50, max: 54, w: 10 }, { sp: "parasol", min: 50, max: 53, w: 8 }, { sp: "turkey_tail", min: 50, max: 53, w: 8 }],
@@ -290,7 +291,7 @@ Object.assign(MR.PROPS, {
         { k: "ch_reactor_far", x: 32, y: 1 }, { k: "summer_birch", x: 12, y: 18 }, { k: "summer_birch2", x: 14, y: 20 }, { k: "summer_birch", x: 21, y: 18 }, { k: "summer_birch2", x: 29, y: 19 }, { k: "summer_birch", x: 2, y: 16 },
         { k: "pine", x: 31, y: 15 }, { k: "pine", x: 30, y: 25 }, { k: "lamp_post", x: 16, y: 12 }, { k: "lamp_post", x: 19, y: 15 }],
       warps: [{ x: 0, y: 13, to: "chernobyl", tx: 29, ty: 11, face: "left" }, { x: 0, y: 14, to: "chernobyl", tx: 29, ty: 12, face: "left" },
-        { x: 35, y: 13, to: "pr_plant", tx: 2, ty: 17, face: "right" }, { x: 35, y: 14, to: "pr_plant", tx: 2, ty: 18, face: "right" },
+        { x: 35, y: 13, to: "pr_plant", tx: 2, ty: 18, face: "right" }, { x: 35, y: 14, to: "pr_plant", tx: 2, ty: 19, face: "right" },
         door(7, 5, "pr_flat"), door(8, 5, "pr_flat"), door(17, 5, "pr_flat2"), door(18, 5, "pr_flat2"), door(27, 5, "pr_flat3"), door(28, 5, "pr_flat3"), door(8, 20, "pr_school"), door(9, 20, "pr_school")],
       npcs: [{ id: "pr_t1", x: 12, y: 13, sprite: "moldmaster_f", dir: "down", move: "still", trainer: { name: "Iryna", cls: "Radioecologist", team: [["birch_polypore", 52], ["chaga", 53]], sight: 3, money: 1060,
           before: ["Wolves, lynx, elk, even wild Przewalski's horses live in the Zone now. Fewer people, more animals."], after: ["The animals aren't all healthy, mind you. We're still studying how radiation affects them."] } },
@@ -309,67 +310,75 @@ Object.assign(MR.PROPS, {
   // ================= THE POWER PLANT (after the finale) =================
   // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you beat Professor Almond; inside, by the
   // Elephant's Foot, waits the Lv. 110 E.F. Radiotroph. Scripts: 59e_reactor.js.
-  room("pr_reactor", "m_core", { name: "Reactor 4: Lower Corridor", bg: "shells/pr_reactor", dark: 0.35, out: ["pr_plant", 14, 14],
+  room("pr_reactor", "m_core", { name: "Reactor 4: Lower Corridor", bg: "shells/pr_reactor", dark: 0.35, out: ["pr_plant", 16, 15],
     objects: [{ id: "ef_mon", x: 6, y: 5, sprite: "ef_overworld", w: 3, oy: 14, script: "ef_battle", hideIf: "ef_caught" },
       { id: "ef_mon_b", x: 7, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }, { id: "ef_mon_c", x: 8, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }],
     signs: [{ x: 2, y: 3, text: "A small plaque: VALERY KHODEMCHUK, 1951-1986. He was a pump operator on duty that night. His body was never found. He lies somewhere inside Reactor 4." },
       { x: 12, y: 3, text: "Old paint on the wall: ROOM 217/2. Workers found the Elephant's Foot in this steam corridor in December 1986. They photographed it from around corners." }] });
   {
-    const g = grid(30, 24, "."); border(g);
-    fill(g, 0, 16, 1, 19, "."); fill(g, 0, 17, 21, 18, ",");                          // the avenue continues in from Pripyat
-    fill(g, 14, 14, 15, 18, ",");                                                       // up to the reactor door
-    fill(g, 2, 2, 27, 9, "T");                                                          // pine woods behind the plant
-    fill(g, 22, 19, 27, 21, "m"); fill(g, 2, 20, 7, 21, "m");
-    g[13][14] = "D"; g[16][11] = "S"; g[16][18] = "S";
-    MR.MAPS.pr_plant = town({ id: "pr_plant", name: "Chornobyl Power Plant", music: "route", rows: rows(g), heal: { map: "ch_station", x: 7, y: 7 }, route: true,
-      props: [{ k: "b_reactor4", x: 5, y: 10 }, { k: "pine", x: 2, y: 11 }, { k: "pine", x: 26, y: 11 }, { k: "summer_birch", x: 3, y: 14 }, { k: "summer_birch2", x: 24, y: 15 },
-        { k: "summer_birch", x: 6, y: 21 }, { k: "lamp_post", x: 13, y: 15 }, { k: "lamp_post", x: 16, y: 15 }],
-      warps: [{ x: 0, y: 17, to: "pripyat", tx: 33, ty: 13, face: "left" }, { x: 0, y: 18, to: "pripyat", tx: 33, ty: 14, face: "left" },
-        Object.assign({ x: 14, y: 13, if: "ef_briefed" }, into("pr_reactor"))],
-      triggers: [{ x: 14, y: 13, if: "!ef_briefed", script: "reactor_gate" }, { x: 3, y: 17, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }],
-      npcs: [{ id: "pl_guard", x: 17, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
-        { id: "pl_bondar", x: 12, y: 15, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
-      signs: [{ x: 11, y: 16, text: "CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
-        { x: 18, y: 16, text: "In 1986, workers built a concrete shelter over the broken reactor in about 200 days. Today a giant steel arch covers it. Here you see Reactor 4 the way the world first saw it, in 1986." }] });
+    // 34 x 24, painted ground art/ground/pr_plant (Dec 25, ChatGPT; its top six rows of forest were added to fit the reactor)
+    const g = grid(34, 24, ".");
+    fill(g, 0, 0, 33, 8, "T"); fill(g, 0, 22, 33, 23, "T");                            // pine forest behind and below the plant
+    fill(g, 0, 9, 1, 17, "T"); fill(g, 0, 20, 1, 21, "T"); fill(g, 32, 9, 33, 21, "T"); // forest at the sides
+    fill(g, 4, 9, 29, 9, "T"); fill(g, 4, 9, 4, 14, "T"); fill(g, 29, 9, 29, 14, "T");  // chain-link fence around the concrete apron
+    fill(g, 4, 14, 15, 14, "T"); fill(g, 18, 14, 29, 14, "T");
+    fill(g, 0, 18, 24, 19, ","); fill(g, 16, 15, 17, 17, ",");                          // the avenue in from Pripyat, and the walk up to the door
+    g[14][16] = "D"; g[14][17] = "D"; g[16][6] = "T"; g[17][27] = "T";                  // reactor door; two lamp posts
+    MR.MAPS.pr_plant = town({ id: "pr_plant", name: "Chornobyl Power Plant", music: "route", bg: "ground/pr_plant", rows: rows(g), heal: { map: "ch_station", x: 7, y: 8 }, route: true,
+      props: [{ k: "b_reactor4", x: 7, y: 11 }],
+      warps: [{ x: 0, y: 18, to: "pripyat", tx: 33, ty: 13, face: "left" }, { x: 0, y: 19, to: "pripyat", tx: 33, ty: 14, face: "left" },
+        Object.assign({ x: 16, y: 14, if: "ef_briefed" }, into("pr_reactor")), Object.assign({ x: 17, y: 14, if: "ef_briefed" }, into("pr_reactor"))],
+      triggers: [{ x: 16, y: 14, if: "!ef_briefed", script: "reactor_gate" }, { x: 17, y: 14, if: "!ef_briefed", script: "reactor_gate" },
+        { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 19, if: "!seen_plant", script: "plant_reveal" }],
+      npcs: [{ id: "pl_guard", x: 18, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
+        { id: "pl_bondar", x: 15, y: 16, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
+      signs: [{ x: 6, y: 16, text: "A sign on the lamp post: CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
+        { x: 27, y: 17, text: "In 1986, workers built a concrete shelter over the broken reactor in about 200 days. Today a giant steel arch covers it. Here you see Reactor 4 the way the world first saw it, in 1986." }] });
   }
 
   // ================= BLUE MOUNTAINS, OREGON =================
-  room("or_station", "j_station", { name: "Blue Mountains Ranger Station", bg: "shells/or_station", heal: { map: "or_station", x: 7, y: 7 }, out: ["oregon", 5, 6],
-    props: [{ k: "heal_counter", x: 5, y: 5 }, { k: "pc_terminal", x: 13, y: 4 }, { k: "plant_pot", x: 0, y: 4 }, { k: "bench", x: 1, y: 7 }, { k: "bench", x: 1, y: 9 }, { k: "trail_map", x: 11, y: 9 }],
-    npcs: [{ id: "or_nurse", x: 7, y: 4, sprite: "ranger_johnston", dir: "down", move: "still", script: "heal" },
-      { id: "or_st_hiker", x: 10, y: 7, sprite: "j_jogger", dir: "left", move: "still", talk: ["See all those dead firs up north, in rings? That's not drought. That's the Humongous Fungus eating their roots.",
+  room("or_station", "j_station", { name: "Blue Mountains Ranger Station", bg: "shells/or_station", rows: shellRows(15, 12, 5, [7]), heal: { map: "or_station", x: 7, y: 8 }, out: ["oregon", 5, 6],
+    props: [{ k: "heal_counter", x: 5, y: 6 }, { k: "pc_terminal", x: 13, y: 5 }, { k: "bench", x: 1, y: 8 }, { k: "bench", x: 1, y: 10 }, { k: "trail_map", x: 11, y: 10 }],
+    npcs: [{ id: "or_nurse", x: 7, y: 5, sprite: "ranger_johnston", dir: "down", move: "still", script: "heal" },
+      { id: "or_st_hiker", x: 10, y: 8, sprite: "j_jogger", dir: "left", move: "still", talk: ["See all those dead firs up north, in rings? That's not drought. That's the Humongous Fungus eating their roots.",
         "Most of it is underground. You'd walk right over it and never know."] }],
-    objects: [{ id: "or_pc", x: 13, y: 4, sprite: null, script: "pc" }] });
-  room("or_post", "j_shop", { name: "Blue Mountain Trading Post", bg: "shells/or_post", music: "town", out: ["oregon", 23, 6],
-    props: [{ k: "post_counter", x: 0, y: 3 }, { k: "wood_stove", x: 11, y: 2 }, { k: "gear_shelf", x: 5, y: 3 }, { k: "gear_shelf", x: 5, y: 5 }, { k: "morel_basket", x: 11, y: 5 }, { k: "morel_basket", x: 11, y: 6 }],
-    npcs: [{ id: "or_clerk", x: 1, y: 2, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
-      { id: "or_picker", x: 9, y: 4, sprite: "farmhand", dir: "left", move: "still", talk: ["I pick morels every spring. After a big fire, the burn fills up with them.", "You need a permit to pick in a National Forest. And always cook them! Raw morels make people sick."] }] });
-  room("or_nursery", "s_spore", { name: "Fire Recovery Nursery", bg: "shells/or_nursery", music: "town", out: ["oregon", 5, 18],
-    props: [{ k: "conifer_trays", x: 1, y: 5 }, { k: "conifer_trays", x: 7, y: 5 }, { k: "conifer_trays", x: 1, y: 7 }, { k: "soil_bags", x: 0, y: 3 }, { k: "soil_bags", x: 11, y: 3 }, { k: "plant_pot", x: 11, y: 8 }],
-    npcs: [{ id: "or_nurse2", x: 5, y: 4, sprite: "greenthumb_f", dir: "down", move: "still", talk: ["After a hot wildfire, the soil can lose most of its living fungi. Tree seedlings struggle without their fungal partners.",
-      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees living symbiotically. That's how a forest heals. Slowly, over many years. Symbiosis is a powerful force!"] }] });
-  room("or_lab", "lab", { name: "Forest Science Center", bg: "shells/or_lab", out: ["oregon", 23, 18],
-    props: [{ k: "soil_core_rack", x: 0, y: 3 }, { k: "soil_core_rack", x: 2, y: 3 }, { k: "computer_desk", x: 11, y: 3 }, { k: "soil_core_rack", x: 14, y: 3 }, { k: "lab_bench", x: 1, y: 6 }, { k: "lab_bench", x: 14, y: 6 },
+    objects: [{ id: "or_pc", x: 13, y: 5, sprite: null, script: "pc" }] });
+  room("or_post", "j_shop", { name: "Blue Mountain Trading Post", bg: "shells/or_post", rows: shellRows(12, 9, 4, [5, 6]), music: "town", out: ["oregon", 23, 6],
+    props: [{ k: "post_counter", x: 0, y: 5 }, { k: "gear_shelf", x: 4, y: 4 }, { k: "gear_shelf", x: 4, y: 6 }, { k: "morel_basket", x: 11, y: 6 }, { k: "morel_basket", x: 11, y: 7 }],
+    npcs: [{ id: "or_clerk", x: 1, y: 4, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
+      { id: "or_picker", x: 9, y: 6, sprite: "farmhand", dir: "left", move: "still", talk: ["I pick morels every spring. After a big fire, the burn fills up with them.", "You need a permit to pick in a National Forest. And always cook them! Raw morels make people sick."] }] });
+  room("or_nursery", "s_spore", { name: "Fire Recovery Nursery", bg: "shells/or_nursery", rows: shellRows(10, 15, 6, [4, 5]), music: "town", out: ["oregon", 5, 18],
+    props: [{ k: "conifer_trays", x: 1, y: 7 }, { k: "conifer_trays", x: 7, y: 7 }, { k: "conifer_trays", x: 1, y: 9 }, { k: "conifer_trays", x: 7, y: 9 }, { k: "conifer_trays", x: 1, y: 11 },
+      { k: "soil_bags", x: 0, y: 6 }, { k: "soil_bags", x: 9, y: 6 }, { k: "soil_bags", x: 9, y: 11 }],
+    npcs: [{ id: "or_nurse2", x: 4, y: 7, sprite: "greenthumb_f", dir: "down", move: "still", talk: ["After a hot wildfire, the soil can lose most of its living fungi. Tree seedlings struggle without their fungal partners.",
+      "So we grow pine and fir seedlings with the right fungi already on their roots, then plant them in the burn.", "Fungi plus trees living symbiotically. That's how a forest heals. Slowly, over many years. Symbiosis is a powerful force!"] }],
+    signs: [{ x: 1, y: 7, text: "Tiny pine and fir seedlings in tubes. Their roots were dusted with spores of the fungi they'll partner with in the wild." }] });
+  room("or_lab", "lab", { name: "Forest Science Center", bg: "shells/or_lab", rows: shellRows(18, 13, 6, [8, 9]), out: ["oregon", 23, 18],
+    props: [{ k: "soil_core_rack", x: 0, y: 6 }, { k: "soil_core_rack", x: 2, y: 6 }, { k: "computer_desk", x: 11, y: 6 }, { k: "soil_core_rack", x: 15, y: 6 }, { k: "lab_bench", x: 1, y: 8 }, { k: "lab_bench", x: 14, y: 8 },
       { k: "root_display", x: 7, y: 9 }, { k: "plant_big", x: 0, y: 12 }, { k: "plant_big", x: 17, y: 12 }],
-    npcs: [{ id: "or_sci", x: 10, y: 6, sprite: "lab_tech", dir: "down", move: "still", talk: ["In 1998, scientists took samples from dying trees all over the Malheur National Forest and compared their DNA.",
+    npcs: [{ id: "or_sci", x: 10, y: 7, sprite: "lab_tech", dir: "down", move: "still", talk: ["In 1998, scientists took samples from dying trees all over the Malheur National Forest and compared their DNA.",
       "Sample after sample matched. It was one single fungus, spread over about 965 hectares. That's bigger than 1,600 football fields!",
       "From how fast it grows, they guessed it's somewhere between 2,400 and 8,650 years old."] },
-      { id: "or_sci2", x: 15, y: 9, sprite: "b_student", dir: "left", move: "still", talk: ["Lots of trees here also trade with helpful fungi, like false truffles under the Douglas-firs.",
+      { id: "or_sci2", x: 15, y: 10, sprite: "b_student", dir: "left", move: "still", talk: ["Lots of trees here also trade with helpful fungi, like false truffles under the Douglas-firs.",
         "Scientists still argue about how much trees really share through those links. That's what makes it fun to study!"] }],
     signs: [{ x: 8, y: 9, text: "A cross-section of a fir root, wrapped in black bootlace rhizomorphs. A note: \"Armillaria ostoyae, Malheur N.F.\"" }] });
+  // The gym: Dr. Calder's chamber at the top sits behind a plug of dead roots; the middle is the soil where you grow one
+  // rhizomorph cord from stump to stump (19b_data_puzzles.js); the entry hall at the bottom has two trainers.
   room("or_arena", "a_arena", { name: "Rhizomorph Tunnels", bg: "shells/or_arena", out: ["oregon", 12, 6],
-    props: [{ k: "mossy_log", x: 0, y: 19 }, { k: "mossy_log", x: 2, y: 19 }, { k: "mossy_log", x: 4, y: 19 }, { k: "mossy_log", x: 6, y: 19 }, { k: "mossy_log", x: 8, y: 19 }, { k: "mossy_log", x: 10, y: 19 }, { k: "boulder", x: 12, y: 19 },
-      { k: "mossy_log", x: 3, y: 14 }, { k: "mossy_log", x: 5, y: 14 }, { k: "mossy_log", x: 7, y: 14 }, { k: "mossy_log", x: 9, y: 14 }, { k: "mossy_log", x: 11, y: 14 }, { k: "mossy_log", x: 13, y: 14 },
-      { k: "mossy_log", x: 0, y: 9 }, { k: "mossy_log", x: 2, y: 9 }, { k: "mossy_log", x: 4, y: 9 }, { k: "mossy_log", x: 6, y: 9 }, { k: "mossy_log", x: 8, y: 9 }, { k: "mossy_log", x: 10, y: 9 }, { k: "boulder", x: 12, y: 9 }],
-    npcs: [{ id: "ora_t1", x: 12, y: 18, sprite: "cavediver_f", dir: "left", move: "still", trainer: { name: "June", cls: "Cave Diver", team: [["honey_mushroom", 56], ["false_truffle", 57]], sight: 3, money: 1140,
+    rows: MR.MAPS.a_arena.rows.map((r, y) => (y >= 8 && y <= 17 ? "X" + r.slice(1, -1) + "X" : r)),
+    props: [{ k: "pz_fallen_fir", x: 1, y: 8 }, { k: "pz_fallen_fir", x: 4, y: 8 }, { k: "pz_fallen_fir", x: 9, y: 8 }, { k: "pz_fallen_fir", x: 12, y: 8 },
+      { k: "boulder", x: 2, y: 10 }, { k: "mossy_log", x: 9, y: 11 }, { k: "pz_fallen_fir", x: 4, y: 13 }, { k: "boulder", x: 12, y: 13 }, { k: "pz_fallen_fir", x: 0, y: 15 },
+      { k: "pz_fallen_fir", x: 1, y: 17 }, { k: "pz_fallen_fir", x: 4, y: 17 }, { k: "pz_fallen_fir", x: 9, y: 17 }, { k: "pz_fallen_fir", x: 12, y: 17 },
+      { k: "mossy_log", x: 0, y: 22 }, { k: "mossy_log", x: 14, y: 22 }],
+    npcs: [{ id: "ora_t1", x: 12, y: 20, sprite: "cavediver_f", dir: "left", move: "still", trainer: { name: "June", cls: "Cave Diver", team: [["honey_mushroom", 56], ["false_truffle", 57]], sight: 3, money: 1140,
         before: ["See the black cords on the walls? Rhizomorphs. They're how the big fungus travels from root to root."], after: ["Okay, you can pass."] } },
-      { id: "ora_t2", x: 3, y: 13, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: { name: "Wes", cls: "Mycologist", team: [["lobster", 57], ["charcoal_cup", 57], ["larch_bolete", 57]], sight: 3, money: 1140,
+      { id: "ora_t2", x: 3, y: 21, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: { name: "Wes", cls: "Mycologist", team: [["lobster", 57], ["charcoal_cup", 57], ["larch_bolete", 57]], sight: 3, money: 1140,
         before: ["Lobster mushrooms aren't even one species. It's a mold that took over a russula and turned it red!"], after: ["Nature's weird. I love it. Can't say I love losing, though..."] } },
-      { id: "ora_leader", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", hideIf: "beat_calder",
+      { id: "ora_leader", x: 11, y: 6, sprite: "s_oldman", dir: "down", move: "still", hideIf: "beat_calder",
         trainer: { name: "Dr. Calder", cls: "Leader", team: [["false_truffle", 59], ["honey_mushroom", 60], ["artists_conk", 60], ["burn_morel", 61]], sight: 0, money: 6100, leader: "badge_rhizo", flag: "beat_calder", win: "calder_win",
           before: ["DR. CALDER: Forty years I've studied what lives under these mountains. Root rot, fire, the fungi that come back after.", "DR. CALDER: You met the big one up north. Now meet my team!"],
           after: ["DR. CALDER: Ha! Well played. Your team shows signs of symbiosis within itself! Each fungi on your team works hand in hand with the next. The Rhizomorph Badge is yours."] } },
-      { id: "ora_leader_post", x: 7, y: 7, sprite: "s_oldman", dir: "down", move: "still", showIf: "beat_calder", script: "calder_post" }] });
+      { id: "ora_leader_post", x: 11, y: 6, sprite: "s_oldman", dir: "down", move: "still", showIf: "beat_calder", script: "calder_post" }] });
   room("or_lookout", "b_house", { name: "Fire Lookout", bg: "shells/or_lookout", music: "route", out: ["malheur", 16, 22],
     props: [{ k: "fire_finder", x: 5, y: 5 }, { k: "radio_desk", x: 9, y: 4 }, { k: "lookout_cot", x: 0, y: 7 }, { k: "wood_stove", x: 0, y: 4 }],
     signs: [{ x: 5, y: 5, text: "A fire finder: a round map of the forest with a sighting ring. Line up the sights on a smoke, and the ring tells you its exact direction." }],
@@ -384,12 +393,12 @@ Object.assign(MR.PROPS, {
     fill(g, 5, 5, 6, 5, "D"); fill(g, 23, 5, 24, 5, "D"); g[17][5] = "D"; fill(g, 23, 17, 24, 17, "D");
     fill(g, 3, 19, 10, 20, '"'); fill(g, 19, 19, 28, 20, '"');
     g[8][14] = "S"; g[13][19] = "S";
-    MR.MAPS.oregon = town({ id: "oregon", name: "Blue Mountains", bg: "ground/oregon", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
+    MR.MAPS.oregon = town({ id: "oregon", name: "Blue Mountains", bg: "ground/oregon", rows: rows(g), heal: { map: "or_station", x: 7, y: 8 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.12,
         day: [{ sp: "burn_morel", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }, { sp: "lobster", min: 54, max: 57, w: 12 }, { sp: "larch_bolete", min: 54, max: 57, w: 12 },
           { sp: "charcoal_cup", min: 54, max: 57, w: 10 }, { sp: "turkey_tail", min: 54, max: 57, w: 10 }, { sp: "usnea", min: 54, max: 57, w: 8 }, { sp: "shaggy_mane", min: 54, max: 57, w: 8 }],
         night: [{ sp: "honey_mushroom", min: 54, max: 58, w: 16 }, { sp: "witchs_butter", min: 54, max: 57, w: 10 }, { sp: "birds_nest", min: 54, max: 57, w: 10 }, { sp: "false_truffle", min: 54, max: 57, w: 10 }] } },
-      props: [{ k: "b_orstation", x: 3, y: 3 }, { k: "node_tree", x: 17, y: 3 }, { k: "b_orpost", x: 21, y: 3 }, { k: "cellar_cave", x: 10, y: 4 }, { k: "b_ornursery", x: 4, y: 15 }, { k: "b_orlab", x: 21, y: 15 },
+      props: [{ k: "b_orstation", x: 3, y: 3 }, { k: "node_tree", x: 17, y: 3 }, { k: "b_orpost", x: 21, y: 3 }, { k: "b_oradit", x: 10, y: 4 }, { k: "b_ornursery", x: 4, y: 15 }, { k: "b_orlab", x: 21, y: 15 },
         { k: "pine", x: 9, y: 8 }, { k: "pine", x: 13, y: 15 }, { k: "pine", x: 19, y: 8 }, { k: "larch", x: 27, y: 9 }, { k: "larch", x: 8, y: 14 }, { k: "pine", x: 28, y: 14 }, { k: "pine", x: 18, y: 15 }],
       warps: [door(5, 5, "or_station"), door(6, 5, "or_station"), door(23, 5, "or_post"), door(24, 5, "or_post"), door(5, 17, "or_nursery"), door(23, 17, "or_lab"), door(24, 17, "or_lab"),
         Object.assign({ x: 11, y: 5, if: "or_heart" }, into("or_arena")), Object.assign({ x: 12, y: 5, if: "or_heart" }, into("or_arena")),
@@ -414,7 +423,7 @@ Object.assign(MR.PROPS, {
     patch(14, 25, 21, 31); g[25][15] = "."; g[31][20] = ".";
     g[21][16] = "D";
     g[30][13] = "S"; g[8][10] = "S";
-    MR.MAPS.malheur = town({ id: "malheur", name: "Malheur Forest", music: "route", bg: "ground/malheur", rows: rows(g), heal: { map: "or_station", x: 7, y: 7 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
+    MR.MAPS.malheur = town({ id: "malheur", name: "Malheur Forest", music: "route", bg: "ground/malheur", rows: rows(g), heal: { map: "or_station", x: 7, y: 8 }, route: true, tuft: "summer_tuft", tuftAlt: ["fireweed_tuft", "arnica_tuft", "seed_tuft"], tuftBed: "#2f5a22",
       enc: { litter: { rate: 0.14,
         day: [{ sp: "burn_morel", min: 55, max: 58, w: 18 }, { sp: "charcoal_cup", min: 55, max: 58, w: 12 }, { sp: "false_truffle", min: 55, max: 58, w: 12 }, { sp: "lobster", min: 55, max: 58, w: 10 },
           { sp: "honey_mushroom", min: 55, max: 58, w: 12 }, { sp: "artists_conk", min: 55, max: 58, w: 8 }, { sp: "larch_bolete", min: 55, max: 58, w: 10 }],

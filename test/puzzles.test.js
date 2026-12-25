@@ -1,6 +1,6 @@
 // node test/puzzles.test.js : plays every gym puzzle's switches in plain node (dialogue, sound and fades stubbed out).
 // Checks each gym opens after its three switches, that the Chornobyl tray room can be solved by pushing (same rules as
-// World.tryPush), that the Rhizomorph Tunnels only take its stumps in order,
+// World.tryPush), that the Oregon cord can be grown to the plug in one stump order (World.cordStep),
 // and that every puzzle sprite has its art file.
 const MR = require("./load")((f) => /^(00|05|1\d|2\d)[a-z]?_/.test(f) || f === "54_scripts.js" || f === "59b_puzzles.js"), fs = require("fs");
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL:", m); } };
@@ -43,10 +43,31 @@ const run = async (gym, mapId, order) => {
     ok(best >= 8, `ch_arena: the tray room can be solved (fewest pushes ${best})`); if (process.argv.includes("-v")) console.log("ch_arena fewest pushes:", best);
     MR.G = MR.newGame("Puzzle"); await MR.Scripts.cha_solved(w, P); ok(MR.flag("cha_open"), "ch_arena: covering the last plate opens the blast door");
   }
-  ok(await run("ora", "or_arena", [1, 2, 3]), "or_arena: stumps in order open the roots");
-  ok(!(await run("ora", "or_arena", [3, 2])) && !MR.flag("ora_sw3") && !MR.flag("ora_sw2"), "or_arena: a stump the cords haven't reached does nothing");
-  ok(!(await run("ora", "or_arena", [1, 3])) && !MR.flag("ora_sw3"), "or_arena: skipping the middle stump does nothing");
-  ok(await run("ora", "or_arena", [2, 1, 3, 2, 3]), "or_arena: retrying in the right order works");
+  // Oregon Rhizomorph Tunnels: depth-first search over cord paths with World.cordStep rules (one tile per step, no crossing,
+  // stays in the box, at most `reach` tiles past the last stump it fed on). It must be solvable, and every solution must feed
+  // on the stumps in the same order, so the nearest stump first is a dead end.
+  {
+    const m = MR.MAPS.or_arena, P = m.cord, grid = MR.buildTileGrid(m.rows);
+    const solid = (x, y) => x < P.box[0] || y < P.box[1] || x > P.box[2] || y > P.box[3] || MR.TILES[grid[y][x]].solid
+      || (m.props || []).some((p) => { const d = MR.PROPS[p.k]; return !d.pass && x >= p.x && x < p.x + d.w && y >= p.y && y < p.y + d.d; })
+      || m.objects.some((o) => !o.pass && !o.showIf && o.x === x && o.y === y);
+    const D = [[1, 0], [-1, 0], [0, 1], [0, -1]], orders = new Map(); let sols = 0, nodes = 0;
+    const path = [P.start], seen = new Set([P.start.join()]), order = [];
+    const rec = (e) => {
+      if (++nodes > 3e6) return;
+      const [x, y] = path[path.length - 1];
+      if (P.goals.some(([gx, gy]) => gx === x && gy === y) && order.length === P.stumps.length) { sols++; const k = order.join(">"); orders.set(k, (orders.get(k) || 0) + 1); return; }
+      if (e === 0) return;
+      for (const [dx, dy] of D) { const nx = x + dx, ny = y + dy, k = nx + "," + ny; if (seen.has(k) || solid(nx, ny)) continue;
+        const fed = P.stumps.map((s, i) => i).filter((i) => !order.includes(i) && Math.abs(P.stumps[i][0] - nx) + Math.abs(P.stumps[i][1] - ny) === 1);
+        seen.add(k); path.push([nx, ny]); order.push(...fed); rec(fed.length ? P.reach : e - 1); order.length -= fed.length; path.pop(); seen.delete(k); }
+    };
+    rec(P.reach);
+    ok(sols > 0, "or_arena: the cord can reach the plug after feeding on every stump");
+    ok(orders.size === 1, `or_arena: every solution feeds on the stumps in one order (${[...orders.keys()].join(" | ")})`);
+    if (process.argv.includes("-v")) console.log("or_arena cord solutions:", sols, "stump order:", [...orders.keys()][0]);
+    MR.G = MR.newGame("Puzzle"); const w2 = Object.assign({}, w, { cordClear() {}, map: { id: "or_arena" } }); await MR.Scripts.ora_solved(w2, P); ok(MR.flag("ora_open"), "or_arena: the cord reaching the plug opens the way");
+  }
   for (const m of ["s_arena", "q_arena", "b_arena", "ch_arena", "or_arena", "a_arena"]) for (const o of MR.MAPS[m].objects)
     if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${m}: art for ${o.sprite}`);
   // No puzzle line leaves a scrap (one short line alone on its own text box page), measured like the game's text box.

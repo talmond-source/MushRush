@@ -1,6 +1,24 @@
 // Gym puzzle scripts (data in 19b_data_puzzles.js).
 Object.assign(MR.Scripts, {
   async pz_say(w, def) { await MR.sayAll([].concat(def.arg)); },
+  // cord puzzles (map.cord): start or restart the cord at the living stump, and the moment it rots the plug
+  async cord_start(w, def) {
+    const P = w.map.cord, p = w.player;
+    if (MR.flag(P.flag)) return MR.say("Black rhizomorphs run from this stump all the way to where the plug of roots used to be.");
+    const a = [].concat(def.arg);
+    if (w.cord) { if (await MR.ask("Pull your cord back into the stump and start over?")) { w.cordClear(); w.cordBegin(); MR.Audio.sfx("select"); } return; }
+    if (p.x !== P.start[0] || p.y !== P.start[1]) return MR.say("Stand on the soil just above the stump to start a cord.");
+    await MR.sayAll(a.slice(0, -1));
+    if (!(await MR.ask(a[a.length - 1]))) return;
+    await MR.sayAll(["The number over the tip shows how far the cord can still grow. Grow it right next to a dead stump, and it feeds and grows farther.", "Step back onto the cord to pull it back one tile."]);
+    w.cordBegin(); MR.Audio.sfx("heal");
+  },
+  async ora_solved(w, P) {
+    MR.Audio.sfx("catch"); MR.setFlag(P.flag); w.cordClear();
+    await MR.sayAll(["The rhizomorph reaches the plug of dead roots. The honey fungus rots the old wood soft, and it crumbles away!",
+      "That's how the Humongous Fungus grew so big: cord by cord, root by root."]);
+    const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
+  },
   // push puzzles (map.push): put the room back as it started, and the moment the last tray lands on its plate
   async push_reset(w, def) {
     const a = [].concat(def.arg); await MR.sayAll(a.slice(0, -1));

@@ -13,6 +13,7 @@
     pz_blast: { w: 2, d: 1, ht: 1.8, color: "#7a8288" }, pz_blast_open: { w: 2, d: 1, ht: 1.8, color: "#303030" }, reset_lever: { w: 1, d: 1, ht: 1.2, color: "#c83a2a" },
     pz_stump: { w: 1, d: 1, ht: 0.8, color: "#7a5a3a" }, pz_stump_food: { w: 1, d: 1, ht: 0.8, color: "#c8923a" }, pz_stump_on: { w: 1, d: 1, ht: 0.8, color: "#c8923a" },
     ...Object.fromEntries(["h", "v", "lu", "ld", "ru", "rd"].map((k) => ["pz_cords_" + k, { w: 1, d: 1, ht: 0, color: "#20140c" }])), pz_roots: { w: 2, d: 1, ht: 1.2, color: "#8a6a4a" },
+    pz_root_tip: { w: 1, d: 1, ht: 0.3, color: "#e8d8b0" }, pz_rootwall: { w: 2, d: 1, ht: 1.5, color: "#6a4a2a" }, pz_fallen_fir: { w: 3, d: 1, ht: 0.7, color: "#6a5a3a" }, pz_dead_stump: { w: 1, d: 1, ht: 0.8, color: "#8a8478" },
   });
   const sw = (gym, n, x, y, off, on, text, onText, doneText, more) => {
     const flag = gym + "_sw" + n, arg = Object.assign({ flag, group: [1, 2, 3].map((i) => gym + "_sw" + i), done: gym + "_open", text, doneText }, more);
@@ -76,31 +77,20 @@
     { id: "cha_blast1", x: 8, y: 8, sprite: null, script: "pz_say", hideIf: "cha_open", arg: "The blast door is shut tight." },
     { id: "cha_blast_open", x: 7, y: 8, sprite: "pz_blast_open", w: 2, oy: 15, pass: true, depth: 6 * 16, showIf: "cha_open" });
 
-  // Oregon: Rhizomorph Tunnels. Grow the honey fungus's network stump to stump, in order, until it reaches the dead roots
-  // plugging the tunnel and rots them away. Armillaria spreads through the soil by black "bootlace" cords called
-  // rhizomorphs, from wood it already lives in to the next root. That is how one fungus here covers a whole mountainside.
+  // Oregon: Rhizomorph Tunnels. Grow one honey-fungus cord (a rhizomorph) across the soil, from the living stump to the plug
+  // of dead roots. Armillaria spreads by black "bootlace" cords from wood it already lives in to the next root, and a cord can
+  // only grow so far before it needs new wood to feed on. So here the cord grows one tile per step, can't cross itself, and
+  // can reach 7 tiles past the last stump it fed on (52_scene_world.js cordStep). Feed it on all four dead stumps, then touch
+  // the plug: the fungus rots the dead roots and they crumble. test/puzzles.test.js solves it; test/push.test.js plays it.
   const O = MR.MAPS.or_arena;
-  const orDone = ["The rhizomorphs reach the plug of dead roots. The honey fungus rots the old wood soft, and it crumbles away!",
-    "That's how the Humongous Fungus grew so big: cord by cord, root by root."];
-  const orNot = "An old stump. No rhizomorph reaches it yet. Rhizomorphs grow out from wood the fungus already lives in.";
+  O.cord = { box: [0, 9, 15, 16], start: [7, 16], from: [7, 17], stumps: [[3, 11], [12, 11], [9, 14], [12, 16]], goals: [[7, 9], [8, 9]], reach: 7, flag: "ora_open", solved: "ora_solved" };
   O.objects.push(
-    ...sw("ora", 1, 2, 16, "pz_stump_food", "pz_stump_on", ["Honey mushrooms crowd the base of this stump. The fungus already lives in this wood.",
-      "You rake away the dead needles. Black cords called rhizomorphs push out through the soil, toward the next stump!"], "Black rhizomorph cords run out from this stump.", orDone),
-    ...sw("ora", 2, 6, 11, "pz_stump", "pz_stump_on", ["A rhizomorph from the first stump has reached this one.",
-      "You clear the needles. The black cord wraps the old roots, and honey mushrooms pop up. It grows on toward the next stump."],
-      "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw1", notYet: orNot }),
-    ...sw("ora", 3, 12, 11, "pz_stump", "pz_stump_on", ["Another cord has made it here.", "You clear the way. Honey mushrooms sprout, and the rhizomorph pushes on toward the dead roots blocking the tunnel!"],
-      "Black rhizomorph cords run out from this stump.", orDone, { needs: "ora_sw2", notYet: orNot }),
-    { id: "ora_roots", x: 14, y: 9, sprite: "pz_roots", w: 2, oy: 16, script: "pz_say", hideIf: "ora_open",
-      arg: ["A plug of old dead roots fills the tunnel.", "Honey fungus can rot dead roots soft, but its rhizomorphs don't reach this far yet. They grow out stump to stump."] },
-    { id: "ora_roots1", x: 15, y: 9, sprite: null, script: "pz_say", hideIf: "ora_open", arg: "A plug of old dead roots fills the tunnel." });
-  // the network you grew shows on the floor: a trail of cords from each stump to the next, and from the last one to the gap
-  // path runs from one stump (first cell) to the next stump or the gap (last cell); the cells between get cord tiles that join up
-  const side = ([x, y], [nx, ny]) => (nx < x ? "l" : nx > x ? "r" : ny < y ? "u" : "d");
-  const TILE = { lr: "h", rl: "h", ud: "v", du: "v", lu: "lu", ul: "lu", ld: "ld", dl: "ld", ru: "ru", ur: "ru", rd: "rd", dr: "rd" };
-  const trail = (flag, path) => path.slice(1, -1).forEach((c, i) => O.objects.push({ id: `ora_c_${c[0]}_${c[1]}`, x: c[0], y: c[1], floor: true, pass: true, showIf: flag,
-    sprite: "pz_cords_" + TILE[side(c, path[i]) + side(c, path[i + 2])] }));
-  trail("ora_sw1", [[2, 16], [2, 15], [2, 14], [2, 13], [2, 12], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11]]);
-  trail("ora_sw2", [[6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [11, 11], [12, 11]]);
-  trail("ora_sw3", [[12, 11], [13, 11], [14, 11], [14, 10], [14, 9], [14, 8]]);
+    { id: "ora_start", x: 7, y: 17, sprite: "pz_stump_food", script: "cord_start",
+      arg: ["Honey mushrooms crowd this stump. The fungus lives in this wood.", "Grow a rhizomorph from here? The black cord follows you, one tile per step. It can't cross itself."] },
+    ...O.cord.stumps.map(([x, y], i) => ({ id: "ora_stump" + i, x, y, sprite: "pz_dead_stump", script: "pz_say", hideIf: "ora_open",
+      arg: ["An old dead stump. If your cord grows right next to it, the fungus can feed on the wood and grow farther."] })),
+    ...O.cord.stumps.map(([x, y], i) => ({ id: "ora_stump_on" + i, x, y, sprite: "pz_stump_on", script: "pz_say", showIf: "ora_open", arg: "Honey mushrooms fruit from this stump now." })),
+    { id: "ora_plug", x: 7, y: 8, sprite: "pz_rootwall", w: 2, oy: 15, script: "pz_say", hideIf: "ora_open",
+      arg: ["A plug of old dead roots fills the tunnel.", "Honey fungus can rot dead roots soft. Grow a cord up to it, and feed it on every stump on the way."] },
+    { id: "ora_plug1", x: 8, y: 8, sprite: null, script: "pz_say", hideIf: "ora_open", arg: "A plug of old dead roots fills the tunnel." });
 })();

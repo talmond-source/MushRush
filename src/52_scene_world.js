@@ -20,6 +20,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
     (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
+    this.cordClear(); this.stepNews = null;
     if (this.follower) { this.follower.spr.destroy(); this.follower = null; }
     if (this.over) this.over.destroy();
     Object.values(this.tufts || {}).forEach((t) => t.destroy()); this.tufts = {};
@@ -133,7 +134,9 @@ MR.WorldScene = class extends Phaser.Scene {
     }
     if (t && t.ledge && a === this.player) { this.bump(a); return false; }
     if (a === this.player && !t) { const w = this.map.warps.find((q) => q.x === a.x && q.y === a.y); if (w) { this.run(this.warp(w)); return false; } }
-    if (a === this.player && this.tryPush(nx, ny, dx, dy)) { /* the tray rolled ahead: the player follows it in */ }
+    const grow = a === this.player && this.cord ? this.cordStep(nx, ny) : null;   // a cord puzzle that's growing
+    if (grow === false) { this.bump(a); this.setFrame(a, 0); return false; }
+    if (grow || (a === this.player && this.tryPush(nx, ny, dx, dy))) { /* the tray rolled ahead, or the cord grew: the player follows */ }
     else if (this.blocked(nx, ny, a)) { if (a === this.player) this.bump(a); this.setFrame(a, 0); return false; }
     a.moving = { fx: a.x, fy: a.y, tx: nx, ty: ny, t: 0, dur: a === this.player ? (run ? 0.11 : 0.2) : 0.26, run };
     a.stepAlt ^= 1; this.rustle(nx, ny, a.moving.dur); if (a === this.player) this.followStep(a); return true;
@@ -159,8 +162,58 @@ MR.WorldScene = class extends Phaser.Scene {
       o.spr.setDepth(ty * 16 + 17);
     }
     const left = P.plates.filter(([px, py]) => !this.objs.some((q) => q.def.push && q.x === px && q.y === py)).length;
-    if (on) this.pushNews = left ? () => MR.say(`(${P.plates.length - left} of ${P.plates.length} hot spots covered.)`) : () => MR.Scripts[P.solved](this, P);
+    if (on) this.stepNews = left ? () => MR.say(`(${P.plates.length - left} of ${P.plates.length} hot spots covered.)`) : () => MR.Scripts[P.solved](this, P);
     return true;
+  }
+  // Cord puzzles (map.cord): after cord_start, every step grows the cord one tile. It can't cross itself (stepping back onto
+  // the tile behind the tip pulls the cord back one tile), it withers outside the box, and it can grow `reach` tiles past
+  // the last stump it fed on (a stump feeds it when the cord grows right next to it). Returns false to refuse a step,
+  // true when the step grew or shrank the cord, null to let the usual rules decide.
+  cordBegin() {
+    const P = this.map.cord; this.cordClear();
+    this.cord = { path: [P.start.slice()], e: [P.reach], got: [[]] }; this.cordDraw();
+  }
+  cordStep(x, y) {
+    const P = this.map.cord, C = this.cord, path = C.path, n = path.length, at = (c) => c[0] === x && c[1] === y;
+    if (n > 1 && at(path[n - 2])) { path.pop(); C.e.pop(); C.got.pop(); this.cordDraw(); return true; }
+    if (path.some(at)) return false;
+    if (this.blocked(x, y, this.player)) return null;
+    if (x < P.box[0] || y < P.box[1] || x > P.box[2] || y > P.box[3]) {
+      this.stepNews = () => this.cordWither("Your cord can only grow through the soil. It withers back to the honey stump."); return true;
+    }
+    const got = C.got[n - 1], fed = P.stumps.map((s, i) => i).filter((i) => !got.includes(i) && Math.abs(P.stumps[i][0] - x) + Math.abs(P.stumps[i][1] - y) === 1);
+    path.push([x, y]); C.got.push(got.concat(fed)); C.e.push(fed.length ? P.reach : C.e[n - 1] - 1); this.cordDraw();
+    if (fed.length) MR.Audio.sfx("heal");
+    const all = C.got[n].length === P.stumps.length;
+    if (P.goals.some(([gx, gy]) => gx === x && gy === y)) {
+      this.stepNews = all ? () => MR.Scripts[P.solved](this, P) : () => MR.say("The cord reaches the plug, but it's too weak to rot it. It has to feed on every stump first.");
+    } else if (C.e[n] === 0) this.stepNews = () => this.cordWither("The cord has grown as far as it can without new wood. It withers back to the honey stump.");
+    else if (fed.length) this.stepNews = () => MR.say(`The cord feeds on the old stump! (${C.got[n].length} of ${P.stumps.length} stumps.)`);
+    return true;
+  }
+  async cordWither(msg) { this.cordClear(); MR.Audio.sfx("bump"); if (msg) await MR.say(msg); }
+  cordClear() {
+    (this.cordSpr || []).forEach((s) => s.destroy()); this.cordSpr = []; this.cord = null;
+    const P = this.map && this.map.cord; if (P) this.cordStumps([]);
+  }
+  cordStumps(got) {   // dead stumps the cord has fed on show honey mushrooms
+    const P = this.map.cord;
+    P.stumps.forEach(([x, y], i) => { const o = (this.objs || []).find((q) => q.x === x && q.y === y && q.def.sprite === "pz_dead_stump");
+      if (o && o.spr && o.spr.setTexture) { o.spr.setTexture(MR.Tex.ensure(this, "props/" + (got.includes(i) ? "pz_stump_on" : "pz_dead_stump"))); o.spr.setScale(16 / o.spr.width); } });
+  }
+  cordDraw() {
+    (this.cordSpr || []).forEach((s) => s.destroy()); this.cordSpr = [];
+    const P = this.map.cord, C = this.cord, path = C.path;
+    const side = ([x, y], [nx, ny]) => (nx < x ? "l" : nx > x ? "r" : ny < y ? "u" : "d");
+    const T = { lr: "h", rl: "h", ud: "v", du: "v", lu: "lu", ul: "lu", ld: "ld", dl: "ld", ru: "ru", ur: "ru", rd: "rd", dr: "rd" };
+    path.forEach((c, i) => {
+      const prev = i ? path[i - 1] : P.from, next = path[i + 1];
+      const key = next ? "pz_cords_" + T[side(c, prev) + side(c, next)] : "pz_root_tip";
+      this.cordSpr.push(this.add.image(c[0] * 16, c[1] * 16, MR.Tex.ensure(this, "props/" + key)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(2));
+    });
+    const tip = path[path.length - 1], e = C.e[C.e.length - 1];
+    this.cordSpr.push(MR.UI.text(this, tip[0] * 16 + 8, tip[1] * 16 - 22, String(e), { align: "center", color: e <= 2 ? 0xff7050 : 0xfff2b0, shadow: 0x201008 }).setDepth(9000));
+    this.cordStumps(C.got[C.got.length - 1]);
   }
   bump(a) { const now = performance.now(); if (!this._bump || now - this._bump > 400) { MR.Audio.sfx("bump"); this._bump = now; } }
   stepActor(a, dt) {
@@ -204,7 +257,7 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   async afterStep() {
     const p = this.player, G = MR.G; Object.assign(G, { x: p.x, y: p.y, face: p.face }); G.steps++;
-    if (Object.prototype.hasOwnProperty.call(this, "pushNews") && this.pushNews) { const f = this.pushNews; this.pushNews = null; return this.run(f()); }   // a tray just landed on a plate
+    if (Object.prototype.hasOwnProperty.call(this, "stepNews") && this.stepNews) { const f = this.stepNews; this.stepNews = null; return this.run(f()); }   // a tray landed on a plate, a cord fed or withered
     const w = this.map.warps.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));
     if (w) return this.run(this.warp(w));
     const tr = this.map.triggers.find((q) => q.x === p.x && q.y === p.y && MR.flag(q.if));

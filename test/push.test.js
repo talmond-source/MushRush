@@ -1,4 +1,4 @@
-// node test/push.test.js : plays the Chornobyl shelter tray room with the real overworld code (52_scene_world.js): walks to
+// node test/push.test.js : plays the Chornobyl shelter tray room and the Oregon cord puzzle with the real overworld code (52_scene_world.js): walks to
 // each tray and pushes it, the fewest-push way, until the blast door opens. Also checks a tray can't leave the tray room.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
@@ -26,7 +26,7 @@ let probe = null;
 const look = (kind) => { if (probe) { const p = probe; probe = null; p(kind); } throw new Error("stop"); };
 
 
-MR.Input = { clear() {} }; MR.say = async () => {}; MR.sayAll = async () => {}; MR.ask = async () => true;
+MR.Input = { clear() {} }; MR.Audio = U; MR.say = async () => {}; MR.sayAll = async () => {}; MR.ask = async () => true;
 async function drive(promise) {
   let done = false; promise.then(() => (done = true), (e) => { done = true; console.log(e); });
   for (let i = 0; i < 4000 && !done; i++) { ctx.__now += 16; MR.Wait.tick(); await new Promise((r) => setImmediate(r)); }
@@ -67,5 +67,32 @@ async function walkTo(tx, ty) {   // shortest walk around everything in the way
   MR.G = MR.newGame("T"); ["cha_t1", "cha_t2", "cha_t3"].forEach((id) => (MR.G.defeated["ch_arena:" + id] = true)); W.loadMap("ch_arena", 7, 22, "up");
   const t = W.objs.find((o) => o.def.push); t.x = 7; t.y = 15; await walkTo(7, 14);
   ok(!(await step("down")) && t.y === 15, "a tray stops at the edge of the tray room");
+  // Oregon Rhizomorph Tunnels: grow the cord with the real overworld code along a path found by search
+  {
+    MR.G = MR.newGame("T"); ["ora_t1", "ora_t2"].forEach((id) => (MR.G.defeated["or_arena:" + id] = true)); W.loadMap("or_arena", 7, 23, "up");
+    const P = W.map.cord; ok(await walkTo(P.start[0], P.start[1]), "you can walk to the soil above the honey stump");
+    W.player.face = "down"; await drive(W.run(W.interact())); ok(W.cord && W.cord.path.length === 1, "talking to the honey stump starts a cord");
+    // undo: a step forward and back leaves the cord as it was; the cord can't cross itself
+    ok(await step("right") && W.cord.path.length === 2, "a step grows the cord"); ok(await step("left") && W.cord.path.length === 1, "stepping back onto the cord pulls it back");
+    const solid = (x, y) => x < P.box[0] || y < P.box[1] || x > P.box[2] || y > P.box[3] || W.blocked(x, y, W.player);
+    const found = []; const seen = new Set([P.start.join()]), path = [P.start], order = [];
+    const rec = (e) => { const [x, y] = path[path.length - 1];
+      if (P.goals.some(([gx, gy]) => gx === x && gy === y) && order.length === P.stumps.length) { found.push(path.slice()); return true; }
+      if (e === 0) return false;
+      for (const [d, [dx, dy]] of Object.entries(D)) { const nx = x + dx, ny = y + dy, k = nx + "," + ny; if (seen.has(k) || solid(nx, ny)) continue;
+        const fed = P.stumps.map((s, i) => i).filter((i) => !order.includes(i) && Math.abs(P.stumps[i][0] - nx) + Math.abs(P.stumps[i][1] - ny) === 1);
+        seen.add(k); path.push([nx, ny]); order.push(...fed); if (rec(fed.length ? P.reach : e - 1)) return true; order.length -= fed.length; path.pop(); seen.delete(k); }
+      return false; };
+    rec(P.reach); ok(found.length === 1, "search finds a way for the cord");
+    const route = found[0] || [];
+    for (let i = 1; i < route.length; i++) { const d = Object.entries(D).find(([, [dx, dy]]) => route[i - 1][0] + dx === route[i][0] && route[i - 1][1] + dy === route[i][1])[0];
+      if (!(await step(d))) { ok(false, `the cord grows to ${route[i]}`); break; } }
+    ok(MR.flag("ora_open"), "the cord reaches the plug after feeding on every stump, and the plug rots away");
+    ok(await walkTo(10, 7), "you can walk through to Dr. Calder");
+    // running out: grow straight away from every stump until it withers
+    MR.G = MR.newGame("T"); ["ora_t1", "ora_t2"].forEach((id) => (MR.G.defeated["or_arena:" + id] = true)); W.loadMap("or_arena", 7, 16, "down");
+    W.cordBegin(); for (const d of ["left", "left", "left", "left", "up", "up", "up"]) await step(d);
+    ok(!W.cord, "a cord that grows 7 tiles without feeding withers");
+  }
   console.log(fails ? `${fails} FAILED` : "push: ALL PASSED"); process.exit(fails ? 1 : 0);
 })();

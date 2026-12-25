@@ -28,7 +28,7 @@ Object.assign(MR.Scripts, {
     MR.setFlag("seen_plant");
     const cam = w.cameras.main, Z = MR.ZOOM, wait = (ms) => new Promise((r) => w.time.delayedCall(ms, r));
     cam.stopFollow(); cam.removeBounds();
-    cam.pan(15 * 16, 150, 1600, "Sine.easeInOut"); cam.zoomTo(Math.max(1, Z / 2), 1600, "Sine.easeInOut");
+    cam.pan(17 * 16, 150, 1600, "Sine.easeInOut"); cam.zoomTo(Math.max(1, Z / 2), 1600, "Sine.easeInOut");
     await wait(1700);
     await MR.sayAll(["Past the trees stands Reactor 4 of the Chornobyl Nuclear Power Plant.",
       "This is how the world first saw it in 1986: the roof blown open and the walls scorched."]);
