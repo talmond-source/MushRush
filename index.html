@@ -11993,9 +11993,11 @@ window.addEventListener("load", MR.start);
   ["got_starter", "got_dex", "mom_gift", "prof_saved", "heard_prof", "fern_lab_done", "moon_done", "ch_open", "ch_kit", "ch_kit_found", "seen_plant", "isle_met_guide"].forEach(function (f) { G.flags[f] = true; });
   (a[4] || "").split("+").filter(Boolean).forEach(function (f) { G.flags[f] = true; });
   G.badges = ["badge_native", "badge_helix", "badge_ember", "badge_balance", "badge_frost", "badge_shield"];
-  MR.G = G; G.party.push(MR.makeMon("black_mold", 70));
+  MR.G = G; G.party.push(MR.makeMon("king_bolete", 40));
   var m = MR.MAPS[a[0]]; (m.npcs || []).forEach(function (n) { if (n.trainer && !n.trainer.leader) G.defeated[a[0] + ":" + n.id] = true; });
   G.map = a[0]; G.x = +a[1]; G.y = +a[2]; G.face = a[3] || "up"; MR.save();
+  if (a[5] === "fit") var t = setInterval(function () { var w = MR.world; if (!w || !w.map || w.map.id !== a[0] || !w.cameras) return; clearInterval(t);
+    setTimeout(function () { var cam = w.cameras.main, W = w.mw * 16, H = w.mh * 16; cam.stopFollow(); cam.removeBounds(); cam.setZoom(Math.min(cam.width / W, cam.height / H)); cam.centerOn(W / 2, H / 2); }, 600); }, 200);
 })();
 </script>
 </body>
