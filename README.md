@@ -41,6 +41,7 @@ node test/music.test.js         # soundtrack player: map themes, battle music, l
 node test/pc.test.js            # Specimen Cabinet boxes: old saves keep every mushroom, MOVE keeps the team legal
 node test/reach.test.js         # walks every map from a new save: every door, warp, person and object must be reachable
 node test/push.test.js          # Chornobyl shelter tray room: pushes every tray onto its hot spot with the real overworld code
+node test/exits.test.js         # walks out of (and back into) every Dec 25 themed room, mid-puzzle and solved too, with sprites that break like Phaser's once destroyed
 node test/foe_heals.test.js     # wild and trainer mushrooms never have self-healing moves; caught ones get theirs back
 node test/skin_eyes.test.js     # every skin tone keeps the same eyes on both protagonists, clear of the skin
 node test/play.js dev opening   # headless playthrough: intro, name, starter, rival battle (screenshots in /tmp/shots)
