@@ -185,7 +185,8 @@ MR.WorldScene = class extends Phaser.Scene {
     path.push([x, y]); C.got.push(got.concat(fed)); C.e.push(fed.length ? P.reach : C.e[n - 1] - 1); this.cordDraw();
     if (fed.length) MR.Audio.sfx("heal");
     const all = C.got[n].length === P.stumps.length;
-    if (P.goals.some(([gx, gy]) => gx === x && gy === y)) {
+    if (!P.goals && all && fed.length) this.stepNews = () => MR.Scripts[P.solved](this, P);   // no plug to reach: joining the last stump solves it
+    else if (P.goals && P.goals.some(([gx, gy]) => gx === x && gy === y)) {
       this.stepNews = all ? () => MR.Scripts[P.solved](this, P) : () => MR.say("The cord reaches the plug, but it's too weak to rot it. It has to feed on every stump first.");
     } else if (C.e[n] === 0) this.stepNews = () => this.cordWither("The cord has grown as far as it can without new wood. It withers back to the honey stump.");
     else if (fed.length) this.stepNews = () => MR.say(`The cord feeds on the old stump! (${C.got[n].length} of ${P.stumps.length} stumps.)`);

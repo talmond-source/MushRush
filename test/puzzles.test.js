@@ -44,8 +44,8 @@ const run = async (gym, mapId, order) => {
     MR.G = MR.newGame("Puzzle"); await MR.Scripts.cha_solved(w, P); ok(MR.flag("cha_open"), "ch_arena: covering the last plate opens the blast door");
   }
   // Oregon Rhizomorph Tunnels: depth-first search over cord paths with World.cordStep rules (one tile per step, no crossing,
-  // stays in the box, at most `reach` tiles past the last stump it fed on). It must be solvable, and every solution must feed
-  // on the stumps in the same order, so the nearest stump first is a dead end.
+  // stays in the box, at most `reach` tiles past the last stump it fed on). Feeding on the last stump solves it (Tom, Dec 26:
+  // 9 tiles a leg, and done once all four are joined). It must be solvable in more than one way, so it isn't a hunt for one path.
   {
     const m = MR.MAPS.or_arena, P = m.cord, grid = MR.buildTileGrid(m.rows);
     const solid = (x, y) => x < P.box[0] || y < P.box[1] || x > P.box[2] || y > P.box[3] || MR.TILES[grid[y][x]].solid
@@ -56,17 +56,17 @@ const run = async (gym, mapId, order) => {
     const rec = (e) => {
       if (++nodes > 3e6) return;
       const [x, y] = path[path.length - 1];
-      if (P.goals.some(([gx, gy]) => gx === x && gy === y) && order.length === P.stumps.length) { sols++; const k = order.join(">"); orders.set(k, (orders.get(k) || 0) + 1); return; }
+      if (order.length === P.stumps.length) { sols++; const k = order.join(">"); orders.set(k, (orders.get(k) || 0) + 1); return; }
       if (e === 0) return;
       for (const [dx, dy] of D) { const nx = x + dx, ny = y + dy, k = nx + "," + ny; if (seen.has(k) || solid(nx, ny)) continue;
         const fed = P.stumps.map((s, i) => i).filter((i) => !order.includes(i) && Math.abs(P.stumps[i][0] - nx) + Math.abs(P.stumps[i][1] - ny) === 1);
         seen.add(k); path.push([nx, ny]); order.push(...fed); rec(fed.length ? P.reach : e - 1); order.length -= fed.length; path.pop(); seen.delete(k); }
     };
     rec(P.reach);
-    ok(sols > 0, "or_arena: the cord can reach the plug after feeding on every stump");
-    ok(orders.size === 1, `or_arena: every solution feeds on the stumps in one order (${[...orders.keys()].join(" | ")})`);
+    ok(!P.goals && P.reach === 9, "or_arena: 9 tiles a leg, and no plug to reach");
+    ok(sols > 1, "or_arena: the cord can feed on all four stumps, more than one way");
     if (process.argv.includes("-v")) console.log("or_arena cord solutions:", sols, "stump order:", [...orders.keys()][0]);
-    MR.G = MR.newGame("Puzzle"); const w2 = Object.assign({}, w, { cordClear() {}, map: { id: "or_arena" } }); await MR.Scripts.ora_solved(w2, P); ok(MR.flag("ora_open"), "or_arena: the cord reaching the plug opens the way");
+    MR.G = MR.newGame("Puzzle"); const w2 = Object.assign({}, w, { cordClear() {}, map: { id: "or_arena" } }); await MR.Scripts.ora_solved(w2, P); ok(MR.flag("ora_open"), "or_arena: joining the last stump opens the way");
   }
   for (const m of ["s_arena", "q_arena", "b_arena", "ch_arena", "or_arena", "a_arena"]) for (const o of MR.MAPS[m].objects)
     if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${m}: art for ${o.sprite}`);

@@ -508,3 +508,18 @@ MR.NODE_EXTRA = [
   ["chernobyl", "Chornobyl", 15, 5, () => MR.flag("ch_open")],
   ["oregon", "Blue Mountains", 18, 5, () => MR.G.badges.includes("badge_shield")],
 ];
+
+// Painted ground has no signposts, so a sign tile was an invisible wall you could read (Tom, Dec 26, Blue Mountains). Stand a small wooden
+// sign on every sign tile of a painted outdoor map. Not on the Pripyat plant road (its signs hang on painted lamp posts), the Battle Isles
+// (they put a trail map beside each sign), the reactor hall (plaques on the painted wall), or the washed-out steps and rockfall, which are
+// barriers you read, not signs.
+MR.PROPS.wood_sign = { w: 1, d: 1, ht: 1.25, color: "#8a5e38" };
+for (const m of Object.values(MR.MAPS)) {
+  if (!m.bg || !(m.signs || []).length || /^isle_/.test(m.id) || ["pr_plant", "pr_reactor", "tea_terraces", "alpine_pass"].includes(m.id)) continue;
+  if (!m.bg.startsWith("ground/")) continue;
+  m.props = m.props || [];
+  for (const s of m.signs) {
+    const taken = m.props.some((p) => { const P = MR.PROPS[p.k] || { w: 1, d: 1 }; return s.x >= p.x && s.x < p.x + P.w && s.y >= p.y && s.y < p.y + P.d; });
+    if (!taken) m.props.push({ k: "wood_sign", x: s.x, y: s.y });
+  }
+}

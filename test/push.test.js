@@ -77,7 +77,7 @@ async function walkTo(tx, ty) {   // shortest walk around everything in the way
     const solid = (x, y) => x < P.box[0] || y < P.box[1] || x > P.box[2] || y > P.box[3] || W.blocked(x, y, W.player);
     const found = []; const seen = new Set([P.start.join()]), path = [P.start], order = [];
     const rec = (e) => { const [x, y] = path[path.length - 1];
-      if (P.goals.some(([gx, gy]) => gx === x && gy === y) && order.length === P.stumps.length) { found.push(path.slice()); return true; }
+      if (order.length === P.stumps.length) { found.push(path.slice()); return true; }
       if (e === 0) return false;
       for (const [d, [dx, dy]] of Object.entries(D)) { const nx = x + dx, ny = y + dy, k = nx + "," + ny; if (seen.has(k) || solid(nx, ny)) continue;
         const fed = P.stumps.map((s, i) => i).filter((i) => !order.includes(i) && Math.abs(P.stumps[i][0] - nx) + Math.abs(P.stumps[i][1] - ny) === 1);
@@ -87,12 +87,14 @@ async function walkTo(tx, ty) {   // shortest walk around everything in the way
     const route = found[0] || [];
     for (let i = 1; i < route.length; i++) { const d = Object.entries(D).find(([, [dx, dy]]) => route[i - 1][0] + dx === route[i][0] && route[i - 1][1] + dy === route[i][1])[0];
       if (!(await step(d))) { ok(false, `the cord grows to ${route[i]}`); break; } }
-    ok(MR.flag("ora_open"), "the cord reaches the plug after feeding on every stump, and the plug rots away");
+    ok(MR.flag("ora_open"), "the moment the cord feeds on the fourth stump, the plug rots away");
+    ok(!W.cord, "once it's solved the cord is gone, so you walk freely");
     ok(await walkTo(10, 7), "you can walk through to Dr. Calder");
     // running out: grow straight away from every stump until it withers
     MR.G = MR.newGame("T"); ["ora_t1", "ora_t2"].forEach((id) => (MR.G.defeated["or_arena:" + id] = true)); W.loadMap("or_arena", 7, 16, "down");
-    W.cordBegin(); for (const d of ["left", "left", "left", "left", "up", "up", "up"]) await step(d);
-    ok(!W.cord, "a cord that grows 7 tiles without feeding withers");
+    W.cordBegin(); for (const d of ["up", "up", "up", "up", "up", "up", "up", "left"]) await step(d);
+    ok(W.cord, "8 tiles without feeding: still growing");
+    await step("left"); ok(!W.cord, "a cord that grows 9 tiles without feeding withers");
   }
   console.log(fails ? `${fails} FAILED` : "push: ALL PASSED"); process.exit(fails ? 1 : 0);
 })();

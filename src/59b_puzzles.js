@@ -10,12 +10,12 @@ Object.assign(MR.Scripts, {
     if (p.x !== P.start[0] || p.y !== P.start[1]) return MR.say("Stand on the soil just above the stump to start a cord.");
     await MR.sayAll(a.slice(0, -1));
     if (!(await MR.ask(a[a.length - 1]))) return;
-    await MR.sayAll(["The number over the tip shows how far the cord can still grow. Grow it next to a dead stump to feed it and grow farther.", "Step back onto the cord to pull it back one tile."]);
+    await MR.sayAll(["The number over the tip shows how far the cord can still grow. Grow it next to a dead stump to feed it and grow farther.", "Feed it on all four dead stumps. Step back onto the cord to pull it back one tile."]);
     w.cordBegin(); MR.Audio.sfx("heal");
   },
   async ora_solved(w, P) {
     MR.Audio.sfx("catch"); MR.setFlag(P.flag); w.cordClear();
-    await MR.sayAll(["The rhizomorph reaches the plug of dead roots. The honey fungus rots the old wood soft, and it crumbles away!",
+    await MR.sayAll(["The cord joins the last stump! Fed on all that wood, the honey fungus sends cords to the plug of dead roots. It rots soft and crumbles away!",
       "That's how the Humongous Fungus grew so big: cord by cord, root by root."]);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },
