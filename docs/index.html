@@ -8608,10 +8608,10 @@ MR.WorldScene = class extends Phaser.Scene {
   }
   // ---------- map ----------
   loadMap(id, x, y, face) {
+    this.cordClear(); this.stepNews = null;   // first, while the old room's stumps still exist (they're destroyed just below)
     if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
     (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
-    this.cordClear(); this.stepNews = null;
     if (this.follower) { this.follower.spr.destroy(); this.follower = null; }
     if (this.over) this.over.destroy();
     Object.values(this.tufts || {}).forEach((t) => t.destroy()); this.tufts = {};
@@ -8790,7 +8790,7 @@ MR.WorldScene = class extends Phaser.Scene {
   cordStumps(got) {   // dead stumps the cord has fed on show honey mushrooms
     const P = this.map.cord;
     P.stumps.forEach(([x, y], i) => { const o = (this.objs || []).find((q) => q.x === x && q.y === y && q.def.sprite === "pz_dead_stump");
-      if (o && o.spr && o.spr.setTexture) { o.spr.setTexture(MR.Tex.ensure(this, "props/" + (got.includes(i) ? "pz_stump_on" : "pz_dead_stump"))); o.spr.setScale(16 / o.spr.width); } });
+      if (o && o.spr && o.spr.scene && o.spr.setTexture) { o.spr.setTexture(MR.Tex.ensure(this, "props/" + (got.includes(i) ? "pz_stump_on" : "pz_dead_stump"))); o.spr.setScale(16 / o.spr.width); } });
   }
   cordDraw() {
     (this.cordSpr || []).forEach((s) => s.destroy()); this.cordSpr = [];
