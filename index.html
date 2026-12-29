@@ -4344,7 +4344,7 @@ MR.BATTLE_BG_INDOOR.push("eg_arena", "al_arena", "pa_arena", "tk_arena", "tr_are
   TR.props.push(...[0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15].map((x) => ({ k: "pz_stalagmite", x, y: 8 })), { k: "pz_stalagmite", x: 0, y: 4 }, { k: "pz_stalagmite", x: 15, y: 4 },
     { k: "pz_stalagmite", x: 0, y: 18 }, { k: "pz_stalagmite", x: 15, y: 18 });
   // sleeping bats hang from the rock over the maze; they swirl awake when a plank creaks
-  TR.objects.push(...[[2, 8], [5, 8], [10, 8], [13, 8], [0, 11], [15, 11], [0, 14], [15, 14]].map(([x, y], i) => ({ id: "tra_bat" + i, x, y, sprite: "pz_bats_sleep", pass: true, oy: 22, depth: (y + 1) * 16 + 6 })),
+  TR.objects.push(...[[1, 3], [3, 2], [5, 3], [10, 3], [12, 2], [14, 3], [0, 9], [15, 9], [0, 13], [15, 13]].map(([x, y], i) => ({ id: "tra_bat" + i, x, y, sprite: "pz_bats_sleep", pass: true, oy: 4, depth: 9000 })),
     ...gate("tra", 7, 8, "pz_batgate", "pz_batgate_open", "tra_open", ["An iron gate in the rock, shut.", "Dr. Lupu's note: \"Reach the gate without a single creak and it will open. The bats are sleeping. -M.L.\""]));
   TR.signs.push({ x: 6, y: 17, text: "A sign: QUIET PLEASE. BATS HIBERNATING. Wooden planks creak. Stone does not." });
   TR.props.push({ k: "wood_sign", x: 6, y: 17 });
