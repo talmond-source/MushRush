@@ -30,7 +30,7 @@ MR.reloadArt = (scene, key, cb) => {
   img.onerror = () => { if (++tries.n < 3) setTimeout(() => { img.src = ""; img.src = uri; }, 300 * tries.n); else delete MR._reload[key]; };
   img.src = uri;
 };
-MR.VERSION = "1.0.2";
+MR.VERSION = "1.0.3";
 MR.BUILD = MR.BUILD || { flavor: "dev", touch: true };  // build.py overrides this
 
 // ---------- random ----------
