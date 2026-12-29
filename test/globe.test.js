@@ -1,0 +1,96 @@
+// node test/globe.test.js : the globe fast-travel map (19c_data_globe.js, 57b_globe.js) in plain node.
+// - the land map decodes, and real places land on land or water as they should
+// - every node town has a pin, and the globe opens exactly the towns the old node menu did, save by save
+// - every town (and the Moon) can be picked with the arrow keys, from every node tree
+// - expansion towns stay dim "???" pins until they exist and the E.F. Radiotroph is caught
+const MR = require("./load")((f) => /^(00|05|1\d|2\d)[a-z]?_/.test(f) || f === "57b_globe.js");
+let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL", msg); } };
+
+// ---- the land map ----
+const M = MR.GLOBE_MAP, S = MR.Globe.surface();
+const rows = M.rle.split("."); ok(rows.length === M.h, "map has " + M.h + " rows");
+rows.forEach((r, y) => { let n = 0; for (let i = 0; i < r.length; i += 2) n += M.abc.indexOf(r[i]) * 64 + M.abc.indexOf(r[i + 1]); ok(n === M.w, `row ${y} is ${M.w} wide (got ${n})`); });
+const land = new Uint8Array(M.w * M.h);
+rows.forEach((r, y) => { let x = 0, v = 0; for (let i = 0; i < r.length; i += 2) { const n = M.abc.indexOf(r[i]) * 64 + M.abc.indexOf(r[i + 1]); if (v) land.fill(1, y * M.w + x, y * M.w + x + n); x += n; v ^= 1; } });
+const isLand = (lat, lon) => land[Math.floor((90 - lat) / 180 * M.h) * M.w + Math.floor((lon + 180) / 360 * M.w) % M.w] === 1;
+const share = land.reduce((a, b) => a + b, 0) / land.length; ok(share > 0.25 && share < 0.4, "about a third of the map is land: " + share.toFixed(2));
+for (const [name, lat, lon, want] of [["Sahara", 23, 12, 1], ["Brazil", -10, -52, 1], ["Australia", -25, 134, 1], ["mid-Pacific", 0, -150, 0], ["mid-Atlantic", 10, -35, 0], ["Indian Ocean", -20, 75, 0], ["Siberia", 62, 100, 1]])
+  ok(isLand(lat, lon) === !!want, `${name} is ${want ? "land" : "water"}`);
+ok(S.r.length === M.w * M.h, "surface colours painted");
+
+// ---- pins ----
+const towns = MR.nodeTowns();
+for (const t of towns) ok(MR.GLOBE_PINS.some((p) => p.id === t.id), `node town ${t.id} has a globe pin`);
+for (const p of MR.GLOBE_PINS) {
+  ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, `${p.id} has a real latitude and longitude`);
+  if (p.id === "isle_toxic") ok(!isLand(p.lat, p.lon), "the Battle Isles pin is out in the ocean");
+  else if (p.id === "swamp") ok(isLand(p.lat, p.lon) || isLand(p.lat, p.lon - 0.4), "Cypress Landing sits on the Florida coast");
+  else ok(isLand(p.lat, p.lon), `${p.id} pin is on land`);
+}
+ok(new Set(MR.GLOBE_PINS.map((p) => p.id)).size === MR.GLOBE_PINS.length, "pin ids are unique");
+for (const p of MR.GLOBE_PINS) if (p.badge && MR.MAPS[p.id]) ok(!!MR.BADGES[p.badge] || /^badge_(shield|rhizo)$/.test(p.badge), `${p.id}'s badge ${p.badge} is a real badge`);
+
+// ---- unlocks match the old node menu exactly ----
+const oldDests = (here) => {   // the node menu as it was before the globe (54_scripts.js, Dec 28)
+  const all = [["johnston"], ["qingyuan"], ["swamp"], ["boston"], ["alpine"]].concat((MR.NODE_EXTRA || []).map((d) => d.slice(0, 4)));
+  const open = { johnston: true, qingyuan: true, swamp: MR.flag("met_lan_ying"), boston: MR.G.badges.includes("badge_native"), alpine: MR.G.badges.includes("badge_helix") };
+  (MR.NODE_EXTRA || []).forEach((d) => { open[d[0]] = !!d[4](); });
+  return all.filter(([k]) => k !== here && (open[k] || MR.G.nodes.includes(k))).map(([k]) => k).sort();
+};
+const SAVES = [
+  { flags: ["got_dex"], badges: [], nodes: ["johnston"] },
+  { flags: ["got_dex", "met_lan_ying"], badges: ["badge_native"], nodes: ["johnston", "qingyuan", "swamp"] },
+  { flags: ["got_dex", "met_lan_ying"], badges: ["badge_native", "badge_helix"], nodes: ["johnston", "qingyuan", "swamp", "boston"] },
+  { flags: ["got_dex", "met_lan_ying", "seen_moon", "moon_done", "ch_open"], badges: ["badge_native", "badge_helix", "badge_ember", "badge_balance"], nodes: ["johnston", "qingyuan", "swamp", "boston", "alpine"] },
+  { flags: ["got_dex", "met_lan_ying", "seen_moon", "moon_done", "ch_open", "ef_caught"], badges: ["badge_native", "badge_helix", "badge_ember", "badge_balance", "badge_shield", "badge_rhizo"], nodes: ["johnston", "qingyuan", "swamp", "boston", "alpine", "chernobyl", "oregon", "isle_toxic"] },
+  { flags: ["got_dex"], badges: [], nodes: ["johnston", "boston"] },   // an old save that had visited a node it can't open yet
+];
+const load = (sv) => { MR.G = MR.newGame("Test"); sv.flags.forEach((f) => MR.setFlag(f)); MR.G.badges = sv.badges.slice(); MR.G.nodes = sv.nodes.slice(); };
+for (const [k, sv] of SAVES.entries()) {
+  load(sv);
+  for (const here of sv.nodes) {
+    const stops = MR.globeStops(here), got = stops.filter((s) => s.open && !s.moon).map((s) => s.id).sort(), want = oldDests(here);
+    ok(JSON.stringify(got) === JSON.stringify(want), `save ${k} at ${here}: globe opens ${got} (node menu opened ${want})`);
+    ok(stops.filter((s) => s.here).length === 1 && stops.find((s) => s.here).id === here, `save ${k}: the globe marks ${here} as "you are here"`);
+    ok(stops.find((s) => s.moon).open === MR.flag("seen_moon"), `save ${k}: the Moon opens once you've flown there`);
+    for (const s of stops.filter((q) => q.open && !q.moon)) {
+      const t = towns.find((q) => q.id === s.id), m = MR.MAPS[s.id];
+      ok(t && s.x === t.x && s.y === t.y, `${s.id}: lands on the node tree's arrival spot`);
+      const g = MR.buildTileGrid(m.rows), tile = MR.TILES[g[s.y][s.x]]; ok(tile && !tile.solid, `${s.id}: arrival cell ${s.x},${s.y} is walkable`);
+    }
+  }
+}
+// the Moon: you land where the rocket set down
+{ const mo = MR.GLOBE_MOON, g = MR.buildTileGrid(MR.MAPS.moon.rows); ok(!MR.TILES[g[mo.y][mo.x]].solid, "the Moon landing cell is walkable"); }
+
+// ---- every stop can be picked with the arrow keys, from every node tree ----
+load(SAVES[4]);
+for (const here of SAVES[4].nodes) {
+  const stops = MR.globeStops(here), start = stops.findIndex((s) => s.here), seen = new Map([[start + ":-1", true]]), q = [[start, -1]], reached = new Set([start]);
+  while (q.length) {
+    const [i, prev] = q.shift();
+    for (const d of ["up", "down", "left", "right"]) {
+      const r = MR.Globe.nav(stops, i, d, prev); if (r.i < 0) continue;
+      const np = r.prev !== undefined ? r.prev : prev, key = r.i + ":" + np;
+      reached.add(r.i); if (!seen.has(key)) { seen.set(key, true); q.push([r.i, np]); }
+    }
+  }
+  const missed = stops.filter((s, i) => !reached.has(i)).map((s) => s.id);
+  ok(!missed.length, `from ${here} the arrow keys reach every pin (missed: ${missed})`);
+}
+
+// ---- expansion towns: dim until built AND the E.F. Radiotroph is caught ----
+load(SAVES[4]); MR.G.flags.ef_caught = false;
+const exp = MR.GLOBE_PINS.filter((p) => p.after === "ef_caught").map((p) => p.id);
+ok(exp.length === 5 && exp.includes("egypt"), "five expansion pins, Valley of the Kings among them");
+ok(MR.globeStops("johnston").filter((s) => exp.includes(s.id)).every((s) => !s.open && !s.known), "expansion pins are dim ??? before the catch");
+// pretend the expansion is built: a map and a node entry for Alba
+MR.MAPS.alba = MR.MAPS.alba || Object.assign({}, MR.MAPS.johnston, { id: "alba" }); MR.NODE_EXTRA.push(["alba", "Alba", 17, 5, () => true]);
+ok(!MR.globeStops("johnston").find((s) => s.id === "alba").open, "a built expansion town still waits for the catch");
+MR.setFlag("ef_caught");
+const alba = MR.globeStops("johnston").find((s) => s.id === "alba");
+ok(alba.open && alba.name === "Alba" && alba.x === 17, "after the catch, a built expansion town opens with its node tree's arrival spot");
+ok(!MR.globeStops("johnston").find((s) => s.id === "tokyo").open, "an expansion town that isn't built yet stays ???");
+
+console.log(fails ? `${fails} globe checks failed` : "globe: all checks passed");
+process.exit(fails ? 1 : 0);

@@ -44,6 +44,8 @@ node test/push.test.js          # Chornobyl shelter tray room: pushes every tray
 node test/exits.test.js         # walks out of (and back into) every Dec 25 themed room, mid-puzzle and solved too, with sprites that break like Phaser's once destroyed
 node test/foe_heals.test.js     # wild and trainer mushrooms never have self-healing moves; caught ones get theirs back
 node test/skin_eyes.test.js     # every skin tone keeps the same eyes on both protagonists, clear of the skin
+node test/globe.test.js         # node-tree globe: land map, a pin per town, same unlocks as the old node menu, every pin reachable with the arrow keys
+node test/globe.js              # node-tree globe in Chrome: travels to every town and the Moon by keys (wide) and by taps (phone upright and sideways)
 node test/play.js dev opening   # headless playthrough: intro, name, starter, rival battle (screenshots in /tmp/shots)
 node test/play.js dev explore   # wild battle + catch, trainer, menus
 node test/play.js dev leader    # heal station, trial hall, blackout

@@ -33,7 +33,8 @@ function info(id) {
 }
 
 // ---------- teleports that scripts do ----------
-const NODE_DESTS = [["johnston", 17, 5], ["qingyuan", 17, 4], ["swamp", 12, 9], ["boston", 18, 5], ["alpine", 24, 7]].concat((MR.NODE_EXTRA || []).map((d) => [d[0], d[2], d[3]]));
+// node trees open the globe (57b_globe.js), which reaches every node town (MR.nodeTowns, 19c_data_globe.js) and, after the first flight, the Moon
+const NODE_DESTS = MR.nodeTowns().map((t) => [t.id, t.x, t.y]).concat([["moon", MR.GLOBE_MOON.x, MR.GLOBE_MOON.y]]);
 const qa = MR.MAPS.q_arena.rows, qy = qa.findIndex((r) => r.includes("E"));
 const SCRIPT_TP = { node: NODE_DESTS, cellar_door: [["q_arena", qa[qy].indexOf("E"), qy - 1]], launch: [["moon", 17, 20]], commander_moon: [["cape", 17, 7]] };
 

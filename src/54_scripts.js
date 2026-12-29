@@ -166,19 +166,18 @@ MR.Scripts = {
         "PROF. ALMOND: Touch the roots and the mycelium will carry you to another node tree. I call it Mycorrhizal Motion!",
         "PROF. ALMOND: Start with Qingyuan, in Zhejiang, China. It's where people first learned to grow shiitake!"]);
     }
-    const all = [["johnston", "Johnston", 17, 5], ["qingyuan", "Qingyuan", 17, 4], ["swamp", "Cypress Landing", 12, 9], ["boston", "Boston", 18, 5], ["alpine", "Ötztal", 24, 7]].concat((MR.NODE_EXTRA || []).map((d) => d.slice(0, 4)));   // later chapters add towns in MR.NODE_EXTRA
-    const open = { johnston: true, qingyuan: true, swamp: MR.flag("met_lan_ying"), boston: MR.G.badges.includes("badge_native"), alpine: MR.G.badges.includes("badge_helix") };
-    (MR.NODE_EXTRA || []).forEach((d) => { open[d[0]] = !!d[4](); });
-    const dests = all.filter(([k]) => k !== def.arg && (open[k] || G.nodes.includes(k)));
-    if (!dests.length) return MR.say("The roots pulse softly. No other node answers yet.");
-    await MR.say("The roots pulse with light. Where will the network carry you?", { keep: true });
-    const i = await MR.UI.menu(MR.ui, { items: dests.map((d) => d[1].toUpperCase()).concat(["CANCEL"]), y: 40 });   // width fits the longest town name
-    MR.ui.box.hide();
-    if (i < 0 || i >= dests.length) return;
-    const [k, , tx, ty] = dests[i];
-    MR.Audio.sfx("evolve");
-    for (let n = 0; n < 2; n++) { await MR.fade(0.7, 120, 0xc8fff0); await MR.fade(0, 120, 0xc8fff0); }
-    await MR.fade(1, 400, 0xc8fff0);
+    // every node town (and, once you've flown there, the Moon) on a spinning globe; the old unlock rules decide which you can reach
+    const stops = MR.globeStops(def.arg);
+    if (!stops.some((s) => s.open)) return MR.say("The roots pulse softly. No other node answers yet.");
+    const pick = await MR.Globe.open(MR.ui, { stops });
+    if (!pick) return;
+    const k = pick.id, tx = pick.x, ty = pick.y;
+    // (the globe has already flooded the screen with light)
+    if (pick.moon) {
+      w.loadMap("moon", tx, ty, pick.face); await MR.fade(0, 500, 0xc8fff0);
+      if (!MR.flag("globe_moon")) { MR.setFlag("globe_moon"); await MR.sayAll(["The threads of light stretch up through the sky... and set you down in the grey Moon dust.", "The commander's lander is still parked where you left it."]); }
+      return MR.Scripts.stowaway(w, "moon");
+    }
     w.loadMap(k, tx, ty, "down"); if (!G.nodes.includes(k)) G.nodes.push(k);
     await MR.fade(0, 500, 0xc8fff0);
     if (MR.Scripts.arrive[k] && !MR.flag("seen_" + k)) { MR.setFlag("seen_" + k); if (k === "alpine") { w.cameras.main.shake(1200, 0.008); MR.Audio.sfx("superhit"); } await MR.sayAll(MR.Scripts.arrive[k]); }
