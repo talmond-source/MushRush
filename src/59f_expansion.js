@@ -1,5 +1,5 @@
 // Expansion scripts (maps: 18c_data_expansion.js, gym puzzles: 19c_data_expansion_puzzles.js). FIRST DRAFT dialogue.
-Object.assign(MR.BADGES, { badge_scarab: "Scarab", badge_truffle: "Truffle", badge_quarry: "Quarry", badge_koji: "Koji" });
+if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nour", "Valley of the Kings"], badge_truffle: ["Nonna Rosa", "Alba"], badge_quarry: ["Bastien", "Paris"], badge_koji: ["Haruka Mori", "Tokyo"] });
 
 Object.assign(MR.Scripts, {
   // ---------------- the Spore Gate: the BioLab to 1922 and back ----------------

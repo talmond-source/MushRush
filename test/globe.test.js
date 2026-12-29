@@ -84,13 +84,13 @@ load(SAVES[4]); MR.G.flags.ef_caught = false;
 const exp = MR.GLOBE_PINS.filter((p) => p.after === "ef_caught").map((p) => p.id);
 ok(exp.length === 5 && exp.includes("egypt"), "five expansion pins, Valley of the Kings among them");
 ok(MR.globeStops("johnston").filter((s) => exp.includes(s.id)).every((s) => !s.open && !s.known), "expansion pins are dim ??? before the catch");
-// pretend the expansion is built: a map and a node entry for Alba
-MR.MAPS.alba = MR.MAPS.alba || Object.assign({}, MR.MAPS.johnston, { id: "alba" }); MR.NODE_EXTRA.push(["alba", "Alba", 17, 5, () => true]);
-ok(!MR.globeStops("johnston").find((s) => s.id === "alba").open, "a built expansion town still waits for the catch");
+// pretend Transylvania is built (the other four are): a map and a node entry
+MR.MAPS.transylvania = MR.MAPS.transylvania || Object.assign({}, MR.MAPS.johnston, { id: "transylvania" }); MR.NODE_EXTRA.push(["transylvania", "Transylvania", 17, 5, () => true]);
+ok(!MR.globeStops("johnston").find((s) => s.id === "transylvania").open, "a built expansion town still waits for the catch");
 MR.setFlag("ef_caught");
-const alba = MR.globeStops("johnston").find((s) => s.id === "alba");
-ok(alba.open && alba.name === "Alba" && alba.x === 17, "after the catch, a built expansion town opens with its node tree's arrival spot");
-ok(!MR.globeStops("johnston").find((s) => s.id === "tokyo").open, "an expansion town that isn't built yet stays ???");
+const tr = MR.globeStops("johnston").find((s) => s.id === "transylvania");
+ok(tr.open && tr.name === "Transylvania" && tr.x === 17, "after the catch, a built expansion town opens with its node tree's arrival spot");
+ok(!MR.globeStops("johnston").find((s) => s.id === "tokyo").open, "an expansion town waits for its own unlock (Tokyo: the Paris badge)");
 
 console.log(fails ? `${fails} globe checks failed` : "globe: all checks passed");
 process.exit(fails ? 1 : 0);
