@@ -18,6 +18,7 @@ MR.WorldScene = class extends Phaser.Scene {
   // ---------- map ----------
   loadMap(id, x, y, face) {
     this.cordClear(); this.stepNews = null;   // first, while the old room's stumps still exist (they're destroyed just below)
+    (this.fxSpr || []).forEach((s) => s.destroy()); this.fxSpr = [];   // a map's own drawn effects (the Valley gym's sunbeam)
     if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
     (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
@@ -74,6 +75,7 @@ MR.WorldScene = class extends Phaser.Scene {
     // (stepping into a house and back out doesn't re-announce the town)
     const named = map.outdoor || map.banner || /_arena$|^c_hall$|^m_dome$|^m_core$|^q_cellar0$/.test(id);
     if (named && map.name && map.name !== this.lastArea) { this.lastArea = map.name; if (MR.ui && MR.UI.locationBanner) MR.UI.locationBanner(MR.ui, map.name); }
+    if (map.onLoad && MR.Scripts[map.onLoad]) MR.Scripts[map.onLoad](this);   // a puzzle that draws its own state (mirrors, koji braziers)
   }
   updateTint() {
     const t = this.map.outdoor ? MR.timeTint() : null;

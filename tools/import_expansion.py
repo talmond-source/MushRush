@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Import the Dec 29 expansion art (Valley of the Kings 1922, Alba, Paris, Tokyo) from Tom's ChatGPT pictures.
+Prompts: MushRush-expansion-art-prompts-Dec29.docx. Source folder: $EXP_IN (default the project's mushrush/expansion-art/),
+files named NNN_subject.png after the prompt numbers.
+
+  python3 tools/import_expansion.py            -> everything
+  python3 tools/import_expansion.py sheets     -> one kind only (ground, sheets, shells, walk, portraits, faces, battle)
+
+Ground maps -> art/ground/<map>.webp (32 px per tile), room shells -> art/shells/<map>.webp, object sheets -> art/props/<key>.png
+(each object scaled to its footprint width, as tools/import_layout_art.py does), walking sheets -> art/chars/<sprite>.png,
+the front view of each design sheet -> art/trainers/<sprite>.png, face sheets -> art/faces/<sprite>.png, battle -> art/battle/."""
+import glob, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+sys.path.insert(0, os.path.dirname(__file__))
+from prep_art import remove_bg, remove_bg_strong, ART
+import import_sheets as IS
+import import_portraits as IP
+# blobs, tidy, scale_to and save are the same as in tools/import_layout_art.py (copied: that module needs the old catalog)
+def blobs(img, n_expected):
+    a = remove_bg(img); al = np.array(a)[..., 3] > 0
+    al[-12:, :] = False                                   # screen captures can carry a sliver of page under the image
+    al = ndimage.binary_opening(al, iterations=2)         # drop JPEG specks and 1-px fringes
+    for it in (3, 2, 1, 0):                               # separate objects that nearly touch
+        lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=it) if it else al)
+        big = [s for s in ndimage.find_objects(lab) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 12000]
+        if len(big) >= n_expected: break
+    sl = ndimage.find_objects(lab); sizes = [((s[0].stop - s[0].start) * (s[1].stop - s[1].start), i) for i, s in enumerate(sl)]
+    keep = sorted(sizes, reverse=True)[:n_expected]
+    boxes = [sl[i] for _, i in keep]
+    # reading order: group into rows by vertical centre
+    boxes.sort(key=lambda b: (b[0].start + b[0].stop) / 2)
+    rows, cur = [], []
+    for b in boxes:
+        cy = (b[0].start + b[0].stop) / 2
+        if cur and cy - (cur[-1][0].start + cur[-1][0].stop) / 2 > min(c[0].stop - c[0].start for c in cur) * 0.5: rows.append(cur); cur = []
+        cur.append(b)
+    if cur: rows.append(cur)
+    out = [b for r in rows for b in sorted(r, key=lambda b: b[1].start)]
+    return a, out
+
+def tidy(a):
+    """Crop, then peel off the pink halo that JPEG capture leaves where an object met the magenta background
+    (only pixels on the object's outer edge, so purple details inside an object are kept)."""
+    a = a.crop(a.getbbox()); x = np.array(a).astype(int)
+    for _ in range(3):
+        al = x[..., 3] > 0
+        edge = al & ~ndimage.binary_erosion(al)
+        r, g, b = x[..., 0], x[..., 1], x[..., 2]
+        pink = edge & (r - g > 50) & (b - g > 50) & (b > 110)
+        if not pink.any(): break
+        x[pink, 3] = 0
+    return Image.fromarray(x.astype(np.uint8))
+
+def scale_to(a, w_tiles):
+    a = tidy(a); s = (w_tiles * 32) / a.width
+    sm = a.resize((w_tiles * 32, max(1, round(a.height * s))), Image.LANCZOS)
+    al = sm.split()[3].point(lambda v: 255 if v >= 120 else 0); sm.putalpha(al); return sm
+
+def save(im, rel, webp=False):
+    p = os.path.join(ART, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    if webp: im.convert("RGB").save(p, quality=88, method=6)
+    else: im.save(p)
+
+SRC = os.environ.get("EXP_IN", "/mnt/project-files/mushrush/expansion-art/")
+
+def src(n):
+    f = glob.glob(os.path.join(SRC, f"{n:03d}_*.png")); assert f, f"no picture {n}"; return f[0]
+
+def frame(im):
+    """Trim the black or see-through margin a screen capture can leave around a painted map or room."""
+    a = np.array(im.convert("RGBA")).astype(int); ok = (a[..., 3] > 200) & (a[..., :3].sum(-1) > 30)
+    ys, xs = np.nonzero(ok); return im.convert("RGB").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+# ---------------- what each picture is ----------------
+GROUND = {1: "eg_valley", 2: "eg_wadi", 36: "alba", 37: "al_woods", 59: "paris", 60: "pa_quarry", 81: "tokyo", 82: "tk_glow"}
+SHELLS = {10: ("eg_dighouse", 15, 12), 11: ("eg_tent", 12, 9), 12: ("eg_house", 12, 9), 13: ("eg_labtomb", 14, 10), 14: ("eg_corridor", 8, 16),
+          15: ("eg_ante", 18, 12), 16: ("eg_burial", 16, 12), 17: ("eg_arena", 16, 24),
+          42: ("al_station", 15, 12), 43: ("al_market", 12, 9), 44: ("al_tower", 12, 12), 45: ("al_house", 12, 9), 46: ("al_arena", 16, 24),
+          65: ("pa_station", 15, 12), 66: ("pa_cheese", 12, 9), 67: ("pa_institute", 18, 13), 68: ("pa_house", 12, 9), 69: ("pa_arena", 16, 24),
+          87: ("tk_station", 15, 12), 88: ("tk_miso", 12, 9), 89: ("tk_brewery", 18, 13), 90: ("tk_house", 12, 9), 91: ("tk_arena", 16, 24)}
+# object sheets: picture -> [(prop key, footprint width in tiles)] in reading order; "first" keeps only the first N objects left to right
+SHEETS = {
+  3: [("b_egdig", 6), ("b_egtent", 6), ("b_eghouse", 5), ("b_eglabtomb", 6)],
+  4: [("b_eggym", 4), ("eg_figtree", 4), ("mine_cart", 2), ("donkey", 2)],
+  5: [("date_palm", 2), ("tamarisk", 1), ("rockrose_tuft", 1), ("desert_grass_tuft", 1), ("sand_sieve", 2), ("basket_stack", 1), ("lantern_pole", 1), ("limestone_pile", 1), ("water_jars", 1)],
+  6: [("camp_cot", 2), ("medicine_chest", 2), ("scope_table", 2), ("wash_basin", 1), ("tent_counter", 3), ("supply_shelf", 3), ("brass_tray", 1), ("mud_bench", 3), ("plate_camera", 1), ("pottery_table", 3)],
+  7: [("funeral_couch", 3), ("food_boxes", 1), ("chariot_parts", 2), ("guardian_statue", 1), ("alabaster_vases", 1), ("gilded_shrine", 4), ("sarcophagus", 3), ("hunt_chest", 2)],
+  8: [("sealed_door", 2), ("spore_cloud", 2), ("bat_ledge", 2), ("moldy_bread", 1), ("mold_dishes", 2), ("spotted_wall", 2), ("mask_tray", 1), ("evidence_board", 2)],
+  9: [("spore_gate", 3), ("spore_gate_on", 3), ("arrival_ring", 2)],
+  18: [("pz_mirror_a", 1), ("pz_mirror_b", 1), ("pz_mirror_dull", 1), ("pz_beam_h", 1), ("pz_beam_v", 1), ("pz_moldwall", 2), ("pz_moldwall_open", 2), ("pz_skylight", 1)],
+  38: [("b_alstation", 6), ("b_almarket", 7), ("b_altower", 3), ("b_alhouse", 5)],
+  39: [("b_algym", 4), ("al_oak", 4), ("al_fountain", 2), ("cafe_set", 2)],
+  40: [("hazel_bush", 1), ("poplar", 1), ("young_oak", 2), ("linden", 2), ("vine_row", 3), ("oakleaf_tuft", 1), ("crocus_tuft", 1), ("iron_lamp", 1), ("herb_pots", 1), ("bicycle", 1)],
+  41: [("truffle_counter", 3), ("jar_shelf", 3), ("truffle_case", 2), ("vineyard_painting", 2), ("dog_bed", 1), ("pasta_table", 3), ("iron_stove", 2), ("al_heal_counter", 3), ("hazel_barrels", 2)],
+  47: [("pz_mound", 1), ("pz_mound_flies", 1), ("pz_hole_truffle", 1), ("pz_hole", 1), ("pz_paws", 1), ("pz_irongate", 2), ("pz_irongate_open", 2), ("pz_oakstump", 1)],
+  61: [("b_pastation", 6), ("b_pacheese", 6), ("b_painstitute", 7), ("b_pahouse", 6)],
+  62: [("b_pagym", 4), ("pa_plane", 4), ("pa_fountain", 3), ("metro_entrance", 3)],
+  63: [("plane_young", 2), ("paris_lamp", 1), ("pa_bench", 2), ("cafe_wicker", 2), ("flower_cart", 2), ("iron_railing", 2), ("dandelion_tuft", 1), ("daisy_tuft", 1), ("green_chair", 1)],
+  64: [("cheese_counter", 3), ("cheese_rack", 2), ("swan_bench", 3), ("brass_scope", 1), ("mold_cabinet", 2), ("grand_piano", 2), ("marble_fireplace", 2), ("tall_bookcase", 2), ("pa_heal_counter", 3)],
+  70: [("pz_line_h", 1), ("pz_line_v", 1), ("pz_line_corner", 1), ("pz_line_t", 1), ("pz_bonewall", 3), ("pz_candles", 1), ("pz_marker", 1), ("pz_archgate", 2), ("pz_archgate_open", 2)],
+  83: [("b_tkstation", 6), ("b_tkmiso", 6), ("b_tkbrewery", 7), ("b_tkhouse", 5)],   # the picture also repeats the four big props: keep the first four
+  84: [("b_tkgym", 4), ("tk_ginkgo", 4), ("torii", 3), ("ferry_pier", 4)],
+  85: [("ginkgo_young", 2), ("red_maple", 2), ("tk_stone_lantern", 1), ("vending", 1), ("tree_fern", 2), ("fallen_log", 2), ("ginkgo_tuft", 1), ("fern_tuft", 1), ("plant_steps", 1), ("paper_lantern", 1)],
+  86: [("miso_barrels", 3), ("koji_shelf", 2), ("tk_counter", 3), ("sake_tank", 2), ("rice_steamer", 2), ("tatami_table", 2), ("futon_shelf", 2), ("tk_heal_counter", 3), ("brew_tools", 2)],
+  92: [("pz_rice", 1), ("pz_koji", 1), ("pz_koji_hot", 1), ("pz_brazier", 1), ("pz_brazier_on", 1), ("pz_shoji", 2), ("pz_shoji_open", 2)],
+}
+SHEET_FOUND = {83: 8}   # pictures with more objects than we keep
+# walking sheets (3 x 4: down, up, left, right) and how tall the person stands in a 58 px frame (adults 50, like everyone else)
+WALK = {24: ("eg_samira", 50), 25: ("eg_director", 50), 26: ("eg_foreman", 50), 27: ("eg_waterboy", 42),
+        52: ("al_rosa", 46), 53: ("al_dog", 26), 54: ("al_seller", 50), 55: ("al_chef", 50),
+        75: ("pa_bastien", 50), 76: ("pa_cheesemonger", 50), 77: ("pa_guide", 50),
+        97: ("tk_haruka", 50), 98: ("tk_grandma", 46), 99: ("tk_guide", 50)}
+DESIGN = {20: "eg_samira", 21: "eg_director", 22: "eg_foreman", 23: "eg_waterboy", 49: "al_rosa", 50: "al_seller", 51: "al_chef",
+          72: "pa_bastien", 73: "pa_cheesemonger", 74: "pa_guide", 94: "tk_haruka", 95: "tk_grandma", 96: "tk_guide"}
+FACES = {28: ["eg_samira", "eg_director", "eg_foreman", "eg_waterboy"], 56: ["al_rosa", "al_seller", "al_chef"],
+         78: ["pa_bastien", "pa_cheesemonger", "pa_guide"], 100: ["tk_haruka", "tk_grandma", "tk_guide"]}
+BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena"}
+
+# ---------------- importers ----------------
+def do_ground():
+    for n, name in GROUND.items():
+        save(frame(Image.open(src(n))).resize((32 * 32, 24 * 32), Image.LANCZOS), f"ground/{name}.webp", True); print("ground", name)
+
+def do_shells():
+    for n, (name, w, h) in SHELLS.items():
+        save(frame(Image.open(src(n))).resize((w * 32, h * 32), Image.LANCZOS), f"shells/{name}.webp", True); print("shell", name)
+
+def do_sheets():
+    for n, items in SHEETS.items():
+        want = SHEET_FOUND.get(n, len(items))
+        a, boxes = blobs(Image.open(src(n)).convert("RGBA"), want)
+        if want != len(items): boxes = sorted(boxes, key=lambda b: b[1].start)[:len(items)]
+        if len(boxes) != len(items): print(f"!! {n}: found {len(boxes)} objects, expected {len(items)}")
+        for (k, w), b in zip(items, boxes): save(scale_to(a.crop((b[1].start, b[0].start, b[1].stop, b[0].stop)), w), f"props/{k}.png")
+        print("sheet", n, [k for k, _ in items])
+
+def do_walk():
+    for n, (name, tall) in WALK.items():
+        g = IS.cells(Image.open(src(n)).convert("RGBA"), 3, 4)
+        hs = [remove_bg(c).getbbox() for row in g for c in row]; hs = [b[3] - b[1] for b in hs if b]
+        IS.SCALE = tall / max(hs)
+        IS.UP = os.path.dirname(src(n)) + "/"; IS.walk(os.path.basename(src(n)), name); print("walk", name, round(IS.SCALE, 3))
+
+def do_portraits():
+    for n, name in DESIGN.items():
+        a, boxes = IP.figures(Image.open(src(n)).convert("RGBA"), cut=0.98)
+        b = boxes[0]; IP.save(IP.shrink(a.crop((b[1].start, b[0].start, b[1].stop, b[0].stop))), f"trainers/{name}.png"); print("portrait", name)
+
+def do_faces():
+    for n, names in FACES.items():
+        a = remove_bg_strong(Image.open(src(n)).convert("RGBA")); al = np.array(a)[..., 3] > 0
+        lab, k = ndimage.label(ndimage.binary_dilation(al, iterations=2))
+        boxes = sorted([b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > al.shape[0] * 0.3], key=lambda b: b[1].start)
+        if len(boxes) != len(names): print(f"!! faces {n}: found {len(boxes)}, expected {len(names)}")
+        for name, b in zip(names, boxes):
+            y0, y1, x0, x1 = b[0].start, b[0].stop, b[1].start, b[1].stop; side = max(x1 - x0, y1 - y0); cx = (x0 + x1) // 2
+            c = Image.new("RGBA", (side, side)); c.paste(a.crop((x0, y0, x1, y1)), (side // 2 - (cx - x0), side - (y1 - y0)))
+            save(c.resize((96, 96), Image.LANCZOS), f"faces/{name}.png")
+        print("faces", names)
+
+def do_battle():
+    for n, name in BATTLE.items():
+        im = Image.open(src(n)).convert("RGB"); s = min(im.size); x0 = (im.width - s) // 2; y0 = im.height - s
+        save(im.crop((x0, y0, x0 + s, y0 + s)).resize((480, 480), Image.LANCZOS), f"battle/{name}.webp", True); print("battle", name)
+
+if __name__ == "__main__":
+    kinds = sys.argv[1:] or ["ground", "shells", "sheets", "walk", "portraits", "faces", "battle"]
+    for k in kinds: globals()["do_" + k]()

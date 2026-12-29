@@ -2,7 +2,7 @@
 // Checks each gym opens after its three switches, that the Chornobyl tray room can be solved by pushing (same rules as
 // World.tryPush), that the Oregon cord can be grown to the plug in one stump order (World.cordStep),
 // and that every puzzle sprite has its art file.
-const MR = require("./load")((f) => /^(00|05|1\d|2\d)[a-z]?_/.test(f) || f === "54_scripts.js" || f === "59b_puzzles.js"), fs = require("fs");
+const MR = require("./load")((f) => /^(00|05|1\d|2\d)[a-z]?_/.test(f) || f === "54_scripts.js" || f === "59b_puzzles.js" || f === "59f_expansion.js"), fs = require("fs");
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL:", m); } };
 const said = []; MR.say = async (t) => { said.push(t); }; MR.sayAll = async (l) => { said.push(...[].concat(l)); };
 MR.fade = async () => {}; MR.Audio = Object.assign({}, MR.Audio, { sfx() {}, play() {} });
@@ -70,6 +70,44 @@ const run = async (gym, mapId, order) => {
   }
   for (const m of ["s_arena", "q_arena", "b_arena", "ch_arena", "or_arena", "a_arena"]) for (const o of MR.MAPS[m].objects)
     if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${m}: art for ${o.sprite}`);
+  // ---------- the expansion gyms (19c_data_expansion_puzzles.js) ----------
+  {
+    // Valley mirrors: try every way the six stands can face, with the dusty one wiped or not. Exactly one way lights the mold
+    // door, it needs the dusty mirror cleaned, and the room doesn't start solved.
+    const m = MR.MAPS.eg_arena, P = m.mirror, n = P.mirrors.length, wins = [];
+    for (let k = 0; k < 1 << (n + 1); k++) { const F = (f) => { if (!f) return true; const c = /^ega_c(\d)$/.exec(f), t = /^ega_m(\d)$/.exec(f); return c ? !!(k >> n & 1) : t ? !!(k >> +t[1] & 1) : false; };
+      const B = MR.mirrorBeam(m, F); if (B.solved) wins.push([k, B.hits.join(" ")]); }
+    const ways = new Set(wins.map(([, h]) => h));   // a stand the beam never touches can face either way
+    ok(ways.size === 1 && wins.every(([k]) => k >> n & 1), `eg_arena: one way to aim the mirrors lights the mold door (${ways.size})`);
+    ok(!MR.mirrorBeam(m, (f) => !f).solved, "eg_arena: the mirrors don't start solved");
+    // Alba: every paw print is on open ground, each trail ends next to its truffle, and the dog stands beside it
+    const A = MR.MAPS.al_arena, D = A.dog, ag = MR.buildTileGrid(A.rows), free = (x, y) => !MR.TILES[ag[y][x]].solid
+      && !(A.props || []).some((p) => { const d = MR.PROPS[p.k]; return !d.pass && x >= p.x && x < p.x + d.w && y >= p.y && y < p.y + d.d; })
+      && !D.targets.concat(D.decoys).some(([a, b]) => a === x && b === y);
+    D.trails.forEach((t, s) => { ok(t.every(([x, y]) => free(x, y)), `al_arena: trail ${s} runs over open ground`);
+      const [ex, ey] = t[t.length - 1], [tx, ty] = D.targets[s]; ok(Math.abs(ex - tx) + Math.abs(ey - ty) === 1, `al_arena: trail ${s} ends next to its truffle`);
+      ok(Math.abs(D.dogs[s][0] - tx) + Math.abs(D.dogs[s][1] - ty) === 1, `al_arena: Tartufo waits beside truffle ${s}`); });
+    MR.G = MR.newGame("Puzzle"); const wa = Object.assign({}, w, { map: A });
+    for (let s = 0; s < 3; s++) await MR.Scripts.al_dig(wa, { arg: { stage: s } });
+    ok(MR.flag("ala_open"), "al_arena: three truffles open the gate");
+    // Paris: the black line is one unbroken walk from the entrance to the gate, over open tunnel only
+    const Pm = MR.MAPS.pa_arena.maze, op = new Set(Pm.open);
+    ok(Pm.path.length > 12 && Pm.path.every((c, i) => op.has(c.join()) && (!i || Math.abs(c[0] - Pm.path[i - 1][0]) + Math.abs(c[1] - Pm.path[i - 1][1]) === 1)), `pa_arena: the line runs unbroken through the tunnels (${Pm.path.length} tiles)`);
+    ok(Pm.path[0].join() === "7,16" && Pm.path[Pm.path.length - 1].join() === "7,9", "pa_arena: the line starts at the entrance and ends at the gate");
+    ok(Pm.open.filter((k) => { const [x, y] = k.split(",").map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => op.has((x + dx) + "," + (y + dy))).length === 1; }).length >= 4, "pa_arena: the tunnels have dead ends");
+    MR.G = MR.newGame("Puzzle"); await MR.Scripts.pa_line_end(Object.assign({}, w, { map: MR.MAPS.pa_arena })); ok(MR.flag("paa_open"), "pa_arena: the end of the line opens the gate");
+    // Tokyo koji: exactly one set of lit braziers makes every tray just right, and it isn't all of them or none
+    const K = MR.MAPS.tk_arena.koji, nb = K.braziers.length, ks = [];
+    for (let k = 0; k < 1 << nb; k++) { const lit = K.braziers.map((_, i) => !!(k >> i & 1)); if (MR.kojiCount(K, lit).every((c) => c === 1)) ks.push(k); }
+    ok(ks.length === 1, `tk_arena: one set of braziers makes perfect koji (${ks.length})`);
+    ok(K.trays.filter((_, i) => K.braziers.filter(([bx, by]) => Math.abs(bx - K.trays[i][0]) + Math.abs(by - K.trays[i][1]) === 1).length >= 2).length >= 3, "tk_arena: several trays sit between two braziers");
+    MR.G = MR.newGame("Puzzle"); const wt = Object.assign({}, w, { map: MR.MAPS.tk_arena, objs: [] });
+    K.braziers.forEach((_, i) => { if (ks[0] >> i & 1) MR.setFlag("tka_b" + i, true); });
+    const last = K.braziers.findIndex((_, i) => ks[0] >> i & 1); MR.setFlag("tka_b" + last, false);
+    await MR.Scripts.koji_brazier(wt, { arg: last }); ok(MR.flag("tka_open"), "tk_arena: the last right brazier opens the door");
+    for (const id of ["eg_arena", "al_arena", "pa_arena", "tk_arena"]) for (const o of MR.MAPS[id].objects.concat(MR.MAPS[id].props.map((p) => ({ sprite: p.k }))))
+      if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${id}: art for ${o.sprite}`);
+  }
   // No puzzle line leaves a scrap (one short line alone on its own text box page), measured like the game's text box.
   const g = MR.FONTS.main.glyphs, measure = (t) => { let n = 0; for (const c of String(t)) n += g[c] ? g[c][4] : 6; return n; };
   for (const [id, map] of Object.entries(MR.MAPS)) for (const o of map.objects || []) {

@@ -1,0 +1,451 @@
+// The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris and Tokyo. Transylvania comes later.
+// Art: Tom's ChatGPT pictures from MushRush-expansion-art-prompts-Dec29.docx, cut by tools/import_expansion.py. The town maps follow
+// the layout guides drawn for those prompts tile for tile, so each map's rows below are that same layout.
+// PLACEHOLDERS until the new species exist: wild mushrooms and trainer teams use species already in the game, and the
+// dialogue is a first draft. Gym puzzles: 19c_data_expansion_puzzles.js. Scripts: 59f_expansion.js.
+// Nothing here can be reached before the E.F. Radiotroph is caught (the Spore Gate in the BioLab, then the node trees).
+
+// ---------------- pieces ----------------
+(() => {
+  const P = (w, d, ht, color, more) => Object.assign({ w, d, ht, color }, more);
+  const C = { counter: true };
+  Object.assign(MR.PROPS, {
+    // Valley of the Kings, 1922
+    b_egdig: P(6, 3, 3, "#e8e0d0"), b_egtent: P(6, 3, 2.6, "#e8d8b0"), b_eghouse: P(5, 3, 3, "#d8c8a0"), b_eglabtomb: P(6, 3, 3.2, "#d8b880"),
+    b_eggym: P(4, 2, 2.6, "#c8a870"), eg_figtree: P(4, 2, 4, "#6a8a3a"), mine_cart: P(2, 1, 1, "#6a5a4a"), donkey: P(2, 1, 1.4, "#8a8a8a"),
+    date_palm: P(2, 1, 3, "#7a9a3a"), tamarisk: P(1, 1, 1.2, "#7a9a5a"), rockrose_tuft: P(1, 1, 0.6, "#c8c040"), desert_grass_tuft: P(1, 1, 0.6, "#c8b070"),
+    sand_sieve: P(2, 1, 1, "#9a7a4a"), basket_stack: P(1, 1, 0.8, "#b08a50"), lantern_pole: P(1, 1, 1.8, "#6a5a4a"), limestone_pile: P(1, 1, 0.7, "#e0d0a8"), water_jars: P(1, 1, 1.2, "#b86a3a"),
+    camp_cot: P(2, 1, 0.7, "#c8b890"), medicine_chest: P(2, 1, 1, "#8a5a32", C), scope_table: P(2, 1, 1.2, "#8a6a42"), wash_basin: P(1, 1, 1.3, "#e8e8e8"),
+    tent_counter: P(3, 1, 1, "#9a7a4a", C), supply_shelf: P(3, 1, 1.4, "#8a6a42"), brass_tray: P(1, 1, 0.9, "#c8a040"), mud_bench: P(3, 1, 0.8, "#c8a070"),
+    plate_camera: P(1, 1, 1.6, "#4a3a2a"), pottery_table: P(3, 1, 1, "#9a7a4a"),
+    funeral_couch: P(3, 1, 1.2, "#e0b030"), food_boxes: P(1, 1, 1.2, "#f0e8d8"), chariot_parts: P(2, 1, 1.4, "#e0b030"), guardian_statue: P(1, 1, 2.2, "#2a2420"),
+    alabaster_vases: P(1, 1, 1.1, "#f0ead8"), gilded_shrine: P(4, 2, 2, "#e0b030"), sarcophagus: P(3, 1, 1, "#e0c890"), hunt_chest: P(2, 1, 1.2, "#e0c060"),
+    sealed_door: P(2, 1, 2, "#e0d0b0"), spore_cloud: P(2, 1, 1, "#c8d070", { pass: true }), bat_ledge: P(2, 1, 1, "#9a8a6a"), moldy_bread: P(1, 1, 0.8, "#a08a40"),
+    mold_dishes: P(2, 1, 1.1, "#a07040"), spotted_wall: P(2, 1, 1.2, "#e0c890"), mask_tray: P(1, 1, 0.5, "#9a7a4a"), evidence_board: P(2, 1, 1.6, "#9a7a4a"),
+    spore_gate: P(3, 1, 3, "#c89a40"), spore_gate_on: P(3, 1, 3, "#60c0f0"), arrival_ring: P(2, 2, 0.2, "#a0e0f0", { pass: true }),
+    // Alba
+    b_alstation: P(6, 3, 3.4, "#c86a3a"), b_almarket: P(7, 3, 3, "#b85a3a"), b_altower: P(3, 3, 5.4, "#b85a3a"), b_alhouse: P(5, 3, 3.4, "#e0a040"),
+    b_algym: P(4, 2, 2.4, "#8a8a7a"), al_oak: P(4, 2, 4, "#c86a2a"), al_fountain: P(2, 1, 1, "#c8c0b0"), cafe_set: P(2, 1, 1.6, "#c83a3a"),
+    hazel_bush: P(1, 1, 1, "#6a8a3a"), poplar: P(1, 1, 2.8, "#e0b040"), young_oak: P(2, 1, 2.2, "#d0702a"), linden: P(2, 1, 2.2, "#e0c040"), vine_row: P(3, 1, 1.2, "#7a4a6a"),
+    oakleaf_tuft: P(1, 1, 0.6, "#a0a040"), crocus_tuft: P(1, 1, 0.6, "#9a70c8"), iron_lamp: P(1, 1, 2, "#2a2a2a"), herb_pots: P(1, 1, 0.8, "#c86a3a"), bicycle: P(1, 1, 0.9, "#6a3a6a"),
+    truffle_counter: P(3, 1, 1.2, "#6a4228", C), jar_shelf: P(3, 1, 1.6, "#7a4a2a"), truffle_case: P(2, 1, 1.2, "#7a4a2a"), vineyard_painting: P(2, 1, 1, "#c8902a"),
+    dog_bed: P(1, 1, 0.5, "#a06a3a"), pasta_table: P(3, 1, 1, "#9a6a3c"), iron_stove: P(2, 1, 1.8, "#3a3a3a"), al_heal_counter: P(3, 1, 1.2, "#7a4a2a", C), hazel_barrels: P(2, 1, 1.2, "#8a5a32"),
+    // Paris
+    b_pastation: P(6, 3, 3.6, "#e0d8c0"), b_pacheese: P(6, 3, 3.6, "#2a3a6a"), b_painstitute: P(7, 3, 3.6, "#b85a3a"), b_pahouse: P(6, 3, 4.2, "#e0d8c0"),
+    b_pagym: P(4, 2, 3, "#e0d0b0"), pa_plane: P(4, 2, 4.2, "#8a9a5a"), pa_fountain: P(3, 1, 2.2, "#e0d0b0"), metro_entrance: P(3, 1, 2.2, "#3a6a4a"),
+    plane_young: P(2, 1, 2.6, "#8aa04a"), paris_lamp: P(1, 1, 2.6, "#2a4a3a"), pa_bench: P(2, 1, 0.8, "#3a6a4a"), cafe_wicker: P(2, 1, 1, "#c8a870"),
+    flower_cart: P(2, 1, 1.4, "#5a8a4a"), iron_railing: P(2, 1, 0.9, "#2a2a2a"), dandelion_tuft: P(1, 1, 0.5, "#e0d040"), daisy_tuft: P(1, 1, 0.5, "#f0f0f0"), green_chair: P(1, 1, 0.9, "#3a6a4a"),
+    cheese_counter: P(3, 1, 1.2, "#6a5a3a", C), cheese_rack: P(2, 1, 1.8, "#8a5a32"), swan_bench: P(3, 1, 1.4, "#7a4a2a"), brass_scope: P(1, 1, 1.4, "#c8a040"),
+    mold_cabinet: P(2, 1, 2, "#6a4228"), grand_piano: P(2, 1, 1.6, "#1a1a1a"), marble_fireplace: P(2, 1, 1.8, "#e8e0d8"), tall_bookcase: P(2, 1, 2.2, "#6a4228"), pa_heal_counter: P(3, 1, 1.2, "#6a4228", C),
+    // Tokyo
+    b_tkstation: P(6, 3, 3.6, "#e8e8e8"), b_tkmiso: P(6, 3, 3.6, "#6a4a2a"), b_tkbrewery: P(7, 3, 3.6, "#e8e8e0"), b_tkhouse: P(5, 3, 4, "#d8d0b8"),
+    b_tkgym: P(4, 2, 3.2, "#c8b090"), tk_ginkgo: P(4, 2, 4, "#e8c030"), torii: P(3, 1, 2.6, "#e04a2a"), ferry_pier: P(4, 1, 2.2, "#8a6a42"),
+    ginkgo_young: P(2, 1, 2.2, "#e8c030"), red_maple: P(2, 1, 2.2, "#c83a2a"), tk_stone_lantern: P(1, 1, 1.4, "#9a9a8a"), vending: P(1, 1, 1.8, "#c83a3a"), tree_fern: P(2, 1, 2, "#4a8a3a"),
+    fallen_log: P(2, 1, 0.7, "#6a5a3a"), ginkgo_tuft: P(1, 1, 0.6, "#8aa040"), fern_tuft: P(1, 1, 0.6, "#4a8a3a"), plant_steps: P(1, 1, 1, "#8a6a42"), paper_lantern: P(1, 1, 1.8, "#e04a2a"),
+    miso_barrels: P(3, 1, 1.2, "#8a5a32"), koji_shelf: P(2, 1, 1.6, "#c8a070"), tk_counter: P(3, 1, 1, "#d8b080", C), sake_tank: P(2, 1, 2.4, "#a07040"),
+    rice_steamer: P(2, 1, 1.8, "#a05a3a"), tatami_table: P(2, 1, 0.8, "#c8b870"), futon_shelf: P(2, 1, 0.9, "#e8e0d0"), tk_heal_counter: P(3, 1, 1.2, "#e0c8a0", C), brew_tools: P(2, 1, 1.6, "#8a6a42"),
+  });
+})();
+
+// ---------------- maps ----------------
+(() => {
+  const town = (o) => Object.assign({ outdoor: true, music: "town", warps: [], npcs: [], signs: [], triggers: [], objects: [], props: [] }, o);
+  // a painted room: wall rows on top, doormat cells on the bottom row, everything else floor
+  const shellRows = (w, h, wall, doors) => Array.from({ length: h }, (_, y) => (y < wall ? "X".repeat(w) : y < h - 1 ? "_".repeat(w) : [...Array(w)].map((_, x) => (doors.includes(x) ? "E" : "_")).join("")));
+  const room = (id, o) => {
+    const rows = o.rows || shellRows(o.w, o.h, o.wall, o.doors), exits = [];
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "E") exits.push([x, y]); }));
+    const m = Object.assign({ id, outdoor: false, music: "station", props: [], npcs: [], signs: [], triggers: [], objects: [], bg: "shells/" + id }, o, { rows });
+    m.warps = exits.map(([x, y]) => ({ x, y, to: o.out[0], tx: o.out[1], ty: o.out[2], face: "down" })).concat(o.warps || []);
+    m.entry = [exits[0][0], exits[0][1] - 1];
+    ["out", "w", "h", "wall", "doors"].forEach((k) => delete m[k]); MR.MAPS[id] = m; return m;
+  };
+  const into = (id) => { const m = MR.MAPS[id]; return { to: id, tx: m.entry[0], ty: m.entry[1], face: "up" }; };
+  const door = (x, y, id, more) => Object.assign({ x, y }, into(id), more);
+  // the layout guides' letters -> map letters: borders are solid, roads and paths walkable, wild patches have mushrooms
+  const LAY = { "#": "T", ".": ".", "=": ",", ":": ",", P: ",", B: ".", N: ".", A: ".", S: ",", w: '"', "~": "~", R: "o", m: "o" };
+  const layout = (rows) => rows.map((r) => [...r].map((c) => LAY[c]).join(""));
+  const put = (rows, cells, ch) => cells.forEach(([x, y]) => { rows[y] = rows[y].slice(0, x) + ch + rows[y].slice(x + 1); });
+  const span = (x0, x1, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);
+  const enc = (lo, day, night, rate = 0.12) => ({ litter: { rate, day: day.map(([sp, w]) => ({ sp, min: lo, max: lo + 4, w })), night: night.map(([sp, w]) => ({ sp, min: lo, max: lo + 4, w })) } });
+  const node = (id, x, y) => [0, 1, 2, 3].map((i) => ({ id: id + "node" + i, x: x + i, y, sprite: null, script: "node", arg: id }));
+  const T = (name, cls, team, money, before, after) => ({ name, cls, team, sight: 3, money, before: [].concat(before), after: [].concat(after) });
+  const station = (id, name, out, nurse, counter, more = {}) => room(id, Object.assign({ name, w: 15, h: 12, wall: 4, doors: [7], heal: { map: id, x: 7, y: 8 }, out,
+    props: [{ k: counter, x: 6, y: 6 }].concat(more.props || []),
+    npcs: [{ id: id + "_nurse", x: 7, y: 5, sprite: nurse, dir: "down", move: "still", script: "heal" }].concat(more.npcs || []),
+    objects: [{ id: id + "_pc", x: 13, y: 4, sprite: "pc_terminal", script: "pc" }].concat(more.objects || []) }, more.o || {}));
+  MR.PROPS.pc_terminal = MR.PROPS.pc_terminal || { w: 1, d: 1, ht: 1.6, color: "#4a5a6a" };
+
+  // ---------------- the four gyms (puzzles in 19c_data_expansion_puzzles.js) ----------------
+  // Each is a tall painted hall: the leader at the top, the puzzle in the middle (rows 9-16), the entrance hall with two trainers at the bottom.
+  const gym = (id, name, out, o) => room(id, Object.assign({ name, w: 16, h: 24, wall: 4, doors: [7, 8], music: "station", out }, o));
+  gym("eg_arena", "Tomb Hall", ["eg_valley", 10, 19], { dark: 0.15,
+    props: [{ k: "guardian_statue", x: 0, y: 8 }, { k: "spotted_wall", x: 1, y: 8 }, { k: "spotted_wall", x: 3, y: 8 }, { k: "spotted_wall", x: 5, y: 8 },
+      { k: "spotted_wall", x: 9, y: 8 }, { k: "spotted_wall", x: 11, y: 8 }, { k: "spotted_wall", x: 13, y: 8 }, { k: "guardian_statue", x: 15, y: 8 },
+      { k: "alabaster_vases", x: 0, y: 4 }, { k: "alabaster_vases", x: 15, y: 4 }, { k: "food_boxes", x: 0, y: 18 }, { k: "food_boxes", x: 15, y: 18 }],
+    npcs: [{ id: "ega_t1", x: 12, y: 19, sprite: "b_student", dir: "left", move: "still", trainer: T("Arthur", "Archaeologist", [["giant_puffball", 68], ["earthstar", 69]], 1360,
+        "I've read every curse story in the newspapers. Not one of them is true!", "Fine. You can pass.") },
+      { id: "ega_t2", x: 3, y: 21, sprite: "farmhand", dir: "right", move: "still", trainer: T("Omar", "Digger", [["citric_mold", 69], ["stachybotrys", 69], ["green_mold", 70]], 1380,
+        "Dr. Nour asked me to guard the mirrors. Battle first!", "Turn the mirrors. Let the sun do the work.") },
+      { id: "ega_leader", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "eg_gym_open", hideIf: "beat_samira",
+        trainer: { name: "Dr. Samira Nour", cls: "Leader", team: [["citric_mold", 72], ["green_mold", 72], ["stachybotrys", 73], ["black_mold", 73], ["earthball", 74]], sight: 0, money: 7400, leader: "badge_scarab", flag: "beat_samira",
+          before: ["DR. NOUR: You found the real cause. Mold spores, bat droppings, rotten food. No curse needed.", "DR. NOUR: A good doctor tests every idea. Let's test your team!"],
+          after: ["DR. NOUR: Careful, curious, and strong. The Scarab Badge is yours."] } },
+      { id: "ega_leader_post", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "beat_samira", talk: ["DR. NOUR: Newspapers will keep printing curse stories for a hundred years. They sell papers.",
+        "DR. NOUR: But scientists will keep finding molds like Aspergillus in old tombs. Wear a mask, open a window, and wash your hands."] }] });
+  gym("al_arena", "Nonna Rosa's Truffle Grove", ["alba", 4, 18], { dark: 0.1,
+    props: [...[0, 1, 2, 3, 4, 5, 6].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })), ...[9, 10, 11, 12, 13, 14, 15].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })),
+      { k: "iron_lamp", x: 0, y: 4 }, { k: "iron_lamp", x: 15, y: 4 }, { k: "dog_bed", x: 10, y: 5 }, { k: "iron_lamp", x: 0, y: 17 }, { k: "iron_lamp", x: 15, y: 17 }],
+    npcs: [{ id: "ala_t1", x: 12, y: 19, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Piero", "Truffle Hunter", [["false_truffle", 72], ["king_bolete", 73]], 1440,
+        "Nonna Rosa taught me everything. Well, almost everything.", "She'd say I'm not ready yet.") },
+      { id: "ala_t2", x: 3, y: 20, sprite: "greenthumb_f", dir: "right", move: "still", trainer: T("Sofia", "Truffle Hunter", [["chanterelle", 73], ["hen_of_the_woods", 73], ["black_trumpet", 74]], 1460,
+        "At night, you hunt with your nose and your dog's nose.", "Follow Tartufo. He knows.") },
+      { id: "ala_leader", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", hideIf: "beat_rosa",
+        trainer: { name: "Nonna Rosa", cls: "Leader", team: [["false_truffle", 75], ["chanterelle", 75], ["hen_of_the_woods", 76], ["king_bolete", 76], ["false_truffle", 77]], sight: 0, money: 7700, leader: "badge_truffle", flag: "beat_rosa",
+          before: ["NONNA ROSA: Ah, you followed my Tartufo all the way here. Good! Most people give up at the second mound.", "NONNA ROSA: Seventy years I've hunted these hills. Let's see what you've got!"],
+          after: ["NONNA ROSA: Brava! Here, the Truffle Badge. Don't tell anyone where you got it."] } },
+      { id: "ala_leader_post", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", showIf: "beat_rosa", talk: ["NONNA ROSA: White truffles only grow wild. People have tried for a hundred years to farm them. Nobody has done it well.",
+        "NONNA ROSA: So we protect the woods. No oaks, no truffles."] }] });
+  gym("pa_arena", "Catacomb Hall", ["paris", 15, 18], { dark: 0.45,
+    npcs: [{ id: "paa_t1", x: 12, y: 19, sprite: "cavediver_m", dir: "left", move: "still", trainer: T("Hugo", "Quarry Guide", [["oyster", 76], ["shaggy_mane", 77]], 1540,
+        "Workers painted a black line on the ceilings so they could find the way out. Bastien painted his on the floor!", "Just follow the line.") },
+      { id: "paa_t2", x: 3, y: 21, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Margot", "Cheese Maker", [["citric_mold", 77], ["green_mold", 77], ["straw_mushroom", 78]], 1560,
+        "My cheeses age down here too. Perfect cellar!", "Off you go. Mind the dead ends.") },
+      { id: "paa_leader", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", hideIf: "beat_bastien",
+        trainer: { name: "Bastien", cls: "Leader", team: [["straw_mushroom", 79], ["shaggy_mane", 79], ["oyster", 80], ["inky_cap", 80], ["green_mold", 81]], sight: 0, money: 8100, leader: "badge_quarry", flag: "beat_bastien",
+          before: ["BASTIEN: You didn't get lost! My great-great-grandfather grew champignons in these very tunnels in the 1800s.", "BASTIEN: Dark, damp and always 14 degrees. Perfect for mushrooms. And for battles!"],
+          after: ["BASTIEN: Bravo! The Quarry Badge. You've earned it."] } },
+      { id: "paa_leader_post", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", showIf: "beat_bastien", talk: ["BASTIEN: Every white button mushroom you've ever eaten is a cousin of the ones farmed down here.",
+        "BASTIEN: Brown cremini and big portobellos? Same species, Agaricus bisporus. Just different strains and ages."] }] });
+  gym("tk_arena", "Koji Room", ["tokyo", 12, 16], {
+    props: [{ k: "koji_shelf", x: 0, y: 8 }, { k: "koji_shelf", x: 2, y: 8 }, { k: "koji_shelf", x: 4, y: 8 }, { k: "paper_lantern", x: 6, y: 8 },
+      { k: "paper_lantern", x: 9, y: 8 }, { k: "koji_shelf", x: 10, y: 8 }, { k: "koji_shelf", x: 12, y: 8 }, { k: "koji_shelf", x: 14, y: 8 },
+      { k: "brew_tools", x: 0, y: 4 }, { k: "rice_steamer", x: 14, y: 4 }, { k: "miso_barrels", x: 0, y: 18 }, { k: "sake_tank", x: 14, y: 18 }],
+    npcs: [{ id: "tka_t1", x: 12, y: 20, sprite: "farmhand", dir: "left", move: "still", trainer: T("Daichi", "Brewer", [["brewers_yeast", 80], ["citric_mold", 81]], 1620,
+        "Koji likes it warm and damp, like a summer day. Too hot and it turns into the wrong mold!", "Hot, hot! Okay, you win.") },
+      { id: "tka_t2", x: 3, y: 21, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Mei", "Koji Maker", [["green_mold", 81], ["brewers_yeast", 81], ["shiitake", 82]], 1640,
+        "Each tray needs one warm brazier. No more, no less!", "Just right. Like good koji.") },
+      { id: "tka_leader", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", hideIf: "beat_haruka",
+        trainer: { name: "Haruka Mori", cls: "Leader", team: [["brewers_yeast", 83], ["citric_mold", 83], ["shiitake", 84], ["green_pepe", 84], ["brewers_yeast", 85]], sight: 0, money: 8500, leader: "badge_koji", flag: "beat_haruka",
+          before: ["HARUKA: Every tray just right! You have a brewer's patience.", "HARUKA: Koji makes miso, soy sauce and sake. Now let's see what it makes in a battle!"],
+          after: ["HARUKA: Wonderful! Here is the Koji Badge."] } },
+      { id: "tka_leader_post", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", showIf: "beat_haruka", talk: ["HARUKA: People have grown koji here for over a thousand years. The spore sellers, called moyashi, keep the best strains alive.",
+        "HARUKA: Koji is a cousin of molds that can make toxins. Over centuries of growing, Japan's koji lost that ability. It's a domesticated mold!"] }] });
+
+  // ======================= VALLEY OF THE KINGS, WINTER 1922 =======================
+  // The Spore Gate in the BioLab reads the old spores on the E.F. Radiotroph and opens a path to the day a royal tomb was first opened.
+  // Everyone blames a pharaoh's curse when the crew falls sick. Dr. Samira Nour, the dig's doctor, wants proof of what's really in there.
+  room("eg_dighouse", { name: "Dig House Infirmary", w: 15, h: 12, wall: 4, doors: [7], heal: { map: "eg_dighouse", x: 7, y: 8 }, out: ["eg_valley", 5, 6],
+    props: [{ k: "camp_cot", x: 0, y: 5 }, { k: "camp_cot", x: 0, y: 7 }, { k: "camp_cot", x: 0, y: 9 }, { k: "wash_basin", x: 3, y: 4 }, { k: "medicine_chest", x: 6, y: 6 },
+      { k: "scope_table", x: 11, y: 4 }, { k: "evidence_board", x: 13, y: 4 }, { k: "mask_tray", x: 11, y: 7 }, { k: "water_jars", x: 14, y: 9 }],
+    npcs: [{ id: "eg_samira_inf", x: 9, y: 7, sprite: "eg_samira", dir: "left", move: "still", script: "eg_samira", hideIf: "eg_gym_open" },
+      { id: "eg_patient", x: 2, y: 8, sprite: "eg_foreman", dir: "right", move: "still", talk: ["Cough... cough... I only carried baskets out of the tomb for two days.", "The men say the king is angry with us. The doctor says that is nonsense."], hideIf: "eg_gym_open" }],
+    objects: [{ id: "eg_rest", x: 7, y: 6, sprite: null, script: "heal_free", arg: "You lie down on a camp cot while the dig's nurse looks after your mushrooms." }],
+    signs: [{ x: 11, y: 4, text: "A brass microscope, glass slides and Dr. Nour's notebook. Tiny round spores are sketched on every page." },
+      { x: 13, y: 4, text: "A board of sketches: the tomb's rooms, the baskets of food left for the king, and arrows that all lead to one question mark." },
+      { x: 11, y: 7, text: "Cloth face masks and cotton gloves. Dr. Nour wants everyone who goes into the tomb to wear them." }] });
+  room("eg_tent", { name: "Supply Tent", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["eg_valley", 24, 6],
+    props: [{ k: "tent_counter", x: 0, y: 4 }, { k: "supply_shelf", x: 5, y: 3 }, { k: "water_jars", x: 10, y: 3 }, { k: "water_jars", x: 11, y: 3 }, { k: "brass_tray", x: 9, y: 6 }, { k: "basket_stack", x: 0, y: 7 }],
+    npcs: [{ id: "eg_keeper", x: 1, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }] });
+  room("eg_house", { name: "Village House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["eg_valley", 26, 18],
+    props: [{ k: "mud_bench", x: 0, y: 3 }, { k: "brass_tray", x: 5, y: 5 }, { k: "water_jars", x: 11, y: 3 }, { k: "basket_stack", x: 10, y: 6 }],
+    npcs: [{ id: "eg_house_n", x: 8, y: 4, sprite: "s_grandma", dir: "down", move: "still", talk: ["My grandson Karim carries water for the diggers. Now they say the tomb is cursed and he must stay home!",
+      "Curses... In my kitchen, bread left too long grows a green fur. Nobody calls that a curse. They call it stale."] }],
+    signs: [{ x: 5, y: 5, text: "Small glasses of sweet mint tea on a brass tray. Still warm." }] });
+  room("eg_labtomb", { name: "Lab Tomb", w: 14, h: 10, wall: 3, doors: [6, 7], dark: 0.1, out: ["eg_valley", 4, 18],
+    props: [{ k: "plate_camera", x: 1, y: 3 }, { k: "pottery_table", x: 3, y: 3 }, { k: "mold_dishes", x: 9, y: 3 }, { k: "scope_table", x: 11, y: 3 }, { k: "pottery_table", x: 9, y: 6 }],
+    npcs: [{ id: "eg_photo", x: 6, y: 5, sprite: "lab_tech", dir: "down", move: "still", talk: ["An empty side tomb makes a perfect darkroom and lab. Cool, quiet, and no sand in the photographs!",
+      "Every object in the royal tomb gets photographed, numbered and drawn before anyone moves it. It will take years."] }],
+    signs: [{ x: 9, y: 3, text: "Glass dishes with round yellow-green mold colonies. A label in Dr. Nour's handwriting: \"Swab from the tomb doorway, day 3.\"" },
+      { x: 3, y: 3, text: "Broken pottery being glued back together, piece by piece." }, { x: 1, y: 3, text: "A big wooden plate camera. The photographer hides under the black cloth to focus it." }] });
+  // the royal tomb: a sloping corridor, the antechamber full of treasure, and the burial chamber behind a plastered doorway
+  room("eg_corridor", { name: "Royal Tomb: Corridor", w: 8, h: 16, wall: 3, doors: [3, 4], dark: 0.3, out: ["eg_valley", 16, 18],
+    warps: [{ x: 3, y: 3, to: "eg_ante", tx: 8, ty: 10, face: "up" }, { x: 4, y: 3, to: "eg_ante", tx: 9, ty: 10, face: "up" }],
+    props: [{ k: "spore_cloud", x: 5, y: 8 }, { k: "limestone_pile", x: 0, y: 12 }, { k: "limestone_pile", x: 7, y: 6 }],
+    objects: [{ id: "eg_clue1", x: 5, y: 9, sprite: null, script: "eg_clue", arg: 1 }, { id: "eg_clue1b", x: 6, y: 9, sprite: null, script: "eg_clue", arg: 1 }] });
+  room("eg_burial", { name: "Royal Tomb: Burial Chamber", w: 16, h: 12, wall: 4, doors: [7, 8], dark: 0.3, out: ["eg_ante", 8, 5],
+    props: [{ k: "gilded_shrine", x: 6, y: 4 }, { k: "sarcophagus", x: 1, y: 8 }, { k: "bat_ledge", x: 13, y: 4 }, { k: "spotted_wall", x: 1, y: 4 }, { k: "hunt_chest", x: 12, y: 8 }],
+    objects: [{ id: "eg_clue3", x: 13, y: 5, sprite: null, script: "eg_clue", arg: 3 }, { id: "eg_clue3b", x: 14, y: 5, sprite: null, script: "eg_clue", arg: 3 }],
+    signs: [{ x: 1, y: 4, text: "The painted wall is covered in small dark brown spots. A fungus grew here long ago, then died when the tomb dried out. It is still here today." },
+      { x: 2, y: 4, text: "The painted wall is covered in small dark brown spots. A fungus grew here long ago, then died when the tomb dried out. It is still here today." },
+      { x: 6, y: 5, text: "A gilded shrine as big as a room, covered in gold and blue carvings. Inside it waits another shrine, and another." },
+      { x: 1, y: 8, text: "A stone sarcophagus of yellow quartzite. Nobody has lifted its lid yet." }] });
+  room("eg_ante", { name: "Royal Tomb: Antechamber", w: 18, h: 12, wall: 4, doors: [8, 9], dark: 0.25, out: ["eg_corridor", 3, 4],
+    props: [{ k: "funeral_couch", x: 1, y: 4 }, { k: "food_boxes", x: 5, y: 4 }, { k: "guardian_statue", x: 7, y: 4 }, { k: "sealed_door", x: 8, y: 4 }, { k: "guardian_statue", x: 10, y: 4 },
+      { k: "chariot_parts", x: 12, y: 4 }, { k: "alabaster_vases", x: 16, y: 4 }, { k: "alabaster_vases", x: 17, y: 4 }, { k: "hunt_chest", x: 1, y: 8 }, { k: "food_boxes", x: 14, y: 8 }, { k: "moldy_bread", x: 15, y: 8 }],
+    warps: [door(8, 4, "eg_burial"), door(9, 4, "eg_burial")],
+    objects: [{ id: "eg_clue2", x: 15, y: 7, sprite: null, script: "eg_clue", arg: 2 }],
+    signs: [{ x: 1, y: 4, text: "A long gilded couch whose sides are shaped like tall animals. It has waited in the dark for over 3,000 years." },
+      { x: 12, y: 4, text: "The pieces of a golden chariot, taken apart to fit through the corridor." },
+      { x: 5, y: 4, text: "White wooden boxes of food for the king's journey: bread, meat, fruit. Sealed for 3,000 years, then opened to the damp air." },
+      { x: 7, y: 4, text: "A life-size guardian statue, black and gold, standing watch by the sealed door." }] });
+  {
+    const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
+      "##.BBBBBB......==.....BBBBBB..##", "##.BBBBBB......==.....BBBBBB..##", "##...::........==.......::....##", "##...::..AA....==.......::....##", "##...::..AA....==.......::....##",
+      "##...::........==.......::....##", "##...::........==.......::....##", "##==============================", "##==============================", "##..::....::...::.........:...##",
+      "##..::....::...::.........:...##", "##BB::BB..::..SSSSS.....BB:BB.##", "##BBBBBB..::..SSSSS.....BBBBB.##", "##BBBBBB.BBBB.SSSSS.....BBBBB.##",
+      "##.......BBBB.SSSSS...........##", "##..................wwwwwwwww.##", "##.wwwww............wwwwwwwww.##", "##............................##", "################################", "################################"]);
+    put(R, [...span(14, 18, 15), [14, 16], [14, 17], [14, 18], [18, 16], [18, 17], [18, 18]], "o");   // the stairwell's walls; you go down the middle
+    MR.MAPS.eg_valley = town({ id: "eg_valley", name: "Valley of the Kings, 1922", bg: "ground/eg_valley", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
+      tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
+      enc: enc(62, [["earthball", 14], ["giant_puffball", 10], ["earthstar", 12], ["inky_cap", 10], ["citric_mold", 8]], [["earthball", 12], ["earthstar", 12], ["black_mold", 8], ["inky_cap", 10]]),
+      props: [{ k: "b_egdig", x: 3, y: 3 }, { k: "b_egtent", x: 22, y: 3 }, { k: "eg_figtree", x: 14, y: 2 }, { k: "b_eglabtomb", x: 2, y: 15 }, { k: "b_eggym", x: 9, y: 17 }, { k: "b_eghouse", x: 24, y: 15 },
+        { k: "arrival_ring", x: 9, y: 7 }, { k: "date_palm", x: 2, y: 9 }, { k: "date_palm", x: 27, y: 8 }, { k: "tamarisk", x: 12, y: 5 }, { k: "tamarisk", x: 19, y: 8 },
+        { k: "water_jars", x: 9, y: 5 }, { k: "lantern_pole", x: 14, y: 10 }, { k: "lantern_pole", x: 17, y: 13 }, { k: "mine_cart", x: 19, y: 13 }, { k: "donkey", x: 21, y: 9 },
+        { k: "sand_sieve", x: 12, y: 13 }, { k: "basket_stack", x: 12, y: 14 }, { k: "limestone_pile", x: 19, y: 16 }, { k: "limestone_pile", x: 13, y: 19 }],
+      warps: [door(5, 5, "eg_dighouse"), door(6, 5, "eg_dighouse"), door(24, 5, "eg_tent"), door(25, 5, "eg_tent"), door(4, 17, "eg_labtomb"), door(5, 17, "eg_labtomb"), door(26, 17, "eg_house"),
+        door(15, 16, "eg_corridor"), door(16, 16, "eg_corridor"), door(17, 16, "eg_corridor"), door(10, 18, "eg_arena", { if: "eg_gym_open" }), door(11, 18, "eg_arena", { if: "eg_gym_open" }),
+        { x: 31, y: 11, to: "eg_wadi", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "eg_wadi", tx: 1, ty: 12, face: "right" }],
+      triggers: [{ x: 9, y: 7, script: "eg_ring" }, { x: 10, y: 7, script: "eg_ring" }],
+      objects: node("eg_valley", 14, 3).concat([10, 11].map((x) => ({ id: "eg_gymlock" + x, x, y: 18, sprite: null, script: "locked_door", hideIf: "eg_gym_open",
+        arg: "A heavy wooden gate in the cliff, tied shut. A note says: TOMB HALL CLOSED. SEE DR. NOUR AT THE DIG HOUSE." }))),
+      npcs: [{ id: "eg_director", x: 18, y: 6, sprite: "eg_director", dir: "down", move: "still", script: "eg_director" },
+        { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: My crew found the first stone step of this tomb. Sixteen steps down, then a sealed door.",
+          "REIS MAHMOUD: Now half of them are coughing and the other half won't go in. They whisper about a curse.", "REIS MAHMOUD: Dr. Nour says to bring her what we see, not what we fear. I like that."] },
+        { id: "eg_karim", x: 8, y: 13, sprite: "eg_waterboy", dir: "down", move: "wander", talk: ["KARIM: Water! Cool water for the diggers! Want some?", "KARIM: Grandmother says I can't go near the tomb. So I carry water to everyone who does!"] },
+        { id: "eg_tr1", x: 25, y: 13, sprite: "farmhand", dir: "left", move: "still", trainer: T("Yusuf", "Digger", [["earthball", 66], ["earthstar", 67]], 1300,
+          "We dig with baskets and brushes, very gently. Battling is the opposite!", "Gently, I said! Ha. You win.") },
+        { id: "eg_tr2", x: 7, y: 20, sprite: "b_student", dir: "up", move: "still", trainer: T("Evelyn", "Photographer", [["inky_cap", 66], ["citric_mold", 67], ["giant_puffball", 67]], 1300,
+          "Hold still, I need a picture of your team. Actually... let's battle!", "That one's going in the album.") }],
+      signs: [{ x: 13, y: 6, text: "VALLEY OF THE KINGS, EGYPT. WINTER, 1922. For about 500 years, the kings of ancient Egypt were buried in tombs cut into these cliffs." },
+        { x: 20, y: 13, text: "EAST: THE DRY WADI. Rock-rose and desert scrub grow in the old stream bed." }] });
+    MR.MAPS.eg_valley.signs.forEach((s) => { const r = MR.MAPS.eg_valley.rows; r[s.y] = r[s.y].slice(0, s.x) + "S" + r[s.y].slice(s.x + 1); });
+  }
+  {
+    const R = layout(["################################", "################################", "##............................##", "##.wwwwwwww...................##",
+      "##.wwwwwwww...........RRR.....##", "##.wwwwwwww...........RRR.....##", "##............................##", "##....::::::::::::............##", "##....::::::::::::............##",
+      "##....::........::..wwwwwwww..##", "##....::........::..wwwwwwww..##", "::::::::........::..wwwwwwww..##", "::::::::..RRRR..::..wwwwwwww..##", "##........RRRR..::............##",
+      "##........RRRR..::............##", "##..............::::::::::::::##", "##..............::::::::::::::##", "##..wwwwwwwww.................##", "##..wwwwwwwww.................##",
+      "##..wwwwwwwww......wwwww.RRR..##", "##..wwwwwwwww......wwwww.RRR..##", "##............................##", "################################", "################################"]);
+    MR.MAPS.eg_wadi = town({ id: "eg_wadi", name: "Dry Wadi", music: "route", bg: "ground/eg_wadi", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
+      tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
+      enc: enc(64, [["earthball", 12], ["earthstar", 12], ["giant_puffball", 10], ["citric_mold", 10], ["green_mold", 10], ["stachybotrys", 6]], [["black_mold", 12], ["earthstar", 10], ["inky_cap", 10], ["green_mold", 10]]),
+      props: [{ k: "date_palm", x: 26, y: 2 }, { k: "tamarisk", x: 18, y: 6 }, { k: "tamarisk", x: 4, y: 13 }, { k: "limestone_pile", x: 29, y: 15 }, { k: "basket_stack", x: 9, y: 7 }],
+      warps: [{ x: 0, y: 11, to: "eg_valley", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "eg_valley", tx: 30, ty: 12, face: "left" }],
+      npcs: [{ id: "egw_t1", x: 17, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Hassan", "Camel Driver", [["giant_puffball", 67], ["earthball", 68]], 1340,
+          "My camels carry the dig's supplies from the river. They don't like mold either.", "Even my camels saw that coming.") },
+        { id: "egw_t2", x: 23, y: 16, sprite: "mycomaniac_f", dir: "up", move: "still", trainer: T("Clara", "Botanist", [["citric_mold", 67], ["green_mold", 68], ["stachybotrys", 68]], 1360,
+          "Everything out here hides from the sun. The molds hide in the shade of rocks!", "I'll go back to my plant press.") }],
+      signs: [{ x: 8, y: 6, text: "A dry stream bed. It may rain here once in a few years, and then it floods all at once." }] });
+    put(MR.MAPS.eg_wadi.rows, [[8, 6]], "S");
+  }
+
+  // ======================= ALBA, PIEDMONT =======================
+  station("al_station", "Alba Ranger Station", ["alba", 5, 6], "ranger_alpine", "al_heal_counter", {
+    props: [{ k: "hazel_barrels", x: 0, y: 4 }, { k: "dog_bed", x: 2, y: 8 }, { k: "herb_pots", x: 12, y: 9 }],
+    npcs: [{ id: "al_st_hiker", x: 10, y: 8, sprite: "j_jogger", dir: "left", move: "still", talk: ["Truffles grow underground, on the roots of oaks, hazels, poplars and lindens.", "You can't see them. You have to smell them. Or bring a very good dog."] }] });
+  room("al_market", { name: "Truffle Market", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["alba", 25, 6],
+    props: [{ k: "truffle_counter", x: 0, y: 4 }, { k: "jar_shelf", x: 5, y: 3 }, { k: "hazel_barrels", x: 10, y: 3 }, { k: "hazel_barrels", x: 10, y: 6 }],
+    npcs: [{ id: "al_seller", x: 1, y: 3, sprite: "al_seller", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
+      { id: "al_buyer", x: 8, y: 6, sprite: "al_chef", dir: "left", move: "still", talk: ["CHEF: White truffles can't be farmed. Every single one is found wild, by a hunter and a dog.", "CHEF: That's why one the size of an egg can cost more than a bicycle!"] }] });
+  room("al_tower", { name: "Truffle Museum", w: 12, h: 12, wall: 4, doors: [5, 6], out: ["alba", 15, 6],
+    props: [{ k: "truffle_case", x: 0, y: 4 }, { k: "vineyard_painting", x: 3, y: 4 }, { k: "truffle_case", x: 0, y: 7 }, { k: "dog_bed", x: 10, y: 9 }, { k: "truffle_case", x: 8, y: 6 }],
+    npcs: [{ id: "al_curator", x: 6, y: 6, sprite: "j_oldman", dir: "down", move: "still", talk: ["This tower is 700 years old. Alba once had a hundred of them!", "Truffle hunters used to hunt with pigs. Pigs love truffles... a little too much. They eat them! Dogs are easier to train, and they share."] }],
+    signs: [{ x: 0, y: 4, text: "A small truffle spade, an oil lantern and a leather leash. Hunters often go out at night, so nobody can follow them to their secret spots." },
+      { x: 3, y: 4, text: "A painting of the Langhe hills: rows of vines, hazel groves and oak woods." },
+      { x: 0, y: 7, text: "A truffle is the fruiting body of a fungus that partners with tree roots, like a mushroom that never comes up. It smells strong so animals will dig it up and spread its spores." },
+      { x: 8, y: 6, text: "A plaster copy of a giant white truffle, Tuber magnatum, found near Alba. The real one weighed over a kilogram." }] });
+  room("al_house", { name: "Farmhouse Kitchen", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["alba", 27, 18],
+    props: [{ k: "iron_stove", x: 0, y: 3 }, { k: "pasta_table", x: 4, y: 5 }, { k: "hazel_barrels", x: 10, y: 3 }, { k: "dog_bed", x: 10, y: 7 }],
+    npcs: [{ id: "al_cook", x: 7, y: 4, sprite: "al_chef", dir: "down", move: "still", talk: ["CHEF: Fresh egg pasta, butter, and a white truffle shaved over the top. That's all!", "CHEF: Cooking would ruin the smell, so we shave it on raw, right at the table."] }],
+    signs: [{ x: 4, y: 5, text: "Fresh yellow pasta on a wooden board, ready to cut into thin ribbons called tajarin." }] });
+  {
+    const R = layout(["################################", "################################", "##............................##", "##.BBBBBB.....BBB.....BBBBBBB.##",
+      "##.BBBBBB.....BBB.....BBBBBBB.##", "##.BBBBBB.....BBB.....BBBBBBB.##", "##...::........==.......::....##", "##...::........==.......::....##", "##...::....PPPPPPPPPP...::....##",
+      "##...::....PPPPPPPPPP...::....##", "##...::....PPPPPPPPPP...::....##", "##=========PPPPPPPPPP===========", "##=========PPPPPPPPPP===========", "##..::.....PPPPPPPPPP.....:...##",
+      "##..::.....PPPPPPPPPP.....:...##", "##..::.....PPPPPPPPPP...BBBBB.##", "##.BBBB..www...::.......BBBBB.##", "##.BBBB..www...::.......BBBBB.##",
+      "##............NNNN............##", "##............NNNN............##", "##wwwwwwwwww........wwwwwwwwww##", "##wwwwwwwwww........wwwwwwwwww##", "################################", "################################"]);
+    MR.MAPS.alba = town({ id: "alba", name: "Alba", bg: "ground/alba", rows: R, heal: { map: "al_station", x: 7, y: 8 }, route: true, tuft: "oakleaf_tuft", tuftAlt: ["crocus_tuft"],
+      enc: enc(68, [["chanterelle", 12], ["saffron_milkcap", 12], ["parasol", 10], ["fairy_ring", 10], ["king_bolete", 8]], [["amethyst_deceiver", 14], ["honey_mushroom", 12], ["false_truffle", 8]]),
+      props: [{ k: "b_alstation", x: 3, y: 3 }, { k: "b_altower", x: 14, y: 3 }, { k: "b_almarket", x: 22, y: 3 }, { k: "b_algym", x: 3, y: 16 }, { k: "b_alhouse", x: 24, y: 15 }, { k: "al_oak", x: 14, y: 18 },
+        { k: "al_fountain", x: 15, y: 9 }, { k: "cafe_set", x: 12, y: 14 }, { k: "cafe_set", x: 18, y: 14 }, { k: "iron_lamp", x: 10, y: 10 }, { k: "iron_lamp", x: 21, y: 13 },
+        { k: "young_oak", x: 9, y: 6 }, { k: "linden", x: 19, y: 6 }, { k: "poplar", x: 2, y: 7 }, { k: "poplar", x: 29, y: 8 }, { k: "hazel_bush", x: 8, y: 13 }, { k: "hazel_bush", x: 23, y: 13 },
+        { k: "vine_row", x: 7, y: 9 }, { k: "herb_pots", x: 22, y: 6 }, { k: "bicycle", x: 9, y: 4 }, { k: "young_oak", x: 26, y: 9 }],
+      warps: [door(5, 5, "al_station"), door(6, 5, "al_station"), door(25, 5, "al_market"), door(15, 5, "al_tower"), door(27, 17, "al_house"),
+        door(4, 17, "al_arena"), door(5, 17, "al_arena"), { x: 31, y: 11, to: "al_woods", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "al_woods", tx: 1, ty: 12, face: "right" }],
+      objects: node("alba", 14, 19),
+      npcs: [{ id: "al_guide", x: 13, y: 12, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["Benvenuto! Welcome to Alba, the white truffle town.", "Every autumn the whole town smells like truffles. The market is up north, and Nonna Rosa's walled grove is in the southwest corner."] },
+        { id: "al_chef_town", x: 19, y: 10, sprite: "al_chef", dir: "left", move: "wander", talk: ["CHEF: Did you know truffle hunters keep their spots secret their whole lives?", "CHEF: Nonna Rosa won't even tell her own grandchildren!"] },
+        { id: "al_tr1", x: 25, y: 19, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Marco", "Truffle Hunter", [["false_truffle", 70], ["chanterelle", 71]], 1420,
+          "My dog found three truffles this morning. Now I'm looking for a battle!", "My dog's better at this than me.") },
+        { id: "al_tr2", x: 8, y: 19, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Giulia", "Mycologist", [["saffron_milkcap", 70], ["king_bolete", 71], ["amethyst_deceiver", 71]], 1440,
+          "The woods east of town are full of porcini this year!", "Okay, okay. Go see Nonna Rosa.") }],
+      signs: [{ x: 13, y: 6, text: "ALBA, PIEDMONT, ITALY. A town of red brick towers, hazelnuts, and the famous white truffle." },
+        { x: 7, y: 15, text: "NONNA ROSA'S TRUFFLE GROVE. Night visits only. Bring a good nose." }, { x: 28, y: 13, text: "EAST: THE TRUFFLE WOODS." }] });
+    put(MR.MAPS.alba.rows, [[13, 6], [7, 15], [28, 13]], "S");
+  }
+  {
+    const R = layout(["################################", "################################", "##............................##", "##.wwww..................wwwww##",
+      "##.wwww..................wwwww##", "##.wwww.::::::::::::::::.wwwww##", "##.wwww.::::::::::::::::.wwwww##", "##.wwww.::............::.wwwww##", "##.wwww.::............::.wwwww##",
+      "##.wwww.::..~~.wwwwww.::.wwwww##", "##......::..~~.wwwwww.::.wwwww##", "::::::::::..::.wwwwww.::.wwwww##", "::::::::::..::.wwwwww.::......##", "##..........~~.wwwwww.::......##",
+      "##..........~~.wwwwww.::......##", "##.wwwwwwww.~~........::......##", "##.wwwwwwww.~~........::......##", "##.wwwwwwww.~~........::::::::##", "##.wwwwwwww.~~.wwwwww.::::::::##",
+      "##.wwwwwwww.~~.wwwwww.........##", "##.wwwwwwww.~~.wwwwww.........##", "##..........~~................##", "################################", "################################"]);
+    MR.MAPS.al_woods = town({ id: "al_woods", name: "Truffle Woods", music: "route", bg: "ground/al_woods", rows: R, heal: { map: "al_station", x: 7, y: 8 }, route: true, tuft: "oakleaf_tuft", tuftAlt: ["crocus_tuft"],
+      enc: enc(70, [["false_truffle", 14], ["chanterelle", 12], ["king_bolete", 10], ["hen_of_the_woods", 10], ["saffron_milkcap", 10], ["black_trumpet", 8]], [["false_truffle", 14], ["amethyst_deceiver", 12], ["honey_mushroom", 12], ["black_trumpet", 10]]),
+      props: [{ k: "young_oak", x: 9, y: 3 }, { k: "linden", x: 17, y: 3 }, { k: "poplar", x: 24, y: 9 }, { k: "hazel_bush", x: 3, y: 12 }, { k: "hazel_bush", x: 26, y: 21 }, { k: "young_oak", x: 26, y: 14 }],
+      warps: [{ x: 0, y: 11, to: "alba", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "alba", tx: 30, ty: 12, face: "left" }],
+      npcs: [{ id: "alw_t1", x: 16, y: 7, sprite: "hunter_beard", dir: "down", move: "still", trainer: T("Beppe", "Truffle Hunter", [["false_truffle", 71], ["hen_of_the_woods", 72]], 1460,
+          "Shh! My dog is working. Fine, a quick battle.", "Don't follow me home. My spots are secret!") },
+        { id: "alw_t2", x: 27, y: 17, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Chiara", "Hazel Farmer", [["chanterelle", 71], ["king_bolete", 72], ["black_trumpet", 72]], 1460,
+          "Hazelnut trees and truffles help each other underground. Like my team!", "My hazels are still the best.") }],
+      signs: [] });
+  }
+
+  // ======================= PARIS =======================
+  station("pa_station", "Paris Ranger Station", ["paris", 5, 6], "ranger_boston", "pa_heal_counter", {
+    props: [{ k: "pa_bench", x: 0, y: 8 }, { k: "green_chair", x: 12, y: 8 }],
+    npcs: [{ id: "pa_st_n", x: 10, y: 8, sprite: "b_student", dir: "left", move: "still", talk: ["The white button mushroom in every supermarket is called the champignon de Paris, the Paris mushroom.", "In the 1800s, farmers grew it in the old stone quarries under the city. Cool, dark and damp all year!"] }] });
+  room("pa_cheese", { name: "Cheese Shop", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["paris", 24, 6],
+    props: [{ k: "cheese_counter", x: 0, y: 4 }, { k: "cheese_rack", x: 9, y: 3 }, { k: "cheese_rack", x: 9, y: 6 }],
+    npcs: [{ id: "pa_cheesemonger", x: 1, y: 3, sprite: "pa_cheesemonger", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }],
+    signs: [{ x: 9, y: 3, text: "Wheels of cheese aging on wooden boards. The blue lines inside blue cheese are a mold, Penicillium roqueforti. The soft white rind on Camembert is another, Penicillium camemberti." }] });
+  room("pa_institute", { name: "Spore Institute", w: 18, h: 13, wall: 3, doors: [8, 9], out: ["paris", 5, 17],
+    props: [{ k: "swan_bench", x: 1, y: 4 }, { k: "brass_scope", x: 5, y: 4 }, { k: "mold_cabinet", x: 11, y: 3 }, { k: "tall_bookcase", x: 15, y: 3 }, { k: "swan_bench", x: 1, y: 8 }, { k: "swan_bench", x: 13, y: 8 }],
+    npcs: [{ id: "pa_sci", x: 8, y: 6, sprite: "lab_tech", dir: "down", move: "still", talk: ["In the 1860s, scientists still argued: do germs and molds appear out of nothing, or do they come from other germs?",
+      "Louis Pasteur boiled broth in flasks with long curving necks. Air could get in, but dust and spores got stuck in the bend.", "The broth stayed clear for years. Tip the flask so the broth touches the dusty neck, and it goes cloudy in days! Germs come from germs."] }],
+    signs: [{ x: 1, y: 4, text: "Swan-neck flasks of broth, still clear. Their long curved necks catch dust and spores before they reach the broth." },
+      { x: 11, y: 3, text: "Glass dishes of molds from cheese cellars and old quarries, each one labeled with where it was found." }, { x: 5, y: 4, text: "A brass microscope. Under it, a blue cheese mold shows tiny brushes of spores." }] });
+  room("pa_house", { name: "Apartment", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["paris", 26, 17],
+    props: [{ k: "marble_fireplace", x: 1, y: 3 }, { k: "grand_piano", x: 8, y: 4 }, { k: "tall_bookcase", x: 4, y: 3 }],
+    npcs: [{ id: "pa_house_n", x: 6, y: 6, sprite: "j_mom", dir: "down", move: "still", talk: ["My great-grandfather grew mushrooms in the quarries under this very street.", "Then the city built the Metro and the tunnels got too warm. Most mushroom farms moved out to the countryside."] }],
+    signs: [{ x: 8, y: 4, text: "A shiny black grand piano with a book of songs open on it." }] });
+  {
+    const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
+      "##.BBBBBB......==.....BBBBBB..##", "##.BBBBBB......==.....BBBBBB..##", "##...::........==.......::....##", "##...::....PPPPPPPPPP...::....##", "##...::....PPPPPPPPPP...::....##",
+      "##...::....PPPPPPPPPP...::....##", "##...::........==.......::....##", "##==============================", "##==============================", "##...:.....PPPPPPPPPP.....::..##",
+      "##BBBBBBB..PPPPPPPPPP...BBBBBB##", "##BBBBBBB..PPPPPPPPPP...BBBBBB##", "##BBBBBBB.....BBBB......BBBBBB##", "##.......wwww.BBBB.wwww.......##",
+      "##.......wwww......wwww.......##", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "################################", "################################"]);
+    put(R, [[30, 19], [31, 19], [30, 20], [31, 20], [30, 21], [31, 21]], "T");
+    MR.MAPS.paris = town({ id: "paris", name: "Paris", bg: "ground/paris", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, tuft: "dandelion_tuft", tuftAlt: ["daisy_tuft"],
+      enc: enc(72, [["fairy_ring", 14], ["parasol", 10], ["inky_cap", 12], ["scarlet_cup", 8], ["shaggy_mane", 10]], [["inky_cap", 12], ["fairy_ring", 12], ["honey_mushroom", 10]]),
+      props: [{ k: "b_pastation", x: 3, y: 3 }, { k: "b_pacheese", x: 22, y: 3 }, { k: "pa_plane", x: 14, y: 2 }, { k: "b_painstitute", x: 2, y: 14 }, { k: "b_pagym", x: 14, y: 16 }, { k: "b_pahouse", x: 24, y: 14 },
+        { k: "metro_entrance", x: 11, y: 8 }, { k: "flower_cart", x: 18, y: 8 }, { k: "pa_fountain", x: 18, y: 14 }, { k: "cafe_wicker", x: 11, y: 14 },
+        { k: "paris_lamp", x: 10, y: 10 }, { k: "paris_lamp", x: 21, y: 10 }, { k: "paris_lamp", x: 10, y: 13 }, { k: "paris_lamp", x: 22, y: 13 },
+        { k: "plane_young", x: 7, y: 7 }, { k: "plane_young", x: 27, y: 8 }, { k: "pa_bench", x: 3, y: 18 }, { k: "pa_bench", x: 25, y: 18 }, { k: "iron_railing", x: 6, y: 18 }, { k: "iron_railing", x: 22, y: 18 }],
+      warps: [door(5, 5, "pa_station"), door(6, 5, "pa_station"), door(24, 5, "pa_cheese"), door(25, 5, "pa_cheese"), door(5, 16, "pa_institute"), door(26, 16, "pa_house"), door(27, 16, "pa_house"),
+        door(15, 17, "pa_arena"), door(16, 17, "pa_arena"), { x: 31, y: 11, to: "pa_quarry", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "pa_quarry", tx: 1, ty: 12, face: "right" }],
+      objects: node("paris", 14, 3),
+      npcs: [{ id: "pa_guide", x: 18, y: 17, sprite: "pa_guide", dir: "left", move: "still", talk: ["The little temple there goes down into the old quarries. Bastien grows his mushrooms down there, the old way.",
+          "Under Paris there are about 300 kilometers of tunnels. Builders dug out the limestone to build the city above!", "Later, millions of old bones were moved down there from crowded cemeteries. That part is the Catacombs."] },
+        { id: "pa_kid", x: 8, y: 12, sprite: "j_kid", dir: "right", move: "wander", talk: ["Fairy rings pop up in the park after rain. Mama says never to eat them, some look-alikes are poisonous."] },
+        { id: "pa_tr1", x: 25, y: 9, sprite: "moldmaster_f", dir: "left", move: "still", trainer: T("Amélie", "Cheese Maker", [["citric_mold", 74], ["green_mold", 75]], 1500,
+          "Good cheese needs good mold. Want to see mine?", "Magnifique! You win.") },
+        { id: "pa_tr2", x: 6, y: 9, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: T("Louis", "Microbiologist", [["inky_cap", 74], ["shaggy_mane", 75], ["green_mold", 75]], 1500,
+          "I keep my flasks clean. Let's see if your team is as tidy.", "Germs come from germs. Wins come from training!") }],
+      signs: [{ x: 13, y: 6, text: "PARIS, FRANCE. The city where the button mushroom was first farmed, and where swan-neck flasks proved that germs come from germs." },
+        { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: TO THE OLD QUARRY TUNNELS." }] });
+    put(MR.MAPS.paris.rows, [[13, 6], [19, 16], [29, 13]], "S");
+  }
+  {
+    const R = layout(["################################", "################################", "################################", "################################",
+      "####........................####", "####.....mmmmmmmmmmmmmm.....####", "####.....................www####", "####...######...#########www####",
+      "####...######...#########www####", "####...######...#########www####", "####...##www..........###www####", "SS.....##www.....mmmm.###...####", "SS.....##www..........###...####",
+      "####...##www.....mmmm.###...####", "####www######...#########...####", "####www######...#########.~~####", "####www######...#########.~~####", "####www.....................####",
+      "####.....mmmmmmmmmmmmmm.....####", "####........................####", "################################", "################################", "################################", "################################"]);
+    MR.MAPS.pa_quarry = town({ id: "pa_quarry", name: "Old Quarry Tunnels", music: "route", bg: "ground/pa_quarry", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, dark: 0.2, outdoor: false, banner: true,
+      enc: enc(74, [["shaggy_mane", 12], ["inky_cap", 12], ["straw_mushroom", 12], ["oyster", 10], ["green_mold", 10], ["chocolate_tube", 8]], [["shaggy_mane", 12], ["wolfs_milk", 10], ["oyster", 10], ["green_mold", 10]]),
+      warps: [{ x: 0, y: 11, to: "paris", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "paris", tx: 30, ty: 12, face: "left" }],
+      npcs: [{ id: "paq_farmer", x: 13, y: 4, sprite: "farmhand", dir: "down", move: "still", talk: ["These long beds are horse manure and straw. Mushroom farmers piled them up down here 150 years ago.", "Button mushrooms love it: dark, damp, and always the same temperature, summer or winter."] },
+        { id: "paq_t1", x: 12, y: 17, sprite: "cavediver_m", dir: "up", move: "still", trainer: T("Théo", "Cataphile", [["oyster", 75], ["shaggy_mane", 76]], 1520,
+          "Explorers like me map the old tunnels. It's easy to get lost down here!", "I'd better check my map.") },
+        { id: "paq_t2", x: 26, y: 12, sprite: "cavediver_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["chocolate_tube", 75], ["wolfs_milk", 76], ["inky_cap", 76]], 1520,
+          "Slime molds love these damp walls. So do I!", "Back to mapping, then.") }],
+      signs: [] });
+  }
+
+  // ======================= TOKYO =======================
+  station("tk_station", "Tokyo Ranger Station", ["tokyo", 5, 6], "ranger_qingyuan", "tk_heal_counter", {
+    props: [{ k: "plant_steps", x: 0, y: 4 }, { k: "vending", x: 1, y: 4 }],
+    npcs: [{ id: "tk_st_n", x: 10, y: 8, sprite: "j_jogger", dir: "left", move: "still", talk: ["Japan picked a mold as its national fungus: koji, Aspergillus oryzae.", "Miso, soy sauce, sake, rice vinegar... koji is behind all of them!"] }] });
+  room("tk_miso", { name: "Miso & Koji Shop", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["tokyo", 24, 6],
+    props: [{ k: "tk_counter", x: 0, y: 4 }, { k: "miso_barrels", x: 5, y: 3 }, { k: "koji_shelf", x: 10, y: 3 }, { k: "miso_barrels", x: 9, y: 6 }],
+    npcs: [{ id: "tk_grandma", x: 1, y: 3, sprite: "tk_grandma", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }],
+    signs: [{ x: 5, y: 3, text: "Big cedar barrels of miso, weighed down with river stones. Soybeans, salt and koji rice, left to ferment for a year or more." },
+      { x: 10, y: 3, text: "Trays of steamed rice covered in fluffy white koji mold. It turns starch into sugar and protein into flavor." }] });
+  room("tk_brewery", { name: "Sake Brewery", w: 18, h: 13, wall: 3, doors: [8, 9], out: ["tokyo", 5, 17],
+    props: [{ k: "sake_tank", x: 1, y: 3 }, { k: "sake_tank", x: 4, y: 3 }, { k: "rice_steamer", x: 8, y: 3 }, { k: "brew_tools", x: 14, y: 3 }, { k: "koji_shelf", x: 14, y: 7 }, { k: "sake_tank", x: 1, y: 8 }],
+    npcs: [{ id: "tk_brewer", x: 10, y: 6, sprite: "farmhand", dir: "down", move: "still", talk: ["Sake needs two fungi. Koji mold turns the rice starch into sugar. Then yeast turns the sugar into alcohol.", "Both happen in the same tank at once. Brewers call it multiple parallel fermentation."] }],
+    signs: [{ x: 1, y: 3, text: "A giant cedar tank, taller than a person. A ladder leans on its side." },
+      { x: 14, y: 3, text: "Old wooden paddles and buckets, and a ball of cedar branches. Breweries hang a green cedar ball outside when the new sake is made. It turns brown as the sake ages." }] });
+  room("tk_house", { name: "House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["tokyo", 26, 17],
+    props: [{ k: "tatami_table", x: 4, y: 5 }, { k: "futon_shelf", x: 0, y: 3 }],
+    npcs: [{ id: "tk_house_n", x: 8, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Breakfast here is rice, miso soup and natto. Koji helped make two of those!", "The glowing mushrooms on Hachijo-jima? I saw them once. Little green lamps in the rain."] }],
+    signs: [{ x: 4, y: 5, text: "A low table with a teapot and two cups of green tea." }] });
+  {
+    const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
+      "##.BBBBBB......PP.....BBBBBB..##", "##.BBBBBB......PP.....BBBBBB..##", "##...::........PP.......::....##", "##...::........PP.......::....##", "##...::........PP.......::....##",
+      "##...::........PP.......::....##", "##...::........PP.......::....##", "##============================##", "##============================##", "##...:......::............:...##",
+      "##BBBBBBB..BBBB..wwwww..BBBBB.##", "##BBBBBBB..BBBB..wwwww..BBBBB.##", "##BBBBBBB........wwwww..BBBBB.##", "##............................##",
+      "##wwwwwwwwwwww....wwwwwwwwwwww##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "################################", "################################"]);
+    MR.MAPS.tokyo = town({ id: "tokyo", name: "Tokyo", bg: "ground/tokyo", rows: R, heal: { map: "tk_station", x: 7, y: 8 }, route: true, tuft: "ginkgo_tuft", tuftAlt: ["fern_tuft"],
+      enc: enc(76, [["shiitake", 12], ["wood_ear", 10], ["inky_cap", 10], ["fairy_ring", 10], ["matsutake", 6]], [["honey_mushroom", 12], ["bitter_oyster", 10], ["wood_ear", 10]]),
+      props: [{ k: "b_tkstation", x: 3, y: 3 }, { k: "b_tkmiso", x: 22, y: 3 }, { k: "tk_ginkgo", x: 14, y: 2 }, { k: "b_tkbrewery", x: 2, y: 14 }, { k: "b_tkgym", x: 11, y: 14 }, { k: "b_tkhouse", x: 24, y: 14 },
+        { k: "torii", x: 11, y: 8 }, { k: "ferry_pier", x: 13, y: 21 }, { k: "tk_stone_lantern", x: 13, y: 4 }, { k: "tk_stone_lantern", x: 18, y: 4 }, { k: "red_maple", x: 9, y: 7 }, { k: "ginkgo_young", x: 20, y: 7 },
+        { k: "vending", x: 9, y: 5 }, { k: "paper_lantern", x: 21, y: 13 }, { k: "paper_lantern", x: 10, y: 13 }, { k: "plant_steps", x: 29, y: 16 }, { k: "red_maple", x: 27, y: 9 }],
+      warps: [door(5, 5, "tk_station"), door(6, 5, "tk_station"), door(24, 5, "tk_miso"), door(25, 5, "tk_miso"), door(5, 16, "tk_brewery"), door(26, 16, "tk_house"),
+        door(12, 15, "tk_arena"), door(13, 15, "tk_arena")],
+      objects: node("tokyo", 14, 3).concat([15, 16].map((x) => ({ id: "tk_ferry" + x, x, y: 21, sprite: null, script: "tk_ferry" }))),
+      npcs: [{ id: "tk_guide_town", x: 17, y: 12, sprite: "ranger_qingyuan", dir: "down", move: "still", talk: ["Welcome to Tokyo! This old neighborhood still has a miso shop and a sake brewery.", "Haruka Mori grows the brewery's koji. Her koji room is the gym, by the brewery.", "The ferry at the pier goes to Hachijo-jima. It's part of Tokyo, even though it's an island far out at sea!"] },
+        { id: "tk_tr1", x: 27, y: 12, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Yui", "Mushroom Farmer", [["shiitake", 78], ["wood_ear", 79]], 1580,
+          "Shiitake logs in my backyard! Want to see what they can do?", "I'll stick to growing them.") },
+        { id: "tk_tr2", x: 4, y: 13, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Kenji", "Brewer", [["brewers_yeast", 78], ["citric_mold", 79], ["green_mold", 79]], 1580,
+          "Molds and yeasts working together. That's brewing!", "Kanpai! You win.") }],
+      signs: [{ x: 13, y: 10, text: "TOKYO, JAPAN. Koji mold is Japan's national fungus. You'll taste it in the miso, the soy sauce and the sake." },
+        { x: 17, y: 18, text: "FERRY PIER. Ferry to Hachijo-jima, the island of glowing mushrooms." }] });
+    put(MR.MAPS.tokyo.rows, [[13, 10], [17, 18]], "S"); put(MR.MAPS.tokyo.rows, [[13, 21], [14, 21], [15, 21], [16, 21]], ",");
+  }
+  {
+    const R = layout(["################################", "################################", "##......................~~~~~.##", "##.www..................~~~~~.##",
+      "##.www.::::::::::::::...~~~~~.##", "##.www.::::::::::::::...~~~~~.##", "##.www.::..........::.........##", "##.www.::.wwwwwwww.::.wwwwwww.##", "##.www.::..........::.wwwwwww.##",
+      "##.www.::...RRRR...::.wwwwwww.##", "##.....::...RRRR...::.....RRR.##", ":::::::::...RRRR...::.....RRR.##", ":::::::::..........::.....RRR.##", "##........wwwwwwww.::.........##",
+      "##........wwwwwwww.::.........##", "##........wwwwwwww.::.........##", "##........wwwwwwww.::.........##", "##........wwwwwwww.::::::::::.##", "##.RRR....wwwwwwww.::::::::::.##",
+      "##.RRR........................##", "##....................wwwwwww.##", "##....................wwwwwww.##", "################################", "################################"]);
+    MR.MAPS.tk_glow = town({ id: "tk_glow", name: "Hachijo-jima Glow Forest", music: "route", bg: "ground/tk_glow", rows: R, heal: { map: "tk_station", x: 7, y: 8 }, route: true, tuft: "fern_tuft", tuftAlt: ["ginkgo_tuft"],
+      enc: enc(78, [["green_pepe", 12], ["wood_ear", 10], ["shiitake", 10], ["honey_mushroom", 10], ["jack_o_lantern", 8]], [["green_pepe", 18], ["bitter_oyster", 14], ["jack_o_lantern", 12], ["honey_mushroom", 10]]),
+      props: [{ k: "tree_fern", x: 22, y: 5 }, { k: "tree_fern", x: 7, y: 19 }, { k: "fallen_log", x: 12, y: 6 }, { k: "fallen_log", x: 24, y: 13 }, { k: "tree_fern", x: 28, y: 18 }],
+      warps: [{ x: 0, y: 11, to: "tokyo", tx: 15, ty: 20, face: "up" }, { x: 0, y: 12, to: "tokyo", tx: 16, ty: 20, face: "up" }],
+      npcs: [{ id: "tk_nightguide", x: 21, y: 11, sprite: "tk_guide", dir: "left", move: "still", talk: ["Come back after dark! In the rainy season, little mushrooms on the dead palm leaves here glow green.",
+          "Locals call them hato-no-hi, pigeon's fire. Scientists named one Mycena lux-coeli: 'light of heaven'.", "Nobody knows for sure why they glow. Maybe the light calls in insects that spread their spores."] },
+        { id: "tkg_t1", x: 9, y: 4, sprite: "mycomaniac_f", dir: "down", move: "still", trainer: T("Aoi", "Night Hiker", [["green_pepe", 79], ["jack_o_lantern", 80]], 1620,
+          "Lights off, eyes open! The mushrooms are the only lamps out here.", "Even in the dark, you're bright.") },
+        { id: "tkg_t2", x: 25, y: 16, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Ren", "Island Ranger", [["bitter_oyster", 79], ["honey_mushroom", 80], ["wood_ear", 80]], 1620,
+          "I protect this forest. Battling helps me stay sharp.", "Please stay on the path, okay?") }],
+      signs: [] });
+  }
+
+  // ---------------- tidy up, travel, battle backdrops ----------------
+  // a sign on furniture can be read from any side of it
+  for (const id of ["eg_dighouse", "eg_labtomb", "eg_ante", "eg_burial", "al_tower", "al_house", "pa_cheese", "pa_institute", "pa_house", "tk_miso", "tk_brewery", "tk_house", "eg_house"]) {
+    const m = MR.MAPS[id], extra = [];
+    m.signs.forEach((sg) => { const p = m.props.find((p) => { const d = MR.PROPS[p.k]; return d && sg.x >= p.x && sg.x < p.x + d.w && sg.y >= p.y && sg.y < p.y + d.d; });
+      if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
+    m.signs.push(...extra);
+  }
+  MR.EXPANSION_MAPS = Object.keys(MR.MAPS).filter((k) => /^(eg_|al_|alba$|pa_|paris$|tk_|tokyo$)/.test(k));
+  // painted ground has no signposts: stand a wooden sign on each sign tile, as on the other painted towns
+  for (const id of ["eg_valley", "eg_wadi", "alba", "paris", "tokyo"]) {
+    const m = MR.MAPS[id];
+    for (const s of m.signs) if (!m.props.some((p) => { const d = MR.PROPS[p.k]; return s.x >= p.x && s.x < p.x + d.w && s.y >= p.y && s.y < p.y + d.d; })) m.props.push({ k: "wood_sign", x: s.x, y: s.y });
+  }
+})();
+
+// The Spore Gate in the Rhode Island BioLab, once the E.F. Radiotroph is caught: the way to 1922
+MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 3, oy: 15, script: "spore_gate", showIf: "ef_caught" },
+  { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" });
+
+// Node trees: [id, menu name, arrival x, arrival y, open?]. The Valley is 1922, but its old fig tree still joins the network.
+// Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo.
+MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([
+  ["eg_valley", "Valley of Kings", 15, 4, () => MR.flag("eg_arrived")],
+  ["alba", "Alba", 15, 20, () => MR.G.badges.includes("badge_scarab")],
+  ["paris", "Paris", 15, 4, () => MR.G.badges.includes("badge_truffle")],
+  ["tokyo", "Tokyo", 15, 4, () => MR.G.badges.includes("badge_quarry")],
+]);
+// painted battle backdrops: each place's wild area, the tomb, and the four gyms (art/battle/<id>.webp); the towns and rooms borrow their area's
+Object.assign(MR.BATTLE_BG_ALIAS, {
+  eg_valley: "eg_wadi", eg_dighouse: "eg_wadi", eg_tent: "eg_wadi", eg_house: "eg_wadi", eg_labtomb: "eg_tomb", eg_corridor: "eg_tomb", eg_ante: "eg_tomb", eg_burial: "eg_tomb",
+  alba: "al_woods", al_station: "al_woods", al_market: "al_woods", al_tower: "al_woods", al_house: "al_woods",
+  paris: "pa_quarry", pa_station: "pa_quarry", pa_cheese: "pa_quarry", pa_institute: "pa_quarry", pa_house: "pa_quarry",
+  tokyo: "tk_glow", tk_station: "tk_glow", tk_miso: "tk_glow", tk_brewery: "tk_glow", tk_house: "tk_glow",
+});
+MR.BATTLE_BG_INDOOR.push("eg_arena", "al_arena", "pa_arena", "tk_arena", "eg_tomb", "pa_quarry");
