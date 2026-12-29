@@ -48,4 +48,11 @@ def tile(name, arms, post=False):
     sv(im, "pz_bl_" + name)
 for name, arms in {"h": "lr", "v": "ud", "lu": "lu", "ld": "ld", "ru": "ru", "rd": "rd", "tl": "lud", "tr": "rud", "tu": "lru", "td": "lrd"}.items(): tile(name, arms)
 tile("end", "d", post=True)
+# mirror stands: ChatGPT's two stands only differ by a faint sheen, so draw the way each one faces as a bright bar across the plate
+for k, up in (("pz_mirror_a", True), ("pz_mirror_b", False)):
+    im = op(k); a = np.array(im)[..., 3] > 0; h = im.height; d = ImageDraw.Draw(im)
+    top, bot = 3, int(h * 0.55)                                    # the bronze plate sits in the upper half of the stand
+    p0, p1 = ((7, bot), (25, top)) if up else ((7, top), (25, bot))
+    d.line([p0, p1], fill=(70, 40, 20, 255), width=5); d.line([p0, p1], fill=(255, 246, 190, 255), width=3)
+    sv(im, k)
 print("expansion pieces done")

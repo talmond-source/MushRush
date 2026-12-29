@@ -79,7 +79,7 @@
   // ---------------- the four gyms (puzzles in 19c_data_expansion_puzzles.js) ----------------
   // Each is a tall painted hall: the leader at the top, the puzzle in the middle (rows 9-16), the entrance hall with two trainers at the bottom.
   const gym = (id, name, out, o) => room(id, Object.assign({ name, w: 16, h: 24, wall: 4, doors: [7, 8], music: "station", out }, o));
-  gym("eg_arena", "Tomb Hall", ["eg_valley", 10, 19], { dark: 0.15,
+  gym("eg_arena", "Tomb Hall", ["egypt", 10, 19], { dark: 0.15,
     props: [{ k: "guardian_statue", x: 0, y: 8 }, { k: "spotted_wall", x: 1, y: 8 }, { k: "spotted_wall", x: 3, y: 8 }, { k: "spotted_wall", x: 5, y: 8 },
       { k: "spotted_wall", x: 9, y: 8 }, { k: "spotted_wall", x: 11, y: 8 }, { k: "spotted_wall", x: 13, y: 8 }, { k: "guardian_statue", x: 15, y: 8 },
       { k: "alabaster_vases", x: 0, y: 4 }, { k: "alabaster_vases", x: 15, y: 4 }, { k: "food_boxes", x: 0, y: 18 }, { k: "food_boxes", x: 15, y: 18 }],
@@ -135,7 +135,7 @@
   // ======================= VALLEY OF THE KINGS, WINTER 1922 =======================
   // The Spore Gate in the BioLab reads the old spores on the E.F. Radiotroph and opens a path to the day a royal tomb was first opened.
   // Everyone blames a pharaoh's curse when the crew falls sick. Dr. Samira Nour, the dig's doctor, wants proof of what's really in there.
-  room("eg_dighouse", { name: "Dig House Infirmary", w: 15, h: 12, wall: 4, doors: [7], heal: { map: "eg_dighouse", x: 7, y: 8 }, out: ["eg_valley", 5, 6],
+  room("eg_dighouse", { name: "Dig House Infirmary", w: 15, h: 12, wall: 4, doors: [7], heal: { map: "eg_dighouse", x: 7, y: 8 }, out: ["egypt", 5, 6],
     props: [{ k: "camp_cot", x: 0, y: 5 }, { k: "camp_cot", x: 0, y: 7 }, { k: "camp_cot", x: 0, y: 9 }, { k: "wash_basin", x: 3, y: 4 }, { k: "medicine_chest", x: 6, y: 6 },
       { k: "scope_table", x: 11, y: 4 }, { k: "evidence_board", x: 13, y: 4 }, { k: "mask_tray", x: 11, y: 7 }, { k: "water_jars", x: 14, y: 9 }],
     npcs: [{ id: "eg_samira_inf", x: 9, y: 7, sprite: "eg_samira", dir: "left", move: "still", script: "eg_samira", hideIf: "eg_gym_open" },
@@ -144,22 +144,22 @@
     signs: [{ x: 11, y: 4, text: "A brass microscope, glass slides and Dr. Nour's notebook. Tiny round spores are sketched on every page." },
       { x: 13, y: 4, text: "A board of sketches: the tomb's rooms, the baskets of food left for the king, and arrows that all lead to one question mark." },
       { x: 11, y: 7, text: "Cloth face masks and cotton gloves. Dr. Nour wants everyone who goes into the tomb to wear them." }] });
-  room("eg_tent", { name: "Supply Tent", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["eg_valley", 24, 6],
+  room("eg_tent", { name: "Supply Tent", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["egypt", 24, 6],
     props: [{ k: "tent_counter", x: 0, y: 4 }, { k: "supply_shelf", x: 5, y: 3 }, { k: "water_jars", x: 10, y: 3 }, { k: "water_jars", x: 11, y: 3 }, { k: "brass_tray", x: 9, y: 6 }, { k: "basket_stack", x: 0, y: 7 }],
     npcs: [{ id: "eg_keeper", x: 1, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }] });
-  room("eg_house", { name: "Village House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["eg_valley", 26, 18],
+  room("eg_house", { name: "Village House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["egypt", 26, 18],
     props: [{ k: "mud_bench", x: 0, y: 3 }, { k: "brass_tray", x: 5, y: 5 }, { k: "water_jars", x: 11, y: 3 }, { k: "basket_stack", x: 10, y: 6 }],
     npcs: [{ id: "eg_house_n", x: 8, y: 4, sprite: "s_grandma", dir: "down", move: "still", talk: ["My grandson Karim carries water for the diggers. Now they say the tomb is cursed and he must stay home!",
       "Curses... In my kitchen, bread left too long grows a green fur. Nobody calls that a curse. They call it stale."] }],
     signs: [{ x: 5, y: 5, text: "Small glasses of sweet mint tea on a brass tray. Still warm." }] });
-  room("eg_labtomb", { name: "Lab Tomb", w: 14, h: 10, wall: 3, doors: [6, 7], dark: 0.1, out: ["eg_valley", 4, 18],
+  room("eg_labtomb", { name: "Lab Tomb", w: 14, h: 10, wall: 3, doors: [6, 7], dark: 0.1, out: ["egypt", 4, 18],
     props: [{ k: "plate_camera", x: 1, y: 3 }, { k: "pottery_table", x: 3, y: 3 }, { k: "mold_dishes", x: 9, y: 3 }, { k: "scope_table", x: 11, y: 3 }, { k: "pottery_table", x: 9, y: 6 }],
     npcs: [{ id: "eg_photo", x: 6, y: 5, sprite: "lab_tech", dir: "down", move: "still", talk: ["An empty side tomb makes a perfect darkroom and lab. Cool, quiet, and no sand in the photographs!",
       "Every object in the royal tomb gets photographed, numbered and drawn before anyone moves it. It will take years."] }],
     signs: [{ x: 9, y: 3, text: "Glass dishes with round yellow-green mold colonies. A label in Dr. Nour's handwriting: \"Swab from the tomb doorway, day 3.\"" },
       { x: 3, y: 3, text: "Broken pottery being glued back together, piece by piece." }, { x: 1, y: 3, text: "A big wooden plate camera. The photographer hides under the black cloth to focus it." }] });
   // the royal tomb: a sloping corridor, the antechamber full of treasure, and the burial chamber behind a plastered doorway
-  room("eg_corridor", { name: "Royal Tomb: Corridor", w: 8, h: 16, wall: 3, doors: [3, 4], dark: 0.3, out: ["eg_valley", 16, 18],
+  room("eg_corridor", { name: "Royal Tomb: Corridor", w: 8, h: 16, wall: 3, doors: [3, 4], dark: 0.3, out: ["egypt", 16, 18],
     warps: [{ x: 3, y: 3, to: "eg_ante", tx: 8, ty: 10, face: "up" }, { x: 4, y: 3, to: "eg_ante", tx: 9, ty: 10, face: "up" }],
     props: [{ k: "spore_cloud", x: 5, y: 8 }, { k: "limestone_pile", x: 0, y: 12 }, { k: "limestone_pile", x: 7, y: 6 }],
     objects: [{ id: "eg_clue1", x: 5, y: 9, sprite: null, script: "eg_clue", arg: 1 }, { id: "eg_clue1b", x: 6, y: 9, sprite: null, script: "eg_clue", arg: 1 }] });
@@ -186,7 +186,7 @@
       "##..::....::...::.........:...##", "##BB::BB..::..SSSSS.....BB:BB.##", "##BBBBBB..::..SSSSS.....BBBBB.##", "##BBBBBB.BBBB.SSSSS.....BBBBB.##",
       "##.......BBBB.SSSSS...........##", "##..................wwwwwwwww.##", "##.wwwww............wwwwwwwww.##", "##............................##", "################################", "################################"]);
     put(R, [...span(14, 18, 15), [14, 16], [14, 17], [14, 18], [18, 16], [18, 17], [18, 18]], "o");   // the stairwell's walls; you go down the middle
-    MR.MAPS.eg_valley = town({ id: "eg_valley", name: "Valley of the Kings, 1922", bg: "ground/eg_valley", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
+    MR.MAPS.egypt = town({ id: "egypt", name: "Valley of the Kings, 1922", bg: "ground/egypt", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
       tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
       enc: enc(62, [["earthball", 14], ["giant_puffball", 10], ["earthstar", 12], ["inky_cap", 10], ["citric_mold", 8]], [["earthball", 12], ["earthstar", 12], ["black_mold", 8], ["inky_cap", 10]]),
       props: [{ k: "b_egdig", x: 3, y: 3 }, { k: "b_egtent", x: 22, y: 3 }, { k: "eg_figtree", x: 14, y: 2 }, { k: "b_eglabtomb", x: 2, y: 15 }, { k: "b_eggym", x: 9, y: 17 }, { k: "b_eghouse", x: 24, y: 15 },
@@ -197,7 +197,7 @@
         door(15, 16, "eg_corridor"), door(16, 16, "eg_corridor"), door(17, 16, "eg_corridor"), door(10, 18, "eg_arena", { if: "eg_gym_open" }), door(11, 18, "eg_arena", { if: "eg_gym_open" }),
         { x: 31, y: 11, to: "eg_wadi", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "eg_wadi", tx: 1, ty: 12, face: "right" }],
       triggers: [{ x: 9, y: 7, script: "eg_ring" }, { x: 10, y: 7, script: "eg_ring" }],
-      objects: node("eg_valley", 14, 3).concat([10, 11].map((x) => ({ id: "eg_gymlock" + x, x, y: 18, sprite: null, script: "locked_door", hideIf: "eg_gym_open",
+      objects: node("egypt", 14, 3).concat([10, 11].map((x) => ({ id: "eg_gymlock" + x, x, y: 18, sprite: null, script: "locked_door", hideIf: "eg_gym_open",
         arg: "A heavy wooden gate in the cliff, tied shut. A note says: TOMB HALL CLOSED. SEE DR. NOUR AT THE DIG HOUSE." }))),
       npcs: [{ id: "eg_director", x: 18, y: 6, sprite: "eg_director", dir: "down", move: "still", script: "eg_director" },
         { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: My crew found the first stone step of this tomb. Sixteen steps down, then a sealed door.",
@@ -209,7 +209,7 @@
           "Hold still, I need a picture of your team. Actually... let's battle!", "That one's going in the album.") }],
       signs: [{ x: 13, y: 6, text: "VALLEY OF THE KINGS, EGYPT. WINTER, 1922. For about 500 years, the kings of ancient Egypt were buried in tombs cut into these cliffs." },
         { x: 20, y: 13, text: "EAST: THE DRY WADI. Rock-rose and desert scrub grow in the old stream bed." }] });
-    MR.MAPS.eg_valley.signs.forEach((s) => { const r = MR.MAPS.eg_valley.rows; r[s.y] = r[s.y].slice(0, s.x) + "S" + r[s.y].slice(s.x + 1); });
+    MR.MAPS.egypt.signs.forEach((s) => { const r = MR.MAPS.egypt.rows; r[s.y] = r[s.y].slice(0, s.x) + "S" + r[s.y].slice(s.x + 1); });
   }
   {
     const R = layout(["################################", "################################", "##............................##", "##.wwwwwwww...................##",
@@ -221,7 +221,7 @@
       tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
       enc: enc(64, [["earthball", 12], ["earthstar", 12], ["giant_puffball", 10], ["citric_mold", 10], ["green_mold", 10], ["stachybotrys", 6]], [["black_mold", 12], ["earthstar", 10], ["inky_cap", 10], ["green_mold", 10]]),
       props: [{ k: "date_palm", x: 26, y: 2 }, { k: "tamarisk", x: 18, y: 6 }, { k: "tamarisk", x: 4, y: 13 }, { k: "limestone_pile", x: 29, y: 15 }, { k: "basket_stack", x: 9, y: 7 }],
-      warps: [{ x: 0, y: 11, to: "eg_valley", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "eg_valley", tx: 30, ty: 12, face: "left" }],
+      warps: [{ x: 0, y: 11, to: "egypt", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "egypt", tx: 30, ty: 12, face: "left" }],
       npcs: [{ id: "egw_t1", x: 17, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Hassan", "Camel Driver", [["giant_puffball", 67], ["earthball", 68]], 1340,
           "My camels carry the dig's supplies from the river. They don't like mold either.", "Even my camels saw that coming.") },
         { id: "egw_t2", x: 23, y: 16, sprite: "mycomaniac_f", dir: "up", move: "still", trainer: T("Clara", "Botanist", [["citric_mold", 67], ["green_mold", 68], ["stachybotrys", 68]], 1360,
@@ -421,9 +421,9 @@
       if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
     m.signs.push(...extra);
   }
-  MR.EXPANSION_MAPS = Object.keys(MR.MAPS).filter((k) => /^(eg_|al_|alba$|pa_|paris$|tk_|tokyo$)/.test(k));
+  MR.EXPANSION_MAPS = Object.keys(MR.MAPS).filter((k) => /^(eg_|egypt$|al_|alba$|pa_|paris$|tk_|tokyo$)/.test(k));
   // painted ground has no signposts: stand a wooden sign on each sign tile, as on the other painted towns
-  for (const id of ["eg_valley", "eg_wadi", "alba", "paris", "tokyo"]) {
+  for (const id of ["egypt", "eg_wadi", "alba", "paris", "tokyo"]) {
     const m = MR.MAPS[id];
     for (const s of m.signs) if (!m.props.some((p) => { const d = MR.PROPS[p.k]; return s.x >= p.x && s.x < p.x + d.w && s.y >= p.y && s.y < p.y + d.d; })) m.props.push({ k: "wood_sign", x: s.x, y: s.y });
   }
@@ -436,14 +436,14 @@ MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 
 // Node trees: [id, menu name, arrival x, arrival y, open?]. The Valley is 1922, but its old fig tree still joins the network.
 // Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo.
 MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([
-  ["eg_valley", "Valley of Kings", 15, 4, () => MR.flag("eg_arrived")],
+  ["egypt", "Valley of Kings", 15, 4, () => MR.flag("eg_arrived")],
   ["alba", "Alba", 15, 20, () => MR.G.badges.includes("badge_scarab")],
   ["paris", "Paris", 15, 4, () => MR.G.badges.includes("badge_truffle")],
   ["tokyo", "Tokyo", 15, 4, () => MR.G.badges.includes("badge_quarry")],
 ]);
 // painted battle backdrops: each place's wild area, the tomb, and the four gyms (art/battle/<id>.webp); the towns and rooms borrow their area's
 Object.assign(MR.BATTLE_BG_ALIAS, {
-  eg_valley: "eg_wadi", eg_dighouse: "eg_wadi", eg_tent: "eg_wadi", eg_house: "eg_wadi", eg_labtomb: "eg_tomb", eg_corridor: "eg_tomb", eg_ante: "eg_tomb", eg_burial: "eg_tomb",
+  egypt: "eg_wadi", eg_dighouse: "eg_wadi", eg_tent: "eg_wadi", eg_house: "eg_wadi", eg_labtomb: "eg_tomb", eg_corridor: "eg_tomb", eg_ante: "eg_tomb", eg_burial: "eg_tomb",
   alba: "al_woods", al_station: "al_woods", al_market: "al_woods", al_tower: "al_woods", al_house: "al_woods",
   paris: "pa_quarry", pa_station: "pa_quarry", pa_cheese: "pa_quarry", pa_institute: "pa_quarry", pa_house: "pa_quarry",
   tokyo: "tk_glow", tk_station: "tk_glow", tk_miso: "tk_glow", tk_brewery: "tk_glow", tk_house: "tk_glow",

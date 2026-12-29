@@ -74,7 +74,7 @@ def frame(im):
     ys, xs = np.nonzero(ok); return im.convert("RGB").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
 # ---------------- what each picture is ----------------
-GROUND = {1: "eg_valley", 2: "eg_wadi", 36: "alba", 37: "al_woods", 59: "paris", 60: "pa_quarry", 81: "tokyo", 82: "tk_glow"}
+GROUND = {1: "egypt", 2: "eg_wadi", 36: "alba", 37: "al_woods", 59: "paris", 60: "pa_quarry", 81: "tokyo", 82: "tk_glow"}
 SHELLS = {10: ("eg_dighouse", 15, 12), 11: ("eg_tent", 12, 9), 12: ("eg_house", 12, 9), 13: ("eg_labtomb", 14, 10), 14: ("eg_corridor", 8, 16),
           15: ("eg_ante", 18, 12), 16: ("eg_burial", 16, 12), 17: ("eg_arena", 16, 24),
           42: ("al_station", 15, 12), 43: ("al_market", 12, 9), 44: ("al_tower", 12, 12), 45: ("al_house", 12, 9), 46: ("al_arena", 16, 24),

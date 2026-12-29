@@ -18,10 +18,10 @@ Object.assign(MR.Scripts, {
     MR.Audio.sfx("evolve");
     for (let n = 0; n < 2; n++) { await MR.fade(0.7, 120, 0xa0e0ff); await MR.fade(0, 120, 0xa0e0ff); }
     await MR.fade(1, 500, 0xa0e0ff);
-    w.loadMap("eg_valley", 10, 8, "down");
+    w.loadMap("egypt", 10, 8, "down");
     await MR.fade(0, 600, 0xa0e0ff);
     if (!MR.flag("eg_arrived")) {
-      MR.setFlag("eg_arrived"); MR.G.nodes = MR.G.nodes || ["johnston"]; if (!MR.G.nodes.includes("eg_valley")) MR.G.nodes.push("eg_valley");
+      MR.setFlag("eg_arrived"); MR.G.nodes = MR.G.nodes || ["johnston"]; if (!MR.G.nodes.includes("egypt")) MR.G.nodes.push("egypt");
       await MR.sayAll(["Hot, dry air. Pale cliffs all around. Donkeys, baskets, and people in 1920s clothes.", "This is the Valley of the Kings in Egypt, in the winter of 1922!"]);
     }
   },

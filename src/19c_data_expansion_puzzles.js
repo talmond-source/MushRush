@@ -102,6 +102,17 @@
     { k: "pz_candles", x: 0, y: 4 }, { k: "pz_candles", x: 15, y: 4 }, { k: "pz_marker", x: 6, y: 17 }, { k: "pz_bonewall", x: 0, y: 22 }, { k: "pz_bonewall", x: 13, y: 22 });
   PA.signs.push({ x: 6, y: 17, text: "A carved stone marker with an arrow. Under it: \"FOLLOW THE BLACK LINE. IT ALWAYS LEADS OUT.\"" });
   PA.objects.push(...gate("paa", 7, 8, "pz_archgate", "pz_archgate_open", "paa_open", ["An iron gate in a limestone arch. Locked.", "The black line on the floor ends right here. Maybe you have to walk the whole line to open it?"]));
+  const F = (ht) => ({ w: 1, d: 1, ht, color: "#a08a60" });
+  Object.assign(MR.PROPS, {
+    pz_mirror_a: F(1.2), pz_mirror_b: F(1.2), pz_mirror_dull: F(1.2), pz_beam_h: F(0), pz_beam_v: F(0), pz_skylight: F(1.2),
+    pz_moldwall: { w: 2, d: 1, ht: 1.8, color: "#2a2a24" }, pz_moldwall_open: { w: 2, d: 1, ht: 1.8, color: "#3a342a" },
+    pz_mound: F(0.4), pz_mound_flies: F(0.6), pz_hole_truffle: F(0.4), pz_hole: F(0.3), pz_paws: F(0),
+    pz_irongate: { w: 2, d: 1, ht: 1.8, color: "#3a3a3a" }, pz_irongate_open: { w: 2, d: 1, ht: 1.8, color: "#3a3a3a" },
+    pz_archgate: { w: 2, d: 1, ht: 1.8, color: "#c8c0a8" }, pz_archgate_open: { w: 2, d: 1, ht: 1.8, color: "#c8c0a8" },
+    pz_rice: F(0.6), pz_koji: F(0.6), pz_koji_hot: F(0.6), pz_brazier: F(0.8), pz_brazier_on: F(0.8),
+    pz_shoji: { w: 2, d: 1, ht: 1.8, color: "#c8a070" }, pz_shoji_open: { w: 2, d: 1, ht: 1.8, color: "#c8a070" },
+    ...Object.fromEntries(["h", "v", "lu", "ld", "ru", "rd", "tl", "tr", "tu", "td", "end"].map((k) => ["pz_bl_" + k, F(0)])),
+  });
   Object.assign(MR.PROPS, { pz_bone1: { w: 1, d: 1, ht: 1.2, color: "#c8b890" }, pz_bonewall: { w: 3, d: 1, ht: 1.2, color: "#c8b890" }, pz_candles: { w: 1, d: 1, ht: 1.4, color: "#2a2a2a" },
     pz_marker: { w: 1, d: 1, ht: 1.2, color: "#c8c0a8" }, pz_oakstump: { w: 1, d: 1, ht: 0.8, color: "#6a5a3a" } });
 
