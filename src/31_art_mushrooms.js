@@ -1131,5 +1131,5 @@ MR.ArtMush = (() => {
   const BS = 1.2, BW = Math.ceil(S * BS);
   function back(front) { const b = front.flipped().scaled(BS, 0, 0, BW, BW); return b.tint(0.88); }
   // D and kit let later files (59_postgame.js) add painters for their own species with the same tools.
-  return { paint, back, size: S, backGround: Math.round(BW - G * BS), D, kit: { CX, G, hash, tone, px, blob, stem, poly, line, shade, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet } };
+  return { paint, back, size: S, backGround: Math.round(BW - G * BS), D, kit: { S, CX, G, hash, tone, H, lit, px, blob, stem, poly, line, shade, shadeEllipse, soil, moss, log, lyingLog, bracket, trunk, gills, pores, cap, warts, ring, sheen, droplet, tube, cupF, hoof, oysterFans, notchedLog } };
 })();
