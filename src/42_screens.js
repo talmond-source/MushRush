@@ -282,7 +282,9 @@ MR.Screens = (() => {
   // ---------------- CARD / OPTIONS ----------------
   // The Forager License: your own hero (look and skin tone), your stats, and a case of gym badges filled in as you
   // earn them. Left/right (or a tap) picks a badge to read about it; A or B closes. A newly earned badge shines.
-  const BADGE_ORDER = ["badge_native", "badge_helix", "badge_ember", "badge_balance", "badge_shield", "badge_rhizo"];
+  const BADGE_BASE = ["badge_native", "badge_helix", "badge_ember", "badge_balance", "badge_shield", "badge_rhizo"];
+  // the expansion's five badges join the case once you've crossed into it (MR.EXPANSION_BADGES, 20c_badges_expansion.js)
+  const badgeOrder = () => { const X = MR.EXPANSION_BADGES || []; return MR.flag("eg_arrived") || X.some((b) => MR.G.badges.includes(b)) ? BADGE_BASE.concat(X) : BADGE_BASE; };
   MR.BADGE_INFO = {
     badge_native: ["Marisol", "Cypress Landing"], badge_helix: ["Dr. Vale", "Boston"], badge_ember: ["Chief Arak", "Ötztal"],
     badge_balance: ["Lan Ying", "Qingyuan"], badge_shield: ["Dr. Bondar", "Chornobyl"], badge_rhizo: ["Dr. Calder", "Blue Mountains"],
@@ -295,7 +297,7 @@ MR.Screens = (() => {
     scene.textures.addCanvas(k, cv); return k;
   }
   async function card(scene) {
-    const G = MR.G, oy = Math.max(0, Math.floor((MR.H - 270) / 2));
+    const G = MR.G, oy = Math.max(0, Math.floor((MR.H - 270) / 2)), BADGE_ORDER = badgeOrder(), bs = BADGE_ORDER.length > 6 ? 0.8 : 1;
     if (!G.tid) G.tid = MR.rint(10000, 99999);   // license number, made once per save
     const c = panel(scene, 0x5a8f6a), g = scene.add.graphics(); c.add(g);
     const X = 20, Y = oy + 10, W = 440, H = 250;
@@ -330,27 +332,27 @@ MR.Screens = (() => {
     const ring = scene.add.graphics(); c.add(ring);
     const slots = BADGE_ORDER.map((b, i) => {
       const cx = BX + SW * i + SW / 2, have = G.badges.includes(b);
-      g.fillStyle(0x7a5236, 1).fillCircle(cx, SY, 19); g.fillStyle(0x24160e, 1).fillCircle(cx, SY, 17); g.fillStyle(0x2e1e14, 1).fillCircle(cx, SY + 2, 15);
+      g.fillStyle(0x7a5236, 1).fillCircle(cx, SY, 19 * bs); g.fillStyle(0x24160e, 1).fillCircle(cx, SY, 17 * bs); g.fillStyle(0x2e1e14, 1).fillCircle(cx, SY + 2, 15 * bs);
       const key = "ui/badges/" + b; let im = null;
-      if (scene.textures.exists(key)) { im = scene.add.image(cx, SY, have ? key : emptySlot(scene, key)); c.add(im); }
-      else if (have) { g.fillStyle(0xf2d264, 1).fillCircle(cx, SY, 12); }   // art missing: a plain gold disc
+      if (scene.textures.exists(key)) { im = scene.add.image(cx, SY, have ? key : emptySlot(scene, key)).setScale(bs); c.add(im); }
+      else if (have) { g.fillStyle(0xf2d264, 1).fillCircle(cx, SY, 12 * bs); }   // art missing: a plain gold disc
       return { b, cx, have, im };
     });
     const cap = text(scene, X + W / 2, BY + 45, "", { color: 0xf4e8c8, shadow: 0x1a100a, align: "center" }); c.add(cap);
     const earned = slots.filter((s) => s.have), seen = G.cardSeen | 0, fresh = earned.length > seen ? earned[earned.length - 1] : null;
     let sel = fresh ? slots.indexOf(fresh) : earned.length ? slots.indexOf(earned[earned.length - 1]) : 0, done = false;
     const show = () => {
-      const s = slots[sel]; ring.clear(); ring.lineStyle(2, 0xffe27a, 1).strokeCircle(s.cx, SY, 21);
+      const s = slots[sel]; ring.clear(); ring.lineStyle(2, 0xffe27a, 1).strokeCircle(s.cx, SY, 21 * bs);
       if (s.have) { const [who, where] = MR.BADGE_INFO[s.b] || ["", ""]; cap.setText(`${MR.BADGES[s.b] || s.b} Badge: ${who}, ${where}`); }
       else cap.setText("Not earned yet. Beat this gym's leader to fill the slot.");
     };
     show();
     if (fresh && fresh.im) {   // a new badge pops in and shines the first time you look
-      fresh.im.setScale(0.2); scene.tweens.add({ targets: fresh.im, scale: 1, duration: 360, ease: "Back.Out" });
+      fresh.im.setScale(0.2); scene.tweens.add({ targets: fresh.im, scale: bs, duration: 360, ease: "Back.Out" });
       const shine = scene.add.graphics(); c.add(shine); let k = 0;
       const ev = scene.time.addEvent({ delay: 70, repeat: 14, callback: () => { shine.clear(); if (k++ >= 14) return;
         const a = (k / 14) * Math.PI * 2; shine.fillStyle(0xffffff, 0.9);
-        for (let r = 0; r < 4; r++) { const ang = a + r * Math.PI / 2; shine.fillRect(fresh.cx + Math.cos(ang) * 20 - 1, SY + Math.sin(ang) * 20 - 1, 3, 3); } } });
+        for (let r = 0; r < 4; r++) { const ang = a + r * Math.PI / 2; shine.fillRect(fresh.cx + Math.cos(ang) * 20 * bs - 1, SY + Math.sin(ang) * 20 * bs - 1, 3, 3); } } });
       c.once("destroy", () => ev.remove());
       MR.Audio.sfx("evolve");
     }

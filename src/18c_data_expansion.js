@@ -1,4 +1,4 @@
-// The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris and Tokyo. Transylvania comes later.
+// The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
 // Art: Tom's ChatGPT pictures from MushRush-expansion-art-prompts-Dec29.docx, cut by tools/import_expansion.py. The town maps follow
 // the layout guides drawn for those prompts tile for tile, so each map's rows below are that same layout.
 // PLACEHOLDERS until the new species exist: wild mushrooms and trainer teams use species already in the game, and the
@@ -44,6 +44,13 @@
     fallen_log: P(2, 1, 0.7, "#6a5a3a"), ginkgo_tuft: P(1, 1, 0.6, "#8aa040"), fern_tuft: P(1, 1, 0.6, "#4a8a3a"), plant_steps: P(1, 1, 1, "#8a6a42"), paper_lantern: P(1, 1, 1.8, "#e04a2a"),
     miso_barrels: P(3, 1, 1.2, "#8a5a32"), koji_shelf: P(2, 1, 1.6, "#c8a070"), tk_counter: P(3, 1, 1, "#d8b080", C), sake_tank: P(2, 1, 2.4, "#a07040"),
     rice_steamer: P(2, 1, 1.8, "#a05a3a"), tatami_table: P(2, 1, 0.8, "#c8b870"), futon_shelf: P(2, 1, 0.9, "#e8e0d0"), tk_heal_counter: P(3, 1, 1.2, "#e0c8a0", C), brew_tools: P(2, 1, 1.6, "#8a6a42"),
+    // Transylvania
+    b_trstation: P(6, 3, 3.6, "#b8d8a8"), b_trmarket: P(6, 3, 3.2, "#e8d070"), b_trchurch: P(6, 3, 4.4, "#e8e0d0"), b_trhouse: P(5, 3, 3.6, "#a8c8e0"),
+    b_trgym: P(4, 2, 2.6, "#9a9a8a"), tr_castle: P(8, 3, 4.6, "#e0d8c8"), tr_beech: P(4, 2, 4, "#c8c040"), hay_cart: P(3, 1, 1.4, "#8a6a42"),
+    beech_young: P(2, 1, 2.4, "#c8c040"), dark_fir: P(2, 1, 2.8, "#2a5a3a"), haystack: P(1, 1, 1.6, "#d8b860"), tr_well: P(1, 1, 1.6, "#9a8a7a"), wicker_fence: P(2, 1, 0.9, "#8a6a42"),
+    garlic_stand: P(1, 1, 1.3, "#e8e0d0"), beechleaf_tuft: P(1, 1, 0.6, "#a0a040"), crocus_fern_tuft: P(1, 1, 0.6, "#6a8a3a"), tr_lantern: P(1, 1, 2, "#2a2a2a"), beech_log: P(2, 1, 0.7, "#8a7a5a"),
+    market_counter: P(3, 1, 1.1, "#7a4a2a", C), garlic_shelf: P(2, 1, 1.4, "#8a5a32"), banquet_table: P(3, 1, 1, "#4a2e1e"), armor_stand: P(1, 1, 2.2, "#a8a8b0"),
+    candelabra: P(1, 1, 1.8, "#2a2a2a"), bat_desk: P(2, 1, 1.2, "#7a4a2a"), tile_stove: P(1, 1, 2, "#3a7a3a"), folk_chest: P(2, 1, 1, "#e8d8b0"), tr_heal_counter: P(3, 1, 1.2, "#5a3a22", C),
   });
 })();
 
@@ -76,7 +83,7 @@
     objects: [{ id: id + "_pc", x: 13, y: 4, sprite: "pc_terminal", script: "pc" }].concat(more.objects || []) }, more.o || {}));
   MR.PROPS.pc_terminal = MR.PROPS.pc_terminal || { w: 1, d: 1, ht: 1.6, color: "#4a5a6a" };
 
-  // ---------------- the four gyms (puzzles in 19c_data_expansion_puzzles.js) ----------------
+  // ---------------- the five gyms (puzzles in 19c_data_expansion_puzzles.js) ----------------
   // Each is a tall painted hall: the leader at the top, the puzzle in the middle (rows 9-16), the entrance hall with two trainers at the bottom.
   const gym = (id, name, out, o) => room(id, Object.assign({ name, w: 16, h: 24, wall: 4, doors: [7, 8], music: "station", out }, o));
   gym("eg_arena", "Tomb Hall", ["egypt", 10, 19], { dark: 0.15,
@@ -413,17 +420,108 @@
       signs: [] });
   }
 
+  // ======================= TRANSYLVANIA =======================
+  // A Saxon village under a castle crag, an old beech forest with a bat cave, and a bat scientist who dresses like a stage vampire.
+  // The real story here is the bats: a cold-loving fungus, Pseudogymnoascus destructans, grows on them while they hibernate.
+  gym("tr_arena", "Bat Cave", ["transylvania", 25, 9], { dark: 0.3,
+    npcs: [{ id: "tra_t1", x: 12, y: 19, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ioana", "Bat Biologist", [["wolfs_milk", 85], ["black_mold", 86]], 1720,
+        "Shh! Battles are loud. Let's keep this one quick.", "Okay. Now tiptoe, please.") },
+      { id: "tra_t2", x: 3, y: 21, sprite: "cavediver_m", dir: "right", move: "still", trainer: T("Andrei", "Caver", [["bleeding_tooth", 85], ["jack_o_lantern", 86], ["amethyst_deceiver", 86]], 1720,
+        "Wooden planks creak. Stone doesn't. Remember that in there!", "Mind your step past the sleepers.") },
+      { id: "tra_leader", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", hideIf: "beat_mirela",
+        trainer: { name: "Dr. Mirela Lupu", cls: "Leader", team: [["bleeding_tooth", 87], ["black_mold", 87], ["jack_o_lantern", 88], ["amethyst_deceiver", 88], ["chicken_woods", 89]], sight: 0, money: 8900, leader: "badge_wing", flag: "beat_mirela",
+          before: ["MIRELA: Goooood evening... Ha! Don't worry. The cape is for the tourists. I'm a bat scientist.", "MIRELA: You crossed my cave without waking a single bat. They thank you. Now, let's battle!"],
+          after: ["MIRELA: Splendid! The Wing Badge is yours. Wear it with a dramatic swish."] } },
+      { id: "tra_leader_post", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", showIf: "beat_mirela", talk: [
+        "MIRELA: The bats in these caves carry a cold-loving fungus, Pseudogymnoascus destructans. It grows on their noses and wings while they hibernate.",
+        "MIRELA: In North America it causes white-nose syndrome and has killed millions of bats since 2006. Here in Europe, bats carry it but mostly survive.",
+        "MIRELA: Why? That's what I'm trying to find out. So when you visit a cave, clean your boots. Spores travel on people too."] }] });
+  station("tr_station", "Transylvania Ranger Station", ["transylvania", 4, 6], "ranger_alpine", "tr_heal_counter", {
+    props: [{ k: "tile_stove", x: 0, y: 4 }, { k: "bat_desk", x: 10, y: 4 }, { k: "folk_chest", x: 1, y: 9 }],
+    npcs: [{ id: "tr_st_n", x: 10, y: 7, sprite: "lab_tech", dir: "up", move: "still", talk: ["Every winter we count the bats sleeping in the caves. Quietly, with headlamps on red light.",
+      "Bats eat huge numbers of insects, like moths and mosquitoes. Farmers here are glad to have them."] }],
+    o: { signs: [{ x: 10, y: 4, text: "A bat detector, a headlamp, notebooks and a box of tiny numbered rings. The detector turns bat calls, too high for people to hear, into clicks." }] } });
+  room("tr_market", { name: "Village Market", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["transylvania", 15, 6],
+    props: [{ k: "market_counter", x: 0, y: 4 }, { k: "garlic_shelf", x: 5, y: 3 }, { k: "folk_chest", x: 10, y: 6 }, { k: "haystack", x: 11, y: 3 }],
+    npcs: [{ id: "tr_keeper", x: 1, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }],
+    signs: [{ x: 5, y: 3, text: "Braids of garlic, strings of red peppers and bunches of dried herbs. Everything here was grown in the village." }] });
+  room("tr_castle", { name: "Castle Great Hall", w: 18, h: 13, wall: 4, doors: [8, 9], out: ["transylvania", 24, 6],
+    props: [{ k: "armor_stand", x: 1, y: 4 }, { k: "armor_stand", x: 16, y: 4 }, { k: "candelabra", x: 5, y: 6 }, { k: "candelabra", x: 12, y: 6 },
+      { k: "banquet_table", x: 2, y: 8 }, { k: "banquet_table", x: 13, y: 8 }, { k: "folk_chest", x: 15, y: 11 }],
+    npcs: [{ id: "tr_keeper2", x: 11, y: 5, sprite: "tr_guide", dir: "down", move: "still", talk: ["GUIDE: Welcome to the great hall! Knights, feasts, a big fireplace. And, of course, the bats in the attic.",
+      "GUIDE: Everyone asks about vampires. The truth is cooler: some bats can live more than 30 years, and they find their food in the dark by echoes."] }],
+    signs: [{ x: 1, y: 4, text: "Old armor that once belonged to the castle's guards. Very heavy, and very drafty." },
+      { x: 2, y: 8, text: "A long oak banquet table set with pewter plates. Tonight's menu, says a card: cabbage, sausages and mushroom soup." },
+      { x: 8, y: 3, text: "A woven wall hanging of a beech forest at night, full of tiny bats." }] });
+  room("tr_house", { name: "Saxon House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["transylvania", 27, 18],
+    props: [{ k: "tile_stove", x: 0, y: 3 }, { k: "folk_chest", x: 9, y: 3 }, { k: "banquet_table", x: 4, y: 5 }],
+    npcs: [{ id: "tr_house_n", x: 8, y: 6, sprite: "s_grandma", dir: "left", move: "still", talk: ["Our church has walls as thick as a castle's. In the old days, the whole village hid inside when raiders came.",
+      "Now we only hide from the tourists asking about vampires! Have some cake."] }],
+    signs: [{ x: 9, y: 3, text: "A wooden chest painted with red tulips and blue flowers. It holds the family's best tablecloths." },
+      { x: 0, y: 3, text: "A tall stove covered in green tiles. It stays warm all night." }] });
+  {
+    const R = layout(["################################", "#####################RBBBBBBBBR#", "##.......~~..........RBBBBBBBBR#", "##BBBBBB.~~..BBBBBB..RBBBBBBBBR#",
+      "##BBBBBB.~~..BBBBBB..RRRRRRRRRR#", "##BBBBBB.~~..BBBBBB..RRRRRRRRRR#", "##..::...~~....::.............##", "##..::...~~....::.......BBBB..##", "##..::...~~.PPPPPPPP....BBBB..##",
+      "##..::...~~.PPPPPPPP.....::...##", "##..::...~~.PPPPPPPP.....::...##", "##==========PPPPPPPP============", "##==========PPPPPPPP============", "##.::....~~.PPPPPPPP......:...##",
+      "##.::....~~.PPPPPPPP......:...##", "##.::....~~.PPPPPPPP....BBBBB.##", "##NNNN...~~....::.......BBBBB.##", "##NNNN...~~..BBBBBB.....BBBBB.##", "##.......~~..BBBBBB...........##",
+      "##.......~~..BBBBBB...........##", "##wwwwww.~~..........wwwwwwww.##", "##wwwwww.~~..........wwwwwwww.##", "################################", "################################"]);
+    MR.MAPS.transylvania = town({ id: "transylvania", name: "Transylvania", bg: "ground/transylvania", rows: R, heal: { map: "tr_station", x: 7, y: 8 }, route: true,
+      tuft: "beechleaf_tuft", tuftAlt: ["crocus_fern_tuft"],
+      enc: enc(82, [["amethyst_deceiver", 12], ["turkey_tail", 10], ["honey_mushroom", 10], ["oyster", 8], ["chicken_woods", 6]], [["bleeding_tooth", 10], ["jack_o_lantern", 10], ["wolfs_milk", 8], ["honey_mushroom", 10]]),
+      props: [{ k: "b_trstation", x: 2, y: 3 }, { k: "b_trmarket", x: 13, y: 3 }, { k: "tr_castle", x: 22, y: 1 }, { k: "b_trgym", x: 24, y: 7 }, { k: "tr_beech", x: 2, y: 16 },
+        { k: "b_trchurch", x: 13, y: 17 }, { k: "b_trhouse", x: 24, y: 15 },
+        { k: "hay_cart", x: 16, y: 9 }, { k: "tr_well", x: 13, y: 14 }, { k: "garlic_stand", x: 20, y: 8 }, { k: "haystack", x: 7, y: 14 }, { k: "tr_lantern", x: 11, y: 10 },
+        { k: "tr_lantern", x: 20, y: 14 }, { k: "beech_young", x: 6, y: 7 }, { k: "dark_fir", x: 28, y: 9 }, { k: "wicker_fence", x: 6, y: 19 }, { k: "beech_log", x: 14, y: 20 }],
+      warps: [door(4, 5, "tr_station"), door(5, 5, "tr_station"), door(15, 5, "tr_market"), door(16, 5, "tr_market"), door(25, 8, "tr_arena"), door(26, 8, "tr_arena"),
+        door(27, 17, "tr_house"), door(28, 17, "tr_house"),
+        { x: 31, y: 11, to: "tr_forest", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "tr_forest", tx: 1, ty: 12, face: "right" }],
+      objects: node("transylvania", 2, 17),
+      npcs: [{ id: "tr_guide", x: 25, y: 6, sprite: "tr_guide", dir: "down", move: "still", script: "tr_tour" },
+        { id: "tr_farmer", x: 21, y: 9, sprite: "tr_farmer", dir: "left", move: "still", talk: ["FARMER: Garlic keeps vampires away? Ha! I grow it because it sells.",
+          "FARMER: In the beech woods grows a little mushroom that smells just like garlic. The garlic parachute! My grandmother put it in soup.",
+          "FARMER: Dr. Lupu? She runs the gym in the cave below the castle. Dresses like a vampire, talks like a professor."] },
+        { id: "tr_tr1", x: 21, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Radu", "Shepherd", [["honey_mushroom", 82], ["oyster", 83]], 1660,
+          "My sheep graze on the hills all summer. My mushrooms graze on old logs!", "Back to the flock, then.") },
+        { id: "tr_tr2", x: 7, y: 18, sprite: "greenthumb_f", dir: "up", move: "still", trainer: T("Elena", "Forager", [["amethyst_deceiver", 83], ["chicken_woods", 83], ["turkey_tail", 84]], 1680,
+          "The beech woods are full of mushrooms in autumn. Let me show you mine!", "Good hunting out there.") }],
+      signs: [{ x: 11, y: 13, text: "TRANSYLVANIA, ROMANIA. Old beech forests, painted Saxon villages, and castles on rocky hills." },
+        { x: 29, y: 10, text: "EAST: THE BEECH FOREST. The bat cave is closed to visitors from October to April." },
+        { x: 15, y: 19, text: "A fortified church. Saxon villagers built thick walls around their churches so the whole village could shelter inside." },
+        { x: 16, y: 19, text: "A fortified church. Saxon villagers built thick walls around their churches so the whole village could shelter inside." }] });
+    put(MR.MAPS.transylvania.rows, [[11, 13], [29, 10]], "S");
+  }
+  {
+    const R = layout(["###########RRRRRRRRRR###########", "###########RRRRRRRRRR###########", "##.........RRRRRRRRRR.....~~..##", "##.www.....RRRRmmRRRR.....~~ww##",
+      "##.www.....RRRRmmRRRR.....~~ww##", "##.www:::::::::::.........~~ww##", "##.www:::::::::::.........~~ww##", "##.www::............::....~~ww##", "##.www::..wwwwwwww..::....~~ww##",
+      "##....::..wwwwwwww..::....~~..##", "##....::..wwwwwwww..::....~~..##", "::::::::..wwwwwwww..::::::::::##", "::::::::..wwwwwwww..::::::::::##", "##........wwwwwwww..::....~~..##",
+      "##........wwwwwwww..::....~~..##", "##..................::.www~~..##", "##..................::.www~~..##", "##....::::::::::::::::.www~~..##", "##....::::::::::::::::.www~~..##",
+      "##.....................www~~..##", "##.wwwwwwwwww..........www~~..##", "##.wwwwwwwwww.............~~..##", "################################", "################################"]);
+    MR.MAPS.tr_forest = town({ id: "tr_forest", name: "Carpathian Beech Forest", music: "route", bg: "ground/tr_forest", rows: R, heal: { map: "tr_station", x: 7, y: 8 }, route: true,
+      tuft: "beechleaf_tuft", tuftAlt: ["crocus_fern_tuft"],
+      enc: enc(84, [["amethyst_deceiver", 12], ["artists_conk", 10], ["chicken_woods", 10], ["bleeding_tooth", 8], ["dog_vomit_slime", 8]], [["jack_o_lantern", 12], ["bleeding_tooth", 10], ["wolfs_milk", 10], ["black_mold", 6]]),
+      props: [{ k: "beech_young", x: 3, y: 13 }, { k: "dark_fir", x: 17, y: 19 }, { k: "beech_log", x: 13, y: 15 }, { k: "beech_young", x: 22, y: 9 }, { k: "dark_fir", x: 8, y: 2 }],
+      warps: [{ x: 0, y: 11, to: "transylvania", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "transylvania", tx: 30, ty: 12, face: "left" }],
+      npcs: [{ id: "trf_ranger", x: 19, y: 7, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["RANGER: Some of these beech trees are hundreds of years old. Old forests like this are rare in Europe now.",
+          "RANGER: See that red, tongue-shaped thing on the old oak by the stream? Beefsteak fungus. Cut it and it even oozes red juice.", "RANGER: Tourists think it's a vampire's dinner. It's just a fungus slowly rotting the oak's heartwood."] },
+        { id: "trf_t1", x: 12, y: 6, sprite: "farmhand", dir: "up", move: "still", trainer: T("Mihai", "Woodcutter", [["artists_conk", 84], ["turkey_tail", 85]], 1700,
+          "I only cut the trees the forest service marks. The old giants stay!", "Timber! Oh, that was me falling.") },
+        { id: "trf_t2", x: 22, y: 15, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ana", "Bat Counter", [["jack_o_lantern", 84], ["bleeding_tooth", 85], ["wolfs_milk", 85]], 1700,
+          "I count bats leaving the cave at dusk. Last night: 1,204. Now, battle!", "1,205... Sorry, I lost count.") }],
+      signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." },
+        { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." }] });
+  }
+
   // ---------------- tidy up, travel, battle backdrops ----------------
   // a sign on furniture can be read from any side of it
-  for (const id of ["eg_dighouse", "eg_labtomb", "eg_ante", "eg_burial", "al_tower", "al_house", "pa_cheese", "pa_institute", "pa_house", "tk_miso", "tk_brewery", "tk_house", "eg_house"]) {
+  for (const id of ["eg_dighouse", "eg_labtomb", "eg_ante", "eg_burial", "al_tower", "al_house", "pa_cheese", "pa_institute", "pa_house", "tk_miso", "tk_brewery", "tk_house", "eg_house", "tr_station", "tr_market", "tr_castle", "tr_house", "transylvania"]) {
     const m = MR.MAPS[id], extra = [];
     m.signs.forEach((sg) => { const p = m.props.find((p) => { const d = MR.PROPS[p.k]; return d && sg.x >= p.x && sg.x < p.x + d.w && sg.y >= p.y && sg.y < p.y + d.d; });
       if (p) for (let y = p.y; y < p.y + MR.PROPS[p.k].d; y++) for (let x = p.x; x < p.x + MR.PROPS[p.k].w; x++) if (!m.signs.some((o) => o.x === x && o.y === y) && !extra.some((o) => o.x === x && o.y === y)) extra.push({ x, y, text: sg.text }); });
     m.signs.push(...extra);
   }
-  MR.EXPANSION_MAPS = Object.keys(MR.MAPS).filter((k) => /^(eg_|egypt$|al_|alba$|pa_|paris$|tk_|tokyo$)/.test(k));
+  MR.EXPANSION_MAPS = Object.keys(MR.MAPS).filter((k) => /^(eg_|egypt$|al_|alba$|pa_|paris$|tk_|tokyo$|tr_|transylvania$)/.test(k));
   // painted ground has no signposts: stand a wooden sign on each sign tile, as on the other painted towns
-  for (const id of ["egypt", "eg_wadi", "alba", "paris", "tokyo"]) {
+  for (const id of ["egypt", "eg_wadi", "alba", "paris", "tokyo", "transylvania"]) {
     const m = MR.MAPS[id];
     for (const s of m.signs) if (!m.props.some((p) => { const d = MR.PROPS[p.k]; return s.x >= p.x && s.x < p.x + d.w && s.y >= p.y && s.y < p.y + d.d; })) m.props.push({ k: "wood_sign", x: s.x, y: s.y });
   }
@@ -434,18 +532,20 @@ MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 
   { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" });
 
 // Node trees: [id, menu name, arrival x, arrival y, open?]. The Valley is 1922, but its old fig tree still joins the network.
-// Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo.
+// Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo, Transylvania.
 MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([
   ["egypt", "Valley of Kings", 15, 4, () => MR.flag("eg_arrived")],
   ["alba", "Alba", 15, 20, () => MR.G.badges.includes("badge_scarab")],
   ["paris", "Paris", 15, 4, () => MR.G.badges.includes("badge_truffle")],
   ["tokyo", "Tokyo", 15, 4, () => MR.G.badges.includes("badge_quarry")],
+  ["transylvania", "Transylvania", 3, 18, () => MR.G.badges.includes("badge_koji")],
 ]);
-// painted battle backdrops: each place's wild area, the tomb, and the four gyms (art/battle/<id>.webp); the towns and rooms borrow their area's
+// painted battle backdrops: each place's wild area, the tomb, and the five gyms (art/battle/<id>.webp); the towns and rooms borrow their area's
 Object.assign(MR.BATTLE_BG_ALIAS, {
   egypt: "eg_wadi", eg_dighouse: "eg_wadi", eg_tent: "eg_wadi", eg_house: "eg_wadi", eg_labtomb: "eg_tomb", eg_corridor: "eg_tomb", eg_ante: "eg_tomb", eg_burial: "eg_tomb",
   alba: "al_woods", al_station: "al_woods", al_market: "al_woods", al_tower: "al_woods", al_house: "al_woods",
   paris: "pa_quarry", pa_station: "pa_quarry", pa_cheese: "pa_quarry", pa_institute: "pa_quarry", pa_house: "pa_quarry",
   tokyo: "tk_glow", tk_station: "tk_glow", tk_miso: "tk_glow", tk_brewery: "tk_glow", tk_house: "tk_glow",
+  transylvania: "tr_forest", tr_station: "tr_forest", tr_market: "tr_forest", tr_castle: "tr_forest", tr_house: "tr_forest",
 });
-MR.BATTLE_BG_INDOOR.push("eg_arena", "al_arena", "pa_arena", "tk_arena", "eg_tomb", "pa_quarry");
+MR.BATTLE_BG_INDOOR.push("eg_arena", "al_arena", "pa_arena", "tk_arena", "tr_arena", "eg_tomb", "pa_quarry");

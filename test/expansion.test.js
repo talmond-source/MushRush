@@ -15,5 +15,8 @@ for (const id of MR.EXPANSION_MAPS.concat("lab")) {
   ok(m.bg && art(m.bg + ".webp"), `${id}: painted background ${m.bg}`);
   ok(art(MR.battleBgFor(id) + ".webp"), `${id}: battle backdrop ${MR.battleBgFor(id)}`);
 }
-for (const s of ["eg_samira", "al_rosa", "pa_bastien", "tk_haruka"]) { ok(art(`trainers/${s}.png`), `portrait for ${s}`); ok(art(`faces/${s}.png`), `face for ${s}`); }
+for (const s of ["eg_samira", "al_rosa", "pa_bastien", "tk_haruka", "tr_mirela"]) { ok(art(`trainers/${s}.png`), `portrait for ${s}`); ok(art(`faces/${s}.png`), `face for ${s}`); }
+// every expansion badge has a name, a leader on the license, a pin on the globe and its 32 x 32 art
+for (const b of MR.EXPANSION_BADGES) { ok(MR.BADGES[b], `${b} has a name`); ok(art(`ui/badges/${b}.png`), `${b} has art`); ok(MR.GLOBE_PINS.some((p) => p.badge === b), `${b} is a globe pin's badge`);
+  ok(Object.values(MR.MAPS).some((m) => (m.npcs || []).some((n) => n.trainer && n.trainer.leader === b)), `${b} is given by a leader`); }
 console.log(fails ? `${fails} FAILED` : "expansion: ALL PASSED"); process.exit(fails ? 1 : 0);

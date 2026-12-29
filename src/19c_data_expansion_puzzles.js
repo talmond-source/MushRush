@@ -129,4 +129,40 @@
   TK.objects.push(...TK.koji.braziers.map(([x, y], i) => ({ id: "tka_b" + i, x, y, sprite: "pz_brazier", oy: 14, script: "koji_brazier", arg: i })),
     ...TK.koji.trays.map(([x, y], i) => ({ id: "tka_t" + i, x, y, sprite: "pz_rice", oy: 14, script: "koji_tray", arg: i })),
     ...gate("tka", 7, 8, "pz_shoji", "pz_shoji_open", "tka_open", ["A heavy sliding cedar door, latched.", "A note: \"Make every tray perfect koji. One warm brazier each. -Haruka\""]));
+
+  // ---------------- Transylvania: tiptoe past the bats ----------------
+  // Bats hibernate in the cave all winter. Every time one wakes up it burns fat it needs to last until spring, so cavers walk
+  // softly. Here the quiet stone tiles make a maze with dead ends; the rest of the floor is loose wooden planks. Step on a
+  // plank and it creaks: the bats wake and swirl, and you start again at the entrance. Reach the gate on stone only and it opens.
+  const TR = MR.MAPS.tr_arena, tkey = (x, y) => x + "," + y, topen = new Set();
+  { let seed = 1897; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const CW = [1, 3, 5, 7, 9, 11, 13], CH = [9, 11, 13, 15], seen = new Set([tkey(7, 15)]), stack = [[7, 15]]; topen.add(tkey(7, 15));
+    while (stack.length) {
+      const [x, y] = stack[stack.length - 1];
+      const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy]).filter(([nx, ny]) => CW.includes(nx) && CH.includes(ny) && !seen.has(tkey(nx, ny)));
+      if (!nb.length) { stack.pop(); continue; }
+      const [nx, ny] = nb[Math.floor(rnd() * nb.length)];
+      seen.add(tkey(nx, ny)); topen.add(tkey(nx, ny)); topen.add(tkey((x + nx) / 2, (y + ny) / 2)); stack.push([nx, ny]);
+    }
+    topen.add(tkey(7, 16)); }
+  const tpath = (() => { const prev = new Map([[tkey(7, 16), null]]), q = [[7, 16]];
+    while (q.length) { const [x, y] = q.shift(); if (x === 7 && y === 9) break;
+      for (const [dx, dy] of N4) { const k = tkey(x + dx, y + dy); if (topen.has(k) && !prev.has(k)) { prev.set(k, [x, y]); q.push([x + dx, y + dy]); } } }
+    const out = []; let c = [7, 9]; while (c) { out.unshift(c); c = prev.get(tkey(c[0], c[1])); } return out; })();
+  TR.bats = { open: [...topen], path: tpath, flag: "tra_open" };
+  for (let y = 9; y <= 16; y++) for (let x = 0; x <= 15; x++) {
+    if (topen.has(tkey(x, y))) TR.objects.push({ id: `tra_s${x}_${y}`, x, y, sprite: "pz_quietstone", floor: true, pass: true });
+    else if (x === 0 || x === 15) TR.props.push({ k: "pz_stalagmite", x, y });
+    else { TR.objects.push({ id: `tra_p${x}_${y}`, x, y, sprite: "pz_plank", floor: true, pass: true }); TR.triggers.push({ x, y, if: "!tra_open", script: "tr_creak" }); }
+  }
+  TR.triggers.push({ x: 7, y: 9, if: "!tra_open", script: "tr_cave_end" });
+  TR.props.push(...[0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15].map((x) => ({ k: "pz_stalagmite", x, y: 8 })), { k: "pz_stalagmite", x: 0, y: 4 }, { k: "pz_stalagmite", x: 15, y: 4 },
+    { k: "pz_stalagmite", x: 0, y: 18 }, { k: "pz_stalagmite", x: 15, y: 18 });
+  // sleeping bats hang from the rock over the maze; they swirl awake when a plank creaks
+  TR.objects.push(...[[1, 3], [3, 2], [5, 3], [10, 3], [12, 2], [14, 3], [0, 9], [15, 9], [0, 13], [15, 13]].map(([x, y], i) => ({ id: "tra_bat" + i, x, y, sprite: "pz_bats_sleep", pass: true, oy: 4, depth: 9000 })),
+    ...gate("tra", 7, 8, "pz_batgate", "pz_batgate_open", "tra_open", ["An iron gate in the rock, shut.", "Dr. Lupu's note: \"Reach the gate without a single creak and it will open. The bats are sleeping. -M.L.\""]));
+  TR.signs.push({ x: 6, y: 17, text: "A sign: QUIET PLEASE. BATS HIBERNATING. Wooden planks creak. Stone does not." });
+  TR.props.push({ k: "wood_sign", x: 6, y: 17 });
+  Object.assign(MR.PROPS, { pz_plank: F(0), pz_quietstone: F(0), pz_bats_sleep: { w: 1, d: 1, ht: 0.6, color: "#6a4a3a", pass: true }, pz_bats_awake: { w: 2, d: 1, ht: 1, color: "#6a4a3a", pass: true },
+    pz_stalagmite: { w: 1, d: 1, ht: 1.6, color: "#c8b8a0" }, pz_batgate: { w: 2, d: 1, ht: 1.8, color: "#9a9a8a" }, pz_batgate_open: { w: 2, d: 1, ht: 1.8, color: "#9a9a8a" } });
 })();

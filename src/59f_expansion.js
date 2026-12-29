@@ -1,5 +1,5 @@
 // Expansion scripts (maps: 18c_data_expansion.js, gym puzzles: 19c_data_expansion_puzzles.js). FIRST DRAFT dialogue.
-if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nour", "Valley of the Kings"], badge_truffle: ["Nonna Rosa", "Alba"], badge_quarry: ["Bastien", "Paris"], badge_koji: ["Haruka Mori", "Tokyo"] });
+if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nour", "Valley of the Kings"], badge_truffle: ["Nonna Rosa", "Alba"], badge_quarry: ["Bastien", "Paris"], badge_koji: ["Haruka Mori", "Tokyo"], badge_wing: ["Dr. Mirela Lupu", "Transylvania"] });
 
 Object.assign(MR.Scripts, {
   // ---------------- the Spore Gate: the BioLab to 1922 and back ----------------
@@ -146,6 +146,29 @@ Object.assign(MR.Scripts, {
     return MR.say(c === 0 ? "Plain steamed rice. Too cold for koji to grow. It needs one warm brazier next to it."
       : c === 1 ? "Fluffy white koji covers the rice. Just right!" : "Too hot! Powdery yellow-green mold is taking over. One brazier is enough.");
   },
+  // ---------------- Transylvania ----------------
+  async tr_tour(w) {
+    await MR.sayAll(["GUIDE: Welcome, welcome! Castle tours start right here. Mind the cape, it's from a costume shop.",
+      "GUIDE: Everyone comes for the vampire stories. I tell them about the bats instead. Real bats are way cooler."]);
+    if (!(await MR.ask("Take the tour of the castle's great hall?"))) return MR.say("GUIDE: Come back any time! Tours run all night. Ha!");
+    MR.Audio.sfx("door"); await MR.fade(1, 300);
+    await MR.say("You climb a winding path of stone steps up the crag to the castle gate...");
+    w.loadMap("tr_castle", 8, 11, "up"); await MR.fade(0, 300);
+  },
+  // a plank creaked: the bats wake and swirl, and it's back to the entrance
+  async tr_creak(w) {
+    MR.Audio.sfx("bump");
+    w.objs.filter((o) => /^tra_bat/.test(o.def.id) && o.spr && o.spr.scene).forEach((o) => { o.spr.setTexture(MR.Tex.ensure(w, "props/pz_bats_awake")); o.spr.setScale(32 / o.spr.width); });
+    await MR.sayAll(["CREAK! The plank groans under your foot.", "The bats wake up and swirl around the cave, squeaking!",
+      "Waking up in winter burns fat a bat needs to last until spring. Back to the entrance, and tread softly. Stone doesn't creak."]);
+    await MR.fade(1, 200); w.loadMap(w.map.id, 7, 17, "up"); await MR.fade(0, 200);
+  },
+  async tr_cave_end(w) {
+    MR.setFlag(w.map.bats.flag); MR.Audio.sfx("catch");
+    await MR.sayAll(["Not a single creak. The bats sleep on, wings wrapped tight.", "Click. The iron gate swings open without a sound.",
+      "Cavers do the same in real caves: quiet steps, dim red lights, and no visits at all while the bats hibernate."]);
+    const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
+  },
   async tk_ferry(w) {
     if (!(await MR.ask("The ferry to Hachijo-jima is boarding. Get on?"))) return;
     MR.Audio.sfx("door"); await MR.fade(1, 400);
@@ -159,6 +182,7 @@ Object.assign(MR.Scripts.arrive, {
   alba: ["The roots of a giant oak let you go on a hillside covered in hazel trees and vines.", "Red brick towers stand over the rooftops. Welcome to Alba, in Piedmont, Italy!"],
   paris: ["You step out from under a huge plane tree into a square of pale stone buildings.", "Welcome to Paris! Under your feet run hundreds of kilometers of old quarry tunnels."],
   tokyo: ["Golden ginkgo leaves fall all around you. A shrine gate glows red in the sun.", "Welcome to Tokyo, Japan, the home of koji!"],
+  transylvania: ["An old beech tree lets you go in a village of painted houses. A castle watches from a rocky crag.", "Welcome to Transylvania, in Romania! Home of old forests, Saxon villages and a lot of bats."],
 });
 
 (() => {
@@ -172,7 +196,9 @@ Object.assign(MR.Scripts.arrive, {
       badge_quarry: ["PROF. ALMOND: The Quarry Badge! You didn't get lost in the Catacombs. Impressive.",
         "PROF. ALMOND: The network is reaching all the way to Tokyo now. Ask about koji. It's in half the food there!"],
       badge_koji: ["PROF. ALMOND: The Koji Badge! Four new badges. The network keeps growing...",
-        "PROF. ALMOND: I'm picking up a faint signal from somewhere in the mountains of Transylvania. More on that soon!"],
+        "PROF. ALMOND: And the network just reached an old beech tree in Transylvania, in the Carpathian mountains. Go take a look. Bring a flashlight!"],
+      badge_wing: ["PROF. ALMOND: The Wing Badge! All five new badges. Dr. Lupu says you didn't wake a single bat.",
+        "PROF. ALMOND: From a 1922 tomb to a Transylvanian bat cave, fungi were behind every mystery. I'm proud of you!"],
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
@@ -187,6 +213,7 @@ Object.assign(MR.Scripts.arrive, {
     if (!B("badge_truffle")) return "Travel the network to Alba, Italy, and follow Tartufo through Nonna Rosa's truffle grove.";
     if (!B("badge_quarry")) return "Travel the network to Paris and follow the black line to Bastien under the city.";
     if (!B("badge_koji")) return "Travel the network to Tokyo and get the koji just right in Haruka's koji room.";
+    if (!B("badge_wing")) return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
     return "The network is still growing. Professor Almond is listening for the next signal.";
   };
 })();

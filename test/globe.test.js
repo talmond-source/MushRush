@@ -84,13 +84,13 @@ load(SAVES[4]); MR.G.flags.ef_caught = false;
 const exp = MR.GLOBE_PINS.filter((p) => p.after === "ef_caught").map((p) => p.id);
 ok(exp.length === 5 && exp.includes("egypt"), "five expansion pins, Valley of the Kings among them");
 ok(MR.globeStops("johnston").filter((s) => exp.includes(s.id)).every((s) => !s.open && !s.known), "expansion pins are dim ??? before the catch");
-// pretend Transylvania is built (the other four are): a map and a node entry
-MR.MAPS.transylvania = MR.MAPS.transylvania || Object.assign({}, MR.MAPS.johnston, { id: "transylvania" }); MR.NODE_EXTRA.push(["transylvania", "Transylvania", 17, 5, () => true]);
-ok(!MR.globeStops("johnston").find((s) => s.id === "transylvania").open, "a built expansion town still waits for the catch");
-MR.setFlag("ef_caught");
-const tr = MR.globeStops("johnston").find((s) => s.id === "transylvania");
-ok(tr.open && tr.name === "Transylvania" && tr.x === 17, "after the catch, a built expansion town opens with its node tree's arrival spot");
+// the built towns open through their node trees: the Valley once you've been through the Spore Gate, the rest badge by badge
+ok(!MR.globeStops("johnston").find((s) => s.id === "egypt").open, "the Valley waits for the catch");
+MR.setFlag("ef_caught"); MR.setFlag("eg_arrived");
+const eg = MR.globeStops("johnston").find((s) => s.id === "egypt"), egNode = MR.NODE_EXTRA.find((n) => n[0] === "egypt");
+ok(eg.open && eg.x === egNode[2] && eg.y === egNode[3], "after the catch and the Spore Gate, the Valley opens with its node tree's arrival spot");
 ok(!MR.globeStops("johnston").find((s) => s.id === "tokyo").open, "an expansion town waits for its own unlock (Tokyo: the Paris badge)");
+ok(!MR.globeStops("johnston").find((s) => s.id === "transylvania").open, "Transylvania waits for the Koji Badge");
 
 console.log(fails ? `${fails} globe checks failed` : "globe: all checks passed");
 process.exit(fails ? 1 : 0);

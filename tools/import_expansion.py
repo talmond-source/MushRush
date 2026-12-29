@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import the Dec 29 expansion art (Valley of the Kings 1922, Alba, Paris, Tokyo) from Tom's ChatGPT pictures.
+"""Import the Dec 29 expansion art (Valley of the Kings 1922, Alba, Paris, Tokyo, Transylvania) from Tom's ChatGPT pictures.
 Prompts: MushRush-expansion-art-prompts-Dec29.docx. Source folder: $EXP_IN (default the project's mushrush/expansion-art/),
 files named NNN_subject.png after the prompt numbers.
 
@@ -74,12 +74,13 @@ def frame(im):
     ys, xs = np.nonzero(ok); return im.convert("RGB").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
 # ---------------- what each picture is ----------------
-GROUND = {1: "egypt", 2: "eg_wadi", 36: "alba", 37: "al_woods", 59: "paris", 60: "pa_quarry", 81: "tokyo", 82: "tk_glow"}
+GROUND = {1: "egypt", 2: "eg_wadi", 36: "alba", 37: "al_woods", 59: "paris", 60: "pa_quarry", 81: "tokyo", 82: "tk_glow", 103: "transylvania", 104: "tr_forest"}
 SHELLS = {10: ("eg_dighouse", 15, 12), 11: ("eg_tent", 12, 9), 12: ("eg_house", 12, 9), 13: ("eg_labtomb", 14, 10), 14: ("eg_corridor", 8, 16),
           15: ("eg_ante", 18, 12), 16: ("eg_burial", 16, 12), 17: ("eg_arena", 16, 24),
           42: ("al_station", 15, 12), 43: ("al_market", 12, 9), 44: ("al_tower", 12, 12), 45: ("al_house", 12, 9), 46: ("al_arena", 16, 24),
           65: ("pa_station", 15, 12), 66: ("pa_cheese", 12, 9), 67: ("pa_institute", 18, 13), 68: ("pa_house", 12, 9), 69: ("pa_arena", 16, 24),
-          87: ("tk_station", 15, 12), 88: ("tk_miso", 12, 9), 89: ("tk_brewery", 18, 13), 90: ("tk_house", 12, 9), 91: ("tk_arena", 16, 24)}
+          87: ("tk_station", 15, 12), 88: ("tk_miso", 12, 9), 89: ("tk_brewery", 18, 13), 90: ("tk_house", 12, 9), 91: ("tk_arena", 16, 24),
+          109: ("tr_station", 15, 12), 110: ("tr_market", 12, 9), 111: ("tr_castle", 18, 13), 112: ("tr_house", 12, 9), 113: ("tr_arena", 16, 24)}
 # object sheets: picture -> [(prop key, footprint width in tiles)] in reading order; "first" keeps only the first N objects left to right
 SHEETS = {
   3: [("b_egdig", 6), ("b_egtent", 6), ("b_eghouse", 5), ("b_eglabtomb", 6)],
@@ -105,18 +106,29 @@ SHEETS = {
   85: [("ginkgo_young", 2), ("red_maple", 2), ("tk_stone_lantern", 1), ("vending", 1), ("tree_fern", 2), ("fallen_log", 2), ("ginkgo_tuft", 1), ("fern_tuft", 1), ("plant_steps", 1), ("paper_lantern", 1)],
   86: [("miso_barrels", 3), ("koji_shelf", 2), ("tk_counter", 3), ("sake_tank", 2), ("rice_steamer", 2), ("tatami_table", 2), ("futon_shelf", 2), ("tk_heal_counter", 3), ("brew_tools", 2)],
   92: [("pz_rice", 1), ("pz_koji", 1), ("pz_koji_hot", 1), ("pz_brazier", 1), ("pz_brazier_on", 1), ("pz_shoji", 2), ("pz_shoji_open", 2)],
+  105: [("b_trstation", 6), ("b_trmarket", 6), ("b_trchurch", 6), ("b_trhouse", 5)],
+  106: [("b_trgym", 4), ("tr_castle", 8), ("tr_beech", 4), ("hay_cart", 3)],
+  107: [("beech_young", 2), ("dark_fir", 2), ("haystack", 1), ("tr_well", 1), ("wicker_fence", 2), ("garlic_stand", 1), ("beechleaf_tuft", 1), ("crocus_fern_tuft", 1), ("tr_lantern", 1), ("beech_log", 2)],
+  108: [("market_counter", 3), ("garlic_shelf", 2), ("banquet_table", 3), ("armor_stand", 1), ("candelabra", 1), ("bat_desk", 2), ("tile_stove", 1), ("folk_chest", 2), ("tr_heal_counter", 3)],
+  114: [("pz_plank", 1), ("pz_quietstone", 1), ("pz_bats_sleep", 1), ("pz_bats_awake", 2), ("pz_stalagmite", 1), ("pz_batgate", 2), ("pz_batgate_open", 2)],
 }
 SHEET_FOUND = {83: 8}   # pictures with more objects than we keep
+# pictures the blob finder can't split on its own (a thin plank, a swirl of three separate bats): boxes in reading order, x0 y0 x1 y1
+SHEET_BOXES = {114: [(95, 150, 300, 290), (418, 126, 592, 300), (692, 87, 954, 288), (1040, 55, 1520, 335), (102, 454, 287, 717), (367, 362, 771, 724), (848, 362, 1256, 742)]}
 # walking sheets (3 x 4: down, up, left, right) and how tall the person stands in a 58 px frame (adults 50, like everyone else)
 WALK = {24: ("eg_samira", 50), 25: ("eg_director", 50), 26: ("eg_foreman", 50), 27: ("eg_waterboy", 42),
         52: ("al_rosa", 46), 53: ("al_dog", 26), 54: ("al_seller", 50), 55: ("al_chef", 50),
         75: ("pa_bastien", 50), 76: ("pa_cheesemonger", 50), 77: ("pa_guide", 50),
-        97: ("tk_haruka", 50), 98: ("tk_grandma", 46), 99: ("tk_guide", 50)}
+        97: ("tk_haruka", 50), 98: ("tk_grandma", 46), 99: ("tk_guide", 50),
+        119: ("tr_mirela", 50), 120: ("tr_farmer", 48), 121: ("tr_guide", 50)}
 DESIGN = {20: "eg_samira", 21: "eg_director", 22: "eg_foreman", 23: "eg_waterboy", 49: "al_rosa", 50: "al_seller", 51: "al_chef",
-          72: "pa_bastien", 73: "pa_cheesemonger", 74: "pa_guide", 94: "tk_haruka", 95: "tk_grandma", 96: "tk_guide"}
+          72: "pa_bastien", 73: "pa_cheesemonger", 74: "pa_guide", 94: "tk_haruka", 95: "tk_grandma", 96: "tk_guide",
+          116: "tr_mirela", 117: "tr_farmer", 118: "tr_guide"}
 FACES = {28: ["eg_samira", "eg_director", "eg_foreman", "eg_waterboy"], 56: ["al_rosa", "al_seller", "al_chef"],
-         78: ["pa_bastien", "pa_cheesemonger", "pa_guide"], 100: ["tk_haruka", "tk_grandma", "tk_guide"]}
-BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena"}
+         78: ["pa_bastien", "pa_cheesemonger", "pa_guide"], 100: ["tk_haruka", "tk_grandma", "tk_guide"],
+         122: ["tr_mirela", "tr_farmer", "tr_guide"]}
+BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena", 123: "tr_forest", 124: "tr_arena"}
+BADGES = {125: ["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]}   # 32 x 32 each, for the Forager License
 
 # ---------------- importers ----------------
 def do_ground():
@@ -130,6 +142,15 @@ def do_shells():
 def do_sheets():
     for n, items in SHEETS.items():
         want = SHEET_FOUND.get(n, len(items))
+        if n in SHEET_BOXES:
+            a = remove_bg(Image.open(src(n)).convert("RGBA"))
+            for (k, w), (x0, y0, x1, y1) in zip(items, SHEET_BOXES[n]):
+                im = scale_to(a.crop((x0, y0, x1, y1)), w)
+                if k == "pz_bats_awake":   # the swirl lines came out magenta-pink: make them pale wind lines
+                    x = np.array(im); pink = (x[..., 3] > 0) & (x[..., 0].astype(int) - x[..., 1] > 60) & (x[..., 2].astype(int) - x[..., 1] > 40)
+                    x[pink, :3] = (235, 235, 225); im = Image.fromarray(x)
+                save(im, f"props/{k}.png")
+            print("sheet", n, [k for k, _ in items]); continue
         a, boxes = blobs(Image.open(src(n)).convert("RGBA"), want)
         if want != len(items): boxes = sorted(boxes, key=lambda b: b[1].start)[:len(items)]
         if len(boxes) != len(items): print(f"!! {n}: found {len(boxes)} objects, expected {len(items)}")
@@ -165,6 +186,19 @@ def do_battle():
         im = Image.open(src(n)).convert("RGB"); s = min(im.size); x0 = (im.width - s) // 2; y0 = im.height - s
         save(im.crop((x0, y0, x0 + s, y0 + s)).resize((480, 480), Image.LANCZOS), f"battle/{name}.webp", True); print("battle", name)
 
+def do_badges():
+    for n, names in BADGES.items():
+        a, boxes = blobs(Image.open(src(n)).convert("RGBA"), len(names))
+        if len(boxes) != len(names): print(f"!! badges {n}: found {len(boxes)}, expected {len(names)}")
+        for name, b in zip(names, sorted(boxes, key=lambda b: b[1].start)):
+            c = tidy(a.crop((b[1].start, b[0].start, b[1].stop, b[0].stop))); s = 32 / max(c.size)
+            c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
+            out = Image.new("RGBA", (32, 32)); out.paste(c, ((32 - c.width) // 2, (32 - c.height) // 2)); save(out, f"ui/badges/{name}.png")
+        print("badges", names)
+
 if __name__ == "__main__":
-    kinds = sys.argv[1:] or ["ground", "shells", "sheets", "walk", "portraits", "faces", "battle"]
+    lo = int(os.environ.get("EXP_FROM", 0))   # EXP_FROM=103: only pictures from that number on (e.g. one new town)
+    for D in (GROUND, SHELLS, SHEETS, WALK, DESIGN, FACES, BATTLE, BADGES):
+        for n in [n for n in D if n < lo]: del D[n]
+    kinds = sys.argv[1:] or ["ground", "shells", "sheets", "walk", "portraits", "faces", "battle", "badges"]
     for k in kinds: globals()["do_" + k]()

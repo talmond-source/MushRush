@@ -105,7 +105,17 @@ const run = async (gym, mapId, order) => {
     K.braziers.forEach((_, i) => { if (ks[0] >> i & 1) MR.setFlag("tka_b" + i, true); });
     const last = K.braziers.findIndex((_, i) => ks[0] >> i & 1); MR.setFlag("tka_b" + last, false);
     await MR.Scripts.koji_brazier(wt, { arg: last }); ok(MR.flag("tka_open"), "tk_arena: the last right brazier opens the door");
-    for (const id of ["eg_arena", "al_arena", "pa_arena", "tk_arena"]) for (const o of MR.MAPS[id].objects.concat(MR.MAPS[id].props.map((p) => ({ sprite: p.k }))))
+    // Transylvania bats: a quiet stone way from the entrance to the gate, with dead ends; every plank creaks, and the stone never does
+    const TB = MR.MAPS.tr_arena, Tb = TB.bats, top = new Set(Tb.open);
+    ok(Tb.path.length > 12 && Tb.path.every((c, i) => top.has(c.join()) && (!i || Math.abs(c[0] - Tb.path[i - 1][0]) + Math.abs(c[1] - Tb.path[i - 1][1]) === 1)), `tr_arena: a quiet stone way runs unbroken (${Tb.path.length} tiles)`);
+    ok(Tb.path[0].join() === "7,16" && Tb.path[Tb.path.length - 1].join() === "7,9", "tr_arena: the stone way starts at the entrance and ends at the gate");
+    ok(Tb.open.filter((k) => { const [x, y] = k.split(",").map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => top.has((x + dx) + "," + (y + dy))).length === 1; }).length >= 4, "tr_arena: the stone way has dead ends");
+    let creaky = 0, quietOk = true;
+    for (let y = 9; y <= 16; y++) for (let x = 1; x <= 14; x++) { const t = TB.triggers.find((q) => q.x === x && q.y === y && q.script === "tr_creak");
+      if (top.has(x + "," + y)) { if (t) quietOk = false; } else if (t) creaky++; else quietOk = false; }
+    ok(quietOk && creaky > 40, `tr_arena: every plank creaks and no stone does (${creaky} planks)`);
+    MR.G = MR.newGame("Puzzle"); await MR.Scripts.tr_cave_end(Object.assign({}, w, { map: TB })); ok(MR.flag("tra_open"), "tr_arena: reaching the gate quietly opens it");
+    for (const id of ["eg_arena", "al_arena", "pa_arena", "tk_arena", "tr_arena"]) for (const o of MR.MAPS[id].objects.concat(MR.MAPS[id].props.map((p) => ({ sprite: p.k }))))
       if (o.sprite && MR.PROPS[o.sprite]) ok(fs.existsSync(`${__dirname}/../art/props/${o.sprite}.png`), `${id}: art for ${o.sprite}`);
   }
   // No puzzle line leaves a scrap (one short line alone on its own text box page), measured like the game's text box.
