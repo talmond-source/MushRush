@@ -18,7 +18,7 @@ Super effective = 2×, not very effective = ½×, no effect = 0×. Same-type att
 | Stink | Stinkhorns (insect-dispersed) | Ravenel's Stinkhorn |
 | Shelf | Woody brackets and conks | Turkey Tail, Hemlock Reishi, Tinder Conk |
 | Ember | Fire-linked fungi (tinder, fire-loving) | Tinder Conk |
-| Mold | Molds and yeasts: microscopic fungi that spoil, ferment and infect | Radiotroph (Mold/Glow) |
+| Mold | Molds and yeasts: microscopic fungi that spoil, ferment and infect | Radiotroph, Blue-Green Mold, Black Mold, Citric Mold, Brewer's Yeast |
 
 ## Super effective (2×), with the real biology behind each one
 

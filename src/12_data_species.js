@@ -253,9 +253,9 @@ MR.SPECIES = [
     habitat: "Old fruit, bread and damp buildings.", season: "Year-round", edible: "inedible",
     dex: "In 1928 Alexander Fleming saw a Penicillium mold killing bacteria. That led to penicillin, which saved many thousands of wounded soldiers in WWII.",
     stages: [
-      { name: "Blue-Green Mold", types: ["SPORE", "TOXIN"], base: [50, 45, 55, 75, 70, 60], art: { shape: "slime", cap: "#5f9c8a" } },
+      { name: "Blue-Green Mold", types: ["MOLD", "SPORE"], base: [50, 45, 55, 75, 70, 60], art: { shape: "slime", cap: "#5f9c8a" } },
     ],
-    learn: [[1, "spore_puff"], [1, "engulf"], [8, "dust_screen"], [14, "toxic_spores"], [20, "spore_cloud"], [27, "slime_trail"]] },
+    learn: [[1, "spore_puff"], [1, "mold_spot"], [8, "dust_screen"], [14, "toxic_spores"], [20, "spore_cloud"], [27, "spoil"]] },
 
   { id: "birch_polypore", name: "Birch Polypore", sci: "Fomitopsis betulina", catchRate: 120, xp: [150], time: "any",
     habitat: "Only on birch trees, living or dead.", season: "Year-round", edible: "inedible",
@@ -363,20 +363,20 @@ MR.SPECIES = [
   // ===== Boston =====
   X("stachybotrys", "Black Mold", "Stachybotrys chartarum", 150, "any", "inedible", "Water-damaged drywall, paper and wood that stay wet for days.", "Year-round indoors",
     "A slimy, sooty black-green mold that grows only where buildings stay soaking wet. Cleanup crews remove it and fix the leak that fed it.",
-    [["Black Mold", ["TOXIN", "SOIL"], [65, 60, 70, 85, 75, 45]]],
-    L(1, "toxic_spores", 1, "litter_toss", 10, "decompose", 18, "poison_cap", 26, "humus_blast", 34, "toxin_wave", 42, "ink_drip"));
+    [["Black Mold", ["MOLD", "TOXIN"], [65, 60, 70, 85, 75, 45]]],
+    L(1, "toxic_spores", 1, "mold_spot", 10, "spoil", 18, "poison_cap", 26, "melanin_shield", 34, "toxin_wave", 42, "mold_bloom"));
   X("citric_mold", "Citric Mold", "Aspergillus niger", 170, "any", "inedible", "Soil, compost and spoiled fruit and onions; grown in huge factory tanks.", "Year-round",
     "Its black pinhead spore balls sit on tiny stalks. Factories feed it sugar to make most of the world's citric acid, the sour in soda and candy.",
-    [["Citric Mold", ["SPORE"], [60, 55, 60, 85, 70, 70]]],
-    L(1, "spore_puff", 1, "spore_cloud", 10, "decompose", 18, "raindrop_puff", 26, "enzyme_spray", 34, "dust_screen", 42, "spore_storm"));
+    [["Citric Mold", ["MOLD"], [60, 55, 60, 85, 70, 70]]],
+    L(1, "mold_spot", 1, "spore_cloud", 10, "spoil", 18, "raindrop_puff", 26, "enzyme_spray", 34, "mold_bloom", 42, "conidia_blast"));
   X("plastic_eater", "Plastic Eater", "Pestalotiopsis microspora", 90, "any", "inedible", "Lives inside plant stems in the Amazon; studied in labs for breaking down plastic.", "Year-round (lab)",
     "In 2011 Yale students found it could digest polyurethane plastic, even with no oxygen. Scientists hope fungi like it can help clean up plastic waste.",
     [["Plastic Eater", ["ROT", "SOIL"], [65, 75, 70, 80, 70, 60]]],
     L(1, "decay", 1, "litter_toss", 12, "enzyme_spray", 20, "white_rot", 28, "decompose", 36, "brown_rot", 44, "topsoil_slam"));
   X("brewers_yeast", "Brewer's Yeast", "Saccharomyces cerevisiae", 200, "any", "edible", "Ripe fruit, tree sap and every bakery and brewery.", "Year-round",
     "A single-celled fungus that buds off daughter cells. It turns sugar into carbon dioxide (bread's bubbles) and alcohol, and was the first organism with a nucleus to have its genome read.",
-    [["Brewer's Yeast", ["SPORE"], [55, 50, 55, 70, 60, 85]]],
-    L(1, "engulf", 1, "spore_puff", 9, "rehydrate", 16, "slime_trail", 24, "plasmodial_stream", 32, "raindrop_puff", 40, "aethalium_burst"));
+    [["Brewer's Yeast", ["MOLD"], [55, 50, 55, 70, 60, 85]]],
+    L(1, "mold_spot", 1, "spore_puff", 9, "rehydrate", 16, "ferment", 24, "spoil", 32, "raindrop_puff", 40, "mold_bloom"));
   X("inky_cap", "Common Inky Cap", "Coprinopsis atramentaria", 150, "day", "caution", "Lawns, buried wood and city sidewalks after rain.", "Spring – fall",
     "A grey cap that melts into black ink within a day. It contains coprine, which makes people sick if they drink alcohol days after eating it.",
     [["Common Inky Cap", ["SOIL", "TOXIN"], [60, 65, 60, 85, 70, 65]]],
