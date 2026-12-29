@@ -88,7 +88,7 @@ Run each image through `tools/prep_art.py` (it removes the magenta background, t
 - **Story:** `npcs[].script` names a function in `MR.Scripts`; flags (`MR.setFlag`, `showIf`/`hideIf`) gate events.
 
 ## Mechanics (Gen 3-lite)
-6 stats with physical/special set per move, STAB, a 13-type chart, crits, ±6 stat stages, accuracy, priority, 5 status conditions plus confusion, flinch, leech and protect, 3 weathers, Gen 3 catch formula (bag tiers ×1 / ×1.5 / ×2, Spore Jar never fails), Gen 3 escape formula, medium-fast XP shared among participants, move learning with forget-a-move, and life-stage evolution (cancel with B). No abilities, EVs, IVs, natures or held items, as chosen.
+6 stats with physical/special set per move, STAB, a 14-type chart, crits, ±6 stat stages, accuracy, priority, 5 status conditions plus confusion, flinch, leech and protect, 3 weathers, Gen 3 catch formula (bag tiers ×1 / ×1.5 / ×2, Spore Jar never fails), Gen 3 escape formula, medium-fast XP shared among participants, move learning with forget-a-move, and life-stage evolution (cancel with B). No abilities, EVs, IVs, natures or held items, as chosen.
 
 ## Importing Tom's ChatGPT art in bulk
 `tools/sheets.json` maps each uploaded sheet to a game name (walking sheets, 4-character standing lineups, rooms).

@@ -1,6 +1,6 @@
 # MushRush type chart: fungal ecology types
 
-13 types, defined in `src/10_data_types.js` (`MR.TYPES`, `MR.CHART`). Edit the chart there and keep this file in step.
+14 types, defined in `src/10_data_types.js` (`MR.TYPES`, `MR.CHART`). Edit the chart there and keep this file in step.
 Super effective = 2×, not very effective = ½×, no effect = 0×. Same-type attack bonus (STAB) is 1.5×.
 
 | Type | What it is | Example species |
@@ -18,6 +18,7 @@ Super effective = 2×, not very effective = ½×, no effect = 0×. Same-type att
 | Stink | Stinkhorns (insect-dispersed) | Ravenel's Stinkhorn |
 | Shelf | Woody brackets and conks | Turkey Tail, Hemlock Reishi, Tinder Conk |
 | Ember | Fire-linked fungi (tinder, fire-loving) | Tinder Conk |
+| Mold | Molds and yeasts: microscopic fungi that spoil, ferment and infect | Radiotroph (Mold/Glow) |
 
 ## Super effective (2×), with the real biology behind each one
 
@@ -48,6 +49,12 @@ Super effective = 2×, not very effective = ½×, no effect = 0×. Same-type att
 | Ember → Soil | Fire burns away the litter layer. |
 | Ember → Lichen | Fire kills slow-growing lichens that take decades to recover. |
 | Ember → Shelf | Dry woody conks burn; tinder conks were literally used to carry fire. |
+| Ember → Mold | Heat sterilizes: cooking, canning and pasteurizing all kill mold. |
+| Lichen → Mold | Lichen acids such as usnic acid stop other fungi from growing. |
+| Mold → Jelly | Molds spoil soft, wet things, and a jelly fungus is soft and wet. |
+| Mold → Slime | Molds overgrow soft, wet slime mold plasmodia, and some molds feed on them. |
+
+**Resistances added with Mold:** Shelf resists Mold (½×), because hard, dry woody conks give mold little to grow on. Mold resists its own type (½×).
 
 **Immunity:** Parasite → Slime is 0×. Slime molds aren't fungi, so fungal parasites can't infect them.
 

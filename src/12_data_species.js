@@ -277,9 +277,9 @@ MR.SPECIES = [
     habitat: "Reactor ruins, and a test dish on the International Space Station.", season: "Year-round", edible: "inedible",
     dex: "A black, melanin-rich mold. Fungi like it grow inside the Chernobyl ruins and may use radiation for energy; a sample on the ISS was tested as a radiation shield.",
     stages: [
-      { name: "Radiotroph", types: ["GLOW", "SPORE"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#2a2430" } },
+      { name: "Radiotroph", types: ["MOLD", "GLOW"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#2a2430" } },
     ],
-    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"], [52, "nuclear_redirect"]] },
+    learn: [[1, "mold_spot"], [1, "night_glow"], [24, "spoil"], [30, "bioluminate"], [38, "melanin_shield"], [44, "luciferin_beam"], [50, "conidia_blast"], [52, "nuclear_redirect"]] },
 
 ];
 

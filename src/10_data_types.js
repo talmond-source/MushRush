@@ -13,6 +13,7 @@ MR.TYPES = {
   STINK:    { name: "Stink",    color: "#7a7a2e", desc: "Stinkhorns that use foul smells to recruit insects." },
   SHELF:    { name: "Shelf",    color: "#8a8f99", desc: "Tough, woody brackets and conks." },
   EMBER:    { name: "Ember",    color: "#e0582b", desc: "Fire-linked fungi: tinder conks and fire-loving species." },
+  MOLD:     { name: "Mold",     color: "#4a8a99", desc: "Molds and yeasts: microscopic fungi that spoil, ferment and infect." },
 };
 MR.TYPE_ORDER = Object.keys(MR.TYPES);
 
@@ -27,10 +28,11 @@ MR.CHART = {
   SPORE:    { GLOW: 2, SPORE: 0.5, LICHEN: 0.5, SHELF: 0.5 },
   JELLY:    { ROT: 2, EMBER: 2, JELLY: 0.5, SLIME: 0.5 },
   SLIME:    { SPORE: 2, SOIL: 2, SHELF: 0.5, LICHEN: 0.5, TOXIN: 0.5 },
-  LICHEN:   { SHELF: 2, GLOW: 2, ROOT: 0.5, SOIL: 0.5 },
+  LICHEN:   { SHELF: 2, GLOW: 2, MOLD: 2, ROOT: 0.5, SOIL: 0.5 },
   STINK:    { GLOW: 2, STINK: 0.5, SHELF: 0.5 },
   SHELF:    { JELLY: 2, SPORE: 2, SHELF: 0.5, EMBER: 0.5 },
-  EMBER:    { SOIL: 2, LICHEN: 2, SHELF: 2, JELLY: 0.5, EMBER: 0.5, ROT: 0.5 },
+  EMBER:    { SOIL: 2, LICHEN: 2, SHELF: 2, MOLD: 2, JELLY: 0.5, EMBER: 0.5, ROT: 0.5 },
+  MOLD:     { JELLY: 2, SLIME: 2, SHELF: 0.5, MOLD: 0.5 },
 };
 MR.typeEff = (atk, defTypes) => {
   if (!atk) return 1;

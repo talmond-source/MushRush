@@ -107,6 +107,14 @@ MR.MOVES = {
   dry_spell:   { name: "Dry Spell",    type: "EMBER", cat: "X", acc: null, pp: 5, eff: { weather: "DRY" }, desc: "Brings a dry spell for 5 turns. Boosts Ember moves." },
   wildfire:    { name: "Wildfire",     type: "EMBER", cat: "S", pow: 110, acc: 85, pp: 5, eff: { status: "DRY", chance: 10 }, desc: "A roaring forest fire. May dry out the foe." },
 
+  // ---- MOLD: molds and yeasts ----
+  mold_spot:   { name: "Mold Spot",    type: "MOLD", cat: "S", pow: 40, acc: 100, pp: 35, desc: "Fuzzy mold spots creep over the foe." },
+  spoil:       { name: "Spoil",        type: "MOLD", cat: "P", pow: 65, acc: 100, pp: 20, eff: { status: "PSN", chance: 20 }, desc: "Fuzz covers the foe like week-old bread. Its mycotoxins may poison." },
+  ferment:     { name: "Ferment",      type: "MOLD", cat: "X", acc: null, pp: 20, eff: { stat: { target: "self", atk: 1, spa: 1 } }, desc: "Yeasts turn sugar into alcohol and carbon dioxide. Raises Attack and Sp. Atk." },
+  melanin_shield:{ name: "Melanin Shield", type: "MOLD", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", spd: 2 } }, desc: "Dark melanin in its cell walls soaks up harmful rays. Sharply raises Sp. Def." },
+  mold_bloom:  { name: "Mold Bloom",   type: "MOLD", cat: "S", pow: 90, acc: 100, pp: 10, desc: "The colony doubles again and again until it covers the foe." },
+  conidia_blast:{ name: "Conidia Blast", type: "MOLD", cat: "S", pow: 110, acc: 85, pp: 5, desc: "Bursts long chains of dry conidia, the spores molds send out on the air." },
+
   // ---- quick attacks ----
   quick_sprout:{ name: "Quick Sprout", type: null, cat: "P", pow: 40, acc: 100, pp: 30, pri: 1, desc: "Sprouts up fast. Always strikes first." },
 };

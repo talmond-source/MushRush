@@ -40,6 +40,10 @@ const SHAPES = {
   bracket: [20, 14, (g, c) => { for (let i = 0; i < 4; i++) { g.fillStyle(i % 2 ? lite(c, 0.15) : dark(c, 0.1 * i)).slice(0, 7, 20 - i * 4.5, -Math.PI / 2, Math.PI / 2, false).fillPath(); } g.fillStyle(lite(c, 0.45)).fillRect(0, 12, 18, 2); }],
   // the destroying angel: pure white cap, skirt-like ring on the stem and a cup (volva) at the base
   angel: [16, 24, (g, c) => { g.fillStyle(c).fillEllipse(8, 5, 15, 9).fillRect(6, 5, 4, 16); g.fillStyle(lite(c, 0.4)).fillEllipse(8, 11, 8, 3); g.fillStyle(dark(c, 0.12)).fillEllipse(8, 22, 9, 4); g.fillStyle(0xffffff).fillRect(4, 2, 4, 1); }],
+  // a round mold colony: dark centre, coloured ring, fuzzy white edge of new hyphae
+  colony: [13, 13, (g, c) => { g.fillStyle(0xf0f4f0, 0.55).fillCircle(6.5, 6.5, 6.5); for (let j = 0; j < 10; j++) { const a = j / 10 * Math.PI * 2; g.fillStyle(0xffffff, 0.7).fillRect(6 + Math.cos(a) * 5.5, 6 + Math.sin(a) * 5.5, 1, 1); } g.fillStyle(c).fillCircle(6.5, 6.5, 4.6); g.fillStyle(dark(c, 0.45)).fillCircle(6.5, 6.5, 2.2); }],
+  // a chain of conidia (asexual mold spores), budded one after another off a stalk
+  chain: [5, 13, (g, c) => { for (let j = 0; j < 4; j++) { g.fillStyle(j % 2 ? lite(c, 0.2) : c).fillCircle(2.5, 2 + j * 3, 2); } g.fillStyle(dark(c, 0.4)).fillRect(2, 12, 1, 1); }],
   egg: [14, 16, (g, c) => { g.fillStyle(c).fillEllipse(7, 9, 14, 14); g.lineStyle(1, dark(c, 0.25)).strokeEllipse(7, 9, 14, 14); g.fillStyle(0xffffff, 0.8).fillRect(3, 5, 2, 3); }],
 };
 MR.FxTex = {
@@ -519,7 +523,7 @@ const Cine = {
 
 // ---------- one recipe per move ----------
 // Colours used across recipes
-const HYPHA = 0xf2ead8, SOILC = 0x5a3e24, ROTB = 0x7a4a22, TOXP = 0x9a5ac8, GLOWG = 0x7ed957, SPORET = 0xc9b27a, JELLYY = 0xf0c030, SLIMEY = 0xe8d040, LICH = 0x8fb39a, STINKO = 0x6a6a24, WOOD = 0x8a6a48;
+const HYPHA = 0xf2ead8, SOILC = 0x5a3e24, ROTB = 0x7a4a22, TOXP = 0x9a5ac8, GLOWG = 0x7ed957, SPORET = 0xc9b27a, JELLYY = 0xf0c030, SLIMEY = 0xe8d040, LICH = 0x8fb39a, STINKO = 0x6a6a24, WOOD = 0x8a6a48, MOLDC = 0x4a8a99;
 
 MR.MOVE_FX = {
   // Fallback for any move without its own recipe: an orb or a lunge in the type's colour.
@@ -1692,5 +1696,50 @@ MR.MOVE_FX = {
     await f.wait(420); f.hit({ k: 6, shake: 260, si: 0.012 }); f.flash(0xff6020, 0.3, 220);
     await f.flames(f.tf, { n: 5, h: f.th * 1.1, dur: 620, gap: f.tw * 0.35 });
     f.smoke(f.t, { n: 9, dur: 900 }); await Promise.all(ps); f.undim(dim);
+  },
+
+  // ===== MOLD: molds and yeasts =====
+  // A few spores land on the foe and grow into round fuzzy colonies, like spots on old bread.
+  mold_spot: async (f) => {
+    await f.stream("spore", [MOLDC, 0x6aa8a0], f.mouth(), f.t, { n: 6, every: 45, dur: 360, spread: 14, arc: 12 });
+    f.hit({ knock: false });
+    await f.pop("colony", [MOLDC, 0x5f9c8a, 0x6a7a4a], f.t, { n: 6, w: f.tw * 0.5, h: f.th * 0.3, dur: 620, every: 60, depth: f.T.depth + 1 });
+  },
+  // It lunges; grey-green fuzz spreads over the foe and toxin droplets bead on it.
+  spoil: async (f) => {
+    await f.lunge(20, 110); f.hit();
+    f.mesh(f.T, 0xd8e4dc, { n: 14, dur: 520 });
+    await f.spots(f.T, 0x5f8a6a, { n: 8, r: [3, 6], dur: 560 });
+    await f.pop("drop", [0x9a6ab8, 0x7a8a4a], f.t, { n: 5, w: f.tw * 0.4, h: f.th * 0.25, dur: 380 });
+  },
+  // Yeast cells bud and multiply around it while bubbles of carbon dioxide fizz upward.
+  ferment: async (f) => {
+    f.pop("cell", [0xe8d8a0, 0xd8c890, 0xf0e4b8], f.a, { n: 12, w: f.aw * 0.6, h: f.ah * 0.4, dur: 560, every: 30 });
+    await f.rise("bubble", [0xf8f0d0, 0xe0f0ff], { x: f.a.x, y: f.af.y - 6 }, { n: 14, w: f.aw * 0.55, h: 6, dist: f.ah * 0.9, dur: 700, every: 30 });
+    f.glow(f.a, 0xf0d080, { scale: 1.8, dur: 420 }); await f.squash(f.A, 1.06, 1.08, 140);
+  },
+  // Its cell walls darken; a black melanin shell closes around it and drinks in the light.
+  melanin_shield: async (f) => {
+    const r0 = Math.max(f.aw, f.ah * 0.6) * 1.1;
+    const g = await f.draw(420, (g, k) => { g.lineStyle(4, 0x1c1820, 0.75 * k).strokeEllipse(f.a.x, f.a.y, r0 * 2 * k, r0 * 1.6 * k); g.fillStyle(0x2a2430, 0.22 * k).fillEllipse(f.a.x, f.a.y, r0 * 2 * k, r0 * 1.6 * k); }, { keep: true, ease: "Back.out" });
+    await f.stream("soft", [0xc8a8ff, 0xffffff], { x: f.a.x - f.dir * 60, y: f.top + 20 }, f.a, { n: 8, every: 30, dur: 300, spread: f.aw * 0.4, add: true, ease: "Linear" });
+    await f.shine(f.A); f.fade(g, 320);
+  },
+  // One colony becomes two, four, eight... until rings of mold cover the foe.
+  mold_bloom: async (f) => {
+    await f.stream("spore", [MOLDC, 0x2a2a30], f.mouth(), f.t, { n: 4, every: 40, dur: 320, spread: 8 });
+    const ps = [];
+    for (let j = 0; j < 4; j++) ps.push(f.wait(j * 130).then(() => f.pop("colony", [MOLDC, 0x5f9c8a, 0x3a5a4a], f.t, { n: 2 << j, w: f.tw * (0.2 + j * 0.15), h: f.th * (0.12 + j * 0.08), dur: 520, every: 12, depth: f.T.depth + 1 })));
+    await f.wait(360); f.hit({ k: 4 }); f.ripple(f.t, 0xe0ece8, { r0: 6, r: f.tw * 1.1, n: 2, flat: 0.6 });
+    await Promise.all(ps);
+  },
+  // Dry chains of conidia snap off its stalks and blast across the field in a dark gust.
+  conidia_blast: async (f) => {
+    const dim = f.dim(0x1a2228, 0.3, 220); await f.squash(f.A, 1.15, 0.86, 120);
+    const m = f.mouth(), ps = [];
+    for (let j = 0; j < 14; j++) ps.push(f.proj("chain", [MOLDC, 0x2a2a30, 0x6a7a4a], { x: m.x + R(8), y: m.y + R(10) }, { x: f.t.x + R(f.tw * 0.6), y: f.t.y + R(f.th * 0.35) }, { dur: 300, delay: j * 30, aim: true, arc: 14 + R(10), ease: "Sine.in" }));
+    await f.wait(380); f.hit({ k: 6, shake: 220, si: 0.01 });
+    f.burst("spore", [MOLDC, 0x2a2a30, 0x8aa8a0], f.t, { n: 16, r: f.tw * 0.9, dur: 520 });
+    await Promise.all(ps); await f.cloud("puff", [0x5a6a6e, 0x3a4a50], f.t, { n: 6, w: f.tw * 0.5, h: 10, alpha: 0.6, dur: 600 }); f.undim(dim);
   },
 };

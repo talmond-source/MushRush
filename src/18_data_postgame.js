@@ -50,9 +50,9 @@ MR.SPECIES.push(
     habitat: "On the Elephant's Foot, in a basement corridor under Reactor 4 at Chornobyl.", season: "Year-round", edible: "inedible",
     dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot, the only mushroom past Lv. 100.",
     stages: [
-      { name: "E.F. Radiotroph", types: ["GLOW", "SPORE"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
+      { name: "E.F. Radiotroph", types: ["MOLD", "GLOW"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
     ],
-    learn: [[1, "spore_cloud"], [1, "night_glow"], [30, "bioluminate"], [38, "dust_screen"], [44, "luciferin_beam"], [50, "spore_storm"], [52, "nuclear_redirect"]] },
+    learn: [[1, "mold_spot"], [1, "night_glow"], [24, "spoil"], [30, "bioluminate"], [38, "melanin_shield"], [44, "luciferin_beam"], [50, "conidia_blast"], [52, "nuclear_redirect"]] },
 );
 MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
 
