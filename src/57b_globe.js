@@ -163,9 +163,27 @@ MR.Globe = (() => {
   }
 
   // ---------------- layout ----------------
+  // Every screen has the globe on the left and the list of towns on the right (Tom, Dec 30: moving town to town in order on
+  // the globe alone was confusing). Wide (student build): the picked town's details sit under the globe, TRAVEL/CANCEL under
+  // the list. Tall (the app, upright or sideways): a card across the bottom holds the details and the buttons.
   function layout() {
-    if (MR.H >= 400) return { tall: true, cx: 240, cy: 192, R: 138, panel: { x: 6, y: MR.H - 92, w: MR.W - 12, h: 86 }, orbit: [1.5, 0.3], labelMaxX: MR.W - 6, labelMaxY: MR.H - 100 };
-    return { tall: false, cx: 160, cy: 148, R: 102, panel: { x: 322, y: 30, w: 152, h: 234 }, orbit: [1.42, 0.3], labelMaxX: 318, labelMaxY: MR.H - 16 };
+    if (MR.H >= 400) return { tall: true, cx: 166, cy: 190, R: 120, list: { x: 318, y: 30, w: 156, h: 304, rowH: 20, font: "main" },
+      panel: { x: 6, y: MR.H - 92, w: MR.W - 12, h: 86 }, orbit: [1.28, 0.3], labelMaxX: 312, labelMaxY: MR.H - 100, hintY: 26 };
+    return { tall: false, cx: 156, cy: 136, R: 96, list: { x: 318, y: 26, w: 156, h: 202, rowH: 12, font: "small" },
+      caption: { x: 8, y: 236 }, go: { x: 318, y: 234, w: 82, h: 30 }, no: { x: 404, y: 234, w: 70, h: 30 }, orbit: [1.42, 0.3], labelMaxX: 312, labelMaxY: 230, hintX: 122, hintY: 7 };
+  }
+  // the order of the list: the story's order, with the Moon after Ötztal (it comes after the first four badges)
+  function listOrder(stops) {
+    const earth = stops.map((s, i) => i).filter((i) => !stops[i].moon), moon = stops.findIndex((s) => s.moon);
+    if (moon < 0) return earth;
+    const k = earth.findIndex((i) => stops[i].id === "alpine");
+    earth.splice(k < 0 ? earth.length : k + 1, 0, moon); return earth;
+  }
+  // what a key does: up/down step through the list (wrapping), left/right pick the next town east or west on the globe
+  function keyStep(stops, sel, dir, prev) {
+    if (dir === "up" || dir === "down") { const o = listOrder(stops), k = o.indexOf(sel); return { i: o[(k + (dir === "down" ? 1 : -1) + o.length) % o.length] }; }
+    if (stops[sel].moon) { const o = listOrder(stops), k = o.indexOf(sel); return { i: o[(k + (dir === "right" ? 1 : -1) + o.length) % o.length] }; }
+    return nav(stops, sel, dir, prev);
   }
 
   // ---------------- the screen ----------------
@@ -186,15 +204,18 @@ MR.Globe = (() => {
     hg.fillStyle(0x7ff0c8, 0.9).fillRect(8, 21, 120, 1); hg.fillStyle(0x7ff0c8, 0.35).fillRect(128, 21, 40, 1);
     cont.add(text(scene, 8, 5, "MYCORRHIZAL MOTION", { font: "small", color: 0x9ff8d8, shadow: 0x0a2a2a }));
     const touch = document.body.classList.contains("touch");
-    cont.add(text(scene, 8, L.tall ? 26 : MR.H - 13, touch ? "Drag to spin. Tap a town." : "Drag or arrows to spin.  A: travel  B: cancel", { font: "small", color: 0x5f9a94, shadow: null }));
+    cont.add(text(scene, L.hintX || 8, L.hintY, touch ? "Drag to spin. Tap a town." : "Up/down: next town  A: travel  B: back", { font: "small", color: 0x5f9a94, shadow: null }));
+    // the list of towns, on the right
+    const LS = L.list, lc = scene.add.container(0, 0); cont.add(lc);
+    const order = listOrder(stops); let rowHits = [];
     // the card for the picked town
-    const P = L.panel, pc = scene.add.container(0, 0); cont.add(pc);
+    const pc = scene.add.container(0, 0); cont.add(pc);
     const labels = stops.map((s) => { const t = text(scene, 0, 0, "", { font: "small", color: 0xd8fff0, shadow: 0x041014 }); labelLayer.add(t); return t; });
 
     // camera state
     const v = { lon: 0, lat: 0 }, aim = { lon: 0, lat: 0 };
     let sel = Math.max(0, stops.indexOf(here)), moonT = 0.6, flying = true, drawn = null, t = 0, prevEarth = null;
-    MR.Globe.state = { stops, layout: L, get sel() { return sel; }, get hits() { return lastHits; }, get view() { return { lon: v.lon, lat: v.lat }; }, get prev() { return prevEarth === null ? -1 : prevEarth; }, get card() { return card && { go: card.go, no: card.no }; } };   // for tests
+    MR.Globe.state = { stops, layout: L, get sel() { return sel; }, get hits() { return lastHits; }, get view() { return { lon: v.lon, lat: v.lat }; }, get prev() { return prevEarth === null ? -1 : prevEarth; }, get card() { return card && { go: card.go, no: card.no }; }, get rows() { return rowHits; } };   // for tests
     const earth = stops.filter((s) => !s.moon), moonStop = stops.find((s) => s.moon);
     const pinLL = (s) => [s.pin.lat * DEG, s.pin.lon * DEG];
     const focus = (s) => { if (s.moon) { flying = false; return; } const [la, lo] = pinLL(s); aim.lat = Math.max(-55 * DEG, Math.min(55 * DEG, la)); aim.lon = lo; flying = true; };
@@ -209,10 +230,32 @@ MR.Globe = (() => {
       const tx = text(scene, x + w / 2, y + h / 2 - 7, label, { color: on ? 0xffffff : 0x7a8f94, shadow: on ? 0x0a3a2a : null, align: "center" });
       return { g, tx, x, y, w, h, on };
     };
+    function drawList() {
+      lc.removeAll(true); rowHits = [];
+      const g = scene.add.graphics(); lc.add(g);
+      g.fillStyle(0x041218, 0.88).fillRoundedRect(LS.x, LS.y, LS.w, LS.h, 8); g.lineStyle(1, 0x3fd8b0, 0.8).strokeRoundedRect(LS.x, LS.y, LS.w, LS.h, 8);
+      lc.add(text(scene, LS.x + 8, LS.y + 4, "TOWNS", { font: "small", color: 0x7ff0c8, shadow: null }));
+      g.fillStyle(0x3fd8b0, 0.5).fillRect(LS.x + 8, LS.y + 15, LS.w - 16, 1);
+      const top0 = LS.y + 19, vis = Math.floor((LS.h - 23) / LS.rowH), k = order.indexOf(sel);
+      const first = Math.max(0, Math.min(order.length - vis, k - Math.floor(vis / 2)));
+      if (first > 0) lc.add(text(scene, LS.x + LS.w - 14, LS.y + 4, "▲", { font: "small", color: 0x7ff0c8, shadow: null }));
+      if (first + vis < order.length) lc.add(text(scene, LS.x + LS.w - 14, LS.y + LS.h - 11, "▼", { font: "small", color: 0x7ff0c8, shadow: null }));
+      order.slice(first, first + vis).forEach((i, r) => {
+        const s = stops[i], y = top0 + r * LS.rowH, me = i === sel, big = LS.font === "main";
+        if (me) { g.fillStyle(0x1d5a4a, 1).fillRoundedRect(LS.x + 3, y - 1, LS.w - 6, LS.rowH, 4); g.lineStyle(1, 0xffd34d, 0.9).strokeRoundedRect(LS.x + 3, y - 1, LS.w - 6, LS.rowH, 4); }
+        const dot = s.here ? 0xffd34d : s.known ? 0x7ff0c8 : 0x4a6670, cy = y + LS.rowH / 2 - 1;
+        g.fillStyle(dot, 1).fillCircle(LS.x + 11, cy, big ? 3 : 2);
+        if (s.pin.portal && s.known) g.lineStyle(1, 0xb070ff, 0.9).strokeCircle(LS.x + 11, cy, big ? 5 : 4);
+        const name = s.known ? s.name : "???", col = me ? 0xffd34d : s.here ? 0xffe9a0 : s.known ? 0xe8fff6 : 0x6a8a90;
+        lc.add(text(scene, LS.x + 20, y + (big ? 1 : 1), name, { font: LS.font, color: col, shadow: big ? 0x041014 : null }));
+        const badge = s.known && s.pin.badge && MR.G.badges.includes(s.pin.badge) ? s.pin.badge : null;
+        if (badge && scene.textures.exists("ui/badges/" + badge)) lc.add(scene.add.image(LS.x + LS.w - 12, cy, "ui/badges/" + badge).setDisplaySize(big ? 15 : 10, big ? 15 : 10));
+        rowHits.push({ i, x: LS.x, y: y - 1, w: LS.w, h: LS.rowH });
+      });
+    }
     function drawCard() {
-      pc.removeAll(true); const s = stops[sel], known = s.known, g = scene.add.graphics(); pc.add(g);
-      g.fillStyle(0x041218, 0.88).fillRoundedRect(P.x, P.y, P.w, P.h, 8); g.lineStyle(1, 0x3fd8b0, 0.8).strokeRoundedRect(P.x, P.y, P.w, P.h, 8);
-      g.fillStyle(0x7ff0c8, 1); for (const [cx, cy, dx, dy] of [[P.x, P.y, 1, 1], [P.x + P.w, P.y, -1, 1], [P.x, P.y + P.h, 1, -1], [P.x + P.w, P.y + P.h, -1, -1]]) { g.fillRect(cx - (dx < 0 ? 8 : 0), cy - (dy < 0 ? 2 : 0), 8, 2); g.fillRect(cx - (dx < 0 ? 2 : 0), cy - (dy < 0 ? 8 : 0), 2, 8); }
+      drawList();
+      pc.removeAll(true); const s = stops[sel], known = s.known;
       const name = known ? s.name : "???", pin = s.pin;
       const badge = known && pin.badge && MR.G.badges.includes(pin.badge) ? pin.badge : null;
       const lines = [];   // [text, colour]
@@ -224,14 +267,20 @@ MR.Globe = (() => {
       if (badge) lines.push([`${MR.BADGES[badge] || badge} Badge earned`, 0xf2d264]);
       else if (known && pin.note) lines.push([pin.note, 0x7fc8c0]);
       const travelOn = s.open && !s.here;
-      if (!L.tall) {
-        const iw = P.w - 20, nl = MR.wrap(name, iw, (q) => MR.UI.measure(q)); let y = P.y + 10;
-        nl.slice(0, 2).forEach((l) => { pc.add(text(scene, P.x + 10, y, l, { color: known ? 0xffffff : 0x8aa6ac, shadow: 0x0a2a2a })); y += 16; });
-        y += 4; g.fillStyle(0x3fd8b0, 0.5).fillRect(P.x + 10, y, iw, 1); y += 6;
-        for (const [str, col] of lines) for (const l of MR.wrap(str, iw, (q) => MR.UI.measure(q, "small"))) { pc.add(text(scene, P.x + 10, y, l, { font: "small", color: col, shadow: null })); y += 11; }
-        if (badge && scene.textures.exists("ui/badges/" + badge)) pc.add(scene.add.image(P.x + P.w / 2, y + 22, "ui/badges/" + badge).setScale(1.25));
-        card = { go: btn(P.x + 10, P.y + P.h - 74, P.w - 20, 30, "TRAVEL", travelOn, "go"), no: btn(P.x + 10, P.y + P.h - 38, P.w - 20, 28, "CANCEL", true) };
+      if (!L.tall) {   // under the globe: the name, then one line of details; the buttons sit under the list
+        const C = L.caption; let x = C.x;
+        if (badge && scene.textures.exists("ui/badges/" + badge)) { pc.add(scene.add.image(C.x + 9, C.y + 14, "ui/badges/" + badge).setDisplaySize(20, 20)); x += 24; }
+        pc.add(text(scene, x, C.y, name, { color: known ? 0xffffff : 0x8aa6ac, shadow: 0x0a2a2a }));
+        let lx = x;
+        for (const [str, col] of lines) {   // as many details as fit on one line
+          const w = MR.UI.measure(str, "small"); if (lx + w > 312) break;
+          pc.add(text(scene, lx, C.y + 18, str, { font: "small", color: col, shadow: null })); lx += w + 10;
+        }
+        card = { go: btn(L.go.x, L.go.y, L.go.w, L.go.h, "TRAVEL", travelOn, "go"), no: btn(L.no.x, L.no.y, L.no.w, L.no.h, "CANCEL", true) };
       } else {
+        const P = L.panel, g = scene.add.graphics(); pc.add(g);
+        g.fillStyle(0x041218, 0.88).fillRoundedRect(P.x, P.y, P.w, P.h, 8); g.lineStyle(1, 0x3fd8b0, 0.8).strokeRoundedRect(P.x, P.y, P.w, P.h, 8);
+        g.fillStyle(0x7ff0c8, 1); for (const [cx, cy, dx, dy] of [[P.x, P.y, 1, 1], [P.x + P.w, P.y, -1, 1], [P.x, P.y + P.h, 1, -1], [P.x + P.w, P.y + P.h, -1, -1]]) { g.fillRect(cx - (dx < 0 ? 8 : 0), cy - (dy < 0 ? 2 : 0), 8, 2); g.fillRect(cx - (dx < 0 ? 2 : 0), cy - (dy < 0 ? 8 : 0), 2, 8); }
         const bw = 128, iw = P.w - bw - 34 - (badge ? 40 : 0); let y = P.y + 8;
         pc.add(text(scene, P.x + 10, y, MR.wrap(name, iw, (q) => MR.UI.measure(q))[0], { color: known ? 0xffffff : 0x8aa6ac, shadow: 0x0a2a2a })); y += 19;
         for (const [str, col] of lines.slice(0, 4)) { pc.add(text(scene, P.x + 10, y, MR.wrap(str, iw, (q) => MR.UI.measure(q, "small"))[0], { font: "small", color: col, shadow: null })); y += 12; }
@@ -250,7 +299,7 @@ MR.Globe = (() => {
     hitZone.on("pointerdown", (p) => { down = { x: p.x, y: p.y, lx: p.x, ly: p.y, drag: false }; spinV = spinU = 0; });
     const onMove = (p) => {
       if (!down || !p.isDown) return; const dx = p.x - down.lx, dy = p.y - down.ly;
-      if (!down.drag && Math.hypot(p.x - down.x, p.y - down.y) > 6 && !inBtn(card.go, down.x, down.y) && !inBtn(card.no, down.x, down.y)) down.drag = true;
+      if (!down.drag && Math.hypot(p.x - down.x, p.y - down.y) > 6 && !inBtn(card.go, down.x, down.y) && !inBtn(card.no, down.x, down.y) && !inBtn(LS, down.x, down.y)) down.drag = true;
       if (down.drag) { v.lon -= dx / R; v.lat = Math.max(-75 * DEG, Math.min(75 * DEG, v.lat + dy / R)); spinU = -dx / R; spinV = dy / R; flying = false; }
       down.lx = p.x; down.ly = p.y;
     };
@@ -258,13 +307,15 @@ MR.Globe = (() => {
       if (!down) return; const d = down; down = null; if (d.drag) return;
       if (inBtn(card.go, p.x, p.y)) { if (card.go.on) result = stops[sel]; else MR.Audio.sfx("bump"); return; }
       if (inBtn(card.no, p.x, p.y)) { result = null; picked = true; return; }
+      const row = rowHits.find((r) => inBtn(r, p.x, p.y)); if (row) return choose(row.i);   // a row only picks; TRAVEL goes
+      if (inBtn(LS, p.x, p.y)) return;
       const hit = lastHits.filter((h) => Math.abs(p.x - h.x) <= h.w && Math.abs(p.y - h.y) <= h.h).sort((a, b) => a.d(p) - b.d(p))[0];
       if (hit) { if (hit.i === sel && stops[sel].open) { result = stops[sel]; return; } choose(hit.i); }
     };
     scene.input.on("pointermove", onMove); scene.input.on("pointerup", onUp);
     function choose(i) { if (i === sel) { focus(stops[i]); return; } sel = i; MR.Audio.sfx("move"); focus(stops[i]); drawCard(); }
     function step(dir) {
-      const r = nav(stops, sel, dir, prevEarth === null ? -1 : prevEarth);
+      const r = keyStep(stops, sel, dir, prevEarth === null ? -1 : prevEarth);
       if (r.prev !== undefined) prevEarth = r.prev;
       if (r.i < 0) return MR.Audio.sfx("bump");
       choose(r.i);
@@ -406,5 +457,5 @@ MR.Globe = (() => {
     cont.destroy(); MR.Input.clear(); MR.UI.tapped = false;
     return result;
   }
-  return { open, surface, layout, nav, state: null, _paint: paintGlobe };
+  return { open, surface, layout, nav, keyStep, listOrder, state: null, _paint: paintGlobe };
 })();
