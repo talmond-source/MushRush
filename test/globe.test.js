@@ -79,6 +79,17 @@ for (const here of SAVES[4].nodes) {
   ok(!missed.length, `from ${here} the arrow keys reach every pin (missed: ${missed})`);
 }
 
+// ---- the town list: up/down walk it in story order (the Moon after Ötztal), and the keys still reach every stop ----
+{
+  load(SAVES[4]); const stops = MR.globeStops("johnston"), o = MR.Globe.listOrder(stops).map((i) => stops[i].id);
+  ok(o.length === stops.length && new Set(o).size === o.length, "the list holds every stop once");
+  ok(o.slice(0, 6).join(" ") === "johnston qingyuan swamp boston alpine moon", "list starts in story order with the Moon after Ötztal: " + o.join(" "));
+  let i = stops.findIndex((s) => s.here); const seenDown = [];
+  for (let k = 0; k < stops.length; k++) { seenDown.push(stops[i].id); i = MR.Globe.keyStep(stops, i, "down", -1).i; }
+  ok(seenDown.join(" ") === o.join(" ") && stops[i].here, "down walks the whole list and wraps");
+  for (let k = 0; k < stops.length; k++) { const u = MR.Globe.keyStep(stops, MR.Globe.keyStep(stops, k, "down", -1).i, "up", -1).i; ok(u === k, `up undoes down at ${stops[k].id}`); }
+}
+
 // ---- expansion towns: dim until built AND the E.F. Radiotroph is caught ----
 load(SAVES[4]); MR.G.flags.ef_caught = false;
 const exp = MR.GLOBE_PINS.filter((p) => p.after === "ef_caught").map((p) => p.id);
