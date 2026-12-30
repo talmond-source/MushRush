@@ -169,10 +169,12 @@
   room("eg_corridor", { name: "Royal Tomb: Corridor", w: 8, h: 16, wall: 3, doors: [3, 4], dark: 0.3, out: ["egypt", 16, 18],
     warps: [{ x: 3, y: 3, to: "eg_ante", tx: 8, ty: 10, face: "up" }, { x: 4, y: 3, to: "eg_ante", tx: 9, ty: 10, face: "up" }],
     props: [{ k: "spore_cloud", x: 5, y: 8 }, { k: "limestone_pile", x: 0, y: 12 }, { k: "limestone_pile", x: 7, y: 6 }],
-    objects: [{ id: "eg_clue1", x: 5, y: 9, sprite: null, script: "eg_clue", arg: 1 }, { id: "eg_clue1b", x: 6, y: 9, sprite: null, script: "eg_clue", arg: 1 }] });
+    // clues: the A button works on the thing itself, from any side, and a twinkle marks each one until it's written down
+    objects: [{ id: "eg_clue1", x: 5, y: 8, sprite: null, script: "eg_clue", arg: 1, glint: "eg_clue1", gx: 5.5, goy: 2 }, { id: "eg_clue1b", x: 6, y: 8, sprite: null, script: "eg_clue", arg: 1 }] });
   room("eg_burial", { name: "Royal Tomb: Burial Chamber", w: 16, h: 12, wall: 4, doors: [7, 8], dark: 0.3, out: ["eg_ante", 8, 5],
     props: [{ k: "gilded_shrine", x: 6, y: 4 }, { k: "sarcophagus", x: 1, y: 8 }, { k: "bat_ledge", x: 13, y: 4 }, { k: "spotted_wall", x: 1, y: 4 }, { k: "hunt_chest", x: 12, y: 8 }],
-    objects: [{ id: "eg_clue3", x: 13, y: 5, sprite: null, script: "eg_clue", arg: 3 }, { id: "eg_clue3b", x: 14, y: 5, sprite: null, script: "eg_clue", arg: 3 }],
+    objects: [{ id: "eg_clue3", x: 13, y: 5, sprite: null, script: "eg_clue", arg: 3, glint: "eg_clue3", gx: 13.5, gy: 4, goy: -4 }, { id: "eg_clue3b", x: 14, y: 5, sprite: null, script: "eg_clue", arg: 3 },
+      { id: "eg_clue3c", x: 13, y: 4, sprite: null, script: "eg_clue", arg: 3 }, { id: "eg_clue3d", x: 14, y: 4, sprite: null, script: "eg_clue", arg: 3 }],
     signs: [{ x: 1, y: 4, text: "The painted walls are covered in small dark brown spots. Something grew here long ago, then died when the tomb dried out. The spots are still there today." },
       { x: 2, y: 4, text: "The painted walls are covered in small dark brown spots. Something grew here long ago, then died when the tomb dried out. The spots are still there today." },
       { x: 6, y: 5, text: "A gilded shrine as big as a room, covered in gold and blue faience. Inside it waits another shrine, and another, and another." },
@@ -181,7 +183,7 @@
     props: [{ k: "funeral_couch", x: 1, y: 4 }, { k: "food_boxes", x: 5, y: 4 }, { k: "guardian_statue", x: 7, y: 4 }, { k: "sealed_door", x: 8, y: 4 }, { k: "guardian_statue", x: 10, y: 4 },
       { k: "chariot_parts", x: 12, y: 4 }, { k: "alabaster_vases", x: 16, y: 4 }, { k: "alabaster_vases", x: 17, y: 4 }, { k: "hunt_chest", x: 1, y: 8 }, { k: "food_boxes", x: 14, y: 8 }, { k: "moldy_bread", x: 15, y: 8 }],
     warps: [door(8, 4, "eg_burial"), door(9, 4, "eg_burial")],
-    objects: [{ id: "eg_clue2", x: 15, y: 7, sprite: null, script: "eg_clue", arg: 2 }],
+    objects: [{ id: "eg_clue2", x: 15, y: 8, sprite: null, script: "eg_clue", arg: 2, glint: "eg_clue2", goy: -2 }],   // on the moldy bread basket itself
     signs: [{ x: 1, y: 4, text: "A long gilded couch with sides shaped like tall animals. It has waited in the dark for more than 3,000 years." },
       { x: 12, y: 4, text: "The pieces of golden chariots, taken apart so they would fit down the corridor." },
       { x: 5, y: 4, text: "White wooden boxes of food for the king's journey: bread, meat and fruit. Sealed for over 3,000 years, then suddenly opened to warm, damp air." },

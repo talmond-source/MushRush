@@ -44,7 +44,7 @@ Object.assign(MR.Scripts, {
       3: ["Little brown bats hang from a crack high in the rock, where an old robbers' tunnel was filled in. The floor below is thick with their droppings.", "Bat droppings can grow a fungus called Histoplasma. If people breathe in the dusty spores, it can cause a lung sickness."] }[n];
     await MR.sayAll(text);
     if (found) return;
-    MR.setFlag("eg_clue" + n); MR.Audio.sfx("select");
+    MR.setFlag("eg_clue" + n); MR.Audio.sfx("select"); w.unglint && w.unglint("eg_clue" + n);
     const k = [1, 2, 3].filter((i) => MR.flag("eg_clue" + i)).length;
     await MR.say(k < 3 ? `You write it down for Dr. Nour. (${k} of 3 clues.)` : "That's three clues! Time to take them to Dr. Nour at the dig house.");
   },
@@ -57,7 +57,12 @@ Object.assign(MR.Scripts, {
         "DR. NOUR: I say: show me the evidence. Go down the steps into the tomb. Look closely at everything, and write down anything strange.",
         "DR. NOUR: Bring me three clues, and I'll open the Tomb Hall for a proper battle."]);
     }
-    if (k < 3) return MR.say(`DR. NOUR: ${k} of 3 clues so far. The tomb steps are in the middle of the camp, just south of the road.`);
+    if (k < 3) {
+      if (k === 0) return MR.say("DR. NOUR: No clues yet? The tomb steps are in the middle of the camp, just south of the road. Look closely at everything down there.");
+      const where = { 1: "the dusty haze in the sloping corridor", 2: "the old food basket in the antechamber, past the food boxes on the right", 3: "the bats over the ledge in the burial chamber" };
+      const left = [1, 2, 3].filter((i) => !MR.flag("eg_clue" + i)).map((i) => where[i]);
+      return MR.sayAll([`DR. NOUR: ${k} of 3 clues so far. Good work!`, `DR. NOUR: Still to check: ${left.join(", and ")}. Look for the little glint.`]);
+    }
     await MR.sayAll(["DR. NOUR: Mold spores in the air. Moldy food from the burial. Bat droppings in the dark. Each one can make people sick.",
       "DR. NOUR: No curse. Just fungi, a room sealed for a very long time, and people breathing in its dust.", "DR. NOUR: So: masks, gloves, fresh air and clean hands. Now come and battle me in the Tomb Hall!"]);
     MR.setFlag("eg_gym_open"); MR.Audio.sfx("door"); w.showFlag("eg_gym_open");

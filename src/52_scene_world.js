@@ -20,7 +20,7 @@ MR.WorldScene = class extends Phaser.Scene {
     this.cordClear(); this.stepNews = null;   // first, while the old room's stumps still exist (they're destroyed just below)
     (this.fxSpr || []).forEach((s) => s.destroy()); this.fxSpr = [];   // a map's own drawn effects (the Valley gym's sunbeam)
     if (this.layer) { this.layer.destroy(); this.tmap.destroy(); }
-    (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && o.spr.destroy()); (this.props || []).forEach((p) => p.spr.destroy());
+    (this.npcs || []).forEach((n) => n.spr.destroy()); (this.objs || []).forEach((o) => o.spr && (this.tweens.killTweensOf(o.spr), o.spr.destroy())); (this.props || []).forEach((p) => p.spr.destroy());
     if (this.player) this.player.spr.destroy();
     if (this.follower) { this.follower.spr.destroy(); this.follower = null; }
     if (this.over) this.over.destroy();
@@ -355,7 +355,21 @@ MR.WorldScene = class extends Phaser.Scene {
       else if (o.sprite && MR.PROPS[o.sprite] && o.floor) { spr = this.add.image(o.x * 16, o.y * 16, MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0, 0).setDisplaySize(16, 16).setDepth(1); }   // floor panel (gym puzzles: ice, snow)
       else if (o.sprite && MR.PROPS[o.sprite]) { const tw = o.w || 1; spr = this.add.image(o.x * 16 + tw * 8, o.y * 16 + (o.oy || 12), MR.Tex.ensure(this, "props/" + o.sprite)).setOrigin(0.5, 1); spr.setScale((tw * 16) / spr.width).setDepth(o.depth ?? o.y * 16 + 17); }
       else if (o.sprite) spr = this.add.image(o.x * 16 + 8, o.y * 16 + 12, MR.Tex.ensure(this, "items/" + o.sprite)).setDepth(o.y * 16 + 15);
+      if (!spr && o.glint && !MR.flag(o.glint)) spr = this.glint(o);
       return { def: o, x: o.x, y: o.y, spr };
+  }
+  // A little twinkle over something worth a closer look (a clue still to find). o.glint is the flag that ends it;
+  // o.gx/o.gy put it over the thing itself when the object sits beside it, o.goy lifts it to the top of a tall prop.
+  glint(o) {
+    const x = (o.gx ?? o.x) * 16 + 8, y = (o.gy ?? o.y) * 16 + (o.goy ?? 6), g = this.add.graphics().setPosition(x, y).setDepth(5001);
+    g.fillStyle(0xfff0a0, 1).fillTriangle(0, -5, -1.2, 0, 1.2, 0).fillTriangle(0, 5, -1.2, 0, 1.2, 0).fillTriangle(-5, 0, 0, -1.2, 0, 1.2).fillTriangle(5, 0, 0, -1.2, 0, 1.2);
+    g.fillStyle(0xffffff, 1).fillRect(-1, -1, 2, 2);
+    g.setScale(0.2).setAlpha(0);
+    this.tweens.add({ targets: g, scale: 1, alpha: 1, angle: 45, duration: 320, yoyo: true, hold: 160, repeat: -1, repeatDelay: 1000, delay: Math.random() * 800, ease: "Sine.easeOut" });
+    return g;
+  }
+  unglint(flag) {
+    for (const q of this.objs || []) if (q.def.glint === flag && q.spr) { this.tweens.killTweensOf(q.spr); q.spr.destroy(); q.spr = null; }
   }
   // A flag just changed mid-map (a trainer beaten, a quest step done): swap out what it hides for what was waiting on it.
   // Runs after the trainer's own win script, so a scripted moment (Chief Arak's door cracking open) happens first.

@@ -19,4 +19,10 @@ for (const s of ["eg_samira", "al_rosa", "pa_bastien", "tk_haruka", "tr_mirela"]
 // every expansion badge has a name, a leader on the license, a pin on the globe and its 32 x 32 art
 for (const b of MR.EXPANSION_BADGES) { ok(MR.BADGES[b], `${b} has a name`); ok(art(`ui/badges/${b}.png`), `${b} has art`); ok(MR.GLOBE_PINS.some((p) => p.badge === b), `${b} is a globe pin's badge`);
   ok(Object.values(MR.MAPS).some((m) => (m.npcs || []).some((n) => n.trainer && n.trainer.leader === b)), `${b} is given by a leader`); }
+// the royal tomb's clues sit on the thing they describe (so A works from any side) and each one glints until found
+for (const [n, map, prop] of [[1, "eg_corridor", "spore_cloud"], [2, "eg_ante", "moldy_bread"], [3, "eg_burial", "bat_ledge"]]) {
+  const m = MR.MAPS[map], p = m.props.find((q) => q.k === prop), w = MR.PROPS[prop].w || 1, cl = m.objects.filter((o) => o.script === "eg_clue" && o.arg === n);
+  for (let x = p.x; x < p.x + w; x++) ok(cl.some((o) => o.x === x && o.y === p.y), `clue ${n}: A on ${prop} tile ${x},${p.y} finds it`);
+  ok(cl.filter((o) => o.glint === "eg_clue" + n).length === 1, `clue ${n} has one glint`);
+}
 console.log(fails ? `${fails} FAILED` : "expansion: ALL PASSED"); process.exit(fails ? 1 : 0);
