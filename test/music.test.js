@@ -70,7 +70,10 @@ const lastStart = () => log.filter((e) => e[0] === "start").pop();
     qingyuan: "qingyuan", tea_terraces: "qingyuan", q_arena: "qingyuan", swamp: "cypress", s_warehouse: "cypress", boardwalk_trail: "cypress",
     cape: "cape", c_hall: "cape", alpine: "otztal", alpine_pass: "otztal", a_temple: "otztal", moon: "moon", m_core: "moon",
     chernobyl: "chornobyl", ch_arena: "chornobyl", pripyat: "pripyat", pr_school: "pripyat", oregon: "blue_mountains", or_arena: "blue_mountains",
-    malheur: "malheur", or_lookout: "malheur" };
+    malheur: "malheur", or_lookout: "malheur",
+    egypt: "egypt", eg_wadi: "egypt", eg_arena: "egypt", eg_burial: "egypt", alba: "alba", al_woods: "alba", al_arena: "alba",
+    paris: "paris", pa_quarry: "paris", pa_arena: "paris", tokyo: "tokyo", tk_glow: "tokyo", tk_arena: "tokyo",
+    transylvania: "transylvania", tr_forest: "transylvania", tr_arena: "transylvania", tr_castle: "transylvania" };
   for (const [id, t] of Object.entries(want)) assert.strictEqual(A.areaOf(id), t, id);
   for (const id of Object.keys(MR.MAPS)) assert(fs.existsSync(path.join(ROOT, "music", A.areaOf(id) + ".mp3")), id);
 
@@ -87,6 +90,15 @@ const lastStart = () => log.filter((e) => e[0] === "start").pop();
   // cache keeps at most 3 decoded tracks; a cached one plays without decoding again
   const before = decodes; A.play("gym"); await tick(); A.play("final"); await tick(); assert.strictEqual(decodes, before, "cached");
   A.play("battle"); await tick(); assert.strictEqual(decodes, before + 1, "evicted track decodes again");
+
+  // expansion towns: each town's own leader theme, one shared wild battle, the usual trainer theme
+  for (const town of ["egypt", "alba", "paris", "tokyo", "transylvania"]) {
+    A.setArea(town); A.play("town"); await tick(); assert.strictEqual(lastStart()[1], town, town + " town");
+    for (const [name, id] of [["battle", "battle_wild_exp"], ["trainer", "battle_trainer"], ["gym", "battle_gym_" + town], ["final", "battle_final"]]) {
+      A.play(name); await tick(); assert.strictEqual(lastStart()[1], id, town + " " + name);
+    }
+  }
+  A.setArea("swamp"); A.play("gym"); await tick(); assert.strictEqual(lastStart()[1], "battle_gym", "old towns keep the old gym theme");
 
   // switching while a file is still loading plays only the newest request
   slow.moon = 40; A.setArea("moon"); A.play("town"); A.setArea("cape"); A.play("town"); await new Promise((r) => setTimeout(r, 80));

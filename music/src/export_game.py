@@ -4,7 +4,7 @@ Each file is [last 0.5 s of the loop] + loop + [first 0.5 s of the loop], encode
 (a track with a play-once intro is intro + loop + [first 0.5 s of the loop]).
 The game loops between 0.5 s and 0.5 s + loop length, so any decoder start delay only shifts the
 loop window inside music that is continuous anyway, and the seam stays clean.
-usage: python3 export_game.py <out_dir>   (prints LOOPS for src/02_audio.js: loop samples, or [loop, intro] samples)
+usage: python3 export_game.py <out_dir> [game ids...]   (only those ids if given; prints LOOPS for src/02_audio.js: loop samples, or [loop, intro] samples)
 """
 import os
 import subprocess
@@ -17,7 +17,12 @@ SLUGS = {"johnston": "johnston_biolab", "cypress": "cypress_landing", "otztal": 
          "cape": "cape_canaveral", "moon": "moon_biodome", "chornobyl": "chornobyl", "pripyat": "pripyat",
          "blue_mountains": "blue_mountains", "malheur": "malheur", "battle_wild": "battle_wild",
          "battle_trainer": "battle_trainer", "battle_gym": "battle_gym", "battle_final": "battle_final",
-         "boston": "boston", "victory": "victory"}
+         "boston": "boston", "victory": "victory",
+         # expansion (after Reactor 4): five towns, their gym leaders, one shared wild battle
+         "egypt": "valley_kings", "alba": "alba", "paris": "paris", "tokyo": "tokyo", "transylvania": "transylvania",
+         "battle_gym_egypt": "battle_gym_valley", "battle_gym_alba": "battle_gym_alba", "battle_gym_paris": "battle_gym_paris",
+         "battle_gym_tokyo": "battle_gym_tokyo", "battle_gym_transylvania": "battle_gym_transylvania",
+         "battle_wild_exp": "battle_wild_exp"}
 # tracks with a fanfare that plays once: samples before the loop starts. Their file is intro + loop + [first 0.5 s
 # of the loop], with no lead-in, and the game loops from the end of the intro.
 INTRO = {"victory": round(8 * 60 / 126 * 44100)}
@@ -25,7 +30,10 @@ PAD = 0.5
 out_dir = sys.argv[1]
 os.makedirs(out_dir, exist_ok=True)
 lens = {}
+only = set(sys.argv[2:])
 for gid, slug in SLUGS.items():
+    if only and gid not in only:
+        continue
     w = wave.open(f"/tmp/mr/{slug}_loop.wav")
     sr, n, ch, sw = w.getframerate(), w.getnframes(), w.getnchannels(), w.getsampwidth()
     assert sw == 2 and ch == 2, (slug, sw, ch)

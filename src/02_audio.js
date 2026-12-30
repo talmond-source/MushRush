@@ -84,11 +84,21 @@ MR.Audio = (() => {
   const LOOPS = { johnston: 4233600, cypress: 3256615, otztal: 3247364, qingyuan: 3681391, cape: 3307500, moon: 4233600,
     chornobyl: 3207273, pripyat: 3528000, blue_mountains: 3528000, malheur: 4233600,
     battle_wild: 2257920, battle_trainer: 2171077, battle_gym: 2581463, battle_final: 2910600, boston: 2646000,
-    victory: [672000, 168000] };   // [loop, intro]: the fanfare plays once, then the loop (file has no 0.5 s lead-in)
+    victory: [672000, 168000],
+    // expansion: five town themes, a leader theme per town, one shared wild battle
+    egypt: 3528000, alba: 2761043, paris: 2540160, tokyo: 4032000, transylvania: 2940000,
+    battle_gym_egypt: 2646000, battle_gym_alba: 2520000, battle_gym_paris: 2613333, battle_gym_tokyo: 2490353,
+    battle_gym_transylvania: 2461395, battle_wild_exp: 2199273 };   // [loop, intro]: the fanfare plays once, then the loop (file has no 0.5 s lead-in)
   const span = (id) => { const [len, intro] = Array.isArray(LOOPS[id]) ? LOOPS[id] : [LOOPS[id], null];
     const from = intro === null ? PAD : intro / SR; return { from, to: from + len / SR, len: len / SR, startAt: intro === null ? PAD : 0 }; };
   // which theme each map uses (the Johnston trails share the Johnston theme)
+  const EXPANSION = ["egypt", "alba", "paris", "tokyo", "transylvania"];
   A.areaOf = (id) => {
+    if (/^(eg_|egypt$)/.test(id)) return "egypt";
+    if (/^(al_|alba$)/.test(id)) return "alba";
+    if (/^(pa_|paris$)/.test(id)) return "paris";
+    if (/^(tk_|tokyo$)/.test(id)) return "tokyo";
+    if (/^(tr_|transylvania$)/.test(id)) return "transylvania";
     if (/^(malheur|or_lookout)$/.test(id)) return "malheur";
     if (/^(ch_|chernobyl$)/.test(id)) return "chornobyl";
     if (/^(pr_|pripyat$)/.test(id)) return "pripyat";
@@ -105,6 +115,9 @@ MR.Audio = (() => {
   A.setArea = (mapId) => { A.area = A.areaOf(mapId); };
   const BATTLE = { battle: "battle_wild", trainer: "battle_trainer", gym: "battle_gym", final: "battle_final" };
   function resolve(name) {
+    // in the five expansion towns: that town's leader theme, and the shared expansion wild battle
+    if (EXPANSION.includes(A.area) && name === "gym") return "battle_gym_" + A.area;
+    if (EXPANSION.includes(A.area) && name === "battle") return "battle_wild_exp";
     if (BATTLE[name]) return BATTLE[name];
     if (name === "title") return "johnston";
     if (name === "victory") return "victory";
