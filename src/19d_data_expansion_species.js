@@ -164,7 +164,7 @@
     one("garlic_parachute", "Garlic Parachute", "Mycetinis alliaceus", ["SOIL"], B(70, 70, 70, 95, 90, 95), "garlic_breath", { cr: 100, ed: "edible", col: "#c8a88e",
       hab: "On beech leaves and twigs.", season: "Summer – fall",
       dex: "A small pinkish-tan cap on a tall, stiff, velvety black stem, and it smells strongly of garlic. People use it to flavor food. No vampire would cross a beech forest floor covered in these." }),
-    two("death_cap", ["Death Egg", "Death Cap"], "Amanita phalloides", ["TOXIN", "ROOT"], B(85, 85, 80, 115, 95, 70), "phalloidin", { ev: 36, cr: 40, ed: "deadly", col: "#9aa070",
+    two("death_cap", ["Death Egg", "Death Cap"], "Amanita phalloides", ["TOXIN", "ROOT"], B(85, 85, 80, 115, 95, 70), "amanitin", { ev: 36, cr: 40, ed: "deadly", col: "#9aa070",
       hab: "Mycorrhizal with oaks, beech and other broadleaf trees.", season: "Late summer – fall",
       dex: "The deadliest mushroom in the world, behind most mushroom deaths. Its toxins destroy the liver, and symptoms only start hours after eating, when the damage is done. Half of one cap can kill an adult." }),
     one("dead_mans_fingers", "Dead Man's Fingers", "Xylaria polymorpha", ["ROT", "SOIL"], B(85, 95, 90, 60, 75, 55), "grave_grasp", { cr: 90, ed: "inedible", col: "#1e1a18",

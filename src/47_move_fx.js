@@ -2157,8 +2157,8 @@ const NEW_FX = {
     f.pop("dot", 0x2e2a1e, f.t, { n: 8, w: f.tw * 0.6, h: f.th * 0.3, dur: 360 }); await f.wait(160); f.fade(g, 260);
   },
   // ---- TOXIN ----
-  // Phalloidin: the field drains of colour; an olive-green skull-pale mist sinks into the foe and dark veins spread.
-  phalloidin: async (f) => {
+  // Amanitin: the field drains of colour; an olive-green skull-pale mist sinks into the foe and dark veins spread.
+  amanitin: async (f) => {
     const dim = f.dim(0x0a100a, 0.45, 320);
     await f.stream("soft", [0x9aa070, 0xc4c494], f.mouth(), f.t, { n: 12, every: 30, dur: 420, spread: f.tw * 0.4, alpha: 0.85 });
     f.hit({ k: 4 }); f.flash(0x1a2a1a, 0.3, 240);

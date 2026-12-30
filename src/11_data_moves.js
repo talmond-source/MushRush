@@ -184,7 +184,7 @@ MR.MOVES = {
   lattice_snare: { name: "Lattice Snare",  type: "STINK", cat: "P", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Traps the foe inside its red lattice cage. May lower Speed." },
   octopus_grasp: { name: "Octopus Grasp",  type: "STINK", cat: "P", pow: 90, acc: 95, pp: 10, eff: { flinch: 20 }, desc: "Its red arms unfurl and wrap the foe. May make it flinch." },
   // ---- TOXIN ----
-  phalloidin:    { name: "Phalloidin",     type: "TOXIN", cat: "S", pow: 100, acc: 90, pp: 5, eff: { status: "TOX", chance: 30 }, desc: "The death cap's toxins, strong enough to destroy a liver. May badly poison." },
+  amanitin:      { name: "Amanitin",       type: "TOXIN", cat: "S", pow: 100, acc: 90, pp: 5, eff: { status: "TOX", chance: 30 }, desc: "Amanitin, the death cap's deadliest toxin, shuts down liver cells. May badly poison." },
   panther_pounce:{ name: "Panther Pounce", type: "TOXIN", cat: "P", pow: 85, acc: 100, pp: 10, eff: { confuse: 20 }, desc: "Springs at the foe, spotted like a panther. May confuse." },
   bitter_bite:   { name: "Bitter Bite",    type: "TOXIN", cat: "P", pow: 75, acc: 100, pp: 15, eff: { status: "PSN", chance: 30 }, desc: "So bitter and hot it burns. May poison." },
   fire_coral:    { name: "Fire Coral",     type: "TOXIN", cat: "S", pow: 95, acc: 90, pp: 5, eff: { status: "DRY", chance: 30 }, desc: "Its toxins burn even through skin. May dry out the foe." },
