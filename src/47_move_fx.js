@@ -1743,3 +1743,481 @@ MR.MOVE_FX = {
     await Promise.all(ps); await f.cloud("puff", [0x5a6a6e, 0x3a4a50], f.t, { n: 6, w: f.tw * 0.5, h: 10, alpha: 0.6, dur: 600 }); f.undim(dim);
   },
 };
+
+// ---------- the expansion's moves (Tom, Dec 30: "New moves will need cool new personalized animations too!") ----------
+Object.assign(SHAPES, {
+  truffle: [10, 9, (g, c) => { g.fillStyle(c).fillEllipse(5, 4.5, 10, 9); g.fillStyle(lite(c, 0.25)); for (const [x, y] of [[2, 3], [5, 2], [7, 4], [3, 6], [6, 6]]) g.fillRect(x, y, 1, 1); g.fillStyle(lite(c, 0.45)).fillRect(3, 2, 2, 1); }],
+  mcap: [12, 12, (g, c) => { g.fillStyle(0xf4f0e6).fillRect(5, 5, 3, 7); g.fillStyle(c).fillEllipse(6, 5, 12, 7); g.fillStyle(lite(c, 0.35)).fillRect(3, 3, 3, 1); g.fillStyle(dark(c, 0.3)).fillRect(1, 6, 10, 1); }],
+  hat: [6, 9, (g, c) => { g.fillStyle(0xe0ecf0, 0.75).fillEllipse(3, 6, 5, 5); g.fillStyle(0xffffff).fillRect(2, 5, 1, 1); g.fillStyle(c).fillEllipse(3, 2, 6, 4); }],
+  grape: [7, 7, (g, c) => { g.fillStyle(c).fillCircle(3.5, 3.5, 3.4); g.fillStyle(lite(c, 0.5)).fillRect(2, 2, 1, 1); g.fillStyle(dark(c, 0.3)).fillRect(4, 5, 2, 1); }],
+  fang: [5, 8, (g, c) => { g.fillStyle(c).fillTriangle(0, 0, 5, 0, 2.5, 8); g.fillStyle(lite(c, 0.4)).fillRect(1, 0, 1, 4); }],
+});
+const NEW_FX = {
+  // ---- ROOT ----
+  // Truffle Scent: wavy ribbons of aroma rise out of the soil under the foe and wind around it; the foe sniffs and wobbles.
+  truffle_scent: async (f) => {
+    const b = f.tf, ribbons = [];
+    for (let j = 0; j < 5; j++) { const x0 = b.x + R(f.tw * 0.8), pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14; pts.push({ x: x0 + Math.sin(u * 7 + j) * 8 + (f.t.x - x0) * u * 0.6, y: b.y - u * f.th * 1.1 }); } ribbons.push({ pts, w: 2, col: j % 2 ? 0xe8d8a8 : 0xd8c088, a: 0.7, at: j * 0.1, len: 0.7 }); }
+    const g = await f.grow(ribbons, { dur: 620, keep: true }); f.hit({ knock: false });
+    f.rise("soft", [0xf0e0b0, 0xe0c890], f.t, { n: 10, w: f.tw * 0.6, h: f.th * 0.3, dist: 30, dur: 600, alpha: 0.7 });
+    await f.wobble(f.T, 420); f.fade(g, 260);
+  },
+  // Truffle Dig: the ground under the foe cracks, soil sprays up and a warty truffle bursts out of it.
+  truffle_dig: async (f) => {
+    await f.squash(f.A, 1.1, 0.8, 140); f.dust(f.af, 0.8);
+    const b = { x: f.tf.x, y: f.tf.y - 2 };
+    await f.draw(260, (g, k) => { g.lineStyle(2, SOILC, 1); for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI + 0.3; g.lineBetween(b.x, b.y, b.x + Math.cos(a) * f.tw * k, b.y + Math.sin(a) * 4 * k); } });
+    f.burst("chip", [SOILC, 0x7a5a38, 0x4a3420], b, { n: 14, r: 40, a0: -Math.PI, arcw: Math.PI, grav: 20, rot: true, spin: 240, dur: 520 });
+    const t = f.img("truffle", 0x2a2422, b.x, b.y, { scale: 0.5, depth: f.T.depth + 1 });
+    await f.anim(t, { y: f.t.y - f.th * 0.2, scale: 3.6, angle: 200, duration: 260, ease: "Quad.out" }); f.hit({ k: 8, up: 10, shake: 160 });
+    await f.anim(t, { y: b.y + 4, alpha: 0, duration: 300, ease: "Quad.in", kill: true });
+  },
+  // Golden Ridges: golden forked ridges fan out from its stem along the ground and ripple up the foe.
+  golden_ridges: async (f) => {
+    const paths = []; for (let j = 0; j < 7; j++) { const p0 = { x: f.af.x + f.dir * 6, y: f.af.y - 3 }, e = { x: f.tf.x + R(f.tw * 0.8), y: f.tf.y - 2 + R(4) }, pts = f.path(p0, e, 5, 14);
+      paths.push({ pts, w: 2, col: j % 2 ? 0xf0a43a : 0xf8c868 }); const m = pts[9], a = Math.atan2(e.y - p0.y, e.x - p0.x) + (j % 2 ? 0.5 : -0.5); paths.push({ pts: f.path(m, { x: m.x + Math.cos(a) * 18, y: m.y + Math.sin(a) * 6 }, 2, 5), w: 1.5, col: 0xe8902a, at: 0.5, len: 0.5 }); }
+    const g = await f.grow(paths, { dur: 420, keep: true, depth: f.T.depth - 1 }); f.hit();
+    await f.ripple(f.t, 0xf8c060, { n: 3, r0: 6, r: f.tw * 1.2, w: 3, flat: 0.5, dur: 480 }); f.fade(g, 260);
+  },
+  // Shiro Ring: a white ring of mycelium blooms in the soil around the foe, then tightens; little matsutake caps pop up along it.
+  shiro_ring: async (f) => {
+    const c = { x: f.tf.x, y: f.tf.y - 2 }, R0 = f.tw * 1.6;
+    const g = await f.draw(380, (g, k) => { g.lineStyle(5, 0xf4eee2, 0.9).strokeEllipse(c.x, c.y, R0 * 2 * k, R0 * 0.5 * k); g.lineStyle(1, 0xc8b898, 1).strokeEllipse(c.x, c.y, R0 * 2 * k + 6, R0 * 0.5 * k + 2); }, { keep: true, ease: "Quad.out" });
+    for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI * 2; f.pop("mcap", 0xc89a6a, { x: c.x + Math.cos(a) * R0, y: c.y + Math.sin(a) * R0 * 0.25 - 4 }, { n: 1, w: 1, h: 1, dur: 520 }); }
+    await f.wait(260); f.fade(g, 120);
+    await f.draw(240, (g, k) => { const r = R0 * (1 - k * 0.7); g.lineStyle(6, 0xf4eee2, 1).strokeEllipse(c.x, c.y - f.th * 0.2 * k, r * 2, r * 0.5); }, { ease: "Quad.in" });
+    f.hit({ k: 4, shake: 120 }); await f.burst("dot", 0xf4eee2, f.t, { n: 10, r: 26, dur: 360 });
+  },
+  // Caesar's Crown: a white egg drops onto the foe, cracks open, and an orange cap rises out of it like a crown.
+  caesars_crown: async (f) => {
+    const hd = f.head(f.T), e = f.img("egg", 0xf8f4ec, hd.x, hd.y - 50, { scale: 1.6, depth: f.T.depth + 1 });
+    await f.anim(e, { y: hd.y - 6, duration: 300, ease: "Quad.in" }); f.hit({ k: 6, shake: 120 });
+    f.burst("chip", 0xf8f4ec, { x: hd.x, y: hd.y - 8 }, { n: 10, r: 24, rot: true, spin: 200, dur: 420 }); e.destroy();
+    const cap = f.img("mcap", 0xe0501a, hd.x, hd.y - 4, { scale: 0.4, depth: f.T.depth + 2 });
+    await f.anim(cap, { scale: 3, y: hd.y - 16, duration: 260, ease: "Back.out" });
+    f.glow({ x: hd.x, y: hd.y - 16 }, 0xf8b040, { scale: 1.6, dur: 360 }); f.burst("star", [0xf8d060, 0xffffff], { x: hd.x, y: hd.y - 18 }, { n: 7, r: 26, dur: 360 });
+    await f.wait(220); await f.fade(cap, 260);
+  },
+  // Cesium Sponge: faint green-yellow motes are pulled up out of the ground into it, and it glows a little as it soaks them up.
+  cesium_sponge: async (f) => {
+    const ps = []; for (let j = 0; j < 16; j++) { const p = { x: f.tf.x + R(f.tw), y: f.tf.y - 2 + R(4) }; ps.push(f.proj("soft", [0xd8f070, 0xa8e050], p, f.a, { dur: 460, delay: j * 30, arc: 30 + R(14), add: true, ease: "Sine.in" })); }
+    f.hit({ knock: false }); f.shiver(f.T, 300);
+    await Promise.all(ps); await f.glow(f.a, 0xc8f060, { scale: 2, dur: 420, alpha: 0.55 });
+  },
+  // Blue Bruise: it lunges; where it hits, the foe flushes deep blue from the spot outward.
+  blue_bruise: async (f) => {
+    await f.lunge(24, 110); f.hit({ k: 8 });
+    const c = { x: f.t.x - f.dir * f.tw * 0.2, y: f.t.y };
+    await f.draw(560, (g, k) => { const r = 4 + k * f.tw * 0.9, a = k < 0.7 ? 0.75 : 0.75 * (1 - (k - 0.7) / 0.3); g.fillStyle(0x24408a, a * 0.55).fillCircle(c.x, c.y, r); g.fillStyle(0x3a5ab0, a).fillCircle(c.x, c.y, r * 0.55); }, { depth: f.T.depth + 1 });
+  },
+  // Milk Flood: white latex pours from its gills, streams over the foe and drips down it into a puddle.
+  milk_flood: async (f) => {
+    await f.stream("drop", [0xfbfaf6, 0xf2ece0], f.mouth(), f.t, { n: 16, every: 22, dur: 340, spread: f.tw * 0.5, arc: 18 });
+    f.hit(); await f.drips(f.T, 0xf8f4ea, { n: 7, puddle: true, dur: 620 });
+  },
+  // Mosaic Crack: its cap's green skin breaks into tiles that fly at the foe and crack on impact.
+  mosaic_crack: async (f) => {
+    const m = f.mouth(), ps = [];
+    for (let j = 0; j < 10; j++) ps.push(f.proj("plate", [0x7a9a5a, 0x8aa866, 0x5a7a3e], { x: m.x + R(10), y: m.y - 10 + R(8) }, { x: f.t.x + R(f.tw * 0.6), y: f.t.y + R(f.th * 0.3) }, { dur: 300, delay: j * 35, arc: 20, spin: 10 }));
+    await f.wait(330); f.hit({ k: 6 });
+    f.draw(320, (g, k) => { g.lineStyle(1, 0xf0f2e0, 1 - k); for (let j = 0; j < 6; j++) { const a = j / 6 * Math.PI * 2; g.lineBetween(f.t.x, f.t.y, f.t.x + Math.cos(a) * 18 * (0.5 + k), f.t.y + Math.sin(a) * 12 * (0.5 + k)); } });
+    await Promise.all(ps);
+  },
+  // Cortina Veil: fine rusty cobweb threads spin out and close around it like a curtain.
+  cortina_veil: async (f) => {
+    const c = f.a, w = f.aw * 1.3, h = f.ah * 0.9;
+    const g = await f.draw(380, (g, k) => { for (let j = 0; j < 14; j++) { const x = c.x - w + (2 * w) * j / 13; g.lineStyle(1, j % 3 ? 0xe8dcc8 : 0xb8784a, 0.8).lineBetween(x, c.y - h * 0.6, x + Math.sin(j) * 4, c.y - h * 0.6 + h * 1.2 * k); } g.lineStyle(1, 0xf0e8dc, 0.6 * k); for (let y = 0; y < 4; y++) g.lineBetween(c.x - w, c.y - h * 0.4 + y * h * 0.3 * k, c.x + w, c.y - h * 0.35 + y * h * 0.3 * k); }, { keep: true, depth: f.A.depth + 1 });
+    await f.pop("star", 0xffffff, c, { n: 3, w: w * 0.6, h: h * 0.4, dur: 300, add: true }); await f.wait(160); await f.fade(g, 240);
+  },
+  // ---- SOIL ----
+  // Termite Tower: a clay mound shoves up under the foe and a pointed cap tip punches through its top.
+  termite_tower: async (f) => {
+    f.sfx("crackle"); const b = f.tf;
+    const g = await f.draw(320, (g, k) => { const h = f.th * 0.9 * k; g.fillStyle(0xb8642e, 1).fillTriangle(b.x - f.tw * 1.1, b.y + 2, b.x + f.tw * 1.1, b.y + 2, b.x + R(1), b.y - h); g.fillStyle(0xa0522a, 1).fillTriangle(b.x + 2, b.y + 2, b.x + f.tw * 1.1, b.y + 2, b.x, b.y - h); }, { keep: true, depth: f.T.depth + 1, ease: "Quad.out" });
+    f.hit({ k: 4, up: 16, shake: 180, si: 0.01 });
+    const tip = f.img("fang", 0x4a2e1a, b.x, b.y - f.th * 0.8, { scale: 1.2, depth: f.T.depth + 2, angle: 180 });
+    await f.anim(tip, { y: b.y - f.th * 1.3, scale: 2.2, duration: 180, ease: "Back.out" });
+    f.burst("chip", [0xb8642e, 0x8a4a22], { x: b.x, y: b.y - f.th * 0.9 }, { n: 12, r: 36, rot: true, spin: 300, grav: 24, dur: 500 });
+    await f.wait(160); f.fade(tip, 220); await f.fade(g, 300);
+  },
+  // Fungus Garden: tiny ants march in carrying leaf bits and patch a spongy white garden around it.
+  fungus_garden: async (f) => {
+    const ps = []; for (let j = 0; j < 8; j++) { const side = j % 2 ? 1 : -1, p0 = { x: f.af.x + side * 70, y: f.af.y - 2 }, p1 = { x: f.af.x + side * (f.aw * 0.6), y: f.af.y - 4 - (j % 4) * 6 };
+      ps.push(f.proj("leaf", [0x6a8a3a, 0x8aaa4a], { x: p0.x, y: p0.y - 3 }, { x: p1.x, y: p1.y - 3 }, { dur: 480, delay: j * 50, ease: "Linear" })); ps.push(f.proj("dot", 0x6a2e18, p0, p1, { dur: 480, delay: j * 50, ease: "Linear" })); }
+    await Promise.all(ps);
+    await f.pop("puff", [0xf2ead6, 0xe8dcc0], { x: f.a.x, y: f.af.y - f.ah * 0.2 }, { n: 9, w: f.aw * 0.8, h: f.ah * 0.25, dur: 620, every: 40 }); f.shine(f.A);
+  },
+  // Tongue Lash: a long black tongue whips out low across the ground and slaps the foe.
+  tongue_lash: async (f) => {
+    const p = { x: f.af.x + f.dir * 6, y: f.af.y - 8 }, q = { x: f.t.x, y: f.t.y + f.th * 0.15 };
+    await f.draw(260, (g, k) => { const e = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k - Math.sin(k * Math.PI) * 18 }; g.lineStyle(7, 0x1e1a18, 1).lineBetween(p.x, p.y, e.x, e.y); g.fillStyle(0x3a3634, 1).fillEllipse(e.x, e.y, 12, 7); }, { ease: "Quad.out" });
+    f.hit({ k: 10 }); await f.burst("dot", [0x1e1a18, 0x6a6460], q, { n: 8, r: 20, dur: 280 });
+  },
+  // Flush: little white buttons pop up from the ground under the foe one after another, each bumping it.
+  flush_out: async (f) => {
+    for (let j = 0; j < 4; j++) { const x = f.tf.x + (j - 1.5) * f.tw * 0.45; const c = f.img("mcap", 0xf4f2ec, x, f.tf.y, { scale: 0.2, depth: f.T.depth + 1 });
+      await f.anim(c, { y: f.tf.y - 10, scale: 1.8, duration: 110, ease: "Back.out" }); f.hit({ k: 3, up: 3 }); f.fade(c, 260); }
+    await f.burst("chip", [0x4a3424, 0xc8b898], { x: f.tf.x, y: f.tf.y - 2 }, { n: 10, r: 26, a0: -Math.PI, arcw: Math.PI, grav: 12, dur: 380 });
+  },
+  // Anise Gallop: it gallops forward in bounding hops, trailing pale aniseed-scented swirls, and slams in.
+  anise_gallop: async (f) => {
+    const b = f.baseA, v = f.toward(f.A, 34);
+    for (let j = 0; j < 3; j++) { await f.anim(f.A, { x: b.x + v.x * (j + 1) / 3, y: { value: b.y - 10, duration: 70, yoyo: true }, duration: 140, ease: "Linear" });
+      f.cloud("puff", [0xf4ecc8, 0xe8f0d0], { x: f.A.x - f.dir * 10, y: b.y - 6 }, { n: 2, w: 6, h: 3, dur: 420, alpha: 0.6 }); }
+    f.hit({ k: 10, shake: 140 }); f.burst("star", [0xf8f0c0, 0xffffff], f.t, { n: 6, r: 20, dur: 300 });
+    await f.anim(f.A, { x: b.x, y: b.y, duration: 180, ease: "Quad.out" });
+  },
+  // Salt Crust: crystals of road salt and flakes of cracked cap rain onto the foe and crust over it.
+  salt_crust: async (f) => {
+    await f.stream("crystal", [0xffffff, 0xe8f0f4], f.mouth(), f.t, { n: 12, every: 25, dur: 320, spread: f.tw * 0.5, arc: 26 });
+    f.hit(); f.fall("chip", [0xcdb894, 0xb8a07a], { x: f.t.x, w: f.tw * 0.6, y0: f.t.y - f.th * 0.7, y1: f.tf.y - 2, n: 8, dur: 380 });
+    await f.pop("crystal", [0xffffff, 0xf0f4f8], f.t, { n: 12, w: f.tw * 0.55, h: f.th * 0.35, dur: 420, add: true });
+  },
+  // Garlic Breath: a pungent yellow-white breath billows across; the foe recoils and gags.
+  garlic_breath: async (f) => {
+    const m = f.mouth();
+    await f.cloud("puff", [0xf2ecc8, 0xe8e0a8, 0xf8f4dc], { x: (m.x + f.t.x) / 2, y: (m.y + f.t.y) / 2 }, { n: 10, w: Math.abs(f.t.x - m.x) * 0.4, h: 12, dx: f.dir * 40, alpha: 0.7, dur: 620, every: 30 });
+    f.hit({ knock: false }); f.nudge(f.T, f.dir * 12, -2, 120, 80);
+    await f.rise("soft", [0xd8d080, 0xf0e8b0], f.head(f.T), { n: 6, w: 10, h: 4, dist: 18, dur: 420 });
+  },
+  // ---- ROT ----
+  // Dye Bath: a wave of golden-brown dye splashes over the foe and stains it from yellow to rust.
+  dye_bath: async (f) => {
+    await f.stream("drop", [0xe89422, 0xc8641e, 0xf2c030], f.mouth(), f.t, { n: 14, every: 25, dur: 320, spread: f.tw * 0.4, arc: 24 });
+    f.hit();
+    await f.draw(520, (g, k) => { const a = k < 0.6 ? 0.55 : 0.55 * (1 - (k - 0.6) / 0.4); g.fillStyle(mix(0xf2c030, 0x8a4a1c, k), a).fillEllipse(f.t.x, f.t.y, f.tw * 1.5, f.th * 0.8); }, { depth: f.T.depth + 1 });
+  },
+  // Water Store: water droplets gather out of the air and soak into its soft flesh; it swells a little.
+  water_store: async (f) => {
+    const ps = []; for (let j = 0; j < 12; j++) { const a = j / 12 * Math.PI * 2; ps.push(f.proj("drop", [0xa8d8f0, 0xd8f0ff], { x: f.a.x + Math.cos(a) * 46, y: f.a.y + Math.sin(a) * 30 }, f.a, { dur: 380, delay: j * 30, ease: "Sine.in" })); }
+    await Promise.all(ps); f.glow(f.a, 0xc8e8ff, { scale: 1.8, dur: 380, alpha: 0.5 }); await f.squash(f.A, 1.1, 1.08, 180);
+  },
+  // Beefsteak Bleed: it slaps the foe with its fleshy red tongue and red juice drips down the foe.
+  beefsteak_bleed: async (f) => {
+    await f.lunge(20, 100); f.hit({ k: 7 });
+    f.burst("drop", [0xc0201a, 0xa8241a], f.t, { n: 10, r: 26, grav: 18, dur: 420 });
+    await f.drips(f.T, 0xb8201a, { n: 6, dur: 560 });
+  },
+  // Gill Curl: its gills roll shut: two halves fold in over it and lock with a click.
+  gill_curl: async (f) => {
+    const c = f.a, w = f.aw * 1.1, h = f.ah * 0.5;
+    const g = await f.draw(360, (g, k) => { for (const s of [-1, 1]) { const x = c.x + s * w * (1 - k * 0.85); g.fillStyle(0xd8c8c0, 0.65).fillEllipse(x, c.y, w * 0.9, h * 2); g.lineStyle(1, 0x9a8480, 0.8); for (let j = -3; j <= 3; j++) g.lineBetween(x, c.y, x + j * w * 0.1, c.y - h * 0.9); } }, { keep: true, depth: f.A.depth + 1, ease: "Back.in" });
+    await f.burst("star", 0xffffff, c, { n: 4, r: 14, dur: 220 }); await f.shine(f.A); f.fade(g, 260);
+  },
+  // Cord Pull: thick white cords race out under the leaves, loop the foe's base and yank it.
+  cord_pull: async (f) => {
+    const paths = [0, 1, 2].map((j) => ({ pts: f.path({ x: f.af.x, y: f.af.y - 1 }, { x: f.tf.x + (j - 1) * 8, y: f.tf.y - 2 }, 8, 18), w: 3, col: 0xf4f0e8 }));
+    const g = await f.grow(paths, { dur: 380, keep: true, depth: f.T.depth - 1 });
+    const loop = await f.draw(200, (g, k) => { g.lineStyle(3, 0xf4f0e8, 1).strokeEllipse(f.tf.x, f.tf.y - 6, f.tw * 1.4 * k, 10 * k); }, { keep: true, depth: f.T.depth + 1 });
+    f.hit({ k: -10 }); await f.shiver(f.T, 220, 3); f.fade(loop, 200); f.fade(g, 260);
+  },
+  // Grave Grasp: black fingers burst up from the ground around the foe and close on it.
+  grave_grasp: async (f) => {
+    const b = f.tf, fs = [];
+    for (let j = 0; j < 5; j++) { const x = b.x + (j - 2) * f.tw * 0.35, s = f.img("fang", 0x1e1a18, x, b.y + 2, { scale: 0.2, ox: 0.5, oy: 0, angle: 180 + (j - 2) * 10, depth: f.T.depth + 1 }); fs.push(f.anim(s, { scaleX: 2.2, scaleY: 3.4, duration: 180, delay: j * 40, ease: "Back.out" })); }
+    const ss = await Promise.all(fs); f.hit({ k: 6, shake: 140 }); f.burst("dot", [0x8a9aa8, 0x3a3430], f.t, { n: 8, r: 18, dur: 300 });
+    await f.wait(200); ss.forEach((s) => f.fade(s, 240)); await f.wait(240);
+  },
+  // Slick Coat: clear slime pours over it from above, and a glossy shine slides down its whole body.
+  slick_coat: async (f) => {
+    const hd = f.head(f.A);
+    await f.fall("drop", [0xf0e0c0, 0xe8f0f0], { x: hd.x, w: f.aw * 0.6, y0: hd.y - 40, y1: hd.y + 6, n: 12, dur: 380, every: 20, alpha: 0.85 });
+    await f.draw(360, (g, k) => g.fillStyle(0xf8f0d8, 0.4 * Math.sin(k * Math.PI)).fillEllipse(f.a.x, f.a.y, f.aw * 2.2, f.ah * 1.2), { add: true, depth: f.A.depth + 1 });
+    await f.shine(f.A); f.afterimage(f.A, 2);
+  },
+  // Bouquet Burst: a bouquet of grey caps on long white stems springs out of the ground under the foe, bumping it again and again.
+  bouquet_burst: async (f) => {
+    const b = f.tf, ps = [];
+    for (let j = 0; j < 7; j++) { const a = -Math.PI / 2 + (j / 6 - 0.5) * 1.6, e = { x: b.x + Math.cos(a) * f.th * 0.7, y: b.y + Math.sin(a) * f.th * 0.9 };
+      ps.push(f.wait(j * 60).then(async () => { const c = f.img("mcap", 0x8a7a66, b.x, b.y, { scale: 0.3, depth: f.T.depth + 1 }); await f.anim(c, { x: e.x, y: e.y, scale: 1.6, duration: 150, ease: "Back.out" }); if (j % 2 === 0) f.hit({ k: 3 }); await f.fade(c, 240); })); }
+    await Promise.all(ps);
+  },
+  // Turquoise Stain: blue-green blots spread over the foe like stained wood, and a few tiny cups pop up.
+  turquoise_stain: async (f) => {
+    await f.stream("spore", [0x30b0a4, 0x5cd4c6], f.mouth(), f.t, { n: 8, every: 35, dur: 330, spread: f.tw * 0.4 });
+    f.hit(); f.spots(f.T, 0x30b0a4, { n: 9, r: [4, 9], dur: 600 });
+    await f.pop("mcap", 0x2aa89c, f.t, { n: 4, w: f.tw * 0.5, h: f.th * 0.3, dur: 520, every: 70 });
+  },
+  // ---- SHELF ----
+  // Moss Mantle: green moss creeps up over it from the ground, tuft by tuft, until it's wrapped in a soft green coat.
+  moss_mantle: async (f) => {
+    for (let r = 0; r < 3; r++) f.pop("puff", [0x5a8a34, 0x7aa844, 0x4a7a2e], { x: f.a.x, y: f.af.y - 6 - r * f.ah * 0.25 }, { n: 5, w: f.aw * 0.7, h: 4, dur: 700, every: 50 + r * 10 });
+    await f.wait(380); await f.rise("leaf", [0x6a9a3a, 0x8ab84a], f.a, { n: 8, w: f.aw * 0.6, h: f.ah * 0.3, dist: 16, dur: 420 }); await f.shine(f.A);
+  },
+  // Resin Band: a glossy red band of resin stretches out of its belt, wraps the foe and sets hard.
+  resin_band: async (f) => {
+    const m = f.mouth();
+    await f.beam(m, f.t, 0xc8341c, { w: 5, dur: 300, core: 0xf0b048 });
+    f.hit();
+    const g = await f.draw(320, (g, k) => { g.lineStyle(5, 0xc8341c, 0.9).strokeEllipse(f.t.x, f.t.y, f.tw * 1.6 * (1.4 - k * 0.4), 14); g.lineStyle(1, 0xf0b048, 1).strokeEllipse(f.t.x, f.t.y - 2, f.tw * 1.6 * (1.4 - k * 0.4), 10); }, { keep: true, depth: f.T.depth + 1 });
+    await f.pop("drop", 0xe8eef2, { x: f.t.x, y: f.t.y + 8 }, { n: 4, w: f.tw * 0.6, h: 2, dur: 360 }); f.fade(g, 260);
+  },
+  // Violet Teeth: rows of little violet teeth snap shut on the foe again and again.
+  violet_teeth: async (f) => {
+    for (let j = 0; j < 3; j++) {
+      await f.draw(150, (g, k) => { const gap = f.th * 0.45 * (1 - k); g.fillStyle(0x8a5aa8, 1); for (let i = -3; i <= 3; i++) { const x = f.t.x + i * 7 + R(1); g.fillTriangle(x - 3, f.t.y - gap - 8, x + 3, f.t.y - gap - 8, x, f.t.y - gap); g.fillTriangle(x - 3, f.t.y + gap + 8, x + 3, f.t.y + gap + 8, x, f.t.y + gap); } }, { depth: f.T.depth + 1, ease: "Quad.in" });
+      f.hit({ k: 3 }); f.burst("dot", [0xa87ac8, 0xd8d4cc], f.t, { n: 4, r: 12, dur: 200 }); }
+  },
+  // Cinnabar Flash: its red pores blaze; a cinnabar-red flash and a ring of red pore-dots burst over the foe.
+  cinnabar_flash: async (f) => {
+    f.glow(f.a, 0xe0602a, { scale: 2.4, dur: 380 }); await f.flash(0xe8401a, 0.35, 220);
+    await f.stream("soft", [0xe0602a, 0xf08a44], f.mouth(), f.t, { n: 10, every: 18, dur: 260, add: true, spread: 8 });
+    f.hit({ k: 6 }); await f.burst("dot", [0xd8341a, 0xe0602a, 0xffa060], f.t, { n: 16, r: f.tw, dur: 420 });
+  },
+  // Ink Bruise: it slams the foe; black ink bleeds out from every touch mark.
+  ink_bruise: async (f) => {
+    await f.lunge(26, 120); f.hit({ k: 8, shake: 120 });
+    await f.spots(f.T, 0x1e1a18, { n: 10, r: [3, 8], dur: 600 });
+  },
+  // Golden Lacquer: a golden glossy sheen sweeps across it, then a burst of golden light hits the foe.
+  golden_lacquer: async (f) => {
+    await f.shine(f.A); f.glow(f.a, 0xf0c050, { scale: 2, dur: 300 });
+    await f.beam(f.mouth(), f.t, 0xd8a83a, { w: 7, dur: 360, core: 0xfff0c0 });
+    f.hit({ k: 6 }); await f.burst("star", [0xf8d870, 0xffffff], f.t, { n: 10, r: 24, dur: 360 });
+  },
+  // ---- PARASITE ----
+  // Coral Veins: pink veins branch into the foe from below and pulse.
+  coral_veins: async (f) => {
+    const paths = f.fan(5, 12).map((pts) => ({ pts, w: 2, col: 0xf08a86 }));
+    const g = await f.grow(paths, { dur: 380, keep: true }); f.hit({ knock: false });
+    await f.veins(f.T, 0xe07070, { dur: 520, hold: 140 }); f.shiver(f.T, 260); f.fade(g, 240);
+  },
+  // Sap Block: tiny beetles fly at the foe and dark brown streaks clog it from the ground up; it droops.
+  sap_block: async (f) => {
+    await f.stream("fly", 0x3a2a1a, f.mouth(), f.t, { n: 5, every: 50, dur: 360, spread: f.tw * 0.5, arc: 20 });
+    f.hit();
+    await f.draw(560, (g, k) => { for (let j = 0; j < 6; j++) { const x = f.t.x + (j - 2.5) * f.tw * 0.25; g.lineStyle(2, 0x5a3a22, 0.85).lineBetween(x, f.tf.y - 2, x + R(1), f.tf.y - 2 - f.th * 0.85 * k); } }, { depth: f.T.depth + 1 });
+    await f.squash(f.T, 1.06, 0.92, 200);
+  },
+  // Canker Girdle: an orange ring of canker closes around the foe's middle; orange spore tendrils curl out of it.
+  canker_girdle: async (f) => {
+    await f.lunge(20, 110);
+    const g = await f.draw(300, (g, k) => { g.lineStyle(7, 0xb8622a, 1).strokeEllipse(f.t.x, f.t.y, f.tw * 2.4 * (1.3 - k * 0.4), 14); g.lineStyle(2, 0xf29a2a, 1).strokeEllipse(f.t.x, f.t.y - 2, f.tw * 2.4 * (1.3 - k * 0.4), 10); }, { keep: true, depth: f.T.depth + 1, ease: "Quad.in" });
+    f.hit({ k: 8, shake: 140 });
+    await f.rise("worm", [0xf8c840, 0xe8a828], f.t, { n: 8, w: f.tw * 0.7, h: 4, dist: 22, dur: 460 }); f.fade(g, 260);
+  },
+  // Zoospore Swarm: tiny tailed spores swim across in wavy lines and pepper the foe.
+  zoospore_swarm: async (f) => {
+    const m = f.mouth(), ps = [];
+    for (let j = 0; j < 14; j++) ps.push(f.proj("worm", [0x8a6a5a, 0xc8a89a], { x: m.x, y: m.y + R(8) }, { x: f.t.x + R(f.tw * 0.6), y: f.t.y + R(f.th * 0.3) }, { dur: 420, delay: j * 40, swirl: { r: 8, turns: 2, ph: j }, aim: true, ease: "Linear" }));
+    await f.wait(440); f.hit({ k: 3 }); await f.wait(200); f.hit({ k: 3 }); await Promise.all(ps);
+  },
+  // Winter Fuzz: snowflakes swirl down and a white fuzz frosts over the foe from the nose out.
+  winter_fuzz: async (f) => {
+    const dim = f.dim(0x1a2a3a, 0.25, 220);
+    f.fall("flake", [0xffffff, 0xe0f0ff], { x: f.t.x, w: f.tw, y0: f.top + 10, y1: f.t.y + f.th * 0.3, n: 14, dur: 600, every: 30, slant: -10 });
+    await f.wait(300); f.hit({ knock: false });
+    await f.pop("soft", [0xffffff, 0xf0f4f8], f.t, { n: 18, w: f.tw * 0.6, h: f.th * 0.35, dur: 560, every: 20 }); f.shiver(f.T, 260); f.undim(dim);
+  },
+  // Summit Spores: it shoots up high, then a halo of sticky spores rains down in a ring onto the foe.
+  summit_spores: async (f) => {
+    const b = f.baseA; await f.anim(f.A, { y: b.y - 24, duration: 160, yoyo: true, hold: 220, ease: "Quad.out" });
+    const top = { x: f.t.x, y: f.t.y - f.th * 0.9 }, ps = [];
+    for (let j = 0; j < 18; j++) { const a = j / 18 * Math.PI * 2; ps.push(f.proj("spore", [0xf4f0e0, 0xe8dcb8], top, { x: f.t.x + Math.cos(a) * f.tw * 0.9, y: f.t.y + Math.sin(a) * f.th * 0.35 }, { dur: 380, delay: 120 + j * 10, ease: "Quad.out" })); }
+    f.ripple(top, 0xf4f0e0, { r0: 4, r: f.tw * 1.2, w: 2, flat: 0.4, dur: 400 });
+    await f.wait(380); f.hit(); await Promise.all(ps); await f.swirl(f.head(f.T), 0xf8f4e0, 360);
+  },
+  // Spore Shaker: it flits over the foe and shakes a trail of chalky spores down onto it like salt.
+  spore_shaker: async (f) => {
+    const hd = f.head(f.T), p0 = { x: hd.x - f.dir * 30, y: hd.y - 30 }, p1 = { x: hd.x + f.dir * 30, y: hd.y - 26 };
+    const pts = [f.mouth(), p0, { x: hd.x, y: hd.y - 36 }, p1];
+    f.along("fly", 0x1e1a18, pts, { dur: 700, scale: 1.6 });
+    for (let j = 0; j < 5; j++) f.wait(250 + j * 80).then(() => f.fall("dot", [0xf2ead0, 0xe0d2a8], { x: hd.x - f.dir * 24 + f.dir * j * 12, w: 4, y0: hd.y - 30, y1: f.t.y, n: 4, dur: 300 }));
+    await f.wait(620); f.hit({ k: 5 }); await f.swirl(hd, 0xf2ead0, 360);
+  },
+  // Lasso Loop: a hyphal loop flies over and snaps shut on the foe, squeezing it.
+  lasso_loop: async (f) => {
+    const m = f.mouth(), st = { k: 0 };
+    const g = await f.draw(320, (g, k) => { const x = m.x + (f.t.x - m.x) * k, y = m.y + (f.t.y - m.y) * k - Math.sin(k * Math.PI) * 30; g.lineStyle(1.5, 0xd8d0bc, 1).lineBetween(m.x, m.y, x, y).strokeEllipse(x, y, 22 + k * f.tw, 12 + k * 10); }, { keep: true });
+    g.destroy(); f.hit({ knock: false });
+    const sq = await f.draw(260, (g, k) => { g.lineStyle(3, 0xd8d0bc, 1).strokeEllipse(f.t.x, f.t.y, (22 + f.tw) * (1 - k * 0.55), 22 * (1 - k * 0.4)); }, { keep: true, depth: f.T.depth + 1, ease: "Back.in" });
+    f.squash(f.T, 0.9, 1.06, 160); await f.burst("dot", 0xe8e0cc, f.t, { n: 6, r: 14, dur: 240 }); f.fade(sq, 220);
+  },
+  // Pin Forest: glassy silver hairs shoot up all over the foe, each tipped with a black dot, then wave.
+  pin_forest: async (f) => {
+    const pins = []; for (let j = 0; j < 22; j++) pins.push({ x: f.t.x + R(f.tw * 0.8), y: f.t.y + R(f.th * 0.3), a: -Math.PI / 2 + R(0.7), L: 10 + Math.random() * 16, d: Math.random() * 0.4 });
+    await f.draw(560, (g, k) => { for (const p of pins) { const kk = clamp01((k - p.d) / 0.4), w = Math.sin(k * 12 + p.x) * 0.1, ex = p.x + Math.cos(p.a + w) * p.L * kk, ey = p.y + Math.sin(p.a + w) * p.L * kk; if (kk <= 0) continue; g.lineStyle(1, 0xdce4ea, 1).lineBetween(p.x, p.y, ex, ey); g.fillStyle(0x1e1e24, 1).fillCircle(ex, ey, 1.4); } }, { depth: f.T.depth + 1 });
+    f.hit({ knock: false }); await f.shiver(f.T, 260);
+  },
+  // ---- MOLD ----
+  // Aflatoxin: a yellow-green dust cloud settles on the foe, and sickly yellow veins spread through it.
+  aflatoxin: async (f) => {
+    await f.stream("spore", [0xa8b440, 0xc8cc58], f.mouth(), f.t, { n: 10, every: 30, dur: 340, spread: f.tw * 0.5, arc: 14 });
+    f.hit({ knock: false }); f.cloud("puff", [0xb8c448, 0xd8dc80], f.t, { n: 6, w: f.tw * 0.5, h: 10, alpha: 0.6, dur: 600 });
+    await f.veins(f.T, 0xc8b820, { dur: 600, hold: 160 });
+  },
+  // Fever Spores: a hot shimmer, then a fine smoky-green spore haze pours into the foe and it reddens with fever.
+  fever_spores: async (f) => {
+    const dim = f.dim(0x3a1a0a, 0.2, 200);
+    await f.stream("soft", [0x5a8a84, 0x8ab0a8], f.mouth(), f.t, { n: 16, every: 16, dur: 300, spread: 6, alpha: 0.8 });
+    f.hit({ k: 5 }); f.glow(f.t, 0xe86a3a, { scale: 2, dur: 480, alpha: 0.6 });
+    await f.rise("dot", [0xf08a5a, 0xffb080], f.t, { n: 10, w: f.tw * 0.6, h: f.th * 0.3, dist: 22, dur: 420, add: true, flick: true }); f.undim(dim);
+  },
+  // Guano Gust: a dusty brown gust kicks up from the ground and carries white mould fuzz into the foe.
+  guano_gust: async (f) => {
+    f.dust(f.af, 1.2);
+    await f.cloud("puff", [0x5a4434, 0x7a6450, 0x3a2a22], { x: (f.a.x + f.t.x) / 2, y: f.tf.y - 12 }, { n: 8, w: Math.abs(f.t.x - f.a.x) * 0.35, h: 8, dx: f.dir * 50, alpha: 0.65, dur: 560, every: 30 });
+    f.hit(); await f.pop("puff", [0xf4eee2, 0xe2d2b4], f.t, { n: 6, w: f.tw * 0.5, h: f.th * 0.3, dur: 520, every: 40, scale: 0.6 });
+  },
+  // Koji Craft: steamed rice grains swirl around it, turn fluffy white, and golden sweetness glows out.
+  koji_craft: async (f) => {
+    const ps = []; for (let j = 0; j < 12; j++) { const a = j / 12 * Math.PI * 2; ps.push(f.proj("chip", [0xf6f2e6, 0xfbfbf4], { x: f.a.x + Math.cos(a) * 40, y: f.a.y + Math.sin(a) * 26 }, f.a, { dur: 520, swirl: { r: 20, turns: 1, ph: a }, delay: j * 25, ease: "Sine.inOut" })); }
+    await Promise.all(ps); f.pop("puff", [0xfbfbf4, 0xe8ecc8], f.a, { n: 6, w: f.aw * 0.6, h: f.ah * 0.3, dur: 500, scale: 0.6 });
+    await f.glow(f.a, 0xf0d070, { scale: 2.2, dur: 460 });
+  },
+  // Blue Vein: blue-green veins race through the foe along every crack, like a wedge of blue cheese.
+  blue_vein: async (f) => {
+    await f.lunge(18, 100); f.hit({ k: 6 });
+    const paths = []; for (let j = 0; j < 8; j++) { const p = { x: f.t.x + R(f.tw * 0.7), y: f.t.y + R(f.th * 0.3) }; paths.push({ pts: f.path(p, { x: p.x + R(f.tw * 0.6), y: p.y + R(f.th * 0.3) }, 6, 10), w: 2, col: j % 2 ? 0x3a6a6e : 0x5a8a84, at: j * 0.05, len: 0.7 }); }
+    const g = await f.grow(paths, { dur: 480, keep: true, depth: f.T.depth + 1 }); await f.wait(140); f.fade(g, 260);
+  },
+  // Bloomy Rind: a soft white velvet blooms all over it, puff by puff, and settles into a firm rind.
+  bloomy_rind: async (f) => {
+    await f.pop("puff", [0xfbfaf4, 0xf0ecde], f.a, { n: 16, w: f.aw * 0.7, h: f.ah * 0.4, dur: 600, every: 25, scale: 0.7 });
+    await f.draw(300, (g, k) => g.lineStyle(3, 0xfbfaf4, 0.8 * (1 - k)).strokeEllipse(f.a.x, f.a.y, f.aw * 2 * (0.9 + k * 0.2), f.ah * (0.9 + k * 0.2)), { depth: f.A.depth + 1 });
+    await f.shine(f.A);
+  },
+  // Cave Stain: the screen darkens like a cave; black stains bloom across the foe in the lamplight.
+  cave_stain: async (f) => {
+    const dim = f.dim(0x1a140c, 0.45, 260); f.glow(f.a, 0xf0c070, { scale: 1.6, dur: 700, alpha: 0.4 });
+    await f.stream("spore", [0x1a1a1c, 0x3a3430], f.mouth(), f.t, { n: 8, every: 30, dur: 320, spread: f.tw * 0.4 });
+    f.hit(); await f.spots(f.T, 0x141416, { n: 8, r: [4, 9], dur: 620 }); f.undim(dim);
+  },
+  // Sugar Capsule: each cell puffs up a clear, glassy capsule: bubbles swell around it and merge into one shell.
+  sugar_capsule: async (f) => {
+    await f.pop("bubble", [0xf0f4f8, 0xffffff], f.a, { n: 10, w: f.aw * 0.6, h: f.ah * 0.35, dur: 420, scale: 2 });
+    const g = await f.draw(320, (g, k) => { g.fillStyle(0xf4f8fc, 0.18 * k).fillEllipse(f.a.x, f.a.y, f.aw * 2.4 * k, f.ah * 1.3 * k); g.lineStyle(2, 0xffffff, 0.8 * k).strokeEllipse(f.a.x, f.a.y, f.aw * 2.4 * k, f.ah * 1.3 * k); }, { keep: true, depth: f.A.depth + 1, ease: "Back.out" });
+    await f.shine(f.A); await f.fade(g, 280);
+  },
+  // Radiosynthesis: faint radiation rays stream into it from all sides and its black body glows from inside.
+  radiosynthesis: async (f) => {
+    const ps = []; for (let j = 0; j < 10; j++) { const a = j / 10 * Math.PI * 2; ps.push(f.proj("streak", [0xc8ff6a, 0xa8e8ff], { x: f.a.x + Math.cos(a) * 70, y: f.a.y + Math.sin(a) * 46 }, f.a, { dur: 320, delay: j * 30, aim: true, add: true, ease: "Linear" })); }
+    await Promise.all(ps); await f.glow(f.a, 0x9a7aff, { scale: 2.4, dur: 520, alpha: 0.7 }); f.squash(f.A, 1.05, 1.05, 140);
+  },
+  // Grey Fuzz: soft grey fuzz drifts over the foe, which shrivels a little like a raisin.
+  grey_fuzz: async (f) => {
+    await f.cloud("puff", [0xb0aea8, 0x9a9894], f.t, { n: 8, w: f.tw * 0.6, h: f.th * 0.3, alpha: 0.7, dur: 520, every: 30 });
+    f.hit({ k: 4 }); f.pop("dot", [0xc8c6c0, 0x9a9894], f.t, { n: 20, w: f.tw * 0.6, h: f.th * 0.35, dur: 500, every: 12 });
+    await f.squash(f.T, 0.92, 0.9, 220);
+  },
+  // Flake Storm: a blizzard of pale skin flakes swirls across the field into the foe's eyes.
+  flake_storm: async (f) => {
+    const ps = []; for (let j = 0; j < 22; j++) ps.push(f.proj("chip", [0xf6eede, 0xe8dcc8], { x: f.a.x + R(20), y: f.a.y + R(20) }, { x: f.t.x + R(f.tw), y: f.t.y + R(f.th * 0.4) }, { dur: 420, delay: j * 18, swirl: { r: 14, turns: 1.5, ph: j }, spin: 15, ease: "Linear" }));
+    await f.wait(300); f.hit({ k: 3 }); await Promise.all(ps); await f.swirl(f.head(f.T), 0xf6eede, 320);
+  },
+  // Immune Hush: a calm blue haze settles over the foe; its glow dims and it sags.
+  immune_hush: async (f) => {
+    await f.stream("soft", [0xa8c8f0, 0xd8e8ff], f.mouth(), f.t, { n: 10, every: 30, dur: 380, spread: f.tw * 0.4, add: true });
+    f.hit({ knock: false });
+    await f.draw(560, (g, k) => g.fillStyle(0x6a8ac8, 0.35 * Math.sin(k * Math.PI)).fillEllipse(f.t.x, f.t.y, f.tw * 2.2, f.th * 1.2), { depth: f.T.depth + 1 });
+    await f.squash(f.T, 1.04, 0.92, 240);
+  },
+  // ---- SPORE ----
+  // Hat Cannon: its glassy stalk swells, bursts, and the black hat streaks across too fast to follow.
+  hat_cannon: async (f) => {
+    const m = f.mouth(), h = f.img("hat", 0x141214, m.x, m.y, { scale: 1.2, depth: 80 });
+    await f.anim(h, { scaleY: 2.2, scaleX: 1.6, duration: 160, ease: "Quad.in" }); h.destroy(); f.burst("drop", 0xe0ecf0, m, { n: 6, r: 14, dur: 220 });
+    await f.proj("dot", 0x141214, m, f.t, { dur: 90, scale: 2.4, trail: true, trailShape: "streak", trailCol: 0xe8f0f0, ease: "Linear" });
+    f.hit({ k: 10, shake: 120 }); await f.burst("star", [0xffffff, 0xe0ecf0], f.t, { n: 6, r: 18, dur: 240 });
+  },
+  // Cannonball: a small star-shaped cup flips inside out with a pop and lobs a sticky spore ball that splats.
+  cannonball_shot: async (f) => {
+    const m = f.mouth(), cup = f.img("star", 0xf0a040, m.x, m.y + 6, { scale: 2.2 });
+    await f.anim(cup, { scaleY: 0.6, duration: 120, yoyo: true, ease: "Quad.in" }); f.fade(cup, 200);
+    await f.proj("spore", 0x3a2a1e, m, f.t, { dur: 380, arc: 60, scale: 2.6, spin: 8 });
+    f.hit({ k: 8, shake: 100 }); await f.burst("dot", [0x3a2a1e, 0x5a4430], f.t, { n: 10, r: 20, dur: 300 });
+  },
+  // Spine Puff: it jabs, spines first, then a brown spore puff blows out of the hole on top.
+  spine_puff: async (f) => {
+    await f.lunge(22, 100); f.hit({ k: 6 });
+    f.burst("fang", [0x4a3020, 0x6a4428], f.t, { n: 10, r: 26, rot: true, dur: 320 });
+    await f.cloud("puff", [0x8a6a3e, 0xa88454], f.head(f.A), { n: 6, w: 8, h: 6, dy: -30, rise: 14, alpha: 0.7, dur: 520 });
+  },
+  // Desert Wind: a hot sand-coloured wind howls across, splitting its cap; dark spores ride the wind into the foe.
+  desert_wind: async (f) => {
+    const dim = f.dim(0xc8a050, 0.25, 220);
+    f.stream("streak", [0xe2c48c, 0xf0dcb0], { x: f.a.x - f.dir * 40, y: f.a.y }, { x: f.t.x + f.dir * 40, y: f.t.y }, { n: 14, every: 20, dur: 300, spread: f.th * 0.6, src: 20, aim: true, ease: "Linear", alpha: 0.7 });
+    await f.wait(120); await f.stream("spore", [0x5a3a22, 0x3a2418], f.mouth(), f.t, { n: 12, every: 22, dur: 280, spread: f.tw * 0.5, ease: "Linear" });
+    f.hit({ k: 6 }); await f.cloud("puff", [0xd8bc88, 0xc8a870], f.t, { n: 5, w: f.tw * 0.5, h: 8, alpha: 0.6, dur: 420 }); f.undim(dim);
+  },
+  // ---- STINK ----
+  // Lattice Snare: a red lattice cage drops over the foe and flies buzz around it.
+  lattice_snare: async (f) => {
+    const hd = f.head(f.T), r = Math.max(f.tw, f.th * 0.55) * 1.1;
+    const cage = await f.draw(320, (g, k) => { const cy = f.t.y - (1 - k) * 60; g.lineStyle(3, 0xe8301e, 1).strokeCircle(f.t.x, cy, r); for (let j = -2; j <= 2; j++) { g.lineBetween(f.t.x + j * r * 0.38, cy - r, f.t.x + j * r * 0.38 + r * 0.4, cy + r); g.lineBetween(f.t.x + j * r * 0.38, cy - r, f.t.x + j * r * 0.38 - r * 0.4, cy + r); } }, { keep: true, depth: f.T.depth + 1, ease: "Bounce.out" });
+    f.hit({ k: 4, shake: 120 }); await f.stream("fly", 0x2a3a2a, { x: hd.x + 40, y: hd.y - 30 }, f.t, { n: 4, every: 60, dur: 360, spread: r, swirl: { r: 10, turns: 2 } });
+    await f.fade(cage, 260);
+  },
+  // Octopus Grasp: red arms unfurl from the ground around the foe, curl over it and squeeze.
+  octopus_grasp: async (f) => {
+    const b = f.tf, arms = [];
+    for (let j = 0; j < 5; j++) { const s = j < 2.5 ? -1 : 1, x0 = b.x + (j - 2) * f.tw * 0.5, pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push({ x: x0 + Math.sin(u * 3) * 10 * s - (x0 - b.x) * u * 0.8, y: b.y - u * f.th * (0.7 + (j % 2) * 0.2) }); } arms.push({ pts, w: 6, col: 0xe02a22, at: j * 0.06, len: 0.75 }); }
+    const g = await f.grow(arms, { dur: 420, keep: true, depth: f.T.depth + 1 });
+    f.hit({ k: 4, shake: 140 }); await f.squash(f.T, 0.9, 1.05, 180);
+    f.pop("dot", 0x2e2a1e, f.t, { n: 8, w: f.tw * 0.6, h: f.th * 0.3, dur: 360 }); await f.wait(160); f.fade(g, 260);
+  },
+  // ---- TOXIN ----
+  // Phalloidin: the field drains of colour; an olive-green skull-pale mist sinks into the foe and dark veins spread.
+  phalloidin: async (f) => {
+    const dim = f.dim(0x0a100a, 0.45, 320);
+    await f.stream("soft", [0x9aa070, 0xc4c494], f.mouth(), f.t, { n: 12, every: 30, dur: 420, spread: f.tw * 0.4, alpha: 0.85 });
+    f.hit({ k: 4 }); f.flash(0x1a2a1a, 0.3, 240);
+    await f.veins(f.T, 0x4a5a2a, { dur: 640, hold: 200 }); f.glow(f.t, 0x9aa070, { scale: 2, dur: 400, alpha: 0.5 }); f.undim(dim);
+  },
+  // Panther Pounce: a spotted blur leaps in a high arc, white warts flying off it, and lands on the foe.
+  panther_pounce: async (f) => {
+    const b = f.baseA, v = f.toward(f.A, 46); f.afterimage(f.A, 3);
+    await f.anim(f.A, { x: b.x + v.x, y: { value: b.y + v.y - 30, duration: 120, yoyo: true }, duration: 240, ease: "Quad.out" });
+    f.hit({ k: 10, shake: 140 }); f.burst("dot", [0xfdfcf8, 0xe8e4dc], f.t, { n: 12, r: 26, dur: 320 });
+    await f.anim(f.A, { x: b.x, y: b.y, duration: 200 }); await f.swirl(f.head(f.T), 0xfdfcf8, 380);
+  },
+  // Bitter Bite: it snaps at the foe; a hot red-purple sting spreads where it bit.
+  bitter_bite: async (f) => {
+    await f.lunge(22, 100);
+    await f.draw(160, (g, k) => { g.fillStyle(0xb81c22, 1); for (let i = -2; i <= 2; i++) { const x = f.t.x + i * 6; g.fillTriangle(x - 3, f.t.y - 14 + k * 8, x + 3, f.t.y - 14 + k * 8, x, f.t.y - 6 + k * 8); g.fillTriangle(x - 3, f.t.y + 14 - k * 8, x + 3, f.t.y + 14 - k * 8, x, f.t.y + 6 - k * 8); } }, { depth: f.T.depth + 1 });
+    f.hit({ k: 6 }); await f.glow(f.t, 0xc83a6a, { scale: 1.6, dur: 360 });
+    await f.pop("drop", [0x9a5ac8, 0xb81c22], f.t, { n: 4, w: f.tw * 0.4, h: f.th * 0.2, dur: 320 });
+  },
+  // Fire Coral: red fingers erupt from the ground under the foe and flames lick up its body.
+  fire_coral: async (f) => {
+    const b = f.tf, fs = [];
+    for (let j = 0; j < 5; j++) { const s = f.img("fang", 0xe83a1a, b.x + (j - 2) * f.tw * 0.35, b.y + 2, { scale: 0.2, ox: 0.5, oy: 0, angle: 180, depth: f.T.depth + 1 }); fs.push(f.anim(s, { scaleY: 4, scaleX: 1.6, duration: 160, delay: j * 30, ease: "Back.out" })); }
+    const ss = await Promise.all(fs); f.hit({ k: 6 }); await f.flames(b, { n: 4, h: f.th * 0.9, gap: f.tw * 0.35 });
+    ss.forEach((s) => f.fade(s, 240));
+  },
+  // ---- GLOW ----
+  // Moonlight Gills: night falls; a crescent moon gleams, its gills glow green, and a sleepy green light washes over the foe.
+  moonlight_gills: async (f) => {
+    const dim = f.dim(0x060a18, 0.55, 280);
+    const moon = await f.draw(300, (g, k) => { const x = f.a.x - f.dir * 40, y = f.top + 26; g.fillStyle(0xf8f4d8, k).fillCircle(x, y, 10); g.fillStyle(0x060a18, k).fillCircle(x + 5, y - 3, 9); }, { keep: true, depth: 69 });
+    f.glow(f.a, 0xb8ff6a, { scale: 2.2, dur: 600 });
+    await f.beam(f.mouth(), f.t, 0x9aff6a, { w: 9, dur: 420, core: 0xe8ffd0 });
+    f.hit({ k: 5 }); await f.zs(f.head(f.T)); f.fade(moon, 260); f.undim(dim);
+  },
+  // Heaven's Light: darkness, then dozens of little lights wink on and gather into one soft green blaze on the foe.
+  heavens_light: async (f) => {
+    const dim = f.dim(0x020806, 0.6, 300);
+    await f.pop("glow", [0xa8ff8a, 0xd8ffb8], { x: MR.W / 2, y: f.top + MR.H * 0.4 }, { n: 22, w: MR.W * 0.45, h: MR.H * 0.3, dur: 700, every: 20, add: true, scale: 0.25 });
+    const ps = []; for (let j = 0; j < 16; j++) ps.push(f.proj("soft", [0xa8ff8a, 0xe8ffd0], { x: MR.W / 2 + R(MR.W * 0.45), y: f.top + MR.H * 0.4 + R(MR.H * 0.3) }, f.t, { dur: 360, delay: j * 18, add: true, ease: "Sine.in" }));
+    await Promise.all(ps); f.hit({ k: 6, shake: 160 }); await f.glow(f.t, 0xa8ff8a, { scale: 3, dur: 520 }); f.undim(dim);
+  },
+  // ---- SLIME ----
+  // Rail Network: yellow oat-flake "stations" pop up around the foe, and bright tubes link them into a network, then pulse.
+  rail_network: async (f) => {
+    const st = []; for (let j = 0; j < 6; j++) { const a = j / 6 * Math.PI * 2; st.push({ x: f.t.x + Math.cos(a) * f.tw * 1.1, y: f.t.y + Math.sin(a) * f.th * 0.45 }); }
+    await f.pop("chip", 0xd8c490, f.t, { n: 1, w: 1, h: 1, dur: 200 });
+    st.forEach((p) => f.pop("chip", 0xe2d2a4, p, { n: 1, w: 1, h: 1, dur: 900 }));
+    const links = []; st.forEach((p, j) => { links.push({ pts: f.path(f.t, p, 4, 8), w: 2, col: 0xf2c418 }); links.push({ pts: f.path(p, st[(j + 1) % 6], 4, 8), w: 2, col: 0xf2c418, at: 0.3, len: 0.7 }); });
+    const g = await f.grow(links, { dur: 520, keep: true, depth: f.T.depth + 1 }); f.hit({ k: 5 });
+    await Promise.all(st.map((p) => f.along("soft", 0xfff080, [p, f.t], { dur: 260, add: true }))); f.fade(g, 260);
+  },
+  // ---- LICHEN ----
+  // Space Survivor: stars streak past as if in orbit; it hardens into a dormant orange crust and shrugs off the cold.
+  space_survivor: async (f) => {
+    const dim = f.dim(0x02020a, 0.55, 260);
+    f.stream("streak", [0xffffff, 0xc8d8ff], { x: MR.W + 10, y: f.a.y - 30 }, { x: -10, y: f.a.y - 10 }, { n: 12, every: 30, dur: 320, spread: 60, aim: true, add: true, ease: "Linear" });
+    await f.pop("plate", [0xe8781a, 0xf8a440], f.a, { n: 10, w: f.aw * 0.6, h: f.ah * 0.35, dur: 560, every: 30 });
+    await f.shine(f.A); await f.pop("flake", 0xe0f0ff, f.a, { n: 4, w: f.aw * 0.7, h: f.ah * 0.4, dur: 300, add: true }); f.undim(dim);
+  },
+};
+Object.assign(MR.MOVE_FX, NEW_FX);
