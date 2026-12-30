@@ -2763,12 +2763,13 @@ MR.SPECIES.push(
       { name: "Humongous Fungus", types: ["PARASITE", "ROT"], base: [130, 110, 105, 85, 105, 60], art: { shape: "cluster", cap: "#9a6a3a" } },
     ],
     learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"], [65, "mycorrhizal_menace"]] },
-  // Tom (Dec 16): the only mushroom over Lv. 100. It is met at Lv. 110 under Reactor 4 after the finale and stays at 110 for
-  // good (nothing gains levels past 100). Same moves and stats as Radiotroph; the level and a bigger sprite make it mightier.
+  // Tom (Dec 16, Dec 30): the only mushroom that can pass Lv. 100. It is met at Lv. 91 under Reactor 4 once all eleven badges
+  // are won (just above the last expansion leader), and it can keep growing to Lv. 110 (MR.LEVEL_CAP). Same moves and stats as
+  // Radiotroph; a bigger sprite and that higher cap make it mightier.
   // Wild battle rules: no bags, beat it to 0 HP and a cutscene catches it (59e_reactor.js). One-hit KO moves don't work on it.
   { id: "ef_radiotroph", name: "E.F. Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 3, xp: [400], time: "any", noOhko: true, battleScale: 1.3,
     habitat: "On the Elephant's Foot, in a basement corridor under Reactor 4 at Chornobyl.", season: "Year-round", edible: "inedible",
-    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot, the only mushroom past Lv. 100.",
+    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot. Only it can grow past Lv. 100.",
     stages: [
       { name: "E.F. Radiotroph", types: ["MOLD", "GLOW"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
     ],
@@ -3027,9 +3028,9 @@ Object.assign(MR.PROPS, {
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
   }
 
-  // ================= THE POWER PLANT (after the finale) =================
-  // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you beat Professor Almond; inside, by the
-  // Elephant's Foot, waits the Lv. 110 E.F. Radiotroph. Scripts: 59e_reactor.js.
+  // ================= THE POWER PLANT (after all eleven badges) =================
+  // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you win the Wing Badge in Transylvania
+  // (reactor_open); inside, by the Elephant's Foot, waits the Lv. 91 E.F. Radiotroph. Scripts: 59e_reactor.js.
   room("pr_reactor", "m_core", { name: "Reactor 4: Lower Corridor", bg: "shells/pr_reactor", dark: 0.35, out: ["pr_plant", 16, 15],
     objects: [{ id: "ef_mon", x: 6, y: 5, sprite: "ef_overworld", w: 3, oy: 14, script: "ef_battle", hideIf: "ef_caught" },
       { id: "ef_mon_b", x: 7, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }, { id: "ef_mon_c", x: 8, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }],
@@ -3051,7 +3052,7 @@ Object.assign(MR.PROPS, {
       triggers: [{ x: 16, y: 14, if: "!ef_briefed", script: "reactor_gate" }, { x: 17, y: 14, if: "!ef_briefed", script: "reactor_gate" },
         { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 19, if: "!seen_plant", script: "plant_reveal" }],
       npcs: [{ id: "pl_guard", x: 18, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
-        { id: "pl_bondar", x: 15, y: 16, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
+        { id: "pl_bondar", x: 15, y: 16, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "reactor_open" }],
       signs: [{ x: 6, y: 16, text: "A sign on the lamp post: CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
         { x: 27, y: 17, text: "In 1986, workers built a concrete shelter over the broken reactor in about 200 days. Today a giant steel arch covers it. Here you see Reactor 4 the way the world first saw it, in 1986." }] });
   }
@@ -3247,7 +3248,7 @@ for (const m of Object.values(MR.MAPS)) {
 })();
 // ===== 18b_data_isles.js =====
 (function(){ const MR = globalThis.MR;
-// Battle Isles: MushRush's version of the Elite Four, after all six badges and before the Memorial Park finale.
+// Battle Isles: MushRush's version of the Elite Four, after all eleven badges and the E.F. Radiotroph, before the Memorial Park finale.
 // A chain of four islands joined by walking bridges, one for each member of the Triple Threat and one for the champion
 // (the forager of the other gender, MR.partner()). Scripts and story hooks: 59c_isles.js.
 // Outdoor maps draw with the tile set until art/ground/<id>.webp exists (painted in ChatGPT, approved by Tom).
@@ -3306,8 +3307,8 @@ Object.assign(MR.PROPS, {
     map: {
       heal: { map: "isle_toxic", x: 17, y: 10 },
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "green_parasol", min: 70, max: 74, w: 12 }, { sp: "stachybotrys", min: 70, max: 74, w: 10 }, { sp: "inky_cap", min: 70, max: 74, w: 10 }, { sp: "earthball", min: 70, max: 74, w: 10 }, { sp: "red_fly_agaric", min: 71, max: 75, w: 8 }],
-        night: [{ sp: "jack_o_lantern", min: 70, max: 74, w: 12 }, { sp: "ergot", min: 70, max: 74, w: 10 }, { sp: "sickener", min: 70, max: 74, w: 10 }, { sp: "brown_rollrim", min: 71, max: 75, w: 8 }] } },
+        day: [{ sp: "green_parasol", min: 89, max: 93, w: 12 }, { sp: "stachybotrys", min: 89, max: 93, w: 10 }, { sp: "inky_cap", min: 89, max: 93, w: 10 }, { sp: "earthball", min: 89, max: 93, w: 10 }, { sp: "red_fly_agaric", min: 90, max: 94, w: 8 }],
+        night: [{ sp: "jack_o_lantern", min: 89, max: 93, w: 12 }, { sp: "ergot", min: 89, max: 93, w: 10 }, { sp: "sickener", min: 89, max: 93, w: 10 }, { sp: "brown_rollrim", min: 90, max: 94, w: 8 }] } },
       props: [{ k: "node_tree", x: 4, y: 6 }, { k: "isle_kiosk", x: 15, y: 7 }, { k: "luchador_ring", x: 9, y: 11 },
         { k: "toxic_barrel", x: 8, y: 7 }, { k: "toxic_barrel", x: 15, y: 17 }, { k: "dock_post", x: 3, y: 12 }, { k: "dock_post", x: 20, y: 12 }],
       npcs: [{ id: "is_nurse", x: 17, y: 9, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
@@ -3323,8 +3324,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 9, 19, 13]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "honey_mushroom", min: 71, max: 75, w: 8 }, { sp: "bitter_oyster", min: 71, max: 75, w: 12 }, { sp: "giant_puffball", min: 71, max: 75, w: 10 }, { sp: "turkey_tail", min: 71, max: 75, w: 10 }],
-        night: [{ sp: "green_pepe", min: 71, max: 75, w: 14 }, { sp: "jack_o_lantern", min: 71, max: 75, w: 12 }, { sp: "bitter_oyster", min: 71, max: 75, w: 12 }, { sp: "honey_mushroom", min: 72, max: 76, w: 8 }] } },
+        day: [{ sp: "honey_mushroom", min: 90, max: 94, w: 8 }, { sp: "bitter_oyster", min: 90, max: 94, w: 12 }, { sp: "giant_puffball", min: 90, max: 94, w: 10 }, { sp: "turkey_tail", min: 90, max: 94, w: 10 }],
+        night: [{ sp: "green_pepe", min: 90, max: 94, w: 14 }, { sp: "jack_o_lantern", min: 90, max: 94, w: 12 }, { sp: "bitter_oyster", min: 90, max: 94, w: 12 }, { sp: "honey_mushroom", min: 91, max: 95, w: 8 }] } },
       props: [{ k: "glow_lab", x: 14, y: 14 }, { k: "glow_lamp", x: 10, y: 7 }, { k: "glow_lamp", x: 13, y: 7 }, { k: "glow_lamp", x: 6, y: 16 }, { k: "glow_fungus", x: 4, y: 15 }, { k: "glow_fungus", x: 18, y: 7 }],
       npcs: [{ id: "ig_lumen", x: 13, y: 8, sprite: "tt_lumen", dir: "down", move: "still", script: "isle_member", arg: "lumen", hideIf: "beat_lumen" },
         { id: "ig_lumen_post", x: 13, y: 8, sprite: "tt_lumen", dir: "down", move: "still", script: "isle_member_post", arg: "lumen", showIf: "beat_lumen" },
@@ -3338,8 +3339,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 13, 19, 16]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "burn_morel", min: 72, max: 76, w: 12 }, { sp: "charcoal_cup", min: 72, max: 76, w: 12 }, { sp: "chaga", min: 72, max: 76, w: 10 }, { sp: "tinder_conk", min: 72, max: 76, w: 10 }],
-        night: [{ sp: "charcoal_cup", min: 72, max: 76, w: 12 }, { sp: "chaga", min: 72, max: 76, w: 10 }, { sp: "birch_polypore", min: 72, max: 76, w: 10 }, { sp: "burn_morel", min: 72, max: 76, w: 10 }] } },
+        day: [{ sp: "burn_morel", min: 91, max: 95, w: 12 }, { sp: "charcoal_cup", min: 91, max: 95, w: 12 }, { sp: "chaga", min: 91, max: 95, w: 10 }, { sp: "tinder_conk", min: 91, max: 95, w: 10 }],
+        night: [{ sp: "charcoal_cup", min: 91, max: 95, w: 12 }, { sp: "chaga", min: 91, max: 95, w: 10 }, { sp: "birch_polypore", min: 91, max: 95, w: 10 }, { sp: "burn_morel", min: 91, max: 95, w: 10 }] } },
       props: [{ k: "amp_stack", x: 9, y: 7 }, { k: "amp_stack", x: 14, y: 7 }, { k: "lava_rock", x: 4, y: 15 }, { k: "lava_rock", x: 17, y: 9 }, { k: "lava_rock", x: 7, y: 17 }, { k: "burnt_snag", x: 18, y: 17 }],
       npcs: [{ id: "ie_litlucy", x: 13, y: 9, sprite: "tt_litlucy", dir: "down", move: "still", script: "isle_member", arg: "litlucy", hideIf: "beat_litlucy" },
         { id: "ie_litlucy_post", x: 13, y: 9, sprite: "tt_litlucy", dir: "down", move: "still", script: "isle_member_post", arg: "litlucy", showIf: "beat_litlucy" },
@@ -3352,8 +3353,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 9, 19, 13]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "titan_mushroom", min: 74, max: 78, w: 6 }, { sp: "artists_conk", min: 74, max: 78, w: 12 }, { sp: "lingzhi", min: 74, max: 78, w: 8 }, { sp: "giant_puffball", min: 74, max: 78, w: 12 }, { sp: "usnea", min: 74, max: 78, w: 10 }],
-        night: [{ sp: "artists_conk", min: 74, max: 78, w: 12 }, { sp: "dog_vomit_slime", min: 74, max: 78, w: 10 }, { sp: "british_soldiers", min: 74, max: 78, w: 10 }, { sp: "honey_mushroom", min: 75, max: 79, w: 8 }] } },
+        day: [{ sp: "titan_mushroom", min: 93, max: 97, w: 6 }, { sp: "artists_conk", min: 93, max: 97, w: 12 }, { sp: "lingzhi", min: 93, max: 97, w: 8 }, { sp: "giant_puffball", min: 93, max: 97, w: 12 }, { sp: "usnea", min: 93, max: 97, w: 10 }],
+        night: [{ sp: "artists_conk", min: 93, max: 97, w: 12 }, { sp: "dog_vomit_slime", min: 93, max: 97, w: 10 }, { sp: "british_soldiers", min: 93, max: 97, w: 10 }, { sp: "honey_mushroom", min: 94, max: 98, w: 8 }] } },
       props: [{ k: "prototaxites_big", x: 8, y: 6 }, { k: "prototaxites_big", x: 14, y: 6 }, { k: "prototaxites", x: 5, y: 8 }, { k: "prototaxites", x: 18, y: 8 },
         { k: "prototaxites", x: 4, y: 15 }, { k: "prototaxites", x: 19, y: 15 }, { k: "prototaxites", x: 8, y: 17 }, { k: "prototaxites", x: 15, y: 17 },
         { k: "cooksonia", x: 9, y: 14 }, { k: "cooksonia", x: 14, y: 14 }, { k: "cooksonia", x: 10, y: 16 }, { k: "cooksonia", x: 13, y: 16 }],
@@ -3372,35 +3373,37 @@ Object.assign(MR.PROPS, {
   }
 })();
 
-// The Triple Threat and the champion: six each, levels 74-88 (Tom raised them 10), before the level 100 finale.
+// The Triple Threat and the champion: levels 93-99 (Dec 30 story order), a few above the Lv. 91 E.F. Radiotroph and the
+// last expansion leader (Lv. 89), and just under the level 100 finale. Wild mushrooms here are Lv. 89-98.
 MR.ISLES = {
   // Liana the luchador (was Lucy until Dec 16). Her id, flag and art keys stay "lucy" so older saves still load.
   lucy: { name: "Liana", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
-    team: [["ergot", 74], ["stachybotrys", 75], ["brown_rollrim", 76], ["green_parasol", 77], ["red_fly_agaric", 78], ["destroying_angel", 79]] },
+    team: [["ergot", 93], ["stachybotrys", 93], ["brown_rollrim", 94], ["green_parasol", 94], ["red_fly_agaric", 95], ["destroying_angel", 95]] },
   lumen: { name: "Doc Lumen", cls: "Triple Threat", sprite: "tt_lumen", flag: "beat_lumen", money: 7400, music: "gym",
-    team: [["green_pepe", 77], ["bitter_oyster", 78], ["witchs_butter", 78], ["jack_o_lantern", 79], ["honey_mushroom", 80], ["black_mold", 81]] },
+    team: [["green_pepe", 94], ["bitter_oyster", 94], ["witchs_butter", 95], ["jack_o_lantern", 95], ["honey_mushroom", 96], ["black_mold", 96]] },
   litlucy: { name: "Lit Lucy", cls: "Triple Threat", sprite: "tt_litlucy", flag: "beat_litlucy", money: 7800, music: "gym",
-    team: [["charcoal_cup", 80], ["scarlet_cup", 81], ["chaga", 82], ["burn_morel", 82], ["tinder_conk", 83], ["tinder_polypore", 84]] },
+    team: [["charcoal_cup", 95], ["scarlet_cup", 95], ["chaga", 96], ["burn_morel", 96], ["tinder_conk", 97], ["tinder_polypore", 97]] },
   // the champion ends with the starter that neither forager picked
   champion: { cls: "Champion", flag: "beat_champion", money: 12000, music: "final",
-    team: [["usnea", 84], ["giant_puffball", 85], ["american_caesars", 86], ["titan_mushroom", 86], ["humongous_fungus", 87]], aceLv: 88 },
+    team: [["usnea", 96], ["giant_puffball", 97], ["american_caesars", 97], ["titan_mushroom", 98], ["humongous_fungus", 98]], aceLv: 99 },
 };
 
 MR.BATTLE_BG_ALIAS = MR.BATTLE_BG_ALIAS || {};
 Object.assign(MR.BATTLE_BG_ALIAS, { isle_toxic: "cape", isle_glow: "cape", isle_ember: "cape", isle_proto: "cape" });
 
-// Node tree on the first island: [id, menu name, arrival x, arrival y, open?]
-MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 9, () => MR.G.badges.includes("badge_rhizo")]]);
+// Node tree on the first island: [id, menu name, arrival x, arrival y, open?]. Opens once the E.F. Radiotroph is caught
+// (isles_open, 59g_story_order.js).
+MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 9, () => MR.flag("isles_open")]]);
 
 })();
 // ===== 18c_data_expansion.js =====
 (function(){ const MR = globalThis.MR;
-// The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
+// The expansion (Tom, Dec 29), right after the Oregon gym since Dec 30: Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
 // Art: Tom's ChatGPT pictures from MushRush-expansion-art-prompts-Dec29.docx, cut by tools/import_expansion.py. The town maps follow
 // the layout guides drawn for those prompts tile for tile, so each map's rows below are that same layout.
 // Wild mushrooms and trainer teams use the expansion's own species (19d_data_expansion_species.js). Still placeholders: the
 // dialogue is a first draft. Gym puzzles: 19c_data_expansion_puzzles.js. Scripts: 59f_expansion.js.
-// Nothing here can be reached before the E.F. Radiotroph is caught (the Spore Gate in the BioLab, then the node trees).
+// Nothing here can be reached before the Rhizomorph Badge (exp_open: the Spore Gate in the BioLab, then the node trees).
 
 // ---------------- pieces ----------------
 (() => {
@@ -3537,7 +3540,7 @@ MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 
         "HARUKA: Koji comes from a wild mold that can make toxins. Over centuries of careful growing, our koji lost that ability. It's a tamed mold, like a dog is a tamed wolf!"] }] });
 
   // ======================= VALLEY OF THE KINGS, WINTER 1922 =======================
-  // The Spore Gate in the BioLab reads the old spores on the E.F. Radiotroph and opens a path to the day a royal tomb was first opened.
+  // The Spore Gate in the BioLab reads the ancient spores of the Humongous Fungus and opens a path to the day a royal tomb was first opened.
   // Everyone blames a pharaoh's curse when the crew falls sick. Dr. Samira Nour, the dig's doctor, wants proof of what's really in there.
   room("eg_dighouse", { name: "Dig House Infirmary", w: 15, h: 12, wall: 4, doors: [7], heal: { map: "eg_dighouse", x: 7, y: 8 }, out: ["egypt", 5, 6],
     props: [{ k: "camp_cot", x: 0, y: 5 }, { k: "camp_cot", x: 0, y: 7 }, { k: "camp_cot", x: 0, y: 9 }, { k: "wash_basin", x: 3, y: 4 }, { k: "medicine_chest", x: 6, y: 6 },
@@ -3923,9 +3926,9 @@ MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 
   }
 })();
 
-// The Spore Gate in the Rhode Island BioLab, once the E.F. Radiotroph is caught: the way to 1922
-MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 3, oy: 15, script: "spore_gate", showIf: "ef_caught" },
-  { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" });
+// The Spore Gate in the Rhode Island BioLab, once the Oregon gym is beaten (exp_open): the way to 1922
+MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 3, oy: 15, script: "spore_gate", showIf: "exp_open" },
+  { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "exp_open" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "exp_open" });
 
 // Node trees: [id, menu name, arrival x, arrival y, open?]. The Valley is 1922, but its old fig tree still joins the network.
 // Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo, Transylvania.
@@ -4513,13 +4516,14 @@ MR.GLOBE_PINS = [
   { id: "alpine", lat: 46.78, lon: 10.84, place: "Ötztal Alps", badge: "badge_ember", portal: true, year: "c. 3300 BCE" },
   { id: "chernobyl", lat: 51.27, lon: 30.22, place: "Ukraine", badge: "badge_shield" },
   { id: "oregon", lat: 44.50, lon: -118.60, place: "Oregon, USA", badge: "badge_rhizo" },
+  // the expansion, right after the Oregon gym (locked until then; ids match the expansion's map ids)
+  { id: "egypt", name: "Valley of the Kings", lat: 25.74, lon: 32.60, place: "Luxor, Egypt", portal: true, year: "1922", after: "exp_open", badge: "badge_scarab" },
+  { id: "alba", name: "Alba", lat: 44.70, lon: 8.03, place: "Piedmont, Italy", after: "exp_open", badge: "badge_truffle" },
+  { id: "paris", name: "Paris", lat: 48.83, lon: 2.33, place: "France", after: "exp_open", badge: "badge_quarry" },
+  { id: "tokyo", name: "Tokyo", lat: 35.68, lon: 139.69, place: "Japan", after: "exp_open", badge: "badge_koji" },
+  { id: "transylvania", name: "Transylvania", lat: 45.52, lon: 25.37, place: "Romania", after: "exp_open", badge: "badge_wing" },
+  // the Battle Isles come after all eleven badges and the E.F. Radiotroph
   { id: "isle_toxic", lat: 30.0, lon: -45.0, place: "Atlantic Ocean", note: "The Triple Threat and the Champion" },
-  // the post-E.F. Radiotroph expansion (locked until then; ids match the expansion's map ids)
-  { id: "egypt", name: "Valley of the Kings", lat: 25.74, lon: 32.60, place: "Luxor, Egypt", portal: true, year: "1922", after: "ef_caught", badge: "badge_scarab" },
-  { id: "alba", name: "Alba", lat: 44.70, lon: 8.03, place: "Piedmont, Italy", after: "ef_caught", badge: "badge_truffle" },
-  { id: "paris", name: "Paris", lat: 48.83, lon: 2.33, place: "France", after: "ef_caught", badge: "badge_quarry" },
-  { id: "tokyo", name: "Tokyo", lat: 35.68, lon: 139.69, place: "Japan", after: "ef_caught", badge: "badge_koji" },
-  { id: "transylvania", name: "Transylvania", lat: 45.52, lon: 25.37, place: "Romania", after: "ef_caught", badge: "badge_wing" },
 ];
 // The Moon circles the globe. You can go back once you've flown there; you land where the rocket set down.
 MR.GLOBE_MOON = { id: "moon", name: "The Moon", place: "Cold War Biodome", x: 17, y: 20, face: "up", open: () => MR.flag("seen_moon"), launch: { lat: 28.46, lon: -80.53 } };
@@ -4546,7 +4550,7 @@ MR.globeStops = (here) => {
 })();
 // ===== 19d_data_expansion_species.js =====
 (function(){ const MR = globalThis.MR;
-// The expansion's 77 new species (unlocked after the E.F. Radiotroph is caught): the five new towns' own fungi, new finds in
+// The expansion's 77 new species (unlocked with the Rhizomorph Badge, exp_open): the five new towns' own fungi, new finds in
 // Chornobyl and Oregon, eastern-US species and "wait, that's real?" species placed in the earlier towns (Tom's picks, Dec 29).
 // Battle sprites are painted in 31c_art_expansion.js; every new move has its own animation in 47_move_fx.js.
 // Where each one lives: MR.EXPANSION_ART (town) and the encounter tables in 18c_data_expansion.js / below for the earlier towns.
@@ -4824,15 +4828,15 @@ MR.globeStops = (here) => {
   );
   MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
 
-  // ---- new finds in the earlier towns: they only turn up once the E.F. Radiotroph has been caught (MR.wildTable checks flag) ----
+  // ---- new finds in the earlier towns: they only turn up once the expansion opens after the Oregon gym (exp_open; the wild table checks flag) ----
   const add = (map, zone, list) => { const z = MR.MAPS[map] && MR.MAPS[map].enc && MR.MAPS[map].enc[zone]; if (!z) throw new Error("no encounter zone " + map + "." + zone);
-    for (const [sp, lo, w, when] of list) for (const t of when === "night" ? ["night"] : when === "day" ? ["day"] : ["day", "night"]) if (z[t]) z[t].push({ sp, min: lo, max: lo + 3, w, flag: "ef_caught" }); };
+    for (const [sp, lo, w, when] of list) for (const t of when === "night" ? ["night"] : when === "day" ? ["day"] : ["day", "night"]) if (z[t]) z[t].push({ sp, min: lo, max: lo + 3, w, flag: "exp_open" }); };
   add("trail1", "litter", [["two_colored_bolete", 60, 8, "day"], ["american_platterful", 60, 8], ["cicada_fungus", 61, 5, "day"], ["skin_yeast", 60, 5, "night"]]);
   add("hollow", "moss", [["coral_pink_merulius", 61, 8], ["american_platterful", 61, 6], ["two_colored_bolete", 61, 5, "day"]]);
   add("boston", "litter", [["ash_tree_bolete", 62, 8, "day"], ["mossy_maple", 62, 8], ["chestnut_blight", 63, 6], ["cyclosporine", 63, 5]]);
   add("boardwalk_trail", "litter", [["spotted_cort", 63, 8], ["golden_reishi", 63, 8, "day"], ["ant_garden", 64, 6]]);
   add("swamp", "litter", [["ant_garden", 63, 6], ["spotted_cort", 63, 6, "night"], ["golden_reishi", 63, 6, "day"]]);
-  add("isle_ember", "litter", [["termite_titan", 74, 6]]);
+  add("isle_ember", "litter", [["termite_titan", 93, 6]]);   // Battle Isles levels (Dec 30 story order)
   add("m_dome", "litter", [["space_lichen", 66, 8]]);
   add("chernobyl", "litter", [["crypto_yeast", 62, 8], ["black_yeast", 62, 8], ["slippery_jack", 62, 10], ["gypsy_mushroom", 62, 10], ["earth_tongue", 62, 8, "day"]]);
   add("pripyat", "litter", [["slippery_jack", 62, 8], ["gypsy_mushroom", 62, 8], ["black_yeast", 63, 6, "night"]]);
@@ -4856,6 +4860,9 @@ MR.stageForLevel = (sp, lvl) => {
   return st;
 };
 MR.xpForLevel = (lvl) => lvl * lvl * lvl;   // medium-fast curve
+// Level cap: 100 for every mushroom, except the E.F. Radiotroph, which can keep growing to 110 (Tom, Dec 30).
+MR.LEVEL_CAP = { ef_radiotroph: 110 };
+MR.maxLevel = (m) => MR.LEVEL_CAP[m && m.sp] || 100;
 MR.calcStats = (m) => {
   const sp = MR.SP[m.sp], b = sp.stages[m.stage].base, L = m.lvl, out = {};
   out.hp = Math.floor((2 * b[0] * L) / 100) + L + 10;
@@ -4923,8 +4930,20 @@ MR.newGame = (name) => ({
 MR.G = null;  // current game
 MR.seen = (spId) => { const d = MR.G.dex; d[spId] = Math.max(d[spId] || 0, 1); };
 MR.caught = (spId) => { MR.G.dex[spId] = 2; };
-MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.G.flags[f.slice(1)]; return !!MR.G.flags[f]; };
+// Virtual flags: worked out from the save each time instead of stored, so older saves follow story changes with no migration.
+// The story order (below) adds exp_open, reactor_open and isles_open. The story never stores these; a stored flag of the same
+// name also counts, so tests and the dev console can still switch one on by hand.
+MR.VFLAGS = MR.VFLAGS || {};
+MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.flag(f.slice(1)); if (MR.VFLAGS[f] && MR.VFLAGS[f]()) return true; return !!MR.G.flags[f]; };
 MR.setFlag = (f, v = true) => { MR.G.flags[f] = v; };
+// The story order (Tom, Dec 30): Oregon gym -> the five expansion towns -> Reactor 4 and the E.F. Radiotroph -> the Battle Isles
+// -> the Memorial Park finale. Each step opens from the one before it. The legacy parts keep older saves (made when the order
+// was Battle Isles -> finale -> Reactor 4 -> expansion) from losing a place they had already reached.
+Object.assign(MR.VFLAGS, {
+  exp_open: () => MR.G.badges.includes("badge_rhizo"),                                              // Spore Gate, expansion pins, new wild finds
+  reactor_open: () => MR.G.badges.includes("badge_wing") || !!MR.G.flags.ef_briefed,                // Reactor 4's door and Dr. Bondar outside it
+  isles_open: () => !!MR.G.flags.ef_caught || (MR.G.nodes || []).includes("isle_toxic"),            // the Battle Isles node
+});
 MR.addItem = (id, n = 1) => { if (n < 0 && MR.isUnlimited && MR.isUnlimited(id)) return; MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
 MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.pcAdd(m); return "box"; };
 
@@ -8550,7 +8569,7 @@ MR.Screens = (() => {
       g.fillStyle(0xfbfbf6, 1).fillRoundedRect(R, 30, 288, 232, 8);
       if (page === 0) {
         const nxt = MR.xpForLevel(m.lvl + 1) - m.xp;
-        const lines = [["Status", m.status ? MR.STATUS[m.status].long : "Healthy"], ["Exp. points", String(m.xp)], ["To next level", m.lvl >= 100 ? "-" : String(nxt)], ["Habitat", ""], ];
+        const lines = [["Status", m.status ? MR.STATUS[m.status].long : "Healthy"], ["Exp. points", String(m.xp)], ["To next level", m.lvl >= MR.maxLevel(m) ? "-" : String(nxt)], ["Habitat", ""], ];
         let y = 38; for (const [a, b] of lines.slice(0, 3)) { c.add(text(scene, R + 10, y, a)); c.add(text(scene, R + 278, y, b, { align: "right" })); y += 18; }
         c.add(text(scene, R + 10, y + 4, "FIELD NOTES", { color: 0x2f7a3a })); y += 24;
         for (const ln of MR.wrap(sp.dex, 266, (s) => MR.UI.measure(s))) { c.add(text(scene, R + 10, y, ln)); y += 17; }
@@ -11762,7 +11781,7 @@ MR.WorldScene = class extends Phaser.Scene {
       MR.Audio.sfx("rustle");
       const z = this.map.enc[t.enc];
       if (MR.G.party.length && !MR.DEBUG_NOENC && Math.random() < z.rate) {
-        const table = (MR.isNight() && z.night ? z.night : z.day).filter((w) => !w.flag || MR.flag(w.flag)), e = MR.wpick(table);   // some finds only appear after a flag (the expansion's new species: ef_caught)
+        const table = (MR.isNight() && z.night ? z.night : z.day).filter((w) => !w.flag || MR.flag(w.flag)), e = MR.wpick(table);   // some finds only appear after a flag (the expansion's new species: exp_open)
         return this.run(this.wildBattle(MR.makeMon(e.sp, MR.rint(e.min, e.max))));
       }
     }
@@ -12260,7 +12279,7 @@ MR.BattleScene = class extends Phaser.Scene {
     if (!who.length) return;
     const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
     for (const i of who) {
-      const m = MR.G.party[i]; if (m.lvl >= 100) continue;
+      const m = MR.G.party[i]; if (m.lvl >= MR.maxLevel(m)) continue;
       await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);
       let left = each;
       while (left > 0) {
@@ -12269,7 +12288,7 @@ MR.BattleScene = class extends Phaser.Scene {
         m.xp += step; left -= step;
         if (i === B.meIdx) { const f1 = (m.xp - a) / (b - a); for (let k = 1; k <= 20; k++) { this.xpDisp = f0 + ((f1 - f0) * k) / 20; this.refreshInfo("p"); await MR.Wait.frame(); } this.xpDisp = undefined; }
         if (m.xp >= MR.xpForLevel(m.lvl + 1)) await this.levelUp(m, i);
-        if (m.lvl >= 100) break;
+        if (m.lvl >= MR.maxLevel(m)) break;
       }
     }
   }
@@ -12682,14 +12701,14 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     if (!who.length) return;
     const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
     for (const i of who) {
-      const m = MR.G.party[i]; if (m.lvl >= 100) continue;
+      const m = MR.G.party[i]; if (m.lvl >= MR.maxLevel(m)) continue;
       await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);
       let left = each;
       while (left > 0) {
         const need = MR.xpForLevel(m.lvl + 1) - m.xp, step = Math.min(left, need);
         m.xp += step; left -= step;
         if (m.xp >= MR.xpForLevel(m.lvl + 1)) await this.levelUp(m, i);
-        if (m.lvl >= 100) break;
+        if (m.lvl >= MR.maxLevel(m)) break;
       }
     }
   }
@@ -14714,6 +14733,7 @@ Object.assign(MR.Scripts, {
 (function(){ const MR = globalThis.MR;
 // After the Moon: the Biodome tape, Chornobyl and Pripyat, the Blue Mountains of Oregon, and the final double battle with
 // Professor Almond and the forager of the other gender in Memorial Park. Maps and species: 18_data_postgame.js.
+// Story order since Dec 30: Oregon gym -> the five expansion towns (59f) -> Reactor 4 (59e) -> the Battle Isles (59c) -> this finale.
 Object.assign(MR.BADGES, { badge_shield: "Shield", badge_rhizo: "Rhizomorph" });
 
 // The other forager: whoever the player didn't pick on the title screen.
@@ -14894,7 +14914,7 @@ Object.assign(MR.Scripts, {
     MR.Audio.play(w.map.music);
     if (res !== "win") { MR.healParty(); return MR.sayAll(["PROF. ALMOND: Ha! A good try. Partners take practice.", "PROF. ALMOND: I patched up your team. Come back when you're ready."]); }
     await MR.sayAll(["PROF. ALMOND: When I was young, I read Dr. Reyes's notes and dreamed of a world where people understood fungi. Now look at you two.",
-      "PROF. ALMOND: You've seen fungi feed forests, heal patients, start fires, clean water, shield astronauts, and help a hurt place slowly come back to life.",
+      "PROF. ALMOND: You've seen fungi feed forests, heal patients, start fires, clean water, shield astronauts, solve a pharaoh's curse, and help a hurt place slowly come back to life.",
       `${Pn}: And we only met because a fungus connected us. That's kind of perfect.`,
       "PROF. ALMOND: Never stop being curious. And never eat a wild mushroom unless an expert checks it!"]);
     MR.setFlag("finale_done");
@@ -14919,13 +14939,10 @@ Object.assign(MR.Scripts, {
       badge_shield: { prof: ["PROF. ALMOND: The Shield Badge! Dark fungi as a shield... the Biodome team would be thrilled.",
           "PROF. ALMOND: Something new just lit up on my network map. A huge signal under the Blue Mountains of eastern Oregon. Huge! The network should take you there now."],
         mom: ["MOM: Honey, were you really in Chornobyl? Did you eat anything you found?", "MOM: Not one mushroom? Good. ESPECIALLY there. Grandma says she's proud of you."] },
-      badge_rhizo: { prof: ["PROF. ALMOND: The Rhizomorph Badge! You've done it all.", "PROF. ALMOND: I can finally see the whole map. Every town you visited is on one network.",
-          "PROF. ALMOND: Meet me in Memorial Park, north of Johnston, by the war memorial. Where we first met. I'm bringing someone."],
-        mom: ["MOM: Oregon! How exciting! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
+      // badge_rhizo's call lives in 59c_isles.js (it opens the Spore Gate now)
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
-    if (b === "badge_rhizo") MR.setFlag("finale_ready");
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!"); await MR.sayAll(c.prof);
     MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Mom."); await MR.sayAll(c.mom);
   };
@@ -15015,7 +15032,8 @@ Object.assign(MR.Scripts, {
 // ===== 59c_isles.js =====
 (function(){ const MR = globalThis.MR;
 // Battle Isles scripts: the Triple Threat (Liana, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
-// Maps and teams: 18b_data_isles.js. The six-badge phone call now sends you here; beating the champion opens the finale.
+// Maps and teams: 18b_data_isles.js. Since the Dec 30 story order, Professor Almond's call after you catch the E.F. Radiotroph
+// sends you here (59e_reactor.js islesCall); beating the champion opens the finale. The six-badge call now opens the Spore Gate.
 
 // stand-in art until the ChatGPT sprites exist (art/chars/tt_*.png)
 if (MR.ArtWorld && MR.ArtWorld.PAL) Object.assign(MR.ArtWorld.PAL, {
@@ -15071,9 +15089,9 @@ Object.assign(MR.Scripts, {
     if (MR.flag("beat_champion")) return MR.sayAll(["GUIDE: The new champion! Everybody's talking about you.", "GUIDE: Come back any time. These islands have some of the strongest wild mushrooms anywhere."]);
     if (!MR.flag("isle_met_guide")) {
       MR.setFlag("isle_met_guide");
-      return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with six badges can reach these islands.",
+      return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with all eleven badges can reach these islands.",
         "GUIDE: Each island belongs to one member of the Triple Threat: Liana, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
-        `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a few days ago and beat everybody.`,
+        `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a while back and beat everybody.`,
         "GUIDE: The kiosk by the pier heals your team and sells supplies. The wild mushrooms out here are tough, so it's a good place to train."]);
     }
     return MR.say("GUIDE: Liana's ring is right in the middle of this island. Heal at the kiosk first!");
@@ -15133,22 +15151,22 @@ Object.assign(MR.Scripts, {
 
 (() => {
   const S = MR.Scripts, afterBadge = S.afterBadge;
-  // the six-badge call now points to the Battle Isles; the champion's win sets finale_ready instead
+  // the six-badge call now points to the Spore Gate in the BioLab (the expansion); the Battle Isles call comes after the
+  // E.F. Radiotroph (59e_reactor.js), and the champion's win sets finale_ready
   S.afterBadge = async function (w, b) {
     if (b !== "badge_rhizo") return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!");
     await MR.sayAll(["PROF. ALMOND: The Rhizomorph Badge! That's all six.",
-      "PROF. ALMOND: I can finally see the whole network. Every town you visited is on it... and one node I've never reached. A chain of islands, far out at sea.",
-      "PROF. ALMOND: Foragers call them the Battle Isles. Three of the strongest trainers anywhere wait there, the Triple Threat, and a champion after them.",
-      "PROF. ALMOND: With six badges, any node tree will take you there. Go see how far you've come!"]);
+      "PROF. ALMOND: Dr. Calder sent me a sample from the Humongous Fungus. Parts of it have been growing for thousands of years, so its spores carry the oldest signals on the whole network.",
+      "PROF. ALMOND: I used them to build something new here at the BioLab. I call it the Spore Gate. Come and see it!"]);
     MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Mom.");
     await MR.sayAll(["MOM: Oregon! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."]);
   };
   const objective = MR.objective;
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
-    if (!f("moon_done") || f("finale_done") || !B("badge_rhizo") || f("finale_ready")) return objective();
+    if (!f("isles_open") || f("finale_done") || f("beat_champion") || f("finale_ready")) return objective();
     if (!(MR.G.nodes || []).includes("isle_toxic")) return "Touch any node tree and travel the network to the Battle Isles.";
     if (!f("beat_lucy")) return "Beat Liana of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
     if (!f("beat_lumen")) return "Cross the bridge north and beat Doc Lumen on Glow Isle.";
@@ -15233,26 +15251,28 @@ Object.assign(MR.Scripts, {
 })();
 // ===== 59e_reactor.js =====
 (function(){ const MR = globalThis.MR;
-// Reactor 4 and the E.F. (Elephant's Foot) Radiotroph, after the finale (Tom, Dec 16).
-// The power plant is at the east end of Pripyat's main avenue (maps: 18_data_postgame.js). Before the finale the door is
-// locked. After it, Dr. Bondar calls, meets you outside, and the Lv. 110 E.F. Radiotroph waits by the Elephant's Foot.
-// Its battle is different: bags don't work, you beat it to 0 HP, and then a cutscene catches it (53_scene_battle.js koCatch).
-// You can battle it again until it is caught. It stays at Lv. 110 for good, since nothing gains levels past 100.
+// Reactor 4 and the E.F. (Elephant's Foot) Radiotroph (Tom, Dec 16), after all eleven badges since the Dec 30 story order.
+// The power plant is at the east end of Pripyat's main avenue (maps: 18_data_postgame.js). Until the Wing Badge the door is
+// locked. After it, Dr. Bondar calls, meets you outside, and the E.F. Radiotroph waits by the Elephant's Foot at Lv. 91, just
+// above the last expansion leader (Dr. Lupu, Lv. 87-89). Its battle is different: bags don't work, you beat it to 0 HP, and then
+// a cutscene catches it (53_scene_battle.js koCatch). You can battle it again until it is caught. It is the only mushroom that
+// can grow past Lv. 100, up to Lv. 110 (MR.LEVEL_CAP). Catching it opens the Battle Isles (isles_open).
+MR.EF_LEVEL = 91;
 MR.makeEF = () => {
-  const m = MR.makeMon("ef_radiotroph", 110);
+  const m = MR.makeMon("ef_radiotroph", MR.EF_LEVEL);
   m.moves = ["nuclear_redirect", "spore_storm", "luciferin_beam", "bioluminate"].map((id) => ({ id, pp: MR.MOVES[id].pp }));
   return m;
 };
 
 Object.assign(MR.Scripts, {
   async reactorCall() {
-    MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Dr. Bondar, calling from Chornobyl!");
-    await MR.sayAll(["DR. BONDAR: Congratulations! Professor Almond told me everything. Now I have news for you.",
+    MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Dr. Bondar, calling from Chornobyl!");
+    await MR.sayAll(["DR. BONDAR: Eleven badges! Professor Almond told me everything. Now I have news for you.",
       "DR. BONDAR: Our cameras picked up a purple glow deep under Reactor 4, in the corridor with the Elephant's Foot.",
       "DR. BONDAR: Something huge is growing down there. Meet me at the power plant, at the east end of Pripyat's main avenue. Bring your strongest team!"]);
   },
   async plant_guard() {
-    if (MR.flag("finale_done")) return MR.sayAll(["RANGER: Dr. Bondar got special permission for you. Do exactly what she says in there.",
+    if (MR.flag("reactor_open")) return MR.sayAll(["RANGER: Dr. Bondar got special permission for you. Do exactly what she says in there.",
       "RANGER: In real life, nobody walks into Reactor 4. Robots and cameras go in for us."]);
     return MR.sayAll(["RANGER: This is Reactor 4 of the Chornobyl Nuclear Power Plant. No visitors past this point.",
       "RANGER: On 26 April 1986, a safety test went wrong and this reactor exploded. Radioactive dust blew across much of Europe.",
@@ -15274,7 +15294,7 @@ Object.assign(MR.Scripts, {
     cam.startFollow(w.player.spr, true, 1, 1, 0, -8);
   },
   async reactor_gate(w) {
-    if (!MR.flag("finale_done")) {
+    if (!MR.flag("reactor_open")) {
       await MR.say("The steel door is locked tight. A sign on it reads: AUTHORIZED SCIENTISTS ONLY.");
       return MR.Scripts.stepBack(w);
     }
@@ -15284,14 +15304,14 @@ Object.assign(MR.Scripts, {
   },
   async bondar_plant() {
     if (MR.flag("ef_caught")) return MR.sayAll(["DR. BONDAR: A fungus living on the Elephant's Foot itself. I'll be writing about this one for years!",
-      "DR. BONDAR: Take good care of it. It will stay at level 110 forever. No other mushroom will ever pass level 100."]);
+      "DR. BONDAR: Take good care of it. It can keep growing all the way to level 110. No other mushroom can ever pass level 100."]);
     if (MR.flag("ef_briefed")) return MR.say("DR. BONDAR: Down the corridor, by the Elephant's Foot. Beat it until it can't fight, then use the Spore Jar. Quickly!");
     await MR.sayAll(["DR. BONDAR: You came! This is Reactor 4, the one that exploded in 1986.",
       "DR. BONDAR: After the explosion, the nuclear fuel got so hot that it melted through concrete and steel and flowed down into the basement.",
       "DR. BONDAR: It cooled into a wrinkled black lump. Workers named it the Elephant's Foot, because that's what it looked like.",
       "DR. BONDAR: When they found it, standing next to it for a few minutes could kill a person. It's much weaker now, but still dangerous.",
       "DR. BONDAR: Real scientists send robots and cameras down there. You'll wear my heaviest protective suit, and you'll stay only a few minutes.",
-      "DR. BONDAR: Our cameras saw a Radiotroph growing on the Foot, bigger than any I've ever seen. Level 110!",
+      `DR. BONDAR: Our cameras saw a Radiotroph growing on the Foot, bigger than any I've ever seen. Level ${MR.EF_LEVEL}, and still growing!`,
       "DR. BONDAR: A bag won't hold it. Battle it until it can't fight anymore. Then my sterile Spore Jar will do the rest."]);
     MR.setFlag("ef_briefed"); MR.Audio.sfx("select");
     await MR.say(`${MR.G.name} put on the protective suit. Dr. Bondar unlocked the steel door.`);
@@ -15307,29 +15327,34 @@ Object.assign(MR.Scripts, {
     MR.setFlag("ef_seen");
     for (let n = 0; n < 2; n++) { await MR.fade(0.5, 110, 0xb89aff); await MR.fade(0, 110, 0xb89aff); }
     w.cameras.main.shake(900, 0.008); MR.Audio.sfx("superhit");
-    await MR.say("The E.F. Radiotroph rises! It's level 110!");
+    await MR.say(`The E.F. Radiotroph rises! It's level ${MR.EF_LEVEL}!`);
     const r = await w.battle({ kind: "wild", foeTeam: [MR.makeEF()], koCatch: true, noCatch: "It's far too strong for that! Battle it until it can't fight anymore." });
     MR.Audio.play(w.map.music);
     if (r === "caught") {
       MR.setFlag("ef_caught"); MR.Scripts.removeHidden(w, "ef_caught");
       await MR.sayAll(["The corridor goes quiet. Only the old Elephant's Foot is left, dark and cracked.", "Time's up in here. Dr. Bondar is waiting outside!"]);
+      await MR.Scripts.islesCall(w);
       return MR.autosave();
     }
     if (r === "run") return MR.say("You back away down the corridor. The E.F. Radiotroph keeps glowing. It will still be here.");
   },
 });
 
+// Right after the catch, Professor Almond calls: the network can now reach the Battle Isles.
+MR.Scripts.islesCall = async function () {
+  if (MR.flag("call_isles")) return; MR.setFlag("call_isles");
+  MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!");
+  await MR.sayAll(["PROF. ALMOND: Dr. Bondar just told me. You caught the E.F. Radiotroph! It's the only mushroom that can grow past level 100. Train it well.",
+    "PROF. ALMOND: And now that the network has felt it, I can see the whole map. Every town you visited is on it... and one node I've never reached. A chain of islands, far out at sea.",
+    "PROF. ALMOND: Foragers call them the Battle Isles. Three of the strongest trainers anywhere wait there, the Triple Threat, and a champion after them.",
+    "PROF. ALMOND: Any node tree will take you there now. Go see how far you've come!"]);
+};
+
+// Dr. Bondar's call comes after Professor Almond's Wing Badge call (59f_expansion.js).
 (() => {
-  const S = MR.Scripts, finale = S.finale;
-  // right after the finale's credits, Dr. Bondar calls about the glow under Reactor 4
-  S.finale = async function (w) {
-    const before = MR.flag("finale_done"), r = await finale.apply(this, arguments);
-    if (!before && MR.flag("finale_done")) await S.reactorCall(w);
-    return r;
-  };
   const objective = MR.objective;
   MR.objective = () => {
-    if (MR.flag("finale_done") && !MR.flag("ef_caught"))
+    if (MR.flag("reactor_open") && !MR.flag("ef_caught"))
       return MR.flag("ef_briefed") ? "Go into Reactor 4 and find the E.F. Radiotroph by the Elephant's Foot." : "Meet Dr. Bondar at Reactor 4, at the east end of Pripyat's main avenue.";
     return objective();
   };
@@ -15344,10 +15369,10 @@ if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nou
 Object.assign(MR.Scripts, {
   // ---------------- the Spore Gate: the BioLab to 1922 and back ----------------
   async spore_gate(w) {
-    if (!MR.flag("ef_caught")) return;
+    if (!MR.flag("exp_open")) return;
     if (!MR.flag("eg_gate_intro")) {
       MR.setFlag("eg_gate_intro");
-      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The E.F. Radiotroph carries spores so old that the network still remembers where they came from.",
+      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The Humongous Fungus has been growing for thousands of years. Its spores carry signals so old that the network still remembers where they came from.",
         "PROF. ALMOND: The gate follows them back to the winter of 1922, to the Valley of the Kings in Egypt. A royal tomb has just been opened there.",
         "PROF. ALMOND: People at the dig are getting sick, and everyone is whispering about a pharaoh's curse. I think the answer is something smaller. Much smaller.",
         "PROF. ALMOND: Step into the gate to go. When you want to come home, step back into the glowing ring where you land."]);
@@ -15576,23 +15601,24 @@ Object.assign(MR.Scripts.arrive, {
       badge_koji: ["PROF. ALMOND: The Koji Badge! That's four new badges. The network keeps growing...",
         "PROF. ALMOND: It just reached an old beech tree in Transylvania, in the Carpathian Mountains of Romania. Go take a look. And bring a flashlight!"],
       badge_wing: ["PROF. ALMOND: The Wing Badge! All five new badges. Dr. Lupu says you didn't wake a single bat.",
-        "PROF. ALMOND: A tomb curse, a truffle grove, quarry tunnels, a koji room and a bat cave. Fungi were behind every one. I'm so proud of you!"],
+        "PROF. ALMOND: A tomb curse, a truffle grove, quarry tunnels, a koji room and a bat cave. Fungi were behind every one. I'm so proud of you!",
+        "PROF. ALMOND: Oh! Dr. Bondar is trying to reach you from Chornobyl. She says it's urgent. I'll let you go!"],
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!"); await MR.sayAll(c);
+    if (b === "badge_wing") await S.reactorCall(w);   // all eleven badges: Dr. Bondar calls about the glow under Reactor 4
   };
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
-    if (!f("ef_caught")) return objective();
+    if (!f("exp_open") || B("badge_wing")) return objective();
     if (!f("eg_arrived")) return "Professor Almond built something new in the Rhode Island BioLab. Go see the Spore Gate!";
     if (!f("eg_gym_open")) return f("eg_samira_met") ? "Find three clues in the royal tomb, then bring them to Dr. Nour at the dig house." : "In the Valley of the Kings, find Dr. Samira Nour at the dig house, in the northwest corner of the camp.";
     if (!B("badge_scarab")) return "Battle Dr. Nour in the Tomb Hall, on the south side of the dig camp. Turn the mirrors to let the sun in.";
     if (!B("badge_truffle")) return "Travel the network to Alba, Italy, and follow Tartufo the truffle dog through Nonna Rosa's grove.";
     if (!B("badge_quarry")) return "Travel the network to Paris and follow the black line through the old quarries to Bastien.";
     if (!B("badge_koji")) return "Travel the network to Tokyo and get the koji just right in Haruka's koji room.";
-    if (!B("badge_wing")) return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
-    return "The network is still growing. Professor Almond is listening for the next signal.";
+    return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
   };
 })();
 
