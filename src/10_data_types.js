@@ -13,7 +13,7 @@ MR.TYPES = {
   STINK:    { name: "Stink",    color: "#7a7a2e", desc: "Stinkhorns that use foul smells to recruit insects." },
   SHELF:    { name: "Shelf",    color: "#8a8f99", desc: "Tough, woody brackets and conks." },
   EMBER:    { name: "Ember",    color: "#e0582b", desc: "Fire-linked fungi: tinder conks and fire-loving species." },
-  MOLD:     { name: "Mold",     color: "#4a8a99", desc: "Molds and yeasts: microscopic fungi that spoil, ferment and infect." },
+  MOLD:     { name: "Mold",     color: "#4a8a99", desc: "Molds and yeasts: tiny fungi that spoil food, ferment drinks and cause infections." },
 };
 MR.TYPE_ORDER = Object.keys(MR.TYPES);
 

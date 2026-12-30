@@ -91,15 +91,15 @@
       { k: "spotted_wall", x: 9, y: 8 }, { k: "spotted_wall", x: 11, y: 8 }, { k: "spotted_wall", x: 13, y: 8 }, { k: "guardian_statue", x: 15, y: 8 },
       { k: "alabaster_vases", x: 0, y: 4 }, { k: "alabaster_vases", x: 15, y: 4 }, { k: "food_boxes", x: 0, y: 18 }, { k: "food_boxes", x: 15, y: 18 }],
     npcs: [{ id: "ega_t1", x: 12, y: 19, sprite: "b_student", dir: "left", move: "still", trainer: T("Arthur", "Archaeologist", [["desert_shaggy_mane", 68], ["desert_truffle", 69]], 1360,
-        "I've read every curse story in the newspapers. Not one of them is true!", "Fine. You can pass.") },
+        "I've read every curse story in the London newspapers. Not one of them has any evidence!", "Fine. The evidence says you win. You can pass.") },
       { id: "ega_t2", x: 3, y: 21, sprite: "farmhand", dir: "right", move: "still", trainer: T("Omar", "Digger", [["aspergillus_flavus", 69], ["histoplasma", 69], ["aspergillus_fumigatus", 70]], 1380,
         "Dr. Nour asked me to guard the mirrors. Battle first!", "Turn the mirrors. Let the sun do the work.") },
       { id: "ega_leader", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "eg_gym_open", hideIf: "beat_samira",
         trainer: { name: "Dr. Samira Nour", cls: "Leader", team: [["aspergillus_flavus", 72], ["histoplasma", 72], ["aspergillus_fumigatus", 73], ["desert_shaggy_mane", 73], ["desert_truffle", 74]], sight: 0, money: 7400, leader: "badge_scarab", flag: "beat_samira",
-          before: ["DR. NOUR: You found the real cause. Mold spores, bat droppings, rotten food. No curse needed.", "DR. NOUR: A good doctor tests every idea. Let's test your team!"],
-          after: ["DR. NOUR: Careful, curious, and strong. The Scarab Badge is yours."] } },
-      { id: "ega_leader_post", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "beat_samira", talk: ["DR. NOUR: Newspapers will keep printing curse stories for a hundred years. They sell papers.",
-        "DR. NOUR: But scientists will keep finding molds like Aspergillus in old tombs. Wear a mask, open a window, and wash your hands."] }] });
+          before: ["DR. NOUR: You found the real causes: mold spores, bat droppings and spoiled food. No curse needed.", "DR. NOUR: A good doctor tests every idea. Now let's test your team!"],
+          after: ["DR. NOUR: Careful, curious and strong. The Scarab Badge is yours."] } },
+      { id: "ega_leader_post", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "beat_samira", talk: ["DR. NOUR: The newspapers will print curse stories for a hundred years. Scary stories sell papers.",
+        "DR. NOUR: But scientists keep finding molds like Aspergillus in old tombs. So wear a mask, let fresh air in, and wash your hands."] }] });
   gym("al_arena", "Nonna Rosa's Truffle Grove", ["alba", 4, 18], { dark: 0.1,
     props: [...[0, 1, 2, 3, 4, 5, 6].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })), ...[9, 10, 11, 12, 13, 14, 15].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })),
       { k: "iron_lamp", x: 0, y: 4 }, { k: "iron_lamp", x: 15, y: 4 }, { k: "dog_bed", x: 10, y: 5 }, { k: "iron_lamp", x: 0, y: 17 }, { k: "iron_lamp", x: 15, y: 17 }],
@@ -111,33 +111,33 @@
         trainer: { name: "Nonna Rosa", cls: "Leader", team: [["summer_truffle", 75], ["caesars_amanita", 75], ["noble_rot", 76], ["black_truffle", 76], ["white_truffle", 77]], sight: 0, money: 7700, leader: "badge_truffle", flag: "beat_rosa",
           before: ["NONNA ROSA: Ah, you followed my Tartufo all the way here. Good! Most people give up at the second mound.", "NONNA ROSA: Seventy years I've hunted these hills. Let's see what you've got!"],
           after: ["NONNA ROSA: Brava! Here, the Truffle Badge. Don't tell anyone where you got it."] } },
-      { id: "ala_leader_post", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", showIf: "beat_rosa", talk: ["NONNA ROSA: White truffles only grow wild. People have tried for a hundred years to farm them. Nobody has done it well.",
-        "NONNA ROSA: So we protect the woods. No oaks, no truffles."] }] });
+      { id: "ala_leader_post", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", showIf: "beat_rosa", talk: ["NONNA ROSA: Farmers have tried to grow white truffles for over a hundred years. Only a few have ever managed even a handful.",
+        "NONNA ROSA: So we protect the old woods. No oaks and poplars, no truffles."] }] });
   gym("pa_arena", "Catacomb Hall", ["paris", 15, 18], { dark: 0.45,
     npcs: [{ id: "paa_t1", x: 12, y: 19, sprite: "cavediver_m", dir: "left", move: "still", trainer: T("Hugo", "Quarry Guide", [["button_mushroom", 76], ["lascaux_mold", 77]], 1540,
-        "Workers painted a black line on the ceilings so they could find the way out. Bastien painted his on the floor!", "Just follow the line.") },
+        "Long ago, a black line was painted on the ceilings so visitors with candles could find the way out. Bastien painted his on the floor!", "Just follow the line.") },
       { id: "paa_t2", x: 3, y: 21, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Margot", "Cheese Maker", [["roquefort_mold", 77], ["camembert_mold", 77], ["white_cheese_polypore", 78]], 1560,
-        "My cheeses age down here too. Perfect cellar!", "Off you go. Mind the dead ends.") },
+        "My cheeses age down here too. It's the perfect cellar!", "Off you go. Mind the dead ends.") },
       { id: "paa_leader", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", hideIf: "beat_bastien",
         trainer: { name: "Bastien", cls: "Leader", team: [["button_mushroom", 79], ["roquefort_mold", 79], ["camembert_mold", 80], ["lascaux_mold", 80], ["giant_polypore", 81]], sight: 0, money: 8100, leader: "badge_quarry", flag: "beat_bastien",
-          before: ["BASTIEN: You didn't get lost! My great-great-grandfather grew champignons in these very tunnels in the 1800s.", "BASTIEN: Dark, damp and always 14 degrees. Perfect for mushrooms. And for battles!"],
+          before: ["BASTIEN: You didn't get lost! My great-great-grandfather grew champignons in these very tunnels in the 1800s.", "BASTIEN: Dark, damp and always about 14 degrees Celsius. Perfect for mushrooms. And for battles!"],
           after: ["BASTIEN: Bravo! The Quarry Badge. You've earned it."] } },
       { id: "paa_leader_post", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", showIf: "beat_bastien", talk: ["BASTIEN: Every white button mushroom you've ever eaten is a cousin of the ones farmed down here.",
-        "BASTIEN: Brown cremini and big portobellos? Same species, Agaricus bisporus. Just different strains and ages."] }] });
+        "BASTIEN: Brown cremini and big portobellos? Same species, Agaricus bisporus. Cremini are a brown strain, and portobellos are cremini left to grow big."] }] });
   gym("tk_arena", "Koji Room", ["tokyo", 12, 16], {
     props: [{ k: "koji_shelf", x: 0, y: 8 }, { k: "koji_shelf", x: 2, y: 8 }, { k: "koji_shelf", x: 4, y: 8 }, { k: "paper_lantern", x: 6, y: 8 },
       { k: "paper_lantern", x: 9, y: 8 }, { k: "koji_shelf", x: 10, y: 8 }, { k: "koji_shelf", x: 12, y: 8 }, { k: "koji_shelf", x: 14, y: 8 },
       { k: "brew_tools", x: 0, y: 4 }, { k: "rice_steamer", x: 14, y: 4 }, { k: "miso_barrels", x: 0, y: 18 }, { k: "sake_tank", x: 14, y: 18 }],
     npcs: [{ id: "tka_t1", x: 12, y: 20, sprite: "farmhand", dir: "left", move: "still", trainer: T("Daichi", "Brewer", [["koji", 80], ["nameko", 81]], 1620,
-        "Koji likes it warm and damp, like a summer day. Too hot and it turns into the wrong mold!", "Hot, hot! Okay, you win.") },
+        "Koji likes it warm and damp, like a summer day. Too hot, and it all goes wrong!", "Hot, hot! Okay, you win.") },
       { id: "tka_t2", x: 3, y: 21, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Mei", "Koji Maker", [["koji", 81], ["shimeji", 81], ["weeping_milkcap", 82]], 1640,
         "Each tray needs one warm brazier. No more, no less!", "Just right. Like good koji.") },
       { id: "tka_leader", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", hideIf: "beat_haruka",
         trainer: { name: "Haruka Mori", cls: "Leader", team: [["koji", 83], ["nameko", 83], ["shimeji", 84], ["tsukiyotake", 84], ["lux_coeli", 85]], sight: 0, money: 8500, leader: "badge_koji", flag: "beat_haruka",
           before: ["HARUKA: Every tray just right! You have a brewer's patience.", "HARUKA: Koji makes miso, soy sauce and sake. Now let's see what it makes in a battle!"],
           after: ["HARUKA: Wonderful! Here is the Koji Badge."] } },
-      { id: "tka_leader_post", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", showIf: "beat_haruka", talk: ["HARUKA: People have grown koji here for over a thousand years. The spore sellers, called moyashi, keep the best strains alive.",
-        "HARUKA: Koji is a cousin of molds that can make toxins. Over centuries of growing, Japan's koji lost that ability. It's a domesticated mold!"] }] });
+      { id: "tka_leader_post", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", showIf: "beat_haruka", talk: ["HARUKA: People in Japan have grown koji for over a thousand years. Spore makers called moyashi kept the best strains alive, and some still do.",
+        "HARUKA: Koji comes from a wild mold that can make toxins. Over centuries of careful growing, our koji lost that ability. It's a tamed mold, like a dog is a tamed wolf!"] }] });
 
   // ======================= VALLEY OF THE KINGS, WINTER 1922 =======================
   // The Spore Gate in the BioLab reads the old spores on the E.F. Radiotroph and opens a path to the day a royal tomb was first opened.
@@ -146,25 +146,25 @@
     props: [{ k: "camp_cot", x: 0, y: 5 }, { k: "camp_cot", x: 0, y: 7 }, { k: "camp_cot", x: 0, y: 9 }, { k: "wash_basin", x: 3, y: 4 }, { k: "medicine_chest", x: 6, y: 6 },
       { k: "scope_table", x: 11, y: 4 }, { k: "evidence_board", x: 13, y: 4 }, { k: "mask_tray", x: 11, y: 7 }, { k: "water_jars", x: 14, y: 9 }],
     npcs: [{ id: "eg_samira_inf", x: 9, y: 7, sprite: "eg_samira", dir: "left", move: "still", script: "eg_samira", hideIf: "eg_gym_open" },
-      { id: "eg_patient", x: 2, y: 8, sprite: "eg_foreman", dir: "right", move: "still", talk: ["Cough... cough... I only carried baskets out of the tomb for two days.", "The men say the king is angry with us. The doctor says that is nonsense."], hideIf: "eg_gym_open" }],
+      { id: "eg_patient", x: 2, y: 8, sprite: "eg_foreman", dir: "right", move: "still", talk: ["Cough... cough... I only carried baskets of rubble out of the tomb for two days.", "The men say the king is angry with us. Dr. Nour says kings don't make people cough. Dust does."], hideIf: "eg_gym_open" }],
     objects: [{ id: "eg_rest", x: 7, y: 6, sprite: null, script: "heal_free", arg: "You lie down on a camp cot while the dig's nurse looks after your mushrooms." }],
     signs: [{ x: 11, y: 4, text: "A brass microscope, glass slides and Dr. Nour's notebook. Tiny round spores are sketched on every page." },
-      { x: 13, y: 4, text: "A board of sketches: the tomb's rooms, the baskets of food left for the king, and arrows that all lead to one question mark." },
+      { x: 13, y: 4, text: "A board of sketches: the tomb's rooms, the baskets of food left for the king, and arrows that all point to one big question mark." },
       { x: 11, y: 7, text: "Cloth face masks and cotton gloves. Dr. Nour wants everyone who goes into the tomb to wear them." }] });
   room("eg_tent", { name: "Supply Tent", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["egypt", 24, 6],
     props: [{ k: "tent_counter", x: 0, y: 4 }, { k: "supply_shelf", x: 5, y: 3 }, { k: "water_jars", x: 10, y: 3 }, { k: "water_jars", x: 11, y: 3 }, { k: "brass_tray", x: 9, y: 6 }, { k: "basket_stack", x: 0, y: 7 }],
     npcs: [{ id: "eg_keeper", x: 1, y: 3, sprite: "storekeeper", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }] });
   room("eg_house", { name: "Village House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["egypt", 26, 18],
     props: [{ k: "mud_bench", x: 0, y: 3 }, { k: "brass_tray", x: 5, y: 5 }, { k: "water_jars", x: 11, y: 3 }, { k: "basket_stack", x: 10, y: 6 }],
-    npcs: [{ id: "eg_house_n", x: 8, y: 4, sprite: "s_grandma", dir: "down", move: "still", talk: ["My grandson Karim carries water for the diggers. Now they say the tomb is cursed and he must stay home!",
-      "Curses... In my kitchen, bread left too long grows a green fur. Nobody calls that a curse. They call it stale."] }],
-    signs: [{ x: 5, y: 5, text: "Small glasses of sweet mint tea on a brass tray. Still warm." }] });
+    npcs: [{ id: "eg_house_n", x: 8, y: 4, sprite: "s_grandma", dir: "down", move: "still", talk: ["My grandson Karim carries water for the diggers. Now people say the tomb is cursed, and his mother wants him to stay home!",
+      "Curses... In my kitchen, bread left out too long grows green fur. Nobody calls that a curse. We call it mold."] }],
+    signs: [{ x: 5, y: 5, text: "Small glasses of strong, sweet tea with fresh mint leaves. Still warm." }] });
   room("eg_labtomb", { name: "Lab Tomb", w: 14, h: 10, wall: 3, doors: [6, 7], dark: 0.1, out: ["egypt", 4, 18],
     props: [{ k: "plate_camera", x: 1, y: 3 }, { k: "pottery_table", x: 3, y: 3 }, { k: "mold_dishes", x: 9, y: 3 }, { k: "scope_table", x: 11, y: 3 }, { k: "pottery_table", x: 9, y: 6 }],
-    npcs: [{ id: "eg_photo", x: 6, y: 5, sprite: "lab_tech", dir: "down", move: "still", talk: ["An empty side tomb makes a perfect darkroom and lab. Cool, quiet, and no sand in the photographs!",
-      "Every object in the royal tomb gets photographed, numbered and drawn before anyone moves it. It will take years."] }],
+    npcs: [{ id: "eg_photo", x: 6, y: 5, sprite: "lab_tech", dir: "down", move: "still", talk: ["This empty side tomb makes a perfect darkroom and lab. Cool, quiet, and no sand in the photographs!",
+      "Every object in the royal tomb gets photographed, numbered and drawn before anyone moves it. It will take years. Maybe ten!"] }],
     signs: [{ x: 9, y: 3, text: "Glass dishes with round yellow-green mold colonies. A label in Dr. Nour's handwriting: \"Swab from the tomb doorway, day 3.\"" },
-      { x: 3, y: 3, text: "Broken pottery being glued back together, piece by piece." }, { x: 1, y: 3, text: "A big wooden plate camera. The photographer hides under the black cloth to focus it." }] });
+      { x: 3, y: 3, text: "Broken pottery being glued back together, piece by piece." }, { x: 1, y: 3, text: "A big wooden plate camera on a tripod. The photographer hides under a black cloth to focus it." }] });
   // the royal tomb: a sloping corridor, the antechamber full of treasure, and the burial chamber behind a plastered doorway
   room("eg_corridor", { name: "Royal Tomb: Corridor", w: 8, h: 16, wall: 3, doors: [3, 4], dark: 0.3, out: ["egypt", 16, 18],
     warps: [{ x: 3, y: 3, to: "eg_ante", tx: 8, ty: 10, face: "up" }, { x: 4, y: 3, to: "eg_ante", tx: 9, ty: 10, face: "up" }],
@@ -173,19 +173,19 @@
   room("eg_burial", { name: "Royal Tomb: Burial Chamber", w: 16, h: 12, wall: 4, doors: [7, 8], dark: 0.3, out: ["eg_ante", 8, 5],
     props: [{ k: "gilded_shrine", x: 6, y: 4 }, { k: "sarcophagus", x: 1, y: 8 }, { k: "bat_ledge", x: 13, y: 4 }, { k: "spotted_wall", x: 1, y: 4 }, { k: "hunt_chest", x: 12, y: 8 }],
     objects: [{ id: "eg_clue3", x: 13, y: 5, sprite: null, script: "eg_clue", arg: 3 }, { id: "eg_clue3b", x: 14, y: 5, sprite: null, script: "eg_clue", arg: 3 }],
-    signs: [{ x: 1, y: 4, text: "The painted wall is covered in small dark brown spots. A fungus grew here long ago, then died when the tomb dried out. It is still here today." },
-      { x: 2, y: 4, text: "The painted wall is covered in small dark brown spots. A fungus grew here long ago, then died when the tomb dried out. It is still here today." },
-      { x: 6, y: 5, text: "A gilded shrine as big as a room, covered in gold and blue carvings. Inside it waits another shrine, and another." },
-      { x: 1, y: 8, text: "A stone sarcophagus of yellow quartzite. Nobody has lifted its lid yet." }] });
+    signs: [{ x: 1, y: 4, text: "The painted walls are covered in small dark brown spots. Something grew here long ago, then died when the tomb dried out. The spots are still there today." },
+      { x: 2, y: 4, text: "The painted walls are covered in small dark brown spots. Something grew here long ago, then died when the tomb dried out. The spots are still there today." },
+      { x: 6, y: 5, text: "A gilded shrine as big as a room, covered in gold and blue faience. Inside it waits another shrine, and another, and another." },
+      { x: 1, y: 8, text: "A stone sarcophagus of yellow quartzite. Nobody has lifted its heavy lid yet." }] });
   room("eg_ante", { name: "Royal Tomb: Antechamber", w: 18, h: 12, wall: 4, doors: [8, 9], dark: 0.25, out: ["eg_corridor", 3, 4],
     props: [{ k: "funeral_couch", x: 1, y: 4 }, { k: "food_boxes", x: 5, y: 4 }, { k: "guardian_statue", x: 7, y: 4 }, { k: "sealed_door", x: 8, y: 4 }, { k: "guardian_statue", x: 10, y: 4 },
       { k: "chariot_parts", x: 12, y: 4 }, { k: "alabaster_vases", x: 16, y: 4 }, { k: "alabaster_vases", x: 17, y: 4 }, { k: "hunt_chest", x: 1, y: 8 }, { k: "food_boxes", x: 14, y: 8 }, { k: "moldy_bread", x: 15, y: 8 }],
     warps: [door(8, 4, "eg_burial"), door(9, 4, "eg_burial")],
     objects: [{ id: "eg_clue2", x: 15, y: 7, sprite: null, script: "eg_clue", arg: 2 }],
-    signs: [{ x: 1, y: 4, text: "A long gilded couch whose sides are shaped like tall animals. It has waited in the dark for over 3,000 years." },
-      { x: 12, y: 4, text: "The pieces of a golden chariot, taken apart to fit through the corridor." },
-      { x: 5, y: 4, text: "White wooden boxes of food for the king's journey: bread, meat, fruit. Sealed for 3,000 years, then opened to the damp air." },
-      { x: 7, y: 4, text: "A life-size guardian statue, black and gold, standing watch by the sealed door." }] });
+    signs: [{ x: 1, y: 4, text: "A long gilded couch with sides shaped like tall animals. It has waited in the dark for more than 3,000 years." },
+      { x: 12, y: 4, text: "The pieces of golden chariots, taken apart so they would fit down the corridor." },
+      { x: 5, y: 4, text: "White wooden boxes of food for the king's journey: bread, meat and fruit. Sealed for over 3,000 years, then suddenly opened to warm, damp air." },
+      { x: 7, y: 4, text: "A life-size guardian statue, black and gold, standing watch beside the sealed doorway." }] });
   {
     const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
       "##.BBBBBB......==.....BBBBBB..##", "##.BBBBBB......==.....BBBBBB..##", "##...::........==.......::....##", "##...::..AA....==.......::....##", "##...::..AA....==.......::....##",
@@ -207,15 +207,15 @@
       objects: node("egypt", 14, 3).concat([10, 11].map((x) => ({ id: "eg_gymlock" + x, x, y: 18, sprite: null, script: "locked_door", hideIf: "eg_gym_open",
         arg: "A heavy wooden gate in the cliff, tied shut. A note says: TOMB HALL CLOSED. SEE DR. NOUR AT THE DIG HOUSE." }))),
       npcs: [{ id: "eg_director", x: 18, y: 6, sprite: "eg_director", dir: "down", move: "still", script: "eg_director" },
-        { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: My crew found the first stone step of this tomb. Sixteen steps down, then a sealed door.",
-          "REIS MAHMOUD: Now half of them are coughing and the other half won't go in. They whisper about a curse.", "REIS MAHMOUD: Dr. Nour says to bring her what we see, not what we fear. I like that."] },
-        { id: "eg_karim", x: 8, y: 13, sprite: "eg_waterboy", dir: "down", move: "wander", talk: ["KARIM: Water! Cool water for the diggers! Want some?", "KARIM: Grandmother says I can't go near the tomb. So I carry water to everyone who does!"] },
+        { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: I am the reis, the foreman of the diggers. My crew cleared the steps of this tomb. Sixteen steps down, then a sealed door.",
+          "REIS MAHMOUD: They say a water boy found the very first step. Now half my men are coughing, and the other half won't go in.", "REIS MAHMOUD: Dr. Nour tells us: bring me what you see, not what you fear. I like that."] },
+        { id: "eg_karim", x: 8, y: 13, sprite: "eg_waterboy", dir: "down", move: "wander", talk: ["KARIM: Water! Cool water for the diggers! Want some?", "KARIM: People say I found the first step of the tomb. I only tripped on it! Now I carry water to everyone who goes down."] },
         { id: "eg_tr1", x: 25, y: 13, sprite: "farmhand", dir: "left", move: "still", trainer: T("Yusuf", "Digger", [["desert_truffle", 66], ["desert_shaggy_mane", 67]], 1300,
-          "We dig with baskets and brushes, very gently. Battling is the opposite!", "Gently, I said! Ha. You win.") },
+          "We dig with baskets and soft brushes, very gently. Battling is the opposite!", "Gently, I said! Ha. You win.") },
         { id: "eg_tr2", x: 7, y: 20, sprite: "b_student", dir: "up", move: "still", trainer: T("Evelyn", "Photographer", [["histoplasma", 66], ["aspergillus_flavus", 67], ["desert_shaggy_mane", 67]], 1300,
-          "Hold still, I need a picture of your team. Actually... let's battle!", "That one's going in the album.") }],
+          "Hold still, I need a photograph of your team for the record. Actually... let's battle!", "That one's going in the album.") }],
       signs: [{ x: 13, y: 6, text: "VALLEY OF THE KINGS, EGYPT. WINTER, 1922. For about 500 years, the kings of ancient Egypt were buried in tombs cut into these cliffs." },
-        { x: 20, y: 13, text: "EAST: THE DRY WADI. Rock-rose and desert scrub grow in the old stream bed." }] });
+        { x: 20, y: 13, text: "EAST: EAST: THE DRY WADI. Rock-rose and desert scrub grow in the old stream bed." }] });
     MR.MAPS.egypt.signs.forEach((s) => { const r = MR.MAPS.egypt.rows; r[s.y] = r[s.y].slice(0, s.x) + "S" + r[s.y].slice(s.x + 1); });
   }
   {
@@ -230,10 +230,10 @@
       props: [{ k: "date_palm", x: 26, y: 2 }, { k: "tamarisk", x: 18, y: 6 }, { k: "tamarisk", x: 4, y: 13 }, { k: "limestone_pile", x: 29, y: 15 }, { k: "basket_stack", x: 9, y: 7 }],
       warps: [{ x: 0, y: 11, to: "egypt", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "egypt", tx: 30, ty: 12, face: "left" }],
       npcs: [{ id: "egw_t1", x: 17, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Hassan", "Camel Driver", [["desert_shaggy_mane", 67], ["desert_truffle", 68]], 1340,
-          "My camels carry the dig's supplies from the river. They don't like mold either.", "Even my camels saw that coming.") },
+          "My camels carry the dig's supplies from the Nile. They don't like mold either.", "Even my camels saw that coming.") },
         { id: "egw_t2", x: 23, y: 16, sprite: "mycomaniac_f", dir: "up", move: "still", trainer: T("Clara", "Botanist", [["aspergillus_flavus", 67], ["aspergillus_fumigatus", 68], ["histoplasma", 68]], 1360,
-          "Everything out here hides from the sun. The molds hide in the shade of rocks!", "I'll go back to my plant press.") }],
-      signs: [{ x: 8, y: 6, text: "A dry stream bed. It may rain here once in a few years, and then it floods all at once." }] });
+          "Everything out here hides from the sun. Even the molds hide in the shade of the rocks!", "Back to my plant press, then.") }],
+      signs: [{ x: 8, y: 6, text: "A dry stream bed, called a wadi. It may rain here only once every few years, and then the water floods through all at once." }] });
     put(MR.MAPS.eg_wadi.rows, [[8, 6]], "S");
   }
 
@@ -244,17 +244,17 @@
   room("al_market", { name: "Truffle Market", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["alba", 25, 6],
     props: [{ k: "truffle_counter", x: 0, y: 4 }, { k: "jar_shelf", x: 5, y: 3 }, { k: "hazel_barrels", x: 10, y: 3 }, { k: "hazel_barrels", x: 10, y: 6 }],
     npcs: [{ id: "al_seller", x: 1, y: 3, sprite: "al_seller", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "warm_pack", "stim"] },
-      { id: "al_buyer", x: 8, y: 6, sprite: "al_chef", dir: "left", move: "still", talk: ["CHEF: White truffles can't be farmed. Every single one is found wild, by a hunter and a dog.", "CHEF: That's why one the size of an egg can cost more than a bicycle!"] }] });
+      { id: "al_buyer", x: 8, y: 6, sprite: "al_chef", dir: "left", move: "still", talk: ["CHEF: White truffles almost never grow on farms. Nearly every one is found wild, by a hunter and a dog.", "CHEF: That's why one the size of an egg can cost more than a bicycle!"] }] });
   room("al_tower", { name: "Truffle Museum", w: 12, h: 12, wall: 4, doors: [5, 6], out: ["alba", 15, 6],
     props: [{ k: "truffle_case", x: 0, y: 4 }, { k: "vineyard_painting", x: 3, y: 4 }, { k: "truffle_case", x: 0, y: 7 }, { k: "dog_bed", x: 10, y: 9 }, { k: "truffle_case", x: 8, y: 6 }],
-    npcs: [{ id: "al_curator", x: 6, y: 6, sprite: "j_oldman", dir: "down", move: "still", talk: ["This tower is 700 years old. Alba once had a hundred of them!", "Truffle hunters used to hunt with pigs. Pigs love truffles... a little too much. They eat them! Dogs are easier to train, and they share."] }],
+    npcs: [{ id: "al_curator", x: 6, y: 6, sprite: "j_oldman", dir: "down", move: "still", talk: ["These towers were built by rich families hundreds of years ago. People used to call Alba the city of a hundred towers!", "Hunters used to take pigs to find truffles. Pigs love truffles... a little too much. They eat them! Dogs are easier to train, and they share."] }],
     signs: [{ x: 0, y: 4, text: "A small truffle spade, an oil lantern and a leather leash. Hunters often go out at night, so nobody can follow them to their secret spots." },
-      { x: 3, y: 4, text: "A painting of the Langhe hills: rows of vines, hazel groves and oak woods." },
-      { x: 0, y: 7, text: "A truffle is the fruiting body of a fungus that partners with tree roots, like a mushroom that never comes up. It smells strong so animals will dig it up and spread its spores." },
-      { x: 8, y: 6, text: "A plaster copy of a giant white truffle, Tuber magnatum, found near Alba. The real one weighed over a kilogram." }] });
+      { x: 3, y: 4, text: "A painting of the Langhe hills: rows of grapevines, hazel groves and oak woods." },
+      { x: 0, y: 7, text: "A truffle is a fungus that partners with tree roots, like a mushroom that never comes up. It smells strong so animals will dig it up, eat it and spread its spores." },
+      { x: 8, y: 6, text: "A plaster copy of a giant white truffle, Tuber magnatum. The biggest ones ever found weighed more than a kilogram." }] });
   room("al_house", { name: "Farmhouse Kitchen", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["alba", 27, 18],
     props: [{ k: "iron_stove", x: 0, y: 3 }, { k: "pasta_table", x: 4, y: 5 }, { k: "hazel_barrels", x: 10, y: 3 }, { k: "dog_bed", x: 10, y: 7 }],
-    npcs: [{ id: "al_cook", x: 7, y: 4, sprite: "al_chef", dir: "down", move: "still", talk: ["CHEF: Fresh egg pasta, butter, and a white truffle shaved over the top. That's all!", "CHEF: Cooking would ruin the smell, so we shave it on raw, right at the table."] }],
+    npcs: [{ id: "al_cook", x: 7, y: 4, sprite: "al_chef", dir: "down", move: "still", talk: ["CHEF: Fresh egg pasta, butter, and a white truffle shaved over the top. That's all you need!", "CHEF: Heat would ruin the smell, so we shave it on raw, right at the table."] }],
     signs: [{ x: 4, y: 5, text: "Fresh yellow pasta on a wooden board, ready to cut into thin ribbons called tajarin." }] });
   {
     const R = layout(["################################", "################################", "##............................##", "##.BBBBBB.....BBB.....BBBBBBB.##",
@@ -271,14 +271,14 @@
       warps: [door(5, 5, "al_station"), door(6, 5, "al_station"), door(25, 5, "al_market"), door(15, 5, "al_tower"), door(27, 17, "al_house"),
         door(4, 17, "al_arena"), door(5, 17, "al_arena"), { x: 31, y: 11, to: "al_woods", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "al_woods", tx: 1, ty: 12, face: "right" }],
       objects: node("alba", 14, 19),
-      npcs: [{ id: "al_guide", x: 13, y: 12, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["Benvenuto! Welcome to Alba, the white truffle town.", "Every autumn the whole town smells like truffles. The market is up north, and Nonna Rosa's walled grove is in the southwest corner."] },
+      npcs: [{ id: "al_guide", x: 13, y: 12, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["Benvenuto! Welcome to Alba, the white truffle town.", "Every autumn the whole town smells like truffles. The truffle market is up north, and Nonna Rosa's walled grove is in the southwest corner."] },
         { id: "al_chef_town", x: 19, y: 10, sprite: "al_chef", dir: "left", move: "wander", talk: ["CHEF: Did you know truffle hunters keep their spots secret their whole lives?", "CHEF: Nonna Rosa won't even tell her own grandchildren!"] },
         { id: "al_tr1", x: 25, y: 19, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Marco", "Truffle Hunter", [["summer_truffle", 70], ["caesars_amanita", 71]], 1420,
-          "My dog found three truffles this morning. Now I'm looking for a battle!", "My dog's better at this than me.") },
+          "My dog found three truffles this morning. Now I'm looking for a battle!", "My dog is better at this than I am.") },
         { id: "al_tr2", x: 8, y: 19, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Giulia", "Mycologist", [["red_cage", 70], ["lasso_fungus", 71], ["hat_thrower", 71]], 1440,
-          "The woods east of town are full of porcini this year!", "Okay, okay. Go see Nonna Rosa.") }],
-      signs: [{ x: 13, y: 6, text: "ALBA, PIEDMONT, ITALY. A town of red brick towers, hazelnuts, and the famous white truffle." },
-        { x: 7, y: 15, text: "NONNA ROSA'S TRUFFLE GROVE. Night visits only. Bring a good nose." }, { x: 28, y: 13, text: "EAST: THE TRUFFLE WOODS." }] });
+          "The woods east of town are full of porcini this year. Want to see what else grows here?", "Okay, okay. Go see Nonna Rosa.") }],
+      signs: [{ x: 13, y: 6, text: "ALBA, PIEDMONT, ITALY. A town of red brick towers, hazelnuts and the famous white truffle." },
+        { x: 7, y: 15, text: "NONNA ROSA'S TRUFFLE GROVE. Night visits only. Bring a good nose." }, { x: 28, y: 13, text: "EAST: EAST: THE TRUFFLE WOODS." }] });
     put(MR.MAPS.alba.rows, [[13, 6], [7, 15], [28, 13]], "S");
   }
   {
@@ -294,27 +294,27 @@
       npcs: [{ id: "alw_t1", x: 16, y: 7, sprite: "hunter_beard", dir: "down", move: "still", trainer: T("Beppe", "Truffle Hunter", [["black_truffle", 71], ["summer_truffle", 72]], 1460,
           "Shh! My dog is working. Fine, a quick battle.", "Don't follow me home. My spots are secret!") },
         { id: "alw_t2", x: 27, y: 17, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Chiara", "Hazel Farmer", [["caesars_amanita", 71], ["noble_rot", 72], ["red_cage", 72]], 1460,
-          "Hazelnut trees and truffles help each other underground. Like my team!", "My hazels are still the best.") }],
+          "Hazel trees and truffles help each other underground. The tree shares sugar, and the truffle brings water and minerals. Like my team!", "My hazels are still the best.") }],
       signs: [] });
   }
 
   // ======================= PARIS =======================
   station("pa_station", "Paris Ranger Station", ["paris", 5, 6], "ranger_boston", "pa_heal_counter", {
     props: [{ k: "pa_bench", x: 0, y: 8 }, { k: "green_chair", x: 12, y: 8 }],
-    npcs: [{ id: "pa_st_n", x: 10, y: 8, sprite: "b_student", dir: "left", move: "still", talk: ["The white button mushroom in every supermarket is called the champignon de Paris, the Paris mushroom.", "In the 1800s, farmers grew it in the old stone quarries under the city. Cool, dark and damp all year!"] }] });
+    npcs: [{ id: "pa_st_n", x: 10, y: 8, sprite: "b_student", dir: "left", move: "still", talk: ["The white button mushroom in every supermarket has a French name: champignon de Paris, the Paris mushroom.", "In the 1800s, growers farmed it in the old stone quarries under the city. Cool, dark and damp all year round!"] }] });
   room("pa_cheese", { name: "Cheese Shop", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["paris", 24, 6],
     props: [{ k: "cheese_counter", x: 0, y: 4 }, { k: "cheese_rack", x: 9, y: 3 }, { k: "cheese_rack", x: 9, y: 6 }],
     npcs: [{ id: "pa_cheesemonger", x: 1, y: 3, sprite: "pa_cheesemonger", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }],
-    signs: [{ x: 9, y: 3, text: "Wheels of cheese aging on wooden boards. The blue lines inside blue cheese are a mold, Penicillium roqueforti. The soft white rind on Camembert is another, Penicillium camemberti." }] });
+    signs: [{ x: 9, y: 3, text: "Wheels of cheese aging on wooden boards. The blue veins in blue cheese are a mold, Penicillium roqueforti. The soft white rind on Camembert is another, Penicillium camemberti." }] });
   room("pa_institute", { name: "Spore Institute", w: 18, h: 13, wall: 3, doors: [8, 9], out: ["paris", 5, 17],
     props: [{ k: "swan_bench", x: 1, y: 4 }, { k: "brass_scope", x: 5, y: 4 }, { k: "mold_cabinet", x: 11, y: 3 }, { k: "tall_bookcase", x: 15, y: 3 }, { k: "swan_bench", x: 1, y: 8 }, { k: "swan_bench", x: 13, y: 8 }],
-    npcs: [{ id: "pa_sci", x: 8, y: 6, sprite: "lab_tech", dir: "down", move: "still", talk: ["In the 1860s, scientists still argued: do germs and molds appear out of nothing, or do they come from other germs?",
-      "Louis Pasteur boiled broth in flasks with long curving necks. Air could get in, but dust and spores got stuck in the bend.", "The broth stayed clear for years. Tip the flask so the broth touches the dusty neck, and it goes cloudy in days! Germs come from germs."] }],
+    npcs: [{ id: "pa_sci", x: 8, y: 6, sprite: "lab_tech", dir: "down", move: "still", talk: ["In the 1860s, scientists still argued: do germs and molds appear out of nothing, or do they only come from other germs?",
+      "Louis Pasteur boiled broth in flasks with long, curving necks. Air could get in, but dust and spores got stuck in the bend.", "The broth stayed clear. Tip a flask so the broth touches the dusty neck, and it goes cloudy in days! Some of his flasks are still clear today."] }],
     signs: [{ x: 1, y: 4, text: "Swan-neck flasks of broth, still clear. Their long curved necks catch dust and spores before they reach the broth." },
-      { x: 11, y: 3, text: "Glass dishes of molds from cheese cellars and old quarries, each one labeled with where it was found." }, { x: 5, y: 4, text: "A brass microscope. Under it, a blue cheese mold shows tiny brushes of spores." }] });
+      { x: 11, y: 3, text: "Glass dishes of molds from cheese cellars and old quarries, each one labeled with where it was found." }, { x: 5, y: 4, text: "A brass microscope. Under it, a blue cheese mold shows tiny brushes of spores. Penicillium means \"little paintbrush\" in Latin." }] });
   room("pa_house", { name: "Apartment", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["paris", 26, 17],
     props: [{ k: "marble_fireplace", x: 1, y: 3 }, { k: "grand_piano", x: 8, y: 4 }, { k: "tall_bookcase", x: 4, y: 3 }],
-    npcs: [{ id: "pa_house_n", x: 6, y: 6, sprite: "j_mom", dir: "down", move: "still", talk: ["My great-grandfather grew mushrooms in the quarries under this very street.", "Then the city built the Metro and the tunnels got too warm. Most mushroom farms moved out to the countryside."] }],
+    npcs: [{ id: "pa_house_n", x: 6, y: 6, sprite: "j_mom", dir: "down", move: "still", talk: ["My great-grandfather grew mushrooms in the quarries under this very street.", "Then the city dug the Metro, and the tunnels got too warm and dry. Most growers moved out to old caves in the Loire Valley."] }],
     signs: [{ x: 8, y: 4, text: "A shiny black grand piano with a book of songs open on it." }] });
   {
     const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
@@ -332,15 +332,15 @@
       warps: [door(5, 5, "pa_station"), door(6, 5, "pa_station"), door(24, 5, "pa_cheese"), door(25, 5, "pa_cheese"), door(5, 16, "pa_institute"), door(26, 16, "pa_house"), door(27, 16, "pa_house"),
         door(15, 17, "pa_arena"), door(16, 17, "pa_arena"), { x: 31, y: 11, to: "pa_quarry", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "pa_quarry", tx: 1, ty: 12, face: "right" }],
       objects: node("paris", 14, 3),
-      npcs: [{ id: "pa_guide", x: 18, y: 17, sprite: "pa_guide", dir: "left", move: "still", talk: ["The little temple there goes down into the old quarries. Bastien grows his mushrooms down there, the old way.",
-          "Under Paris there are about 300 kilometers of tunnels. Builders dug out the limestone to build the city above!", "Later, millions of old bones were moved down there from crowded cemeteries. That part is the Catacombs."] },
-        { id: "pa_kid", x: 8, y: 12, sprite: "j_kid", dir: "right", move: "wander", talk: ["Fairy rings pop up in the park after rain. Mama says never to eat them, some look-alikes are poisonous."] },
+      npcs: [{ id: "pa_guide", x: 18, y: 17, sprite: "pa_guide", dir: "left", move: "still", talk: ["The little stone building there leads down into the old quarries. Bastien grows his mushrooms down there, the old way.",
+          "There are about 300 kilometers of tunnels under Paris. Builders dug out the limestone to build the city above!", "In the 1780s, the bones of millions of people were moved down there from crowded cemeteries. That part is called the Catacombs. Please be respectful down there."] },
+        { id: "pa_kid", x: 8, y: 12, sprite: "j_kid", dir: "right", move: "wander", talk: ["Fairy rings pop up in the park after rain. Mama says never to eat them. Some look-alikes are poisonous."] },
         { id: "pa_tr1", x: 25, y: 9, sprite: "moldmaster_f", dir: "left", move: "still", trainer: T("Amélie", "Cheese Maker", [["roquefort_mold", 74], ["camembert_mold", 75]], 1500,
           "Good cheese needs good mold. Want to see mine?", "Magnifique! You win.") },
         { id: "pa_tr2", x: 6, y: 9, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: T("Louis", "Microbiologist", [["zombie_fly", 74], ["dutch_elm", 75], ["cannonball", 75]], 1500,
-          "I keep my flasks clean. Let's see if your team is as tidy.", "Germs come from germs. Wins come from training!") }],
-      signs: [{ x: 13, y: 6, text: "PARIS, FRANCE. The city where the button mushroom was first farmed, and where swan-neck flasks proved that germs come from germs." },
-        { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: TO THE OLD QUARRY TUNNELS." }] });
+          "I keep my flasks spotless. Let's see if your team is as tidy.", "Germs come from germs, and wins come from training!") }],
+      signs: [{ x: 13, y: 6, text: "PARIS, FRANCE. The city that gave the button mushroom its name, and where swan-neck flasks showed that germs come from germs." },
+        { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: EAST: TO THE OLD QUARRY TUNNELS." }] });
     put(MR.MAPS.paris.rows, [[13, 6], [19, 16], [29, 13]], "S");
   }
   {
@@ -352,7 +352,7 @@
     MR.MAPS.pa_quarry = town({ id: "pa_quarry", name: "Old Quarry Tunnels", music: "route", bg: "ground/pa_quarry", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, dark: 0.2, outdoor: false, banner: true,
       enc: enc(74, [["button_mushroom", 14], ["roquefort_mold", 10], ["camembert_mold", 10], ["lascaux_mold", 6], ["white_cheese_polypore", 8]], [["button_mushroom", 12], ["lascaux_mold", 10], ["roquefort_mold", 8], ["camembert_mold", 8]]),
       warps: [{ x: 0, y: 11, to: "paris", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "paris", tx: 30, ty: 12, face: "left" }],
-      npcs: [{ id: "paq_farmer", x: 13, y: 4, sprite: "farmhand", dir: "down", move: "still", talk: ["These long beds are horse manure and straw. Mushroom farmers piled them up down here 150 years ago.", "Button mushrooms love it: dark, damp, and always the same temperature, summer or winter."] },
+      npcs: [{ id: "paq_farmer", x: 13, y: 4, sprite: "farmhand", dir: "down", move: "still", talk: ["These long beds are horse manure and straw. Mushroom growers piled them up down here about 150 years ago.", "Button mushrooms love it: dark, damp and the same temperature in summer and winter."] },
         { id: "paq_t1", x: 12, y: 17, sprite: "cavediver_m", dir: "up", move: "still", trainer: T("Théo", "Cataphile", [["button_mushroom", 75], ["white_cheese_polypore", 76]], 1520,
           "Explorers like me map the old tunnels. It's easy to get lost down here!", "I'd better check my map.") },
         { id: "paq_t2", x: 26, y: 12, sprite: "cavediver_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["lascaux_mold", 75], ["crack_top_agaricus", 76], ["horse_mushroom", 76]], 1520,
@@ -363,20 +363,20 @@
   // ======================= TOKYO =======================
   station("tk_station", "Tokyo Ranger Station", ["tokyo", 5, 6], "ranger_qingyuan", "tk_heal_counter", {
     props: [{ k: "plant_steps", x: 0, y: 4 }, { k: "vending", x: 1, y: 4 }],
-    npcs: [{ id: "tk_st_n", x: 10, y: 8, sprite: "j_jogger", dir: "left", move: "still", talk: ["Japan picked a mold as its national fungus: koji, Aspergillus oryzae.", "Miso, soy sauce, sake, rice vinegar... koji is behind all of them!"] }] });
+    npcs: [{ id: "tk_st_n", x: 10, y: 8, sprite: "j_jogger", dir: "left", move: "still", talk: ["In 2006, Japan's brewing society named a mold its national fungus: koji, Aspergillus oryzae.", "Miso, soy sauce, sake, rice vinegar... koji helps make all of them!"] }] });
   room("tk_miso", { name: "Miso & Koji Shop", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["tokyo", 24, 6],
     props: [{ k: "tk_counter", x: 0, y: 4 }, { k: "miso_barrels", x: 5, y: 3 }, { k: "koji_shelf", x: 10, y: 3 }, { k: "miso_barrels", x: 9, y: 6 }],
     npcs: [{ id: "tk_grandma", x: 1, y: 3, sprite: "tk_grandma", dir: "down", move: "still", script: "shop", arg: ["wax_bag", "wicker", "energy_bar", "first_aid", "antidote", "mister", "wake_bell", "stim"] }],
-    signs: [{ x: 5, y: 3, text: "Big cedar barrels of miso, weighed down with river stones. Soybeans, salt and koji rice, left to ferment for a year or more." },
-      { x: 10, y: 3, text: "Trays of steamed rice covered in fluffy white koji mold. It turns starch into sugar and protein into flavor." }] });
+    signs: [{ x: 5, y: 3, text: "Big cedar barrels of miso, weighed down with river stones. Soybeans, salt and koji rice, left to ferment for months or even years." },
+      { x: 10, y: 3, text: "Trays of steamed rice covered in fluffy white koji mold. It breaks starch into sugar and protein into savory flavor." }] });
   room("tk_brewery", { name: "Sake Brewery", w: 18, h: 13, wall: 3, doors: [8, 9], out: ["tokyo", 5, 17],
     props: [{ k: "sake_tank", x: 1, y: 3 }, { k: "sake_tank", x: 4, y: 3 }, { k: "rice_steamer", x: 8, y: 3 }, { k: "brew_tools", x: 14, y: 3 }, { k: "koji_shelf", x: 14, y: 7 }, { k: "sake_tank", x: 1, y: 8 }],
-    npcs: [{ id: "tk_brewer", x: 10, y: 6, sprite: "farmhand", dir: "down", move: "still", talk: ["Sake needs two fungi. Koji mold turns the rice starch into sugar. Then yeast turns the sugar into alcohol.", "Both happen in the same tank at once. Brewers call it multiple parallel fermentation."] }],
-    signs: [{ x: 1, y: 3, text: "A giant cedar tank, taller than a person. A ladder leans on its side." },
-      { x: 14, y: 3, text: "Old wooden paddles and buckets, and a ball of cedar branches. Breweries hang a green cedar ball outside when the new sake is made. It turns brown as the sake ages." }] });
+    npcs: [{ id: "tk_brewer", x: 10, y: 6, sprite: "farmhand", dir: "down", move: "still", talk: ["Sake needs two fungi. Koji mold turns the rice starch into sugar. Then yeast turns the sugar into alcohol.", "Both happen in the same tank at the same time. Brewers call it multiple parallel fermentation."] }],
+    signs: [{ x: 1, y: 3, text: "A giant cedar tank, taller than a person. A ladder leans against its side." },
+      { x: 14, y: 3, text: "Old wooden paddles and buckets, and a ball of cedar branches called a sugidama. Breweries hang a green one outside when the new sake is made. It turns brown as the sake ages." }] });
   room("tk_house", { name: "House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["tokyo", 26, 17],
     props: [{ k: "tatami_table", x: 4, y: 5 }, { k: "futon_shelf", x: 0, y: 3 }],
-    npcs: [{ id: "tk_house_n", x: 8, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Breakfast here is rice, miso soup and natto. Koji helped make two of those!", "The glowing mushrooms on Hachijo-jima? I saw them once. Little green lamps in the rain."] }],
+    npcs: [{ id: "tk_house_n", x: 8, y: 5, sprite: "j_oldman", dir: "left", move: "still", talk: ["Breakfast here is rice, miso soup and natto. Koji made the miso. Natto is made by a bacterium instead!", "The glowing mushrooms on Hachijo-jima? I saw them once. Little green lamps in the rain."] }],
     signs: [{ x: 4, y: 5, text: "A low table with a teapot and two cups of green tea." }] });
   {
     const R = layout(["################################", "################################", "##............NNNN............##", "##.BBBBBB.....NNNN....BBBBBB..##",
@@ -392,12 +392,12 @@
       warps: [door(5, 5, "tk_station"), door(6, 5, "tk_station"), door(24, 5, "tk_miso"), door(25, 5, "tk_miso"), door(5, 16, "tk_brewery"), door(26, 16, "tk_house"),
         door(12, 15, "tk_arena"), door(13, 15, "tk_arena")],
       objects: node("tokyo", 14, 3).concat([15, 16].map((x) => ({ id: "tk_ferry" + x, x, y: 21, sprite: null, script: "tk_ferry" }))),
-      npcs: [{ id: "tk_guide_town", x: 17, y: 12, sprite: "ranger_qingyuan", dir: "down", move: "still", talk: ["Welcome to Tokyo! This old neighborhood still has a miso shop and a sake brewery.", "Haruka Mori grows the brewery's koji. Her koji room is the gym, by the brewery.", "The ferry at the pier goes to Hachijo-jima. It's part of Tokyo, even though it's an island far out at sea!"] },
+      npcs: [{ id: "tk_guide_town", x: 17, y: 12, sprite: "ranger_qingyuan", dir: "down", move: "still", talk: ["Welcome to Tokyo! This old neighborhood still has a miso shop and a sake brewery.", "Haruka Mori grows the brewery's koji. Her koji room is the gym, right next to the brewery.", "The ferry at the pier goes to Hachijo-jima. It's part of Tokyo, even though it's an island almost 300 kilometers out at sea!"] },
         { id: "tk_tr1", x: 27, y: 12, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Yui", "Mushroom Farmer", [["shimeji", 78], ["nameko", 79]], 1580,
-          "Shiitake logs in my backyard! Want to see what they can do?", "I'll stick to growing them.") },
+          "I grow shiitake on oak logs in my backyard! Want to see what they can do?", "I'll stick to growing them.") },
         { id: "tk_tr2", x: 4, y: 13, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Kenji", "Brewer", [["koji", 78], ["split_gill", 79], ["green_cracking_russula", 79]], 1580,
           "Molds and yeasts working together. That's brewing!", "Kanpai! You win.") }],
-      signs: [{ x: 13, y: 10, text: "TOKYO, JAPAN. Koji mold is Japan's national fungus. You'll taste it in the miso, the soy sauce and the sake." },
+      signs: [{ x: 13, y: 10, text: "TOKYO, JAPAN. Koji is Japan's national fungus. You can taste it in miso, soy sauce and sake." },
         { x: 17, y: 18, text: "FERRY PIER. Ferry to Hachijo-jima, the island of glowing mushrooms." }] });
     put(MR.MAPS.tokyo.rows, [[13, 10], [17, 18]], "S"); put(MR.MAPS.tokyo.rows, [[13, 21], [14, 21], [15, 21], [16, 21]], ",");
   }
@@ -412,11 +412,11 @@
       props: [{ k: "tree_fern", x: 22, y: 5 }, { k: "tree_fern", x: 7, y: 19 }, { k: "fallen_log", x: 12, y: 6 }, { k: "fallen_log", x: 24, y: 13 }, { k: "tree_fern", x: 28, y: 18 }],
       warps: [{ x: 0, y: 11, to: "tokyo", tx: 15, ty: 20, face: "up" }, { x: 0, y: 12, to: "tokyo", tx: 16, ty: 20, face: "up" }],
       npcs: [{ id: "tk_nightguide", x: 21, y: 11, sprite: "tk_guide", dir: "left", move: "still", talk: ["Come back after dark! In the rainy season, little mushrooms on the dead palm leaves here glow green.",
-          "Locals call them hato-no-hi, pigeon's fire. Scientists named one Mycena lux-coeli: 'light of heaven'.", "Nobody knows for sure why they glow. Maybe the light calls in insects that spread their spores."] },
+          "Locals call them hato-no-hi, pigeon's fire. Another kind grows on old chinquapin logs. Scientists named it Mycena lux-coeli: light of heaven.", "Nobody knows for sure why they glow. Maybe the light calls in insects that carry their spores around."] },
         { id: "tkg_t1", x: 9, y: 4, sprite: "mycomaniac_f", dir: "down", move: "still", trainer: T("Aoi", "Night Hiker", [["lux_coeli", 79], ["tsukiyotake", 80]], 1620,
-          "Lights off, eyes open! The mushrooms are the only lamps out here.", "Even in the dark, you're bright.") },
+          "Lights off, eyes open! The mushrooms are the only lamps out here.", "Even in the dark, you shine.") },
         { id: "tkg_t2", x: 25, y: 16, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Ren", "Island Ranger", [["physarum", 79], ["frog_chytrid", 80], ["poison_fire_coral", 80]], 1620,
-          "I protect this forest. Battling helps me stay sharp.", "Please stay on the path, okay?") }],
+          "I protect this forest. Battling keeps me sharp.", "Please stay on the path, okay?") }],
       signs: [] });
   }
 
@@ -430,16 +430,16 @@
         "Wooden planks creak. Stone doesn't. Remember that in there!", "Mind your step past the sleepers.") },
       { id: "tra_leader", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", hideIf: "beat_mirela",
         trainer: { name: "Dr. Mirela Lupu", cls: "Leader", team: [["white_nose", 87], ["death_cap", 87], ["dead_mans_fingers", 88], ["devils_fingers", 88], ["beefsteak_fungus", 89]], sight: 0, money: 8900, leader: "badge_wing", flag: "beat_mirela",
-          before: ["MIRELA: Goooood evening... Ha! Don't worry. The cape is for the tourists. I'm a bat scientist.", "MIRELA: You crossed my cave without waking a single bat. They thank you. Now, let's battle!"],
-          after: ["MIRELA: Splendid! The Wing Badge is yours. Wear it with a dramatic swish."] } },
+          before: ["DR. LUPU: Goooood evening... Ha! Don't worry. The cape is for the tourists. I'm a bat scientist.", "DR. LUPU: You crossed my cave without waking a single bat. They thank you. Now, let's battle!"],
+          after: ["DR. LUPU: Splendid! The Wing Badge is yours. Wear it with a dramatic swish."] } },
       { id: "tra_leader_post", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", showIf: "beat_mirela", talk: [
-        "MIRELA: The bats in these caves carry a cold-loving fungus, Pseudogymnoascus destructans. It grows on their noses and wings while they hibernate.",
-        "MIRELA: In North America it causes white-nose syndrome and has killed millions of bats since 2006. Here in Europe, bats carry it but mostly survive.",
-        "MIRELA: Why? That's what I'm trying to find out. So when you visit a cave, clean your boots. Spores travel on people too."] }] });
+        "DR. LUPU: The bats in these caves carry a cold-loving fungus, Pseudogymnoascus destructans. It grows on their noses and wings while they hibernate.",
+        "DR. LUPU: In North America it causes white-nose syndrome, which has killed millions of bats since 2006. Here in Europe, bats carry it too, but most of them survive.",
+        "DR. LUPU: Why? That's what I'm trying to find out. So when you visit a cave, clean your boots and gear. Spores travel on people too."] }] });
   station("tr_station", "Transylvania Ranger Station", ["transylvania", 4, 6], "ranger_alpine", "tr_heal_counter", {
     props: [{ k: "tile_stove", x: 0, y: 4 }, { k: "bat_desk", x: 10, y: 4 }, { k: "folk_chest", x: 1, y: 9 }],
-    npcs: [{ id: "tr_st_n", x: 10, y: 7, sprite: "lab_tech", dir: "up", move: "still", talk: ["Every winter we count the bats sleeping in the caves. Quietly, with headlamps on red light.",
-      "Bats eat huge numbers of insects, like moths and mosquitoes. Farmers here are glad to have them."] }],
+    npcs: [{ id: "tr_st_n", x: 10, y: 7, sprite: "lab_tech", dir: "up", move: "still", talk: ["Every winter we count the bats sleeping in the caves. Quietly, with our headlamps on red light.",
+      "One bat can eat hundreds of insects in a night, like moths and mosquitoes. The farmers here are glad to have them."] }],
     o: { signs: [{ x: 10, y: 4, text: "A bat detector, a headlamp, notebooks and a box of tiny numbered rings. The detector turns bat calls, too high for people to hear, into clicks." }] } });
   room("tr_market", { name: "Village Market", w: 12, h: 9, wall: 3, doors: [5, 6], music: "town", out: ["transylvania", 15, 6],
     props: [{ k: "market_counter", x: 0, y: 4 }, { k: "garlic_shelf", x: 5, y: 3 }, { k: "folk_chest", x: 10, y: 6 }, { k: "haystack", x: 11, y: 3 }],
@@ -448,15 +448,15 @@
   room("tr_castle", { name: "Castle Great Hall", w: 18, h: 13, wall: 4, doors: [8, 9], out: ["transylvania", 24, 6],
     props: [{ k: "armor_stand", x: 1, y: 4 }, { k: "armor_stand", x: 16, y: 4 }, { k: "candelabra", x: 5, y: 6 }, { k: "candelabra", x: 12, y: 6 },
       { k: "banquet_table", x: 2, y: 8 }, { k: "banquet_table", x: 13, y: 8 }, { k: "folk_chest", x: 15, y: 11 }],
-    npcs: [{ id: "tr_keeper2", x: 11, y: 5, sprite: "tr_guide", dir: "down", move: "still", talk: ["GUIDE: Welcome to the great hall! Knights, feasts, a big fireplace. And, of course, the bats in the attic.",
-      "GUIDE: Everyone asks about vampires. The truth is cooler: some bats can live more than 30 years, and they find their food in the dark by echoes."] }],
+    npcs: [{ id: "tr_keeper2", x: 11, y: 5, sprite: "tr_guide", dir: "down", move: "still", talk: ["GUIDE: Welcome to the great hall! Knights, feasts, a huge fireplace. And, of course, the bats in the attic.",
+      "GUIDE: Everyone asks about vampires. The truth is cooler: some bats live more than 30 years, and they find food in the dark by listening to echoes."] }],
     signs: [{ x: 1, y: 4, text: "Old armor that once belonged to the castle's guards. Very heavy, and very drafty." },
-      { x: 2, y: 8, text: "A long oak banquet table set with pewter plates. Tonight's menu, says a card: cabbage, sausages and mushroom soup." },
+      { x: 2, y: 8, text: "A long oak banquet table set with pewter plates. Tonight's menu, says a card: cabbage rolls, sausages and mushroom soup." },
       { x: 8, y: 3, text: "A woven wall hanging of a beech forest at night, full of tiny bats." }] });
   room("tr_house", { name: "Saxon House", w: 12, h: 9, wall: 3, doors: [5, 6], out: ["transylvania", 27, 18],
     props: [{ k: "tile_stove", x: 0, y: 3 }, { k: "folk_chest", x: 9, y: 3 }, { k: "banquet_table", x: 4, y: 5 }],
-    npcs: [{ id: "tr_house_n", x: 8, y: 6, sprite: "s_grandma", dir: "left", move: "still", talk: ["Our church has walls as thick as a castle's. In the old days, the whole village hid inside when raiders came.",
-      "Now we only hide from the tourists asking about vampires! Have some cake."] }],
+    npcs: [{ id: "tr_house_n", x: 8, y: 6, sprite: "s_grandma", dir: "left", move: "still", talk: ["Our church has walls as thick as a castle's. In the old days, the whole village sheltered inside when raiders came.",
+      "Now we only hide from tourists asking about vampires! Have some cake."] }],
     signs: [{ x: 9, y: 3, text: "A wooden chest painted with red tulips and blue flowers. It holds the family's best tablecloths." },
       { x: 0, y: 3, text: "A tall stove covered in green tiles. It stays warm all night." }] });
   {
@@ -485,7 +485,7 @@
         { id: "tr_tr2", x: 7, y: 18, sprite: "greenthumb_f", dir: "up", move: "still", trainer: T("Elena", "Forager", [["blood_red_russula", 83], ["red_cracking_bolete", 83], ["spiny_puffball", 84]], 1680,
           "The beech woods are full of mushrooms in autumn. Let me show you mine!", "Good hunting out there.") }],
       signs: [{ x: 11, y: 13, text: "TRANSYLVANIA, ROMANIA. Old beech forests, painted Saxon villages, and castles on rocky hills." },
-        { x: 29, y: 10, text: "EAST: THE BEECH FOREST. The bat cave is closed to visitors from October to April." },
+        { x: 29, y: 10, text: "EAST: EAST: THE BEECH FOREST. The bat cave is closed to visitors from October to April." },
         { x: 15, y: 19, text: "A fortified church. Saxon villagers built thick walls around their churches so the whole village could shelter inside." },
         { x: 16, y: 19, text: "A fortified church. Saxon villagers built thick walls around their churches so the whole village could shelter inside." }] });
     put(MR.MAPS.transylvania.rows, [[11, 13], [29, 10]], "S");
@@ -502,13 +502,13 @@
       props: [{ k: "beech_young", x: 3, y: 13 }, { k: "dark_fir", x: 17, y: 19 }, { k: "beech_log", x: 13, y: 15 }, { k: "beech_young", x: 22, y: 9 }, { k: "dark_fir", x: 8, y: 2 }],
       warps: [{ x: 0, y: 11, to: "transylvania", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "transylvania", tx: 30, ty: 12, face: "left" }],
       npcs: [{ id: "trf_ranger", x: 19, y: 7, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["RANGER: Some of these beech trees are hundreds of years old. Old forests like this are rare in Europe now.",
-          "RANGER: See that red, tongue-shaped thing on the old oak by the stream? Beefsteak fungus. Cut it and it even oozes red juice.", "RANGER: Tourists think it's a vampire's dinner. It's just a fungus slowly rotting the oak's heartwood."] },
+          "RANGER: See that red, tongue-shaped thing on the old oak by the stream? Beefsteak fungus. Cut it, and it even oozes red juice.", "RANGER: Tourists think it's a vampire's dinner. It's just a fungus, slowly rotting the oak's heartwood."] },
         { id: "trf_t1", x: 12, y: 6, sprite: "farmhand", dir: "up", move: "still", trainer: T("Mihai", "Woodcutter", [["beefsteak_fungus", 84], ["dead_mans_fingers", 85]], 1700,
           "I only cut the trees the forest service marks. The old giants stay!", "Timber! Oh, that was me falling.") },
         { id: "trf_t2", x: 22, y: 15, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ana", "Bat Counter", [["white_nose", 84], ["panther_cap", 85], ["death_cap", 85]], 1700,
           "I count bats leaving the cave at dusk. Last night: 1,204. Now, battle!", "1,205... Sorry, I lost count.") }],
-      signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." },
-        { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." }] });
+      signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." },
+        { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." }] });
   }
 
   // ---------------- tidy up, travel, battle backdrops ----------------

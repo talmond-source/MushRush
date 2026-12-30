@@ -1,4 +1,4 @@
-// Expansion scripts (maps: 18c_data_expansion.js, gym puzzles: 19c_data_expansion_puzzles.js). FIRST DRAFT dialogue.
+// Expansion scripts (maps: 18c_data_expansion.js, gym puzzles: 19c_data_expansion_puzzles.js). Dialogue polished Dec 30 (MushRush-expansion-script-Dec30.docx).
 if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nour", "Valley of the Kings"], badge_truffle: ["Nonna Rosa", "Alba"], badge_quarry: ["Bastien", "Paris"], badge_koji: ["Haruka Mori", "Tokyo"], badge_wing: ["Dr. Mirela Lupu", "Transylvania"] });
 
 Object.assign(MR.Scripts, {
@@ -7,10 +7,10 @@ Object.assign(MR.Scripts, {
     if (!MR.flag("ef_caught")) return;
     if (!MR.flag("eg_gate_intro")) {
       MR.setFlag("eg_gate_intro");
-      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The E.F. Radiotroph carries spores so old, the network remembers where they came from.",
-        "PROF. ALMOND: The gate follows them back to a winter day in 1922, in the Valley of the Kings in Egypt. A royal tomb was just opened.",
-        "PROF. ALMOND: People are getting sick at the dig, and everyone blames a pharaoh's curse. I think it's something smaller. Much smaller.",
-        "PROF. ALMOND: Step into the ring to go, and step back into the glowing ring there to come home."]);
+      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The E.F. Radiotroph carries spores so old that the network still remembers where they came from.",
+        "PROF. ALMOND: The gate follows them back to the winter of 1922, to the Valley of the Kings in Egypt. A royal tomb has just been opened there.",
+        "PROF. ALMOND: People at the dig are getting sick, and everyone is whispering about a pharaoh's curse. I think the answer is something smaller. Much smaller.",
+        "PROF. ALMOND: Step into the gate to go. When you want to come home, step back into the glowing ring where you land."]);
     }
     if (!(await MR.ask("Step through the Spore Gate to 1922?"))) return;
     const g = w.objs.find((o) => o.def.id === "lab_gate");
@@ -22,7 +22,7 @@ Object.assign(MR.Scripts, {
     await MR.fade(0, 600, 0xa0e0ff);
     if (!MR.flag("eg_arrived")) {
       MR.setFlag("eg_arrived"); MR.G.nodes = MR.G.nodes || ["johnston"]; if (!MR.G.nodes.includes("egypt")) MR.G.nodes.push("egypt");
-      await MR.sayAll(["Hot, dry air. Pale cliffs all around. Donkeys, baskets, and people in 1920s clothes.", "This is the Valley of the Kings in Egypt, in the winter of 1922!"]);
+      await MR.sayAll(["Hot, dry air. Pale limestone cliffs all around. Donkeys, baskets, and people in 1920s clothes.", "You're in the Valley of the Kings, Egypt, in the winter of 1922!"]);
     }
   },
   async eg_ring(w) {
@@ -32,34 +32,34 @@ Object.assign(MR.Scripts, {
 
   // ---------------- the Valley: no curse, just fungi ----------------
   async eg_director() {
-    if (MR.G.badges.includes("badge_scarab")) return MR.sayAll(["DIRECTOR: A mold, the doctor says. Not a curse at all.", "DIRECTOR: The newspapers in London won't like that one bit. A curse sells far more papers!"]);
-    return MR.sayAll(["DIRECTOR: You there! Did you come with the newspaper men? We've opened a royal tomb, sealed for over 3,000 years!",
+    if (MR.G.badges.includes("badge_scarab")) return MR.sayAll(["DIRECTOR: A mold, Dr. Nour says. Not a curse at all.", "DIRECTOR: The newspapers in London won't like that one bit. A curse sells far more papers than a mold!"]);
+    return MR.sayAll(["DIRECTOR: You there! Are you with the newspaper men? We've opened a royal tomb, sealed for more than 3,000 years!",
       "DIRECTOR: But half my crew is sick with fevers and coughs. They say it's a curse on anyone who disturbs the king.",
       "DIRECTOR: Dr. Nour at the dig house says that's nonsense. I... certainly hope she's right."]);
   },
   async eg_clue(w, def) {
     const n = def.arg, found = MR.flag("eg_clue" + n);
-    const text = { 1: ["A haze of fine yellow-green dust hangs in the corridor. It drifts when you breathe.", "These are mold spores! Sealed tombs can be full of them. Breathing in too many can make people sick, especially people who are already weak."],
-      2: ["Food left for the king 3,000 years ago: bread and fruit in a basket.", "It's furry with green-yellow mold. When the tomb was opened, warm damp air rushed in, and the old molds woke up."],
-      3: ["Little brown bats hang from a ledge. The floor below is covered in their droppings.", "Bat droppings can grow a fungus called Histoplasma. Its spores can cause a lung sickness if people breathe in the dust."] }[n];
+    const text = { 1: ["A haze of fine yellow-green dust hangs in the corridor. It swirls every time you breathe.", "Mold spores! A tomb sealed for thousands of years can be full of them. Breathing in a lot of spores can make people sick, especially people who are already weak."],
+      2: ["Food left for the king over 3,000 years ago: bread and fruit in a woven basket.", "It's furry with green-yellow mold. When the tomb was opened, warm, damp air rushed in. Spores that had waited in the dust woke up and started to grow."],
+      3: ["Little brown bats hang from a crack high in the rock, where an old robbers' tunnel was filled in. The floor below is thick with their droppings.", "Bat droppings can grow a fungus called Histoplasma. If people breathe in the dusty spores, it can cause a lung sickness."] }[n];
     await MR.sayAll(text);
     if (found) return;
     MR.setFlag("eg_clue" + n); MR.Audio.sfx("select");
     const k = [1, 2, 3].filter((i) => MR.flag("eg_clue" + i)).length;
-    await MR.say(k < 3 ? `You write it down for Dr. Nour. (${k} of 3 clues.)` : "That's three clues. Time to tell Dr. Nour at the dig house!");
+    await MR.say(k < 3 ? `You write it down for Dr. Nour. (${k} of 3 clues.)` : "That's three clues! Time to take them to Dr. Nour at the dig house.");
   },
   async eg_samira(w) {
     const k = [1, 2, 3].filter((i) => MR.flag("eg_clue" + i)).length;
     if (!MR.flag("eg_samira_met")) {
       MR.setFlag("eg_samira_met");
       await MR.sayAll(["DR. NOUR: A visitor? Good. I need sharp eyes. I'm Dr. Samira Nour, the doctor for this dig.",
-        "DR. NOUR: Ever since the tomb was opened, people have fevers and coughs. The crew says the king has cursed us.",
-        "DR. NOUR: I say: show me the evidence. Go down the steps into the tomb and look closely at everything. Write down anything strange.",
-        "DR. NOUR: Bring me three clues and I'll open the tomb hall for a proper battle."]);
+        "DR. NOUR: Since the tomb was opened, people here have had fevers and coughs. The crew says the king has cursed us.",
+        "DR. NOUR: I say: show me the evidence. Go down the steps into the tomb. Look closely at everything, and write down anything strange.",
+        "DR. NOUR: Bring me three clues, and I'll open the Tomb Hall for a proper battle."]);
     }
-    if (k < 3) return MR.say(`DR. NOUR: ${k} of 3 clues so far. The tomb steps are in the middle of the camp, south of the road.`);
-    await MR.sayAll(["DR. NOUR: Mold spores in the air. Moldy food from the burial. Bat droppings in the dark. All of these can make people sick.",
-      "DR. NOUR: No curse. Just fungi, a long sealed room, and people breathing in its dust.", "DR. NOUR: So: masks, gloves, fresh air, and washing hands. Now, come and battle me in the tomb hall!"]);
+    if (k < 3) return MR.say(`DR. NOUR: ${k} of 3 clues so far. The tomb steps are in the middle of the camp, just south of the road.`);
+    await MR.sayAll(["DR. NOUR: Mold spores in the air. Moldy food from the burial. Bat droppings in the dark. Each one can make people sick.",
+      "DR. NOUR: No curse. Just fungi, a room sealed for a very long time, and people breathing in its dust.", "DR. NOUR: So: masks, gloves, fresh air and clean hands. Now come and battle me in the Tomb Hall!"]);
     MR.setFlag("eg_gym_open"); MR.Audio.sfx("door"); w.showFlag("eg_gym_open");
   },
 
@@ -85,14 +85,14 @@ Object.assign(MR.Scripts, {
     const B = MR.Scripts.mirror_draw(w);
     if (!B.solved) return;
     MR.Audio.sfx("catch"); MR.setFlag(P.flag);
-    await MR.sayAll(["The sunbeam lands on the black mold. Hot, dry light! The mold shrivels, turns grey, and crumbles into dust.",
+    await MR.sayAll(["The sunbeam lands on the black mold. Hot, dry light! The mold shrivels, turns grey and crumbles into dust.",
       "Most molds need damp and darkness. Sunlight dries them out, and its ultraviolet light damages their cells."]);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },
 
   // ---------------- Alba gym: Tartufo ----------------
   async al_dog(w, def) {
-    return MR.sayAll(["TARTUFO: Woof!", "Tartufo noses at the mound with the little flies over it and paws the dirt. Dig there!"]);
+    return MR.sayAll(["TARTUFO: Woof!", "Tartufo noses at a mound where tiny flies are hovering. Truffle flies lay their eggs right over ripe truffles! He paws at the dirt. Dig here!"]);
   },
   async al_dig(w, def) {
     const a = def.arg;
@@ -118,7 +118,7 @@ Object.assign(MR.Scripts, {
   async pa_line_end(w) {
     MR.setFlag(w.map.maze.flag); MR.Audio.sfx("catch");
     await MR.sayAll(["The black line ends at the gate. You made it through the tunnels!", "Click. The old lock turns, and the iron gate swings open.",
-      "Quarry workers really did paint a black line on the tunnel ceilings to find their way. You can still see it under Paris today."]);
+      "A real black guide line was painted along the tunnel ceilings long ago. You can still see it under Paris today."]);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },
 
@@ -132,23 +132,23 @@ Object.assign(MR.Scripts, {
     return cnt;
   },
   async koji_brazier(w, def) {
-    const P = w.map.koji; if (MR.flag(P.flag)) return MR.say("The braziers glow just right. The koji room smells sweet, like chestnuts.");
+    const P = w.map.koji; if (MR.flag(P.flag)) return MR.say("The braziers glow just right. The koji room smells sweet, like roasted chestnuts.");
     const on = !MR.flag("tka_b" + def.arg); MR.setFlag("tka_b" + def.arg, on); MR.Audio.sfx(on ? "select" : "bump");
     const cnt = MR.Scripts.koji_draw(w);
     if (!cnt.every((c) => c === 1)) return;
     MR.Audio.sfx("catch"); MR.setFlag(P.flag);
     await MR.sayAll(["Every tray is covered in fluffy white koji! Just the right warmth for each one.", "HARUKA: (from behind the door) Perfect! Come in!",
-      "Too cold, and koji grows too slowly. Too hot, and other molds take over the rice."]);
+      "Too cold, and koji grows too slowly. Too hot, and it rushes to make spores while other microbes spoil the rice."]);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },
   async koji_tray(w, def) {
     const P = w.map.koji, c = MR.kojiCount(P, MR.Scripts.kojiLit(P))[def.arg];
     return MR.say(c === 0 ? "Plain steamed rice. Too cold for koji to grow. It needs one warm brazier next to it."
-      : c === 1 ? "Fluffy white koji covers the rice. Just right!" : "Too hot! Powdery yellow-green mold is taking over. One brazier is enough.");
+      : c === 1 ? "Fluffy white koji covers the rice. Just right!" : "Too hot! The koji is turning yellow-green as it rushes to make spores, and the rice is starting to spoil. One brazier is enough.");
   },
   // ---------------- Transylvania ----------------
   async tr_tour(w) {
-    await MR.sayAll(["GUIDE: Welcome, welcome! Castle tours start right here. Mind the cape, it's from a costume shop.",
+    await MR.sayAll(["GUIDE: Welcome, welcome! Castle tours start right here. Mind the cape. It's from a costume shop.",
       "GUIDE: Everyone comes for the vampire stories. I tell them about the bats instead. Real bats are way cooler."]);
     if (!(await MR.ask("Take the tour of the castle's great hall?"))) return MR.say("GUIDE: Come back any time! Tours run all night. Ha!");
     MR.Audio.sfx("door"); await MR.fade(1, 300);
@@ -166,7 +166,7 @@ Object.assign(MR.Scripts, {
   async tr_cave_end(w) {
     MR.setFlag(w.map.bats.flag); MR.Audio.sfx("catch");
     await MR.sayAll(["Not a single creak. The bats sleep on, wings wrapped tight.", "Click. The iron gate swings open without a sound.",
-      "Cavers do the same in real caves: quiet steps, dim red lights, and no visits at all while the bats hibernate."]);
+      "Real cave scientists work the same way: quiet steps, dim red lights, and no visits at all while the bats hibernate."]);
     const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
   },
   async tk_ferry(w) {
@@ -179,9 +179,9 @@ Object.assign(MR.Scripts, {
 
 // first trip to each town through the network
 Object.assign(MR.Scripts.arrive, {
-  alba: ["The roots of a giant oak let you go on a hillside covered in hazel trees and vines.", "Red brick towers stand over the rooftops. Welcome to Alba, in Piedmont, Italy!"],
+  alba: ["The roots of a giant oak let you go on a hillside of hazel trees and grapevines.", "Red brick towers rise over the rooftops. Welcome to Alba, in Piedmont, Italy!"],
   paris: ["You step out from under a huge plane tree into a square of pale stone buildings.", "Welcome to Paris! Under your feet run hundreds of kilometers of old quarry tunnels."],
-  tokyo: ["Golden ginkgo leaves fall all around you. A shrine gate glows red in the sun.", "Welcome to Tokyo, Japan, the home of koji!"],
+  tokyo: ["Golden ginkgo leaves drift down all around you. A shrine gate glows red in the sun.", "Welcome to Tokyo, Japan, the home of koji!"],
   transylvania: ["An old beech tree lets you go in a village of painted houses. A castle watches from a rocky crag.", "Welcome to Transylvania, in Romania! Home of old forests, Saxon villages and a lot of bats."],
 });
 
@@ -189,16 +189,16 @@ Object.assign(MR.Scripts.arrive, {
   const S = MR.Scripts, afterBadge = S.afterBadge, objective = MR.objective;
   S.afterBadge = async function (w, b) {
     const calls = {
-      badge_scarab: ["PROF. ALMOND: The Scarab Badge! A doctor in 1922 who trusted evidence over curses. I like her.",
-        "PROF. ALMOND: Now that you've touched the old fig tree, the network is reaching new places. I see a hill town in Italy that smells of truffles. Alba!"],
-      badge_truffle: ["PROF. ALMOND: The Truffle Badge! Nonna Rosa is a legend, you know. She found a white truffle bigger than my fist once.",
-        "PROF. ALMOND: Next stop: Paris. Its most famous mushroom was first farmed underground!"],
-      badge_quarry: ["PROF. ALMOND: The Quarry Badge! You didn't get lost in the Catacombs. Impressive.",
-        "PROF. ALMOND: The network is reaching all the way to Tokyo now. Ask about koji. It's in half the food there!"],
-      badge_koji: ["PROF. ALMOND: The Koji Badge! Four new badges. The network keeps growing...",
-        "PROF. ALMOND: And the network just reached an old beech tree in Transylvania, in the Carpathian mountains. Go take a look. Bring a flashlight!"],
+      badge_scarab: ["PROF. ALMOND: The Scarab Badge! A doctor in 1922 who trusted evidence over curses. Dr. Nour would have fit right in at the BioLab.",
+        "PROF. ALMOND: Here's the exciting part. When you touched that old sycamore fig, the network heard roots answering from far away. One of them smells like truffles. It's Alba, in Italy!"],
+      badge_truffle: ["PROF. ALMOND: The Truffle Badge! Nonna Rosa is a legend. She once found a white truffle bigger than my fist, and she still won't say where.",
+        "PROF. ALMOND: Next stop is Paris. The button mushroom you've eaten on pizza grew up in the dark tunnels under that city!"],
+      badge_quarry: ["PROF. ALMOND: The Quarry Badge! You didn't get lost in the old quarries. Most people do.",
+        "PROF. ALMOND: The network reaches all the way to Tokyo now. Ask anyone there about koji. It's in miso, soy sauce and sake!"],
+      badge_koji: ["PROF. ALMOND: The Koji Badge! That's four new badges. The network keeps growing...",
+        "PROF. ALMOND: It just reached an old beech tree in Transylvania, in the Carpathian Mountains of Romania. Go take a look. And bring a flashlight!"],
       badge_wing: ["PROF. ALMOND: The Wing Badge! All five new badges. Dr. Lupu says you didn't wake a single bat.",
-        "PROF. ALMOND: From a 1922 tomb to a Transylvanian bat cave, fungi were behind every mystery. I'm proud of you!"],
+        "PROF. ALMOND: A tomb curse, a truffle grove, quarry tunnels, a koji room and a bat cave. Fungi were behind every one. I'm so proud of you!"],
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
@@ -207,11 +207,11 @@ Object.assign(MR.Scripts.arrive, {
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
     if (!f("ef_caught")) return objective();
-    if (!f("eg_arrived")) return "Professor Almond has built a Spore Gate in the Rhode Island BioLab. Go take a look!";
-    if (!f("eg_gym_open")) return f("eg_samira_met") ? "Find three clues in the royal tomb, then tell Dr. Nour at the dig house." : "In the Valley of the Kings, visit Dr. Samira Nour at the dig house, in the northwest corner of the camp.";
-    if (!B("badge_scarab")) return "Beat Dr. Nour in the Tomb Hall, at the south side of the dig camp. Turn the mirrors to let the sun in.";
-    if (!B("badge_truffle")) return "Travel the network to Alba, Italy, and follow Tartufo through Nonna Rosa's truffle grove.";
-    if (!B("badge_quarry")) return "Travel the network to Paris and follow the black line to Bastien under the city.";
+    if (!f("eg_arrived")) return "Professor Almond built something new in the Rhode Island BioLab. Go see the Spore Gate!";
+    if (!f("eg_gym_open")) return f("eg_samira_met") ? "Find three clues in the royal tomb, then bring them to Dr. Nour at the dig house." : "In the Valley of the Kings, find Dr. Samira Nour at the dig house, in the northwest corner of the camp.";
+    if (!B("badge_scarab")) return "Battle Dr. Nour in the Tomb Hall, on the south side of the dig camp. Turn the mirrors to let the sun in.";
+    if (!B("badge_truffle")) return "Travel the network to Alba, Italy, and follow Tartufo the truffle dog through Nonna Rosa's grove.";
+    if (!B("badge_quarry")) return "Travel the network to Paris and follow the black line through the old quarries to Bastien.";
     if (!B("badge_koji")) return "Travel the network to Tokyo and get the koji just right in Haruka's koji room.";
     if (!B("badge_wing")) return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
     return "The network is still growing. Professor Almond is listening for the next signal.";

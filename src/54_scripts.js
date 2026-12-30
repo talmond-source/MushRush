@@ -175,7 +175,7 @@ MR.Scripts = {
     // (the globe has already flooded the screen with light)
     if (pick.moon) {
       w.loadMap("moon", tx, ty, pick.face); await MR.fade(0, 500, 0xc8fff0);
-      if (!MR.flag("globe_moon")) { MR.setFlag("globe_moon"); await MR.sayAll(["The threads of light stretch up through the sky... and set you down in the grey Moon dust.", "The commander's lander is still parked where you left it."]); }
+      if (!MR.flag("globe_moon")) { MR.setFlag("globe_moon"); await MR.sayAll(["Threads of light stretch up through the sky... and set you down in the grey Moon dust.", "The commander's lander is still parked right where you left it."]); }
       return MR.Scripts.stowaway(w, "moon");
     }
     w.loadMap(k, tx, ty, "down"); if (!G.nodes.includes(k)) G.nodes.push(k);
