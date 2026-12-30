@@ -127,6 +127,30 @@ DESIGN = {20: "eg_samira", 21: "eg_director", 22: "eg_foreman", 23: "eg_waterboy
 FACES = {28: ["eg_samira", "eg_director", "eg_foreman", "eg_waterboy"], 56: ["al_rosa", "al_seller", "al_chef"],
          78: ["pa_bastien", "pa_cheesemonger", "pa_guide"], 100: ["tk_haruka", "tk_grandma", "tk_guide"],
          122: ["tr_mirela", "tr_farmer", "tr_guide"]}
+# Dec 30: the 47 expansion townspeople and trainers who borrowed old sprites get their own (prompts 126-219,
+# MushRush-new-character-prompts-Dec30.docx). Trainers of the same class share one look.
+WALK.update({
+    127: ("eg_digger", 50), 129: ("eg_archaeologist", 50), 131: ("eg_photographer_f", 50), 133: ("eg_photographer_m", 50),
+    135: ("eg_cameldriver", 50), 137: ("eg_botanist", 50), 139: ("eg_merchant", 50), 141: ("eg_grandma", 46),
+    143: ("al_nurse", 50), 145: ("al_hiker", 50), 147: ("al_curator", 50), 149: ("al_guide", 50),
+    151: ("al_hunter_m", 50), 153: ("al_hunter_f", 50), 155: ("al_mycologist", 50), 157: ("al_hazelfarmer", 50),
+    159: ("pa_nurse", 50), 161: ("pa_student", 50), 163: ("pa_scientist", 50), 165: ("pa_resident", 50),
+    167: ("pa_kid", 42), 169: ("pa_cheesemaker", 50), 171: ("pa_microbiologist", 50), 173: ("pa_grower", 50),
+    175: ("pa_cataphile_m", 50), 177: ("pa_cataphile_f", 50), 179: ("pa_quarryguide", 50), 181: ("tk_nurse", 50),
+    183: ("tk_traveler", 50), 185: ("tk_brewer", 50), 187: ("tk_grandpa", 48), 189: ("tk_townguide", 50),
+    191: ("tk_farmer", 50), 193: ("tk_kojimaker", 50), 195: ("tk_nighthiker", 50), 197: ("tk_ranger", 50),
+    199: ("tr_nurse", 50), 201: ("tr_batresearcher", 50), 203: ("tr_shopkeeper", 50), 205: ("tr_grandma", 46),
+    207: ("tr_ranger", 50), 209: ("tr_batbiologist", 50)})
+DESIGN.update({
+    126: "eg_digger", 128: "eg_archaeologist", 130: "eg_photographer_f", 132: "eg_photographer_m", 134: "eg_cameldriver",
+    136: "eg_botanist", 138: "eg_merchant", 140: "eg_grandma", 142: "al_nurse", 144: "al_hiker",
+    146: "al_curator", 148: "al_guide", 150: "al_hunter_m", 152: "al_hunter_f", 154: "al_mycologist",
+    156: "al_hazelfarmer", 158: "pa_nurse", 160: "pa_student", 162: "pa_scientist", 164: "pa_resident",
+    166: "pa_kid", 168: "pa_cheesemaker", 170: "pa_microbiologist", 172: "pa_grower", 174: "pa_cataphile_m",
+    176: "pa_cataphile_f", 178: "pa_quarryguide", 180: "tk_nurse", 182: "tk_traveler", 184: "tk_brewer",
+    186: "tk_grandpa", 188: "tk_townguide", 190: "tk_farmer", 192: "tk_kojimaker", 194: "tk_nighthiker",
+    196: "tk_ranger", 198: "tr_nurse", 200: "tr_batresearcher", 202: "tr_shopkeeper", 204: "tr_grandma",
+    206: "tr_ranger", 208: "tr_batbiologist"})
 BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena", 123: "tr_forest", 124: "tr_arena"}
 BADGES = {125: ["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]}   # 32 x 32 each, for the Forager License
 
@@ -157,6 +181,16 @@ def do_sheets():
         for (k, w), b in zip(items, boxes): save(scale_to(a.crop((b[1].start, b[0].start, b[1].stop, b[0].stop)), w), f"props/{k}.png")
         print("sheet", n, [k for k, _ in items])
 
+def defringe(fig, band=3):
+    """Screenshots saved as JPEG let the magenta background bleed into a figure's dark outline: on the outer few pixels,
+    turn magenta-tinted colours into the warm dark brown of the other outlines (purple inside the figure is left alone)."""
+    x = np.array(fig).astype(int); al = x[..., 3] > 0
+    edge = al & ~ndimage.binary_erosion(al, iterations=band)
+    r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    tint = edge & (r - g > 22) & (b - g > 22)
+    x[tint, 0] = np.minimum(255, g[tint] * 1.3 + 8); x[tint, 2] = g[tint] * 0.9
+    return Image.fromarray(x.astype(np.uint8))
+
 def figures12(im):
     """The 12 people on a 3 x 4 walking sheet, each cut from the whole picture (not from an even grid, which ChatGPT doesn't
     keep to): every blob goes to the grid cell its centre falls in, and only the biggest blob in each cell and the pieces
@@ -175,7 +209,7 @@ def figures12(im):
             keep = [main] + [i for i in ids[1:] if sizes[i] >= sizes[main] * 0.004 and sl[i][0].start >= m[0].start - 6 and sl[i][0].stop <= m[0].stop + 6
                              and sl[i][1].stop >= m[1].start - 12 and sl[i][1].start <= m[1].stop + 12]
             mask = np.isin(lab, [i + 1 for i in keep]); x = np.array(a); x[..., 3] = np.where(mask, 255, 0)
-            fig = Image.fromarray(x); row.append(fig.crop(fig.getbbox()))
+            fig = defringe(Image.fromarray(x)); row.append(fig.crop(fig.getbbox()))
         out.append(row)
     return out
 
