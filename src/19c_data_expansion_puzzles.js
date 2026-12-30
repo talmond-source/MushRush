@@ -62,19 +62,22 @@
   AL.dog.decoys.forEach(([x, y], j) => AL.objects.push({ id: "ala_d" + j, x, y, sprite: "pz_mound", oy: 14, script: "al_dig", arg: { decoy: j }, hideIf: "ala_dug" + j },
     { id: "ala_dh" + j, x, y, sprite: "pz_hole", oy: 14, script: "pz_say", arg: "An empty hole. Tartufo never even sniffed here.", showIf: "ala_dug" + j }));
   AL.dog.dogs.forEach(([x, y, dir], s) => AL.npcs.push(Object.assign({ id: "ala_dog" + s, x, y, sprite: "al_dog", dir, move: "still", script: "al_dog", arg: s }, st(s), en(s))));
-  AL.npcs.push({ id: "ala_dog3", x: 9, y: 5, sprite: "al_dog", dir: "down", move: "still", talk: ["Tartufo wags his tail and sniffs your pockets for treats."] });
+  AL.dog.leaderSpot = [9, 5];   // where he ends up, at Nonna Rosa's side
+  AL.npcs.push({ id: "ala_dog3", x: 9, y: 5, sprite: "al_dog", dir: "down", move: "still", showIf: "ala_t3", talk: ["Tartufo wags his tail and sniffs your pockets for treats."] });
   AL.props.push({ k: "pz_oakstump", x: 0, y: 9 }, { k: "pz_oakstump", x: 15, y: 10 }, { k: "pz_oakstump", x: 2, y: 16 }, { k: "pz_oakstump", x: 12, y: 16 });
   AL.objects.push(...gate("ala", 7, 8, "pz_irongate", "pz_irongate_open", "ala_open", ["A tall iron gate, locked. A tag on it says, in shaky handwriting:", "\"Three truffles opens this gate. Follow Tartufo. -Nonna Rosa\""]));
 
   // ---------------- Paris: follow the black line through the dark tunnels ----------------
   // Quarry workers painted a thick black line on the tunnel ceilings so they could always find the way out. Bastien
-  // painted his on the floor. The tunnels are a maze of bone walls with dead ends; the line runs from the entrance to his
-  // gate. The maze is the same every time (a fixed seed). Reaching the end of the line opens the gate.
-  const PA = MR.MAPS.pa_arena, CW = [1, 3, 5, 7, 9, 11, 13], CH = [9, 11, 13, 15];
+  // painted his on the floor, long ago: around every fork it has worn away, so there you have to pick a tunnel and see
+  // whether the line picks up again. The maze fills the hall from the entrance (row 22) to the gate (row 8), the same
+  // every time (a fixed seed, picked for a long walk with eight forks; Tom, Dec 30: "actually possible to go the wrong way").
+  // Reaching the end of the line opens the gate.
+  const PA = MR.MAPS.pa_arena, MZ_TOP = 9, MZ_BOT = 21, CW = [1, 3, 5, 7, 9, 11, 13], CH = [9, 11, 13, 15, 17, 19, 21];
   const open = new Set(); const key = (x, y) => x + "," + y;
-  { // a maze on the odd cells (x 1-13, y 9-15), carved by a depth-first walk with a fixed seed
-    let seed = 1922; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    const seen = new Set(), stack = [[7, 15]]; seen.add(key(7, 15)); open.add(key(7, 15));
+  { // a maze on the odd cells, carved by a depth-first walk with a fixed seed
+    let seed = 575; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const seen = new Set(), stack = [[7, MZ_BOT]]; seen.add(key(7, MZ_BOT)); open.add(key(7, MZ_BOT));
     while (stack.length) {
       const [x, y] = stack[stack.length - 1];
       const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy]).filter(([nx, ny]) => CW.includes(nx) && CH.includes(ny) && !seen.has(key(nx, ny)));
@@ -82,25 +85,30 @@
       const [nx, ny] = nb[Math.floor(rnd() * nb.length)];
       seen.add(key(nx, ny)); open.add(key(nx, ny)); open.add(key((x + nx) / 2, (y + ny) / 2)); stack.push([nx, ny]);
     }
-    open.add(key(7, 16));                                                    // the way in from the entrance hall
+    open.add(key(7, MZ_BOT + 1));                                            // the way in from the entrance
   }
   // the line: the shortest way from the entrance to the gate
-  const path = (() => { const prev = new Map([[key(7, 16), null]]), q = [[7, 16]];
+  const path = (() => { const prev = new Map([[key(7, MZ_BOT + 1), null]]), q = [[7, MZ_BOT + 1]];
     while (q.length) { const [x, y] = q.shift(); if (x === 7 && y === 9) break;
       for (const [dx, dy] of N4) { const k = key(x + dx, y + dy); if (open.has(k) && !prev.has(k)) { prev.set(k, [x, y]); q.push([x + dx, y + dy]); } } }
     const out = []; let c = [7, 9]; while (c) { out.unshift(c); c = prev.get(key(c[0], c[1])); } return out; })();
-  PA.maze = { open: [...open], path, flag: "paa_open" };
-  for (let y = 9; y <= 16; y++) for (let x = 0; x <= 15; x++) if (!open.has(key(x, y))) PA.props.push({ k: "pz_bone1", x, y });
+  const deg = ([x, y]) => N4.filter(([dx, dy]) => open.has(key(x + dx, y + dy))).length;
+  const forks = path.map((c, i) => (deg(c) >= 3 ? i : -1)).filter((i) => i >= 0);
+  const worn = new Set(path.map((c, i) => i).filter((i) => i > 2 && i < path.length - 2 && forks.some((f) => Math.abs(f - i) <= 2)));
+  PA.maze = { open: [...open], path, forks, worn: [...worn], flag: "paa_open" };
+  for (let y = MZ_TOP; y <= MZ_BOT; y++) for (let x = 0; x <= 15; x++) if (!open.has(key(x, y))) PA.props.push({ k: "pz_bone1", x, y });
+  for (let x = 3; x <= 12; x++) if (x !== 6 && x !== 7 && x !== 8) PA.props.push({ k: "pz_bone1", x, y: MZ_BOT + 1 });   // one way in, between the bone walls
   const side = ([x, y], [nx, ny]) => (nx < x ? "l" : nx > x ? "r" : ny < y ? "u" : "d");
   const LT = { lr: "h", rl: "h", ud: "v", du: "v", lu: "lu", ul: "lu", ld: "ld", dl: "ld", ru: "ru", ur: "ru", rd: "rd", dr: "rd" };
   path.forEach((c, i) => {
+    if (worn.has(i)) return;                                                 // worn away around the forks
     const a = i ? side(c, path[i - 1]) : "d", b = i + 1 < path.length ? side(c, path[i + 1]) : "u";
     PA.objects.push({ id: "paa_l" + i, x: c[0], y: c[1], sprite: "pz_bl_" + LT[a + b], floor: true, pass: true });
   });
   PA.triggers.push({ x: 7, y: 9, if: "!paa_open", script: "pa_line_end" });
   PA.props.push(...[0, 3, 10, 13].map((x) => ({ k: "pz_bonewall", x, y: 8 })), { k: "pz_candles", x: 6, y: 8 }, { k: "pz_candles", x: 9, y: 8 },
-    { k: "pz_candles", x: 0, y: 4 }, { k: "pz_candles", x: 15, y: 4 }, { k: "pz_marker", x: 6, y: 17 }, { k: "pz_bonewall", x: 0, y: 22 }, { k: "pz_bonewall", x: 13, y: 22 });
-  PA.signs.push({ x: 6, y: 17, text: "A carved stone marker with an arrow. Under it: \"FOLLOW THE BLACK LINE. IT ALWAYS LEADS OUT.\"" });
+    { k: "pz_candles", x: 0, y: 4 }, { k: "pz_candles", x: 15, y: 4 }, { k: "pz_marker", x: 6, y: 22 }, { k: "pz_bonewall", x: 0, y: 22 }, { k: "pz_bonewall", x: 13, y: 22 });
+  PA.signs.push({ x: 6, y: 22, text: "A carved stone marker with an arrow. Under it: \"FOLLOW THE BLACK LINE. WHERE IT HAS WORN AWAY, CHOOSE YOUR TUNNEL CAREFULLY.\"" });
   PA.objects.push(...gate("paa", 7, 8, "pz_archgate", "pz_archgate_open", "paa_open", ["An iron gate in a limestone arch. Locked.", "The black line on the floor ends right here. Maybe you have to walk the whole line to open it?"]));
   const F = (ht) => ({ w: 1, d: 1, ht, color: "#a08a60" });
   Object.assign(MR.PROPS, {
@@ -165,4 +173,22 @@
   TR.props.push({ k: "wood_sign", x: 6, y: 17 });
   Object.assign(MR.PROPS, { pz_plank: F(0), pz_quietstone: F(0), pz_bats_sleep: { w: 1, d: 1, ht: 0.6, color: "#6a4a3a", pass: true }, pz_bats_awake: { w: 2, d: 1, ht: 1, color: "#6a4a3a", pass: true },
     pz_stalagmite: { w: 1, d: 1, ht: 1.6, color: "#c8b8a0" }, pz_batgate: { w: 2, d: 1, ht: 1.8, color: "#9a9a8a" }, pz_batgate_open: { w: 2, d: 1, ht: 1.8, color: "#9a9a8a" } });
+
+  // ---------------- gym trainers you can't walk past (Tom, Dec 30; test/gym_trainers.test.js) ----------------
+  // The first trainer stands by the side wall of the entrance hall and watches the whole row you have to cross; the second
+  // stands in the leader's hall and watches the row in front of the leader. In the Paris tunnels the first one waits in
+  // a side tunnel that opens onto the black line, about a third of the way in.
+  const place = (m, id, x, y, dir, sight) => { const n = m.npcs.find((q) => q.id === id); Object.assign(n, { x, y, dir }); n.trainer.sight = sight; };
+  for (const [id, p] of [["eg_arena", "ega"], ["al_arena", "ala"], ["pa_arena", "paa"], ["tk_arena", "tka"], ["tr_arena", "tra"]]) {
+    // a trainer stands one tile in from the wall, and the edge tile beside him is walled off so you can't slip behind
+    const wall = (m, x, y) => m.objects.push({ id: p + "_edge" + x + "_" + y, x, y, sprite: null, script: "pz_say", arg: "The wall juts out here." });
+    place(MR.MAPS[id], p + "_t2", 1, 6, "right", 14); wall(MR.MAPS[id], 0, 6);
+    if (id !== "pa_arena") { place(MR.MAPS[id], p + "_t1", 14, 20, "left", 14); wall(MR.MAPS[id], 15, 20); continue; }
+    const onPath = new Set(path.map(([x, y]) => key(x, y))), FACE = { "1,0": "left", "-1,0": "right", "0,1": "up", "0,-1": "down" };
+    for (let i = Math.floor(path.length / 3); i < path.length; i++) {
+      const [x, y] = path[i], side = N4.find(([dx, dy]) => open.has(key(x + dx, y + dy)) && !onPath.has(key(x + dx, y + dy)));
+      if (!side) continue;
+      place(PA, "paa_t1", x + side[0], y + side[1], FACE[side.join()], 1); break;
+    }
+  }
 })();

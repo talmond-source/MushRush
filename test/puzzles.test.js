@@ -93,7 +93,9 @@ const run = async (gym, mapId, order) => {
     // Paris: the black line is one unbroken walk from the entrance to the gate, over open tunnel only
     const Pm = MR.MAPS.pa_arena.maze, op = new Set(Pm.open);
     ok(Pm.path.length > 12 && Pm.path.every((c, i) => op.has(c.join()) && (!i || Math.abs(c[0] - Pm.path[i - 1][0]) + Math.abs(c[1] - Pm.path[i - 1][1]) === 1)), `pa_arena: the line runs unbroken through the tunnels (${Pm.path.length} tiles)`);
-    ok(Pm.path[0].join() === "7,16" && Pm.path[Pm.path.length - 1].join() === "7,9", "pa_arena: the line starts at the entrance and ends at the gate");
+    ok(Pm.path[0].join() === "7,22" && Pm.path[Pm.path.length - 1].join() === "7,9", "pa_arena: the line starts at the entrance and ends at the gate");
+    ok(Pm.path.length >= 60 && Pm.forks.length >= 6, `pa_arena: a long walk with forks where you can go the wrong way (${Pm.path.length} tiles, ${Pm.forks.length} forks)`);
+    ok(Pm.forks.every((i) => Pm.worn.includes(i)), "pa_arena: the line is worn away at every fork");
     ok(Pm.open.filter((k) => { const [x, y] = k.split(",").map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => op.has((x + dx) + "," + (y + dy))).length === 1; }).length >= 4, "pa_arena: the tunnels have dead ends");
     MR.G = MR.newGame("Puzzle"); await MR.Scripts.pa_line_end(Object.assign({}, w, { map: MR.MAPS.pa_arena })); ok(MR.flag("paa_open"), "pa_arena: the end of the line opens the gate");
     // Tokyo koji: exactly one set of lit braziers makes every tray just right, and it isn't all of them or none

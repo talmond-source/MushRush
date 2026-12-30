@@ -111,12 +111,45 @@ Object.assign(MR.Scripts, {
     const s = a.stage, n = s + 1;
     MR.Audio.sfx("heal");
     await MR.sayAll(["You dig carefully with Nonna Rosa's little spade, right where Tartufo pawed.", `A knobbly pale truffle! It smells like garlic, honey and earth all at once. (${n} of 3)`]);
-    MR.setFlag("ala_t" + n);
+    const D = w.map.dog, dog = (w.npcs || []).find((q) => q.def && q.def.id === "ala_dog" + s);
     if (n === 3) {
-      MR.setFlag(w.map.dog.flag); MR.Audio.sfx("catch");
+      MR.setFlag(D.flag); MR.Audio.sfx("catch");
       await MR.sayAll(["NONNA ROSA: (from behind the gate) Three truffles! Brava! Tartufo, come!", "The iron gate swings open with a long creak."]);
-    } else await MR.say("Tartufo barks and trots off into the dark, nose down. Fresh paw prints lead away.");
-    const p = w.player; await MR.fade(1, 120); w.loadMap(w.map.id, p.x, p.y, p.face); await MR.fade(0, 120);
+      if (w.showFlag) w.showFlag(D.flag);
+      if (dog) await this.al_dog_run(w, dog, [D.leaderSpot]);          // through the open gate to Nonna Rosa
+    } else {
+      await MR.say("Tartufo barks and trots off, nose down, following a smell only he can catch.");
+      if (dog) await this.al_dog_run(w, dog, D.trails[n].concat([D.dogs[n].slice(0, 2)]), D.dogs[n][2]);
+    }
+    MR.setFlag("ala_t" + n); if (w.showFlag) w.showFlag("ala_t" + n);                  // the walking dog hands over to the one waiting at the next mound
+  },
+  // Tartufo trots along his own paw prints, stopping now and then to sniff, so you can watch where he goes.
+  async al_dog_run(w, dog, waypoints, endFace) {
+    const N4 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, k = (x, y) => x + "," + y;
+    const stepTo = (tx, ty) => {   // first step of the shortest way round anything in the way (mounds, you)
+      const prev = new Map([[k(dog.x, dog.y), null]]), q = [[dog.x, dog.y]];
+      while (q.length && !prev.has(k(tx, ty))) { const [x, y] = q.shift();
+        for (const [d, [dx, dy]] of Object.entries(N4)) { const nx = x + dx, ny = y + dy;
+          if (!prev.has(k(nx, ny)) && !w.blocked(nx, ny, dog)) { prev.set(k(nx, ny), [x, y, d]); q.push([nx, ny]); } } }
+      let c = prev.get(k(tx, ty)); if (!c) return null;
+      for (;;) { const p = prev.get(k(c[0], c[1])); if (!p) return c[2]; c = p; }
+    };
+    let steps = 0;
+    for (const [tx, ty] of waypoints) {
+      if (w.blocked(tx, ty, dog) && !(dog.x === tx && dog.y === ty)) continue;   // someone's standing on that print: go on to the next
+      for (let guard = 0; guard < 40 && !(dog.x === tx && dog.y === ty); guard++) {
+        const d = stepTo(tx, ty); if (!d) break;
+        await w.walk(dog, [d]);
+        if (++steps % 5 === 0) await this.al_sniff(w, dog);
+      }
+    }
+    await this.al_sniff(w, dog);
+    if (endFace) { dog.face = endFace; w.setFrame(dog, 0); }
+  },
+  async al_sniff(w, dog) {   // nose to the ground: a little dip and a sniff
+    MR.Audio.sfx("move");
+    await MR.tween(w, { targets: dog.spr, y: dog.spr.y + 2, duration: 110, yoyo: true, repeat: 1 });
+    await MR.Wait.ms(120);
   },
 
   // ---------------- Paris gym: the black line ----------------
