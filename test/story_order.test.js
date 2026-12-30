@@ -110,6 +110,8 @@ const SIX = ["badge_native", "badge_helix", "badge_ember", "badge_balance", "bad
   const efm = MR.makeEF(), shelf = MR.makeMon("turkey_tail", 100);
   ok(MR.maxLevel(efm) === 110 && MR.maxLevel(shelf) === 100, "level cap: 110 for the E.F. Radiotroph, 100 for everything else");
   ok(MR.SPECIES.filter((s) => MR.maxLevel({ sp: s.id }) > 100).map((s) => s.id).join() === "ef_radiotroph", "the E.F. Radiotroph is the only species that can pass Lv. 100");
+  // the Mushdex page fits 4 lines of field notes above its footer (the Dec 16 text was 251 characters)
+  ok(MR.SP.ef_radiotroph.dex.length <= 251, `the E.F. Radiotroph's Mushdex text fits its page (${MR.SP.ef_radiotroph.dex.length} characters)`);
   efm.lvl = 110; MR.refreshStats(efm); ok(efm.stats.hp > 0 && isFinite(efm.stats.spa) && MR.xpForLevel(111) > MR.xpForLevel(110), "stats and the exp curve work at Lv. 110");
 
   // ---- step 4: the Battle Isles ----

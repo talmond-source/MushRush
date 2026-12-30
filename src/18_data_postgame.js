@@ -49,7 +49,7 @@ MR.SPECIES.push(
   // Wild battle rules: no bags, beat it to 0 HP and a cutscene catches it (59e_reactor.js). One-hit KO moves don't work on it.
   { id: "ef_radiotroph", name: "E.F. Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 3, xp: [400], time: "any", noOhko: true, battleScale: 1.3,
     habitat: "On the Elephant's Foot, in a basement corridor under Reactor 4 at Chornobyl.", season: "Year-round", edible: "inedible",
-    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot. It is the only mushroom that can grow past Lv. 100, all the way to Lv. 110.",
+    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot. Only it can grow past Lv. 100.",
     stages: [
       { name: "E.F. Radiotroph", types: ["MOLD", "GLOW"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
     ],
