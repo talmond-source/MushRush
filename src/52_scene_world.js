@@ -25,6 +25,7 @@ MR.WorldScene = class extends Phaser.Scene {
     if (this.follower) { this.follower.spr.destroy(); this.follower = null; }
     if (this.over) this.over.destroy();
     Object.values(this.tufts || {}).forEach((t) => t.destroy()); this.tufts = {};
+    if (!this.map || this.map.id !== id) MR.enterPuzzle(MR.MAPS[id]);   // an unsolved puzzle room starts over when you walk in
     const map = this.map = MR.MAPS[id];
     this.grid = MR.buildTileGrid(map.rows); this.mw = this.grid[0].length; this.mh = this.grid.length;
     this.tmap = this.make.tilemap({ data: this.grid, tileWidth: 16, tileHeight: 16 });

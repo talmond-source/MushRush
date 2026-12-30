@@ -209,7 +209,7 @@
       objects: node("egypt", 14, 3).concat([10, 11].map((x) => ({ id: "eg_gymlock" + x, x, y: 18, sprite: null, script: "locked_door", hideIf: "eg_gym_open",
         arg: "A heavy wooden gate in the cliff, tied shut. A note says: TOMB HALL CLOSED. SEE DR. NOUR AT THE DIG HOUSE." }))),
       npcs: [{ id: "eg_director", x: 18, y: 6, sprite: "eg_director", dir: "down", move: "still", script: "eg_director" },
-        { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: I am the reis, the foreman of the diggers. My crew cleared the steps of this tomb. Sixteen steps down, then a sealed door.",
+        { id: "eg_foreman", x: 11, y: 14, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: I am the reis, the foreman of the diggers. My crew cleared the steps of this tomb. Sixteen steps down, then a sealed door.",
           "REIS MAHMOUD: They say a water boy found the very first step. Now half my men are coughing, and the other half won't go in.", "REIS MAHMOUD: Dr. Nour tells us: bring me what you see, not what you fear. I like that."] },
         { id: "eg_karim", x: 8, y: 13, sprite: "eg_waterboy", dir: "down", move: "wander", talk: ["KARIM: Water! Cool water for the diggers! Want some?", "KARIM: People say I found the first step of the tomb. I only tripped on it! Now I carry water to everyone who goes down."] },
         { id: "eg_tr1", x: 28, y: 13, sprite: "eg_digger", dir: "left", move: "still", trainer: T("Yusuf", "Digger", [["desert_truffle", 66], ["desert_shaggy_mane", 67]], 1300,
@@ -328,11 +328,11 @@
     MR.MAPS.paris = town({ id: "paris", name: "Paris", bg: "ground/paris", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, tuft: "dandelion_tuft", tuftAlt: ["daisy_tuft"],
       enc: enc(72, [["horse_mushroom", 12], ["crack_top_agaricus", 12], ["cannonball", 10], ["zombie_fly", 10], ["giant_polypore", 8], ["dutch_elm", 6]], [["zombie_fly", 10], ["white_cheese_polypore", 10], ["cannonball", 8], ["giant_polypore", 8]]),
       props: [{ k: "b_pastation", x: 3, y: 3 }, { k: "b_pacheese", x: 23, y: 3 }, { k: "pa_plane", x: 14, y: 2 }, { k: "b_painstitute", x: 2, y: 14 }, { k: "b_pagym", x: 14, y: 16 }, { k: "b_pahouse", x: 24, y: 14 },
-        { k: "metro_entrance", x: 11, y: 8 }, { k: "flower_cart", x: 18, y: 8 }, { k: "pa_fountain", x: 18, y: 14 }, { k: "cafe_wicker", x: 11, y: 14 },
+        { k: "flower_cart", x: 18, y: 8 }, { k: "pa_fountain", x: 18, y: 14 }, { k: "cafe_wicker", x: 11, y: 14 },
         { k: "paris_lamp", x: 10, y: 10 }, { k: "paris_lamp", x: 21, y: 10 }, { k: "paris_lamp", x: 10, y: 13 }, { k: "paris_lamp", x: 22, y: 13 },
         { k: "plane_young", x: 7, y: 7 }, { k: "plane_young", x: 27, y: 8 }, { k: "pa_bench", x: 3, y: 18 }, { k: "pa_bench", x: 25, y: 18 }, { k: "iron_railing", x: 6, y: 18 }, { k: "iron_railing", x: 22, y: 18 }],
       warps: [door(5, 5, "pa_station"), door(6, 5, "pa_station"), door(24, 5, "pa_cheese"), door(5, 16, "pa_institute"), door(26, 16, "pa_house"), door(27, 16, "pa_house"),
-        door(15, 17, "pa_arena"), door(16, 17, "pa_arena"), { x: 31, y: 11, to: "pa_quarry", tx: 1, ty: 11, face: "right" }, { x: 31, y: 12, to: "pa_quarry", tx: 1, ty: 12, face: "right" }],
+        door(15, 17, "pa_arena"), door(16, 17, "pa_arena"), { x: 31, y: 11, to: "pa_quarry", tx: 1, ty: 10, face: "right" }, { x: 31, y: 12, to: "pa_quarry", tx: 1, ty: 11, face: "right" }],
       objects: node("paris", 14, 3),
       npcs: [{ id: "pa_guide", x: 18, y: 17, sprite: "pa_guide", dir: "left", move: "still", talk: ["The little stone building there leads down into the old quarries. Bastien grows his mushrooms down there, the old way.",
           "There are about 300 kilometers of tunnels under Paris. Builders dug out the limestone to build the city above!", "In the 1780s, the bones of millions of people were moved down there from crowded cemeteries. That part is called the Catacombs. Please be respectful down there."] },
@@ -342,22 +342,19 @@
         { id: "pa_tr2", x: 6, y: 9, sprite: "pa_microbiologist", dir: "right", move: "still", trainer: T("Louis", "Microbiologist", [["zombie_fly", 74], ["dutch_elm", 75], ["cannonball", 75]], 1500,
           "I keep my flasks spotless. Let's see if your team is as tidy.", "Germs come from germs, and wins come from training!") }],
       signs: [{ x: 13, y: 6, text: "PARIS, FRANCE. The city that gave the button mushroom its name, and where swan-neck flasks showed that germs come from germs." },
-        { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: EAST: TO THE OLD QUARRY TUNNELS." }] });
+        { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: TO THE OLD QUARRY TUNNELS." }] });
     put(MR.MAPS.paris.rows, [[13, 6], [19, 16], [29, 13]], "S");
   }
   {
-    const R = layout(["################################", "################################", "################################", "################################",
-      "####........................####", "####.....mmmmmmmmmmmmmm.....####", "####.....................www####", "####...######...#########www####",
-      "####...######...#########www####", "####...######...#########www####", "####...##www..........###www####", "SS.....##www.....mmmm.###...####", "SS.....##www..........###...####",
-      "####...##www.....mmmm.###...####", "####www######...#########...####", "####www######...#########.~~####", "####www######...#########.~~####", "####www.....................####",
-      "####.....mmmmmmmmmmmmmm.....####", "####........................####", "################################", "################################", "################################", "################################"]);
+    // walkable tiles traced from the painted tunnels (Dec 30 rework: every passage at least 2 tiles wide, the beds in the side room only)
+    const R = layout(["################################", "################################", "################################", "################################", "####........................####", "####.....................www####", "####..#######...#########www####", "####..#######...#########www####", "####..#######...#########www####", "####..#######...#########www####", "SS....###www.....mmmm.###...####", "SS....###www..........###...####", "####..###www.....mmmm.###...####", "####ww#######...#########...####", "####ww#######...#########...####", "####ww#######...#########...####", "####ww#######...#########...####", "####ww......................####", "#####......................#####", "################################", "################################", "################################", "################################", "################################"]);
     MR.MAPS.pa_quarry = town({ id: "pa_quarry", name: "Old Quarry Tunnels", music: "route", bg: "ground/pa_quarry", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, dark: 0.2, outdoor: false, banner: true,
       enc: enc(74, [["button_mushroom", 14], ["roquefort_mold", 10], ["camembert_mold", 10], ["lascaux_mold", 6], ["white_cheese_polypore", 8]], [["button_mushroom", 12], ["lascaux_mold", 10], ["roquefort_mold", 8], ["camembert_mold", 8]]),
-      warps: [{ x: 0, y: 11, to: "paris", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "paris", tx: 30, ty: 12, face: "left" }],
-      npcs: [{ id: "paq_farmer", x: 13, y: 4, sprite: "pa_grower", dir: "down", move: "still", talk: ["These long beds are horse manure and straw. Mushroom growers piled them up down here about 150 years ago.", "Button mushrooms love it: dark, damp and the same temperature in summer and winter."] },
-        { id: "paq_t1", x: 12, y: 17, sprite: "pa_cataphile_m", dir: "up", move: "still", trainer: T("Théo", "Cataphile", [["button_mushroom", 75], ["white_cheese_polypore", 76]], 1520,
+      warps: [{ x: 0, y: 10, to: "paris", tx: 30, ty: 11, face: "left" }, { x: 0, y: 11, to: "paris", tx: 30, ty: 12, face: "left" }],
+      npcs: [{ id: "paq_farmer", x: 15, y: 11, sprite: "pa_grower", dir: "right", move: "still", talk: ["These long beds are horse manure and straw. Mushroom growers piled them up down here about 150 years ago.", "Button mushrooms love it: dark, damp and the same temperature in summer and winter."] },
+        { id: "paq_t1", x: 13, y: 14, sprite: "pa_cataphile_m", dir: "right", move: "still", trainer: T("Théo", "Cataphile", [["button_mushroom", 75], ["white_cheese_polypore", 76]], 1520,
           "Explorers like me map the old tunnels. It's easy to get lost down here!", "I'd better check my map.") },
-        { id: "paq_t2", x: 26, y: 12, sprite: "pa_cataphile_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["lascaux_mold", 75], ["crack_top_agaricus", 76], ["horse_mushroom", 76]], 1520,
+        { id: "paq_t2", x: 27, y: 12, sprite: "pa_cataphile_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["lascaux_mold", 75], ["crack_top_agaricus", 76], ["horse_mushroom", 76]], 1520,
           "Slime molds love these damp walls. So do I!", "Back to mapping, then.") }],
       signs: [] });
   }
@@ -509,7 +506,7 @@
           "I only cut the trees the forest service marks. The old giants stay!", "Timber! Oh, that was me falling.") },
         { id: "trf_t2", x: 22, y: 15, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ana", "Bat Counter", [["white_nose", 84], ["panther_cap", 85], ["death_cap", 85]], 1700,
           "I count bats leaving the cave at dusk. Last night: 1,204. Now, battle!", "1,205... Sorry, I lost count.") }],
-      signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." },
+      signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." }, { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." },
         { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Every time a bat wakes up, it burns fat it needs to survive the winter." }] });
   }
 

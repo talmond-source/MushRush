@@ -16,6 +16,7 @@
   EG.mirror = { src: [14, 15], dir: "left", box: [0, 9, 15, 16], goal: [[7, 8], [8, 8]], flag: "ega_open",
     mirrors: [{ x: 10, y: 15, start: "/" }, { x: 10, y: 11, start: "/" }, { x: 5, y: 11, start: "\\", dull: true }, { x: 5, y: 13, start: "/" }, { x: 8, y: 13, start: "\\" }, { x: 12, y: 13, start: "\\" }] };
   EG.onLoad = "mirror_draw";
+  EG.puzzleReset = { solved: "ega_open", flags: EG.mirror.mirrors.map((m, i) => "ega_m" + i) };   // a wiped mirror stays clean
   const REFLECT = { "/": { left: "down", down: "left", right: "up", up: "right" }, "\\": { left: "up", up: "left", right: "down", down: "right" } };
   const STEP = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
   MR.mirrorState = (P, flag = MR.flag) => P.mirrors.map((m, i) => ({ x: m.x, y: m.y, dull: !!m.dull && !flag("ega_c" + i),
@@ -133,6 +134,7 @@
     braziers: [[2, 11], [4, 11], [6, 11], [8, 11], [8, 13], [7, 14], [9, 14], [11, 14], [13, 14]],
     trays: [[2, 10], [3, 11], [5, 11], [7, 11], [8, 12], [8, 14], [10, 14], [12, 14]] };
   TK.onLoad = "koji_draw";
+  TK.puzzleReset = { solved: "tka_open", flags: TK.koji.braziers.map((b, i) => "tka_b" + i) };   // every brazier goes out again
   MR.kojiCount = (P, lit) => P.trays.map(([x, y]) => P.braziers.filter(([bx, by], i) => lit[i] && Math.abs(bx - x) + Math.abs(by - y) === 1).length);
   TK.objects.push(...TK.koji.braziers.map(([x, y], i) => ({ id: "tka_b" + i, x, y, sprite: "pz_brazier", oy: 14, script: "koji_brazier", arg: i })),
     ...TK.koji.trays.map(([x, y], i) => ({ id: "tka_t" + i, x, y, sprite: "pz_rice", oy: 14, script: "koji_tray", arg: i })),

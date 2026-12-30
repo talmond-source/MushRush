@@ -16,7 +16,7 @@ const verbose = process.argv.includes("-v");
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 // ---------- per-map static walkability ----------
-const cache = {};
+let cache = {}, NPC_SOLID = true;   // the second walk (below) lets you walk through people, to find ground they cut off
 function info(id) {
   if (cache[id]) return cache[id];
   const m = MR.MAPS[id], grid = MR.buildTileGrid(m.rows), h = grid.length, w = grid[0].length;
@@ -26,7 +26,7 @@ function info(id) {
   const objs = (m.objects || []).filter((o) => !o.hideIf);
   const objAt = (x, y) => objs.find((o) => o.x === x && o.y === y && !o.pass);
   const npcs = (m.npcs || []).filter((n) => !n.hideIf && n.move !== "wander");
-  const npcAt = (x, y) => npcs.find((n) => n.x === x && n.y === y);
+  const npcAt = (x, y) => NPC_SOLID && npcs.find((n) => n.x === x && n.y === y);
   const isWarp = (x, y) => m.warps.some((q) => q.x === x && q.y === y);
   const blocked = (x, y) => { const t = tile(x, y); return !t || t.solid || !!npcAt(x, y) || !!objAt(x, y) || (!!propAt(x, y) && !isWarp(x, y)); };
   return (cache[id] = { m, w, h, tile, propAt, objAt, npcAt, blocked });
@@ -41,7 +41,7 @@ const SCRIPT_TP = { node: NODE_DESTS, cellar_door: [["q_arena", qa[qy].indexOf("
 
 // ---------- walk the whole game ----------
 const key = (id, x, y) => id + ":" + x + ":" + y;
-const seen = new Set(), queue = [], met = new Map();   // met: "map:kind:index" -> how it was reached
+let seen = new Set(), queue = [], met = new Map();   // met: "map:kind:index" -> how it was reached
 function visit(id, x, y) {
   const k = key(id, x, y); if (seen.has(k)) return; seen.add(k); queue.push([id, x, y]);
 }
@@ -54,6 +54,7 @@ function touch(id, kind, i, def) {
   const k = id + ":" + kind + ":" + i; if (met.has(k)) return; met.set(k, true);
   (SCRIPT_TP[def.script] || []).forEach(([to, x, y]) => visit(to, x, y));
 }
+function walkAll() {
 visit(MR.G.map, MR.G.x, MR.G.y);
 while (queue.length) {
   const [id, x, y] = queue.shift(), I = info(id), m = I.m;
@@ -76,8 +77,23 @@ while (queue.length) {
   }
 }
 
+}
+walkAll();
+// ---------- people in the way ----------
+// Walk again as if nobody stood anywhere. Any ground you could reach that way but not with everyone in place is cut off by
+// a person standing in a gap (Tom, Dec 30: two people blocking the only way into the Paris tunnels). A person may stand in
+// front of one cell of their own (a shopkeeper's corner behind the counter), not more.
+const solidSeen = seen, solidMet = met;
+NPC_SOLID = false; cache = {}; seen = new Set(); queue = []; met = new Map(); walkAll();
+const openSeen = seen; seen = solidSeen; met = solidMet; NPC_SOLID = true; cache = {};
+const cutOff = {};
+for (const k of openSeen) { if (solidSeen.has(k)) continue; const [id, x, y] = k.split(":"); const I = info(id);
+  if (I.npcAt(+x, +y)) continue;                                     // the person's own cell
+  (cutOff[id] = cutOff[id] || []).push(x + "," + y); }
 // ---------- report ----------
 const problems = [];
+for (const [id, cells] of Object.entries(cutOff)) if (cells.length > 1)
+  problems.push(`${id}: people standing in a gap cut off ${cells.length} cells (${cells.slice(0, 6).join(" ")}${cells.length > 6 ? " ..." : ""})`);
 const reachedMaps = new Set([...seen].map((k) => k.split(":")[0]));
 for (const id of Object.keys(MR.MAPS)) {
   const I = info(id), m = I.m;

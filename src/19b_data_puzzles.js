@@ -15,6 +15,13 @@
     ...Object.fromEntries(["h", "v", "lu", "ld", "ru", "rd"].map((k) => ["pz_cords_" + k, { w: 1, d: 1, ht: 0, color: "#20140c" }])), pz_roots: { w: 2, d: 1, ht: 1.2, color: "#8a6a4a" },
     pz_root_tip: { w: 1, d: 1, ht: 0.3, color: "#e8d8b0" }, pz_rootwall: { w: 2, d: 1, ht: 1.5, color: "#6a4a2a" }, pz_fallen_fir: { w: 3, d: 1, ht: 0.7, color: "#6a5a3a" }, pz_dead_stump: { w: 1, d: 1, ht: 0.8, color: "#8a8478" },
   });
+  // Walking into an unsolved puzzle room from somewhere else puts it back to the start, so a room can't be left in a state
+  // you can't get out of (Tom, Dec 30: the koji braziers). map.puzzleReset = { solved: flag, flags: [flags to clear] }.
+  // Called by World.loadMap when the map changes; test/puzzle_reset.test.js checks every gym.
+  MR.enterPuzzle = (m) => {
+    const R = m && m.puzzleReset; if (!R || MR.flag(R.solved)) return false;
+    R.flags.forEach((f) => { if (MR.G.flags[f]) delete MR.G.flags[f]; }); return true;
+  };
   const sw = (gym, n, x, y, off, on, text, onText, doneText, more) => {
     const flag = gym + "_sw" + n, arg = Object.assign({ flag, group: [1, 2, 3].map((i) => gym + "_sw" + i), done: gym + "_open", text, doneText }, more);
     return [{ id: flag, x, y, sprite: off, script: "pz_switch", arg, hideIf: flag },
