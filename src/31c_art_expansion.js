@@ -1,6 +1,6 @@
 // Battle sprites for the expansion species (after the E.F. Radiotroph catch), painted with the same kit as 31_art_mushrooms.js:
 // naturalistic, scientifically accurate pixel art with each species' real field marks and a patch of its real substrate.
-// HELD FOR THE EXPANSION: these painters only draw once matching species exist in MR.SPECIES. None do yet, so nothing here ships.
+// Each painter draws the species of the same id in 19d_data_expansion_species.js; they all reach the game with the expansion.
 // MR.EXPANSION_ART lists every new species (id, names, town, life stages) for the review sheet (tools/expansion_sheet.js).
 MR.EXPANSION_ART = [
   // ---- Oregon, Blue Mountains ----
@@ -78,13 +78,13 @@ MR.EXPANSION_ART = [
   { id: "coral_pink_merulius", name: "Coral-Pink Merulius", sci: "Phlebia incarnata", town: "Johnston", group: "Earlier towns", stages: ["Coral-Pink Merulius"] },
   { id: "american_platterful", name: "American Platterful", sci: "Megacollybia rodmanii", town: "Johnston", group: "Earlier towns", stages: ["American Platterful"] },
   { id: "cicada_fungus", name: "Cicada Fungus", sci: "Massospora cicadina", town: "Johnston", group: "Earlier towns", stages: ["Cicada Fungus"] },
-  { id: "skin_yeast", name: "Skin Yeast", sci: "Malassezia (genus)", town: "Johnston lab", group: "Earlier towns", stages: ["Skin Yeast"] },
+  { id: "skin_yeast", name: "Skin Yeast", sci: "Malassezia (genus)", town: "Memorial Park", group: "Earlier towns", stages: ["Skin Yeast"] },
   { id: "ash_tree_bolete", name: "Ash Tree Bolete", sci: "Boletinellus merulioides", town: "Boston", group: "Earlier towns", stages: ["Ash Tree Bolete"] },
   { id: "mossy_maple", name: "Mossy Maple Polypore", sci: "Oxyporus populinus", town: "Boston", group: "Earlier towns", stages: ["Mossy Maple Polypore"] },
   { id: "chestnut_blight", name: "Chestnut Blight", sci: "Cryphonectria parasitica", town: "Boston", group: "Earlier towns", stages: ["Chestnut Blight"] },
-  { id: "cyclosporine", name: "Cyclosporine Fungus", sci: "Tolypocladium inflatum", town: "Boston hospital", group: "Earlier towns", stages: ["Cyclosporine Fungus"] },
-  { id: "spotted_cort", name: "Spotted Cort", sci: "Cortinarius iodes", town: "Cape Canaveral", group: "Earlier towns", stages: ["Spotted Cort"] },
-  { id: "golden_reishi", name: "Golden Reishi", sci: "Ganoderma curtisii", town: "Cape Canaveral", group: "Earlier towns", stages: ["Golden Reishi"] },
+  { id: "cyclosporine", name: "Cyclosporine Fungus", sci: "Tolypocladium inflatum", town: "Boston", group: "Earlier towns", stages: ["Cyclosporine Fungus"] },
+  { id: "spotted_cort", name: "Spotted Cort", sci: "Cortinarius iodes", town: "Cypress Landing", group: "Earlier towns", stages: ["Spotted Cort"] },
+  { id: "golden_reishi", name: "Golden Reishi", sci: "Ganoderma curtisii", town: "Cypress Landing", group: "Earlier towns", stages: ["Golden Reishi"] },
   { id: "ant_garden", name: "Ant Garden Fungus", sci: "Leucoagaricus (genus)", town: "Cypress Landing", group: "Earlier towns", stages: ["Ant Garden Fungus"] },
   { id: "termite_titan", name: "Termite Titan", sci: "Termitomyces titanicus", town: "Battle Isles", group: "Earlier towns", stages: ["Termite Titan"] },
   { id: "space_lichen", name: "Space Lichen", sci: "Xanthoria elegans", town: "Moon base", group: "Earlier towns", stages: ["Space Lichen"] },

@@ -1,7 +1,7 @@
 // The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
 // Art: Tom's ChatGPT pictures from MushRush-expansion-art-prompts-Dec29.docx, cut by tools/import_expansion.py. The town maps follow
 // the layout guides drawn for those prompts tile for tile, so each map's rows below are that same layout.
-// PLACEHOLDERS until the new species exist: wild mushrooms and trainer teams use species already in the game, and the
+// Wild mushrooms and trainer teams use the expansion's own species (19d_data_expansion_species.js). Still placeholders: the
 // dialogue is a first draft. Gym puzzles: 19c_data_expansion_puzzles.js. Scripts: 59f_expansion.js.
 // Nothing here can be reached before the E.F. Radiotroph is caught (the Spore Gate in the BioLab, then the node trees).
 
@@ -90,12 +90,12 @@
     props: [{ k: "guardian_statue", x: 0, y: 8 }, { k: "spotted_wall", x: 1, y: 8 }, { k: "spotted_wall", x: 3, y: 8 }, { k: "spotted_wall", x: 5, y: 8 },
       { k: "spotted_wall", x: 9, y: 8 }, { k: "spotted_wall", x: 11, y: 8 }, { k: "spotted_wall", x: 13, y: 8 }, { k: "guardian_statue", x: 15, y: 8 },
       { k: "alabaster_vases", x: 0, y: 4 }, { k: "alabaster_vases", x: 15, y: 4 }, { k: "food_boxes", x: 0, y: 18 }, { k: "food_boxes", x: 15, y: 18 }],
-    npcs: [{ id: "ega_t1", x: 12, y: 19, sprite: "b_student", dir: "left", move: "still", trainer: T("Arthur", "Archaeologist", [["giant_puffball", 68], ["earthstar", 69]], 1360,
+    npcs: [{ id: "ega_t1", x: 12, y: 19, sprite: "b_student", dir: "left", move: "still", trainer: T("Arthur", "Archaeologist", [["desert_shaggy_mane", 68], ["desert_truffle", 69]], 1360,
         "I've read every curse story in the newspapers. Not one of them is true!", "Fine. You can pass.") },
-      { id: "ega_t2", x: 3, y: 21, sprite: "farmhand", dir: "right", move: "still", trainer: T("Omar", "Digger", [["citric_mold", 69], ["stachybotrys", 69], ["green_mold", 70]], 1380,
+      { id: "ega_t2", x: 3, y: 21, sprite: "farmhand", dir: "right", move: "still", trainer: T("Omar", "Digger", [["aspergillus_flavus", 69], ["histoplasma", 69], ["aspergillus_fumigatus", 70]], 1380,
         "Dr. Nour asked me to guard the mirrors. Battle first!", "Turn the mirrors. Let the sun do the work.") },
       { id: "ega_leader", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "eg_gym_open", hideIf: "beat_samira",
-        trainer: { name: "Dr. Samira Nour", cls: "Leader", team: [["citric_mold", 72], ["green_mold", 72], ["stachybotrys", 73], ["black_mold", 73], ["earthball", 74]], sight: 0, money: 7400, leader: "badge_scarab", flag: "beat_samira",
+        trainer: { name: "Dr. Samira Nour", cls: "Leader", team: [["aspergillus_flavus", 72], ["histoplasma", 72], ["aspergillus_fumigatus", 73], ["desert_shaggy_mane", 73], ["desert_truffle", 74]], sight: 0, money: 7400, leader: "badge_scarab", flag: "beat_samira",
           before: ["DR. NOUR: You found the real cause. Mold spores, bat droppings, rotten food. No curse needed.", "DR. NOUR: A good doctor tests every idea. Let's test your team!"],
           after: ["DR. NOUR: Careful, curious, and strong. The Scarab Badge is yours."] } },
       { id: "ega_leader_post", x: 7, y: 5, sprite: "eg_samira", dir: "down", move: "still", showIf: "beat_samira", talk: ["DR. NOUR: Newspapers will keep printing curse stories for a hundred years. They sell papers.",
@@ -103,23 +103,23 @@
   gym("al_arena", "Nonna Rosa's Truffle Grove", ["alba", 4, 18], { dark: 0.1,
     props: [...[0, 1, 2, 3, 4, 5, 6].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })), ...[9, 10, 11, 12, 13, 14, 15].map((x) => ({ k: x % 3 === 1 ? "poplar" : "hazel_bush", x, y: 8 })),
       { k: "iron_lamp", x: 0, y: 4 }, { k: "iron_lamp", x: 15, y: 4 }, { k: "dog_bed", x: 10, y: 5 }, { k: "iron_lamp", x: 0, y: 17 }, { k: "iron_lamp", x: 15, y: 17 }],
-    npcs: [{ id: "ala_t1", x: 12, y: 19, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Piero", "Truffle Hunter", [["false_truffle", 72], ["king_bolete", 73]], 1440,
+    npcs: [{ id: "ala_t1", x: 12, y: 19, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Piero", "Truffle Hunter", [["summer_truffle", 72], ["black_truffle", 73]], 1440,
         "Nonna Rosa taught me everything. Well, almost everything.", "She'd say I'm not ready yet.") },
-      { id: "ala_t2", x: 3, y: 20, sprite: "greenthumb_f", dir: "right", move: "still", trainer: T("Sofia", "Truffle Hunter", [["chanterelle", 73], ["hen_of_the_woods", 73], ["black_trumpet", 74]], 1460,
+      { id: "ala_t2", x: 3, y: 20, sprite: "greenthumb_f", dir: "right", move: "still", trainer: T("Sofia", "Truffle Hunter", [["caesars_amanita", 73], ["noble_rot", 73], ["white_truffle", 74]], 1460,
         "At night, you hunt with your nose and your dog's nose.", "Follow Tartufo. He knows.") },
       { id: "ala_leader", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", hideIf: "beat_rosa",
-        trainer: { name: "Nonna Rosa", cls: "Leader", team: [["false_truffle", 75], ["chanterelle", 75], ["hen_of_the_woods", 76], ["king_bolete", 76], ["false_truffle", 77]], sight: 0, money: 7700, leader: "badge_truffle", flag: "beat_rosa",
+        trainer: { name: "Nonna Rosa", cls: "Leader", team: [["summer_truffle", 75], ["caesars_amanita", 75], ["noble_rot", 76], ["black_truffle", 76], ["white_truffle", 77]], sight: 0, money: 7700, leader: "badge_truffle", flag: "beat_rosa",
           before: ["NONNA ROSA: Ah, you followed my Tartufo all the way here. Good! Most people give up at the second mound.", "NONNA ROSA: Seventy years I've hunted these hills. Let's see what you've got!"],
           after: ["NONNA ROSA: Brava! Here, the Truffle Badge. Don't tell anyone where you got it."] } },
       { id: "ala_leader_post", x: 7, y: 5, sprite: "al_rosa", dir: "down", move: "still", showIf: "beat_rosa", talk: ["NONNA ROSA: White truffles only grow wild. People have tried for a hundred years to farm them. Nobody has done it well.",
         "NONNA ROSA: So we protect the woods. No oaks, no truffles."] }] });
   gym("pa_arena", "Catacomb Hall", ["paris", 15, 18], { dark: 0.45,
-    npcs: [{ id: "paa_t1", x: 12, y: 19, sprite: "cavediver_m", dir: "left", move: "still", trainer: T("Hugo", "Quarry Guide", [["oyster", 76], ["shaggy_mane", 77]], 1540,
+    npcs: [{ id: "paa_t1", x: 12, y: 19, sprite: "cavediver_m", dir: "left", move: "still", trainer: T("Hugo", "Quarry Guide", [["button_mushroom", 76], ["lascaux_mold", 77]], 1540,
         "Workers painted a black line on the ceilings so they could find the way out. Bastien painted his on the floor!", "Just follow the line.") },
-      { id: "paa_t2", x: 3, y: 21, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Margot", "Cheese Maker", [["citric_mold", 77], ["green_mold", 77], ["straw_mushroom", 78]], 1560,
+      { id: "paa_t2", x: 3, y: 21, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Margot", "Cheese Maker", [["roquefort_mold", 77], ["camembert_mold", 77], ["white_cheese_polypore", 78]], 1560,
         "My cheeses age down here too. Perfect cellar!", "Off you go. Mind the dead ends.") },
       { id: "paa_leader", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", hideIf: "beat_bastien",
-        trainer: { name: "Bastien", cls: "Leader", team: [["straw_mushroom", 79], ["shaggy_mane", 79], ["oyster", 80], ["inky_cap", 80], ["green_mold", 81]], sight: 0, money: 8100, leader: "badge_quarry", flag: "beat_bastien",
+        trainer: { name: "Bastien", cls: "Leader", team: [["button_mushroom", 79], ["roquefort_mold", 79], ["camembert_mold", 80], ["lascaux_mold", 80], ["giant_polypore", 81]], sight: 0, money: 8100, leader: "badge_quarry", flag: "beat_bastien",
           before: ["BASTIEN: You didn't get lost! My great-great-grandfather grew champignons in these very tunnels in the 1800s.", "BASTIEN: Dark, damp and always 14 degrees. Perfect for mushrooms. And for battles!"],
           after: ["BASTIEN: Bravo! The Quarry Badge. You've earned it."] } },
       { id: "paa_leader_post", x: 7, y: 5, sprite: "pa_bastien", dir: "down", move: "still", showIf: "beat_bastien", talk: ["BASTIEN: Every white button mushroom you've ever eaten is a cousin of the ones farmed down here.",
@@ -128,12 +128,12 @@
     props: [{ k: "koji_shelf", x: 0, y: 8 }, { k: "koji_shelf", x: 2, y: 8 }, { k: "koji_shelf", x: 4, y: 8 }, { k: "paper_lantern", x: 6, y: 8 },
       { k: "paper_lantern", x: 9, y: 8 }, { k: "koji_shelf", x: 10, y: 8 }, { k: "koji_shelf", x: 12, y: 8 }, { k: "koji_shelf", x: 14, y: 8 },
       { k: "brew_tools", x: 0, y: 4 }, { k: "rice_steamer", x: 14, y: 4 }, { k: "miso_barrels", x: 0, y: 18 }, { k: "sake_tank", x: 14, y: 18 }],
-    npcs: [{ id: "tka_t1", x: 12, y: 20, sprite: "farmhand", dir: "left", move: "still", trainer: T("Daichi", "Brewer", [["brewers_yeast", 80], ["citric_mold", 81]], 1620,
+    npcs: [{ id: "tka_t1", x: 12, y: 20, sprite: "farmhand", dir: "left", move: "still", trainer: T("Daichi", "Brewer", [["koji", 80], ["nameko", 81]], 1620,
         "Koji likes it warm and damp, like a summer day. Too hot and it turns into the wrong mold!", "Hot, hot! Okay, you win.") },
-      { id: "tka_t2", x: 3, y: 21, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Mei", "Koji Maker", [["green_mold", 81], ["brewers_yeast", 81], ["shiitake", 82]], 1640,
+      { id: "tka_t2", x: 3, y: 21, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Mei", "Koji Maker", [["koji", 81], ["shimeji", 81], ["weeping_milkcap", 82]], 1640,
         "Each tray needs one warm brazier. No more, no less!", "Just right. Like good koji.") },
       { id: "tka_leader", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", hideIf: "beat_haruka",
-        trainer: { name: "Haruka Mori", cls: "Leader", team: [["brewers_yeast", 83], ["citric_mold", 83], ["shiitake", 84], ["green_pepe", 84], ["brewers_yeast", 85]], sight: 0, money: 8500, leader: "badge_koji", flag: "beat_haruka",
+        trainer: { name: "Haruka Mori", cls: "Leader", team: [["koji", 83], ["nameko", 83], ["shimeji", 84], ["tsukiyotake", 84], ["lux_coeli", 85]], sight: 0, money: 8500, leader: "badge_koji", flag: "beat_haruka",
           before: ["HARUKA: Every tray just right! You have a brewer's patience.", "HARUKA: Koji makes miso, soy sauce and sake. Now let's see what it makes in a battle!"],
           after: ["HARUKA: Wonderful! Here is the Koji Badge."] } },
       { id: "tka_leader_post", x: 7, y: 5, sprite: "tk_haruka", dir: "down", move: "still", showIf: "beat_haruka", talk: ["HARUKA: People have grown koji here for over a thousand years. The spore sellers, called moyashi, keep the best strains alive.",
@@ -195,7 +195,7 @@
     put(R, [...span(14, 18, 15), [14, 16], [14, 17], [14, 18], [18, 16], [18, 17], [18, 18]], "o");   // the stairwell's walls; you go down the middle
     MR.MAPS.egypt = town({ id: "egypt", name: "Valley of the Kings, 1922", bg: "ground/egypt", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
       tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
-      enc: enc(62, [["earthball", 14], ["giant_puffball", 10], ["earthstar", 12], ["inky_cap", 10], ["citric_mold", 8]], [["earthball", 12], ["earthstar", 12], ["black_mold", 8], ["inky_cap", 10]]),
+      enc: enc(62, [["aspergillus_flavus", 12], ["desert_truffle", 10], ["desert_shaggy_mane", 12], ["histoplasma", 6], ["aspergillus_fumigatus", 8]], [["histoplasma", 12], ["aspergillus_fumigatus", 10], ["desert_shaggy_mane", 8], ["aspergillus_flavus", 8]]),
       props: [{ k: "b_egdig", x: 3, y: 3 }, { k: "b_egtent", x: 22, y: 3 }, { k: "eg_figtree", x: 14, y: 2 }, { k: "b_eglabtomb", x: 2, y: 15 }, { k: "b_eggym", x: 9, y: 17 }, { k: "b_eghouse", x: 24, y: 15 },
         { k: "arrival_ring", x: 9, y: 7 }, { k: "date_palm", x: 2, y: 9 }, { k: "date_palm", x: 27, y: 8 }, { k: "tamarisk", x: 12, y: 5 }, { k: "tamarisk", x: 19, y: 8 },
         { k: "water_jars", x: 9, y: 5 }, { k: "lantern_pole", x: 14, y: 10 }, { k: "lantern_pole", x: 17, y: 13 }, { k: "mine_cart", x: 19, y: 13 }, { k: "donkey", x: 21, y: 9 },
@@ -210,9 +210,9 @@
         { id: "eg_foreman", x: 13, y: 16, sprite: "eg_foreman", dir: "right", move: "still", talk: ["REIS MAHMOUD: My crew found the first stone step of this tomb. Sixteen steps down, then a sealed door.",
           "REIS MAHMOUD: Now half of them are coughing and the other half won't go in. They whisper about a curse.", "REIS MAHMOUD: Dr. Nour says to bring her what we see, not what we fear. I like that."] },
         { id: "eg_karim", x: 8, y: 13, sprite: "eg_waterboy", dir: "down", move: "wander", talk: ["KARIM: Water! Cool water for the diggers! Want some?", "KARIM: Grandmother says I can't go near the tomb. So I carry water to everyone who does!"] },
-        { id: "eg_tr1", x: 25, y: 13, sprite: "farmhand", dir: "left", move: "still", trainer: T("Yusuf", "Digger", [["earthball", 66], ["earthstar", 67]], 1300,
+        { id: "eg_tr1", x: 25, y: 13, sprite: "farmhand", dir: "left", move: "still", trainer: T("Yusuf", "Digger", [["desert_truffle", 66], ["desert_shaggy_mane", 67]], 1300,
           "We dig with baskets and brushes, very gently. Battling is the opposite!", "Gently, I said! Ha. You win.") },
-        { id: "eg_tr2", x: 7, y: 20, sprite: "b_student", dir: "up", move: "still", trainer: T("Evelyn", "Photographer", [["inky_cap", 66], ["citric_mold", 67], ["giant_puffball", 67]], 1300,
+        { id: "eg_tr2", x: 7, y: 20, sprite: "b_student", dir: "up", move: "still", trainer: T("Evelyn", "Photographer", [["histoplasma", 66], ["aspergillus_flavus", 67], ["desert_shaggy_mane", 67]], 1300,
           "Hold still, I need a picture of your team. Actually... let's battle!", "That one's going in the album.") }],
       signs: [{ x: 13, y: 6, text: "VALLEY OF THE KINGS, EGYPT. WINTER, 1922. For about 500 years, the kings of ancient Egypt were buried in tombs cut into these cliffs." },
         { x: 20, y: 13, text: "EAST: THE DRY WADI. Rock-rose and desert scrub grow in the old stream bed." }] });
@@ -226,12 +226,12 @@
       "##..wwwwwwwww......wwwww.RRR..##", "##..wwwwwwwww......wwwww.RRR..##", "##............................##", "################################", "################################"]);
     MR.MAPS.eg_wadi = town({ id: "eg_wadi", name: "Dry Wadi", music: "route", bg: "ground/eg_wadi", rows: R, heal: { map: "eg_dighouse", x: 7, y: 8 }, route: true,
       tuft: "rockrose_tuft", tuftAlt: ["desert_grass_tuft"],
-      enc: enc(64, [["earthball", 12], ["earthstar", 12], ["giant_puffball", 10], ["citric_mold", 10], ["green_mold", 10], ["stachybotrys", 6]], [["black_mold", 12], ["earthstar", 10], ["inky_cap", 10], ["green_mold", 10]]),
+      enc: enc(64, [["desert_truffle", 12], ["desert_shaggy_mane", 14], ["aspergillus_flavus", 10], ["aspergillus_fumigatus", 8]], [["histoplasma", 14], ["desert_shaggy_mane", 10], ["aspergillus_fumigatus", 10]]),
       props: [{ k: "date_palm", x: 26, y: 2 }, { k: "tamarisk", x: 18, y: 6 }, { k: "tamarisk", x: 4, y: 13 }, { k: "limestone_pile", x: 29, y: 15 }, { k: "basket_stack", x: 9, y: 7 }],
       warps: [{ x: 0, y: 11, to: "egypt", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "egypt", tx: 30, ty: 12, face: "left" }],
-      npcs: [{ id: "egw_t1", x: 17, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Hassan", "Camel Driver", [["giant_puffball", 67], ["earthball", 68]], 1340,
+      npcs: [{ id: "egw_t1", x: 17, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Hassan", "Camel Driver", [["desert_shaggy_mane", 67], ["desert_truffle", 68]], 1340,
           "My camels carry the dig's supplies from the river. They don't like mold either.", "Even my camels saw that coming.") },
-        { id: "egw_t2", x: 23, y: 16, sprite: "mycomaniac_f", dir: "up", move: "still", trainer: T("Clara", "Botanist", [["citric_mold", 67], ["green_mold", 68], ["stachybotrys", 68]], 1360,
+        { id: "egw_t2", x: 23, y: 16, sprite: "mycomaniac_f", dir: "up", move: "still", trainer: T("Clara", "Botanist", [["aspergillus_flavus", 67], ["aspergillus_fumigatus", 68], ["histoplasma", 68]], 1360,
           "Everything out here hides from the sun. The molds hide in the shade of rocks!", "I'll go back to my plant press.") }],
       signs: [{ x: 8, y: 6, text: "A dry stream bed. It may rain here once in a few years, and then it floods all at once." }] });
     put(MR.MAPS.eg_wadi.rows, [[8, 6]], "S");
@@ -263,7 +263,7 @@
       "##..::.....PPPPPPPPPP.....:...##", "##..::.....PPPPPPPPPP...BBBBB.##", "##.BBBB..www...::.......BBBBB.##", "##.BBBB..www...::.......BBBBB.##",
       "##............NNNN............##", "##............NNNN............##", "##wwwwwwwwww........wwwwwwwwww##", "##wwwwwwwwww........wwwwwwwwww##", "################################", "################################"]);
     MR.MAPS.alba = town({ id: "alba", name: "Alba", bg: "ground/alba", rows: R, heal: { map: "al_station", x: 7, y: 8 }, route: true, tuft: "oakleaf_tuft", tuftAlt: ["crocus_tuft"],
-      enc: enc(68, [["chanterelle", 12], ["saffron_milkcap", 12], ["parasol", 10], ["fairy_ring", 10], ["king_bolete", 8]], [["amethyst_deceiver", 14], ["honey_mushroom", 12], ["false_truffle", 8]]),
+      enc: enc(68, [["summer_truffle", 12], ["caesars_amanita", 10], ["red_cage", 10], ["noble_rot", 10], ["hat_thrower", 10], ["lasso_fungus", 6]], [["noble_rot", 10], ["red_cage", 10], ["lasso_fungus", 10], ["summer_truffle", 8]]),
       props: [{ k: "b_alstation", x: 3, y: 3 }, { k: "b_altower", x: 14, y: 3 }, { k: "b_almarket", x: 22, y: 3 }, { k: "b_algym", x: 3, y: 16 }, { k: "b_alhouse", x: 24, y: 15 }, { k: "al_oak", x: 14, y: 18 },
         { k: "al_fountain", x: 15, y: 9 }, { k: "cafe_set", x: 12, y: 14 }, { k: "cafe_set", x: 18, y: 14 }, { k: "iron_lamp", x: 10, y: 10 }, { k: "iron_lamp", x: 21, y: 13 },
         { k: "young_oak", x: 9, y: 6 }, { k: "linden", x: 19, y: 6 }, { k: "poplar", x: 2, y: 7 }, { k: "poplar", x: 29, y: 8 }, { k: "hazel_bush", x: 8, y: 13 }, { k: "hazel_bush", x: 23, y: 13 },
@@ -273,9 +273,9 @@
       objects: node("alba", 14, 19),
       npcs: [{ id: "al_guide", x: 13, y: 12, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["Benvenuto! Welcome to Alba, the white truffle town.", "Every autumn the whole town smells like truffles. The market is up north, and Nonna Rosa's walled grove is in the southwest corner."] },
         { id: "al_chef_town", x: 19, y: 10, sprite: "al_chef", dir: "left", move: "wander", talk: ["CHEF: Did you know truffle hunters keep their spots secret their whole lives?", "CHEF: Nonna Rosa won't even tell her own grandchildren!"] },
-        { id: "al_tr1", x: 25, y: 19, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Marco", "Truffle Hunter", [["false_truffle", 70], ["chanterelle", 71]], 1420,
+        { id: "al_tr1", x: 25, y: 19, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Marco", "Truffle Hunter", [["summer_truffle", 70], ["caesars_amanita", 71]], 1420,
           "My dog found three truffles this morning. Now I'm looking for a battle!", "My dog's better at this than me.") },
-        { id: "al_tr2", x: 8, y: 19, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Giulia", "Mycologist", [["saffron_milkcap", 70], ["king_bolete", 71], ["amethyst_deceiver", 71]], 1440,
+        { id: "al_tr2", x: 8, y: 19, sprite: "mycomaniac_f", dir: "right", move: "still", trainer: T("Giulia", "Mycologist", [["red_cage", 70], ["lasso_fungus", 71], ["hat_thrower", 71]], 1440,
           "The woods east of town are full of porcini this year!", "Okay, okay. Go see Nonna Rosa.") }],
       signs: [{ x: 13, y: 6, text: "ALBA, PIEDMONT, ITALY. A town of red brick towers, hazelnuts, and the famous white truffle." },
         { x: 7, y: 15, text: "NONNA ROSA'S TRUFFLE GROVE. Night visits only. Bring a good nose." }, { x: 28, y: 13, text: "EAST: THE TRUFFLE WOODS." }] });
@@ -288,12 +288,12 @@
       "##..........~~.wwwwww.::......##", "##.wwwwwwww.~~........::......##", "##.wwwwwwww.~~........::......##", "##.wwwwwwww.~~........::::::::##", "##.wwwwwwww.~~.wwwwww.::::::::##",
       "##.wwwwwwww.~~.wwwwww.........##", "##.wwwwwwww.~~.wwwwww.........##", "##..........~~................##", "################################", "################################"]);
     MR.MAPS.al_woods = town({ id: "al_woods", name: "Truffle Woods", music: "route", bg: "ground/al_woods", rows: R, heal: { map: "al_station", x: 7, y: 8 }, route: true, tuft: "oakleaf_tuft", tuftAlt: ["crocus_tuft"],
-      enc: enc(70, [["false_truffle", 14], ["chanterelle", 12], ["king_bolete", 10], ["hen_of_the_woods", 10], ["saffron_milkcap", 10], ["black_trumpet", 8]], [["false_truffle", 14], ["amethyst_deceiver", 12], ["honey_mushroom", 12], ["black_trumpet", 10]]),
+      enc: enc(70, [["white_truffle", 4], ["black_truffle", 8], ["summer_truffle", 12], ["caesars_amanita", 10], ["hat_thrower", 8], ["lasso_fungus", 8]], [["black_truffle", 8], ["white_truffle", 4], ["red_cage", 10], ["lasso_fungus", 10]]),
       props: [{ k: "young_oak", x: 9, y: 3 }, { k: "linden", x: 17, y: 3 }, { k: "poplar", x: 24, y: 9 }, { k: "hazel_bush", x: 3, y: 12 }, { k: "hazel_bush", x: 26, y: 21 }, { k: "young_oak", x: 26, y: 14 }],
       warps: [{ x: 0, y: 11, to: "alba", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "alba", tx: 30, ty: 12, face: "left" }],
-      npcs: [{ id: "alw_t1", x: 16, y: 7, sprite: "hunter_beard", dir: "down", move: "still", trainer: T("Beppe", "Truffle Hunter", [["false_truffle", 71], ["hen_of_the_woods", 72]], 1460,
+      npcs: [{ id: "alw_t1", x: 16, y: 7, sprite: "hunter_beard", dir: "down", move: "still", trainer: T("Beppe", "Truffle Hunter", [["black_truffle", 71], ["summer_truffle", 72]], 1460,
           "Shh! My dog is working. Fine, a quick battle.", "Don't follow me home. My spots are secret!") },
-        { id: "alw_t2", x: 27, y: 17, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Chiara", "Hazel Farmer", [["chanterelle", 71], ["king_bolete", 72], ["black_trumpet", 72]], 1460,
+        { id: "alw_t2", x: 27, y: 17, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Chiara", "Hazel Farmer", [["caesars_amanita", 71], ["noble_rot", 72], ["red_cage", 72]], 1460,
           "Hazelnut trees and truffles help each other underground. Like my team!", "My hazels are still the best.") }],
       signs: [] });
   }
@@ -324,7 +324,7 @@
       "##.......wwww......wwww.......##", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "################################", "################################"]);
     put(R, [[30, 19], [31, 19], [30, 20], [31, 20], [30, 21], [31, 21]], "T");
     MR.MAPS.paris = town({ id: "paris", name: "Paris", bg: "ground/paris", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, tuft: "dandelion_tuft", tuftAlt: ["daisy_tuft"],
-      enc: enc(72, [["fairy_ring", 14], ["parasol", 10], ["inky_cap", 12], ["scarlet_cup", 8], ["shaggy_mane", 10]], [["inky_cap", 12], ["fairy_ring", 12], ["honey_mushroom", 10]]),
+      enc: enc(72, [["horse_mushroom", 12], ["crack_top_agaricus", 12], ["cannonball", 10], ["zombie_fly", 10], ["giant_polypore", 8], ["dutch_elm", 6]], [["zombie_fly", 10], ["white_cheese_polypore", 10], ["cannonball", 8], ["giant_polypore", 8]]),
       props: [{ k: "b_pastation", x: 3, y: 3 }, { k: "b_pacheese", x: 22, y: 3 }, { k: "pa_plane", x: 14, y: 2 }, { k: "b_painstitute", x: 2, y: 14 }, { k: "b_pagym", x: 14, y: 16 }, { k: "b_pahouse", x: 24, y: 14 },
         { k: "metro_entrance", x: 11, y: 8 }, { k: "flower_cart", x: 18, y: 8 }, { k: "pa_fountain", x: 18, y: 14 }, { k: "cafe_wicker", x: 11, y: 14 },
         { k: "paris_lamp", x: 10, y: 10 }, { k: "paris_lamp", x: 21, y: 10 }, { k: "paris_lamp", x: 10, y: 13 }, { k: "paris_lamp", x: 22, y: 13 },
@@ -335,9 +335,9 @@
       npcs: [{ id: "pa_guide", x: 18, y: 17, sprite: "pa_guide", dir: "left", move: "still", talk: ["The little temple there goes down into the old quarries. Bastien grows his mushrooms down there, the old way.",
           "Under Paris there are about 300 kilometers of tunnels. Builders dug out the limestone to build the city above!", "Later, millions of old bones were moved down there from crowded cemeteries. That part is the Catacombs."] },
         { id: "pa_kid", x: 8, y: 12, sprite: "j_kid", dir: "right", move: "wander", talk: ["Fairy rings pop up in the park after rain. Mama says never to eat them, some look-alikes are poisonous."] },
-        { id: "pa_tr1", x: 25, y: 9, sprite: "moldmaster_f", dir: "left", move: "still", trainer: T("Amélie", "Cheese Maker", [["citric_mold", 74], ["green_mold", 75]], 1500,
+        { id: "pa_tr1", x: 25, y: 9, sprite: "moldmaster_f", dir: "left", move: "still", trainer: T("Amélie", "Cheese Maker", [["roquefort_mold", 74], ["camembert_mold", 75]], 1500,
           "Good cheese needs good mold. Want to see mine?", "Magnifique! You win.") },
-        { id: "pa_tr2", x: 6, y: 9, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: T("Louis", "Microbiologist", [["inky_cap", 74], ["shaggy_mane", 75], ["green_mold", 75]], 1500,
+        { id: "pa_tr2", x: 6, y: 9, sprite: "mycomaniac_m", dir: "right", move: "still", trainer: T("Louis", "Microbiologist", [["zombie_fly", 74], ["dutch_elm", 75], ["cannonball", 75]], 1500,
           "I keep my flasks clean. Let's see if your team is as tidy.", "Germs come from germs. Wins come from training!") }],
       signs: [{ x: 13, y: 6, text: "PARIS, FRANCE. The city where the button mushroom was first farmed, and where swan-neck flasks proved that germs come from germs." },
         { x: 19, y: 16, text: "THE QUARRIES. Mushroom farm and Catacombs below. Follow the black line!" }, { x: 29, y: 13, text: "EAST: TO THE OLD QUARRY TUNNELS." }] });
@@ -350,12 +350,12 @@
       "####...##www.....mmmm.###...####", "####www######...#########...####", "####www######...#########.~~####", "####www######...#########.~~####", "####www.....................####",
       "####.....mmmmmmmmmmmmmm.....####", "####........................####", "################################", "################################", "################################", "################################"]);
     MR.MAPS.pa_quarry = town({ id: "pa_quarry", name: "Old Quarry Tunnels", music: "route", bg: "ground/pa_quarry", rows: R, heal: { map: "pa_station", x: 7, y: 8 }, route: true, dark: 0.2, outdoor: false, banner: true,
-      enc: enc(74, [["shaggy_mane", 12], ["inky_cap", 12], ["straw_mushroom", 12], ["oyster", 10], ["green_mold", 10], ["chocolate_tube", 8]], [["shaggy_mane", 12], ["wolfs_milk", 10], ["oyster", 10], ["green_mold", 10]]),
+      enc: enc(74, [["button_mushroom", 14], ["roquefort_mold", 10], ["camembert_mold", 10], ["lascaux_mold", 6], ["white_cheese_polypore", 8]], [["button_mushroom", 12], ["lascaux_mold", 10], ["roquefort_mold", 8], ["camembert_mold", 8]]),
       warps: [{ x: 0, y: 11, to: "paris", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "paris", tx: 30, ty: 12, face: "left" }],
       npcs: [{ id: "paq_farmer", x: 13, y: 4, sprite: "farmhand", dir: "down", move: "still", talk: ["These long beds are horse manure and straw. Mushroom farmers piled them up down here 150 years ago.", "Button mushrooms love it: dark, damp, and always the same temperature, summer or winter."] },
-        { id: "paq_t1", x: 12, y: 17, sprite: "cavediver_m", dir: "up", move: "still", trainer: T("Théo", "Cataphile", [["oyster", 75], ["shaggy_mane", 76]], 1520,
+        { id: "paq_t1", x: 12, y: 17, sprite: "cavediver_m", dir: "up", move: "still", trainer: T("Théo", "Cataphile", [["button_mushroom", 75], ["white_cheese_polypore", 76]], 1520,
           "Explorers like me map the old tunnels. It's easy to get lost down here!", "I'd better check my map.") },
-        { id: "paq_t2", x: 26, y: 12, sprite: "cavediver_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["chocolate_tube", 75], ["wolfs_milk", 76], ["inky_cap", 76]], 1520,
+        { id: "paq_t2", x: 26, y: 12, sprite: "cavediver_f", dir: "left", move: "still", trainer: T("Inès", "Cataphile", [["lascaux_mold", 75], ["crack_top_agaricus", 76], ["horse_mushroom", 76]], 1520,
           "Slime molds love these damp walls. So do I!", "Back to mapping, then.") }],
       signs: [] });
   }
@@ -385,7 +385,7 @@
       "##BBBBBBB..BBBB..wwwww..BBBBB.##", "##BBBBBBB..BBBB..wwwww..BBBBB.##", "##BBBBBBB........wwwww..BBBBB.##", "##............................##",
       "##wwwwwwwwwwww....wwwwwwwwwwww##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "##~~~~~~~~~~~~~==~~~~~~~~~~~~~##", "################################", "################################"]);
     MR.MAPS.tokyo = town({ id: "tokyo", name: "Tokyo", bg: "ground/tokyo", rows: R, heal: { map: "tk_station", x: 7, y: 8 }, route: true, tuft: "ginkgo_tuft", tuftAlt: ["fern_tuft"],
-      enc: enc(76, [["shiitake", 12], ["wood_ear", 10], ["inky_cap", 10], ["fairy_ring", 10], ["matsutake", 6]], [["honey_mushroom", 12], ["bitter_oyster", 10], ["wood_ear", 10]]),
+      enc: enc(76, [["shimeji", 12], ["nameko", 12], ["koji", 10], ["green_cracking_russula", 10], ["weeping_milkcap", 10], ["split_gill", 10]], [["physarum", 10], ["split_gill", 10], ["nameko", 10], ["frog_chytrid", 6]]),
       props: [{ k: "b_tkstation", x: 3, y: 3 }, { k: "b_tkmiso", x: 22, y: 3 }, { k: "tk_ginkgo", x: 14, y: 2 }, { k: "b_tkbrewery", x: 2, y: 14 }, { k: "b_tkgym", x: 11, y: 14 }, { k: "b_tkhouse", x: 24, y: 14 },
         { k: "torii", x: 11, y: 8 }, { k: "ferry_pier", x: 13, y: 21 }, { k: "tk_stone_lantern", x: 13, y: 4 }, { k: "tk_stone_lantern", x: 18, y: 4 }, { k: "red_maple", x: 9, y: 7 }, { k: "ginkgo_young", x: 20, y: 7 },
         { k: "vending", x: 9, y: 5 }, { k: "paper_lantern", x: 21, y: 13 }, { k: "paper_lantern", x: 10, y: 13 }, { k: "plant_steps", x: 29, y: 16 }, { k: "red_maple", x: 27, y: 9 }],
@@ -393,9 +393,9 @@
         door(12, 15, "tk_arena"), door(13, 15, "tk_arena")],
       objects: node("tokyo", 14, 3).concat([15, 16].map((x) => ({ id: "tk_ferry" + x, x, y: 21, sprite: null, script: "tk_ferry" }))),
       npcs: [{ id: "tk_guide_town", x: 17, y: 12, sprite: "ranger_qingyuan", dir: "down", move: "still", talk: ["Welcome to Tokyo! This old neighborhood still has a miso shop and a sake brewery.", "Haruka Mori grows the brewery's koji. Her koji room is the gym, by the brewery.", "The ferry at the pier goes to Hachijo-jima. It's part of Tokyo, even though it's an island far out at sea!"] },
-        { id: "tk_tr1", x: 27, y: 12, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Yui", "Mushroom Farmer", [["shiitake", 78], ["wood_ear", 79]], 1580,
+        { id: "tk_tr1", x: 27, y: 12, sprite: "greenthumb_f", dir: "left", move: "still", trainer: T("Yui", "Mushroom Farmer", [["shimeji", 78], ["nameko", 79]], 1580,
           "Shiitake logs in my backyard! Want to see what they can do?", "I'll stick to growing them.") },
-        { id: "tk_tr2", x: 4, y: 13, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Kenji", "Brewer", [["brewers_yeast", 78], ["citric_mold", 79], ["green_mold", 79]], 1580,
+        { id: "tk_tr2", x: 4, y: 13, sprite: "moldmaster_m", dir: "right", move: "still", trainer: T("Kenji", "Brewer", [["koji", 78], ["split_gill", 79], ["green_cracking_russula", 79]], 1580,
           "Molds and yeasts working together. That's brewing!", "Kanpai! You win.") }],
       signs: [{ x: 13, y: 10, text: "TOKYO, JAPAN. Koji mold is Japan's national fungus. You'll taste it in the miso, the soy sauce and the sake." },
         { x: 17, y: 18, text: "FERRY PIER. Ferry to Hachijo-jima, the island of glowing mushrooms." }] });
@@ -408,14 +408,14 @@
       "##........wwwwwwww.::.........##", "##........wwwwwwww.::.........##", "##........wwwwwwww.::.........##", "##........wwwwwwww.::::::::::.##", "##.RRR....wwwwwwww.::::::::::.##",
       "##.RRR........................##", "##....................wwwwwww.##", "##....................wwwwwww.##", "################################", "################################"]);
     MR.MAPS.tk_glow = town({ id: "tk_glow", name: "Hachijo-jima Glow Forest", music: "route", bg: "ground/tk_glow", rows: R, heal: { map: "tk_station", x: 7, y: 8 }, route: true, tuft: "fern_tuft", tuftAlt: ["ginkgo_tuft"],
-      enc: enc(78, [["green_pepe", 12], ["wood_ear", 10], ["shiitake", 10], ["honey_mushroom", 10], ["jack_o_lantern", 8]], [["green_pepe", 18], ["bitter_oyster", 14], ["jack_o_lantern", 12], ["honey_mushroom", 10]]),
+      enc: enc(78, [["poison_fire_coral", 4], ["physarum", 10], ["frog_chytrid", 8], ["green_cracking_russula", 8], ["weeping_milkcap", 8]], [["lux_coeli", 10], ["tsukiyotake", 12], ["physarum", 8], ["frog_chytrid", 8], ["poison_fire_coral", 3]]),
       props: [{ k: "tree_fern", x: 22, y: 5 }, { k: "tree_fern", x: 7, y: 19 }, { k: "fallen_log", x: 12, y: 6 }, { k: "fallen_log", x: 24, y: 13 }, { k: "tree_fern", x: 28, y: 18 }],
       warps: [{ x: 0, y: 11, to: "tokyo", tx: 15, ty: 20, face: "up" }, { x: 0, y: 12, to: "tokyo", tx: 16, ty: 20, face: "up" }],
       npcs: [{ id: "tk_nightguide", x: 21, y: 11, sprite: "tk_guide", dir: "left", move: "still", talk: ["Come back after dark! In the rainy season, little mushrooms on the dead palm leaves here glow green.",
           "Locals call them hato-no-hi, pigeon's fire. Scientists named one Mycena lux-coeli: 'light of heaven'.", "Nobody knows for sure why they glow. Maybe the light calls in insects that spread their spores."] },
-        { id: "tkg_t1", x: 9, y: 4, sprite: "mycomaniac_f", dir: "down", move: "still", trainer: T("Aoi", "Night Hiker", [["green_pepe", 79], ["jack_o_lantern", 80]], 1620,
+        { id: "tkg_t1", x: 9, y: 4, sprite: "mycomaniac_f", dir: "down", move: "still", trainer: T("Aoi", "Night Hiker", [["lux_coeli", 79], ["tsukiyotake", 80]], 1620,
           "Lights off, eyes open! The mushrooms are the only lamps out here.", "Even in the dark, you're bright.") },
-        { id: "tkg_t2", x: 25, y: 16, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Ren", "Island Ranger", [["bitter_oyster", 79], ["honey_mushroom", 80], ["wood_ear", 80]], 1620,
+        { id: "tkg_t2", x: 25, y: 16, sprite: "greenthumb_m", dir: "left", move: "still", trainer: T("Ren", "Island Ranger", [["physarum", 79], ["frog_chytrid", 80], ["poison_fire_coral", 80]], 1620,
           "I protect this forest. Battling helps me stay sharp.", "Please stay on the path, okay?") }],
       signs: [] });
   }
@@ -424,12 +424,12 @@
   // A Saxon village under a castle crag, an old beech forest with a bat cave, and a bat scientist who dresses like a stage vampire.
   // The real story here is the bats: a cold-loving fungus, Pseudogymnoascus destructans, grows on them while they hibernate.
   gym("tr_arena", "Bat Cave", ["transylvania", 25, 9], { dark: 0.3,
-    npcs: [{ id: "tra_t1", x: 12, y: 19, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ioana", "Bat Biologist", [["wolfs_milk", 85], ["black_mold", 86]], 1720,
+    npcs: [{ id: "tra_t1", x: 12, y: 19, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ioana", "Bat Biologist", [["white_nose", 85], ["dead_mans_fingers", 86]], 1720,
         "Shh! Battles are loud. Let's keep this one quick.", "Okay. Now tiptoe, please.") },
-      { id: "tra_t2", x: 3, y: 21, sprite: "cavediver_m", dir: "right", move: "still", trainer: T("Andrei", "Caver", [["bleeding_tooth", 85], ["jack_o_lantern", 86], ["amethyst_deceiver", 86]], 1720,
+      { id: "tra_t2", x: 3, y: 21, sprite: "cavediver_m", dir: "right", move: "still", trainer: T("Andrei", "Caver", [["devils_fingers", 85], ["white_nose", 86], ["spotted_bolete", 86]], 1720,
         "Wooden planks creak. Stone doesn't. Remember that in there!", "Mind your step past the sleepers.") },
       { id: "tra_leader", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", hideIf: "beat_mirela",
-        trainer: { name: "Dr. Mirela Lupu", cls: "Leader", team: [["bleeding_tooth", 87], ["black_mold", 87], ["jack_o_lantern", 88], ["amethyst_deceiver", 88], ["chicken_woods", 89]], sight: 0, money: 8900, leader: "badge_wing", flag: "beat_mirela",
+        trainer: { name: "Dr. Mirela Lupu", cls: "Leader", team: [["white_nose", 87], ["death_cap", 87], ["dead_mans_fingers", 88], ["devils_fingers", 88], ["beefsteak_fungus", 89]], sight: 0, money: 8900, leader: "badge_wing", flag: "beat_mirela",
           before: ["MIRELA: Goooood evening... Ha! Don't worry. The cape is for the tourists. I'm a bat scientist.", "MIRELA: You crossed my cave without waking a single bat. They thank you. Now, let's battle!"],
           after: ["MIRELA: Splendid! The Wing Badge is yours. Wear it with a dramatic swish."] } },
       { id: "tra_leader_post", x: 7, y: 5, sprite: "tr_mirela", dir: "down", move: "still", showIf: "beat_mirela", talk: [
@@ -467,7 +467,7 @@
       "##.......~~..BBBBBB...........##", "##wwwwww.~~..........wwwwwwww.##", "##wwwwww.~~..........wwwwwwww.##", "################################", "################################"]);
     MR.MAPS.transylvania = town({ id: "transylvania", name: "Transylvania", bg: "ground/transylvania", rows: R, heal: { map: "tr_station", x: 7, y: 8 }, route: true,
       tuft: "beechleaf_tuft", tuftAlt: ["crocus_fern_tuft"],
-      enc: enc(82, [["amethyst_deceiver", 12], ["turkey_tail", 10], ["honey_mushroom", 10], ["oyster", 8], ["chicken_woods", 6]], [["bleeding_tooth", 10], ["jack_o_lantern", 10], ["wolfs_milk", 8], ["honey_mushroom", 10]]),
+      enc: enc(82, [["garlic_parachute", 12], ["platterful", 10], ["red_cracking_bolete", 10], ["blood_red_russula", 10], ["spiny_puffball", 10], ["beefsteak_fungus", 8]], [["dead_mans_fingers", 10], ["devils_fingers", 8], ["white_nose", 8], ["platterful", 8]]),
       props: [{ k: "b_trstation", x: 2, y: 3 }, { k: "b_trmarket", x: 13, y: 3 }, { k: "tr_castle", x: 22, y: 1 }, { k: "b_trgym", x: 24, y: 7 }, { k: "tr_beech", x: 2, y: 16 },
         { k: "b_trchurch", x: 13, y: 17 }, { k: "b_trhouse", x: 24, y: 15 },
         { k: "hay_cart", x: 16, y: 9 }, { k: "tr_well", x: 13, y: 14 }, { k: "garlic_stand", x: 20, y: 8 }, { k: "haystack", x: 7, y: 14 }, { k: "tr_lantern", x: 11, y: 10 },
@@ -480,9 +480,9 @@
         { id: "tr_farmer", x: 21, y: 9, sprite: "tr_farmer", dir: "left", move: "still", talk: ["FARMER: Garlic keeps vampires away? Ha! I grow it because it sells.",
           "FARMER: In the beech woods grows a little mushroom that smells just like garlic. The garlic parachute! My grandmother put it in soup.",
           "FARMER: Dr. Lupu? She runs the gym in the cave below the castle. Dresses like a vampire, talks like a professor."] },
-        { id: "tr_tr1", x: 21, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Radu", "Shepherd", [["honey_mushroom", 82], ["oyster", 83]], 1660,
+        { id: "tr_tr1", x: 21, y: 13, sprite: "hunter_beard", dir: "left", move: "still", trainer: T("Radu", "Shepherd", [["garlic_parachute", 82], ["platterful", 83]], 1660,
           "My sheep graze on the hills all summer. My mushrooms graze on old logs!", "Back to the flock, then.") },
-        { id: "tr_tr2", x: 7, y: 18, sprite: "greenthumb_f", dir: "up", move: "still", trainer: T("Elena", "Forager", [["amethyst_deceiver", 83], ["chicken_woods", 83], ["turkey_tail", 84]], 1680,
+        { id: "tr_tr2", x: 7, y: 18, sprite: "greenthumb_f", dir: "up", move: "still", trainer: T("Elena", "Forager", [["blood_red_russula", 83], ["red_cracking_bolete", 83], ["spiny_puffball", 84]], 1680,
           "The beech woods are full of mushrooms in autumn. Let me show you mine!", "Good hunting out there.") }],
       signs: [{ x: 11, y: 13, text: "TRANSYLVANIA, ROMANIA. Old beech forests, painted Saxon villages, and castles on rocky hills." },
         { x: 29, y: 10, text: "EAST: THE BEECH FOREST. The bat cave is closed to visitors from October to April." },
@@ -498,14 +498,14 @@
       "##.....................www~~..##", "##.wwwwwwwwww..........www~~..##", "##.wwwwwwwwww.............~~..##", "################################", "################################"]);
     MR.MAPS.tr_forest = town({ id: "tr_forest", name: "Carpathian Beech Forest", music: "route", bg: "ground/tr_forest", rows: R, heal: { map: "tr_station", x: 7, y: 8 }, route: true,
       tuft: "beechleaf_tuft", tuftAlt: ["crocus_fern_tuft"],
-      enc: enc(84, [["amethyst_deceiver", 12], ["artists_conk", 10], ["chicken_woods", 10], ["bleeding_tooth", 8], ["dog_vomit_slime", 8]], [["jack_o_lantern", 12], ["bleeding_tooth", 10], ["wolfs_milk", 10], ["black_mold", 6]]),
+      enc: enc(84, [["death_cap", 6], ["panther_cap", 8], ["spotted_bolete", 10], ["beefsteak_fungus", 10], ["devils_fingers", 8], ["spiny_puffball", 8]], [["white_nose", 10], ["dead_mans_fingers", 10], ["death_cap", 6], ["garlic_parachute", 8]]),
       props: [{ k: "beech_young", x: 3, y: 13 }, { k: "dark_fir", x: 17, y: 19 }, { k: "beech_log", x: 13, y: 15 }, { k: "beech_young", x: 22, y: 9 }, { k: "dark_fir", x: 8, y: 2 }],
       warps: [{ x: 0, y: 11, to: "transylvania", tx: 30, ty: 11, face: "left" }, { x: 0, y: 12, to: "transylvania", tx: 30, ty: 12, face: "left" }],
       npcs: [{ id: "trf_ranger", x: 19, y: 7, sprite: "ranger_alpine", dir: "down", move: "still", talk: ["RANGER: Some of these beech trees are hundreds of years old. Old forests like this are rare in Europe now.",
           "RANGER: See that red, tongue-shaped thing on the old oak by the stream? Beefsteak fungus. Cut it and it even oozes red juice.", "RANGER: Tourists think it's a vampire's dinner. It's just a fungus slowly rotting the oak's heartwood."] },
-        { id: "trf_t1", x: 12, y: 6, sprite: "farmhand", dir: "up", move: "still", trainer: T("Mihai", "Woodcutter", [["artists_conk", 84], ["turkey_tail", 85]], 1700,
+        { id: "trf_t1", x: 12, y: 6, sprite: "farmhand", dir: "up", move: "still", trainer: T("Mihai", "Woodcutter", [["beefsteak_fungus", 84], ["dead_mans_fingers", 85]], 1700,
           "I only cut the trees the forest service marks. The old giants stay!", "Timber! Oh, that was me falling.") },
-        { id: "trf_t2", x: 22, y: 15, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ana", "Bat Counter", [["jack_o_lantern", 84], ["bleeding_tooth", 85], ["wolfs_milk", 85]], 1700,
+        { id: "trf_t2", x: 22, y: 15, sprite: "mycomaniac_f", dir: "left", move: "still", trainer: T("Ana", "Bat Counter", [["white_nose", 84], ["panther_cap", 85], ["death_cap", 85]], 1700,
           "I count bats leaving the cave at dusk. Last night: 1,204. Now, battle!", "1,205... Sorry, I lost count.") }],
       signs: [{ x: 15, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." },
         { x: 16, y: 4, text: "BAT CAVE. Bats are hibernating. Please do not enter from October to April. Waking up costs a bat fat it needs to survive the winter." }] });

@@ -115,6 +115,87 @@ MR.MOVES = {
   mold_bloom:  { name: "Mold Bloom",   type: "MOLD", cat: "S", pow: 90, acc: 100, pp: 10, desc: "The colony doubles again and again until it covers the foe." },
   conidia_blast:{ name: "Conidia Blast", type: "MOLD", cat: "S", pow: 110, acc: 85, pp: 5, desc: "Bursts long chains of dry conidia, the spores molds send out on the air." },
 
+  // ======== Expansion moves (the 77 species found after the E.F. Radiotroph): each has its own animation in 47_move_fx.js ========
+  // ---- ROOT ----
+  truffle_scent: { name: "Truffle Scent",  type: "ROOT", cat: "X", acc: 100, pp: 15, eff: { stat: { target: "foe", spd: -2 } }, desc: "Ripe truffle aroma drifts up through the soil, the smell that draws pigs, dogs and squirrels. Sharply lowers the foe's Sp. Def." },
+  truffle_dig:   { name: "Truffle Dig",    type: "ROOT", cat: "P", pow: 90, acc: 100, pp: 10, desc: "Bursts up out of the ground under the foe, the way a truffle hunter's dog digs one out." },
+  golden_ridges: { name: "Golden Ridges",  type: "ROOT", cat: "S", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", spa: -1, chance: 20 } }, desc: "Waves of golden forked ridges ripple out from its stem. May lower Sp. Atk." },
+  shiro_ring:    { name: "Shiro Ring",     type: "ROOT", cat: "S", pow: 85, acc: 100, pp: 10, desc: "Its dense white mycelial ring, the shiro, closes around the foe underground." },
+  caesars_crown: { name: "Caesar's Crown", type: "ROOT", cat: "P", pow: 95, acc: 95, pp: 10, desc: "Its orange cap bursts out of its white egg and crowns the foe. Ancient Roman emperors loved this mushroom." },
+  cesium_sponge: { name: "Cesium Sponge",  type: "ROOT", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "self", spd: 1, chance: 30 } }, desc: "Soaks up minerals from the ground, radioactive cesium included, and locks them in its flesh. May raise its Sp. Def." },
+  blue_bruise:   { name: "Blue Bruise",    type: "ROOT", cat: "P", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", def: -1, chance: 30 } }, desc: "A bolete's yellow flesh turns blue the instant it's hurt. May lower Defense." },
+  milk_flood:    { name: "Milk Flood",     type: "ROOT", cat: "S", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", spe: -1, chance: 50 } }, desc: "Pours out a flood of sticky white latex. May lower Speed." },
+  mosaic_crack:  { name: "Mosaic Crack",   type: "ROOT", cat: "P", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", def: -1, chance: 20 } }, desc: "Its cap skin splits into a green mosaic and the pieces fly. May lower Defense." },
+  cortina_veil:  { name: "Cortina Veil",   type: "ROOT", cat: "X", acc: null, pp: 10, pri: 4, eff: { protect: true }, desc: "Hides behind a cobweb-like veil, the cortina. Blocks attacks this turn." },
+  // ---- SOIL ----
+  termite_tower: { name: "Termite Tower",  type: "SOIL", cat: "P", pow: 100, acc: 90, pp: 5, desc: "Punches its pointed cap up through a termite mound's clay wall, right under the foe." },
+  fungus_garden: { name: "Fungus Garden",  type: "SOIL", cat: "X", acc: null, pp: 10, eff: { stat: { target: "self", def: 1, spd: 1 } }, desc: "Its ant farmers patch the garden around it with fresh leaf bits. Raises Defense and Sp. Def." },
+  tongue_lash:   { name: "Tongue Lash",    type: "SOIL", cat: "P", pow: 75, acc: 100, pp: 15, eff: { flinch: 20 }, desc: "Lashes the foe with a black earth tongue. May make it flinch." },
+  flush_out:     { name: "Flush",          type: "SOIL", cat: "P", pow: 20, acc: 100, pp: 15, eff: { multi: [2, 5] }, desc: "A whole flush of buttons pops up from the compost bed. Hits 2 to 5 times." },
+  anise_gallop:  { name: "Anise Gallop",   type: "SOIL", cat: "P", pow: 85, acc: 100, pp: 10, desc: "Gallops across the pasture leaving a sweet smell of aniseed." },
+  salt_crust:    { name: "Salt Crust",     type: "SOIL", cat: "S", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", def: -1, chance: 30 } }, desc: "Flings road salt and flakes of its cracked crust. May lower Defense." },
+  garlic_breath: { name: "Garlic Breath",  type: "SOIL", cat: "X", acc: 100, pp: 15, eff: { stat: { target: "foe", atk: -1, spa: -1 } }, desc: "A blast of pure garlic smell. Lowers the foe's Attack and Sp. Atk." },
+  // ---- ROT ----
+  dye_bath:      { name: "Dye Bath",       type: "ROT", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", acc: -1, chance: 30 } }, desc: "Splashes the foe with its golden-brown dye, the color weavers use it for. May lower accuracy." },
+  water_store:   { name: "Water Store",    type: "ROT", cat: "X", acc: null, pp: 10, eff: { stat: { target: "self", spd: 2 } }, desc: "Its soft, cheese-like flesh soaks up water like a sponge. Sharply raises Sp. Def." },
+  beefsteak_bleed:{ name: "Beefsteak Bleed", type: "ROT", cat: "P", pow: 80, acc: 100, pp: 15, eff: { flinch: 20 }, desc: "Oozes blood-red juice all over the foe. It's only a fungus, but it looks awful. May make the foe flinch." },
+  gill_curl:     { name: "Gill Curl",      type: "ROT", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", def: 1, spd: 1 } }, desc: "Its split gills roll shut to keep its spores safe. Raises Defense and Sp. Def." },
+  cord_pull:     { name: "Cord Pull",      type: "ROT", cat: "P", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Its thick white cords grab the foe from under the leaves. May lower Speed." },
+  grave_grasp:   { name: "Grave Grasp",    type: "ROT", cat: "P", pow: 85, acc: 100, pp: 10, eff: { flinch: 20 }, desc: "Black fingers rise from the ground and grab. May make the foe flinch." },
+  slick_coat:    { name: "Slick Coat",     type: "ROT", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", def: 1, spe: 1 } }, desc: "Coats itself in thick, clear slime. Raises Defense and Speed." },
+  bouquet_burst: { name: "Bouquet Burst",  type: "ROT", cat: "P", pow: 20, acc: 100, pp: 15, eff: { multi: [2, 5] }, desc: "Its whole bouquet of little caps strikes at once. Hits 2 to 5 times." },
+  turquoise_stain:{ name: "Turquoise Stain", type: "ROT", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", spd: -1, chance: 30 } }, desc: "Stains the foe a bright blue-green, like the wood it lives in. May lower Sp. Def." },
+  // ---- SHELF ----
+  moss_mantle:   { name: "Moss Mantle",    type: "SHELF", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", def: 1, spd: 1 } }, desc: "Grows so slowly and steadily that moss covers it. Raises Defense and Sp. Def." },
+  resin_band:    { name: "Resin Band",     type: "SHELF", cat: "S", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Sticky red resin from its belt glues the foe in place. May lower Speed." },
+  violet_teeth:  { name: "Violet Teeth",   type: "SHELF", cat: "P", pow: 25, acc: 100, pp: 15, eff: { multi: [2, 5] }, desc: "Rows of little violet teeth nibble the foe. Hits 2 to 5 times." },
+  cinnabar_flash:{ name: "Cinnabar Flash", type: "SHELF", cat: "S", pow: 85, acc: 100, pp: 10, desc: "Flashes its blazing red-orange pores. Its pigment, cinnabarin, even fights bacteria." },
+  ink_bruise:    { name: "Ink Bruise",     type: "SHELF", cat: "P", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "foe", acc: -1, chance: 20 } }, desc: "Wherever it's touched it turns ink-black. May lower accuracy." },
+  golden_lacquer:{ name: "Golden Lacquer", type: "SHELF", cat: "S", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "self", def: 1, chance: 30 } }, desc: "Flashes its golden lacquered crust. May raise its Defense." },
+  // ---- PARASITE ----
+  coral_veins:   { name: "Coral Veins",    type: "PARASITE", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", spd: -1, chance: 30 } }, desc: "Pink veins spread into the foe the way they spread into its host fungus. May lower Sp. Def." },
+  sap_block:     { name: "Sap Block",      type: "PARASITE", cat: "S", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Blocks the foe's sap channels the way it blocks an elm's. May lower Speed." },
+  canker_girdle: { name: "Canker Girdle",  type: "PARASITE", cat: "P", pow: 90, acc: 95, pp: 10, desc: "An orange canker rings the foe like a girdled chestnut trunk." },
+  zoospore_swarm:{ name: "Zoospore Swarm", type: "PARASITE", cat: "S", pow: 20, acc: 100, pp: 15, eff: { multi: [2, 5] }, desc: "Swimming spores with whip-like tails swarm the foe. Hits 2 to 5 times." },
+  winter_fuzz:   { name: "Winter Fuzz",    type: "PARASITE", cat: "S", pow: 75, acc: 100, pp: 15, eff: { status: "FRZ", chance: 15 }, desc: "A cold-loving white fuzz creeps over the foe. May freeze it." },
+  summit_spores: { name: "Summit Spores",  type: "PARASITE", cat: "S", pow: 85, acc: 100, pp: 10, eff: { confuse: 20 }, desc: "Climbs high and shoots a halo of sticky spores down on the foe. May confuse." },
+  spore_shaker:  { name: "Spore Shaker",   type: "PARASITE", cat: "P", pow: 75, acc: 100, pp: 15, eff: { confuse: 20 }, desc: "Flies over the foe shaking out spores like a salt shaker. May confuse." },
+  lasso_loop:    { name: "Lasso Loop",     type: "PARASITE", cat: "P", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", spe: -1 } }, desc: "A sticky hyphal loop snaps shut around the foe. Lowers Speed." },
+  pin_forest:    { name: "Pin Forest",     type: "PARASITE", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", spa: -1, chance: 20 } }, desc: "A forest of glassy pin hairs sprouts all over the foe. May lower Sp. Atk." },
+  // ---- MOLD ----
+  aflatoxin:     { name: "Aflatoxin",      type: "MOLD", cat: "X", acc: 85, pp: 10, eff: { status: "TOX" }, desc: "One of the most poisonous natural chemicals there is. Badly poisons the foe." },
+  fever_spores:  { name: "Fever Spores",   type: "MOLD", cat: "S", pow: 80, acc: 100, pp: 15, eff: { status: "DRY", chance: 20 }, desc: "Tiny heat-loving spores that reach deep into the lungs. May dry out the foe." },
+  guano_gust:    { name: "Guano Gust",     type: "MOLD", cat: "S", pow: 75, acc: 100, pp: 15, eff: { status: "PSN", chance: 30 }, desc: "Kicks up spore-laden dust from bat droppings. May poison." },
+  koji_craft:    { name: "Koji Craft",     type: "MOLD", cat: "X", acc: null, pp: 10, eff: { stat: { target: "self", atk: 1, spd: 1 } }, desc: "Turns starch into sugar and savory flavor. Raises Attack and Sp. Def." },
+  blue_vein:     { name: "Blue Vein",      type: "MOLD", cat: "P", pow: 85, acc: 100, pp: 10, desc: "Blue-green veins of mold race along every crack in the foe." },
+  bloomy_rind:   { name: "Bloomy Rind",    type: "MOLD", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", def: 2 } }, desc: "A soft white velvet rind grows over it. Sharply raises Defense." },
+  cave_stain:    { name: "Cave Stain",     type: "MOLD", cat: "S", pow: 80, acc: 100, pp: 15, eff: { stat: { target: "foe", acc: -1, chance: 30 } }, desc: "Spreads black stains like the ones on Lascaux's cave paintings. May lower accuracy." },
+  sugar_capsule: { name: "Sugar Capsule",  type: "MOLD", cat: "X", acc: null, pp: 15, eff: { stat: { target: "self", def: 1, spd: 1 } }, desc: "Wraps each cell in a thick, slippery sugar capsule. Raises Defense and Sp. Def." },
+  radiosynthesis:{ name: "Radiosynthesis", type: "MOLD", cat: "X", acc: null, pp: 10, eff: { stat: { target: "self", spa: 1, spd: 1 } }, desc: "Its melanin seems to turn radiation into energy. Raises Sp. Atk and Sp. Def." },
+  grey_fuzz:     { name: "Grey Fuzz",      type: "MOLD", cat: "S", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Soft grey mold shrivels the foe like a raisin. May lower Speed." },
+  flake_storm:   { name: "Flake Storm",    type: "MOLD", cat: "S", pow: 70, acc: 100, pp: 15, eff: { stat: { target: "foe", acc: -1, chance: 30 } }, desc: "A snowstorm of skin flakes. May lower accuracy." },
+  immune_hush:   { name: "Immune Hush",    type: "MOLD", cat: "X", acc: 100, pp: 15, eff: { stat: { target: "foe", atk: -1, spa: -1 } }, desc: "Its chemical, cyclosporine, calms the immune system. Lowers the foe's Attack and Sp. Atk." },
+  // ---- SPORE ----
+  hat_cannon:    { name: "Hat Cannon",     type: "SPORE", cat: "P", pow: 70, acc: 100, pp: 15, pri: 1, desc: "Fires its black spore hat at about 20,000 g, one of the fastest launches in nature. Always strikes first." },
+  cannonball_shot:{ name: "Cannonball",    type: "SPORE", cat: "P", pow: 85, acc: 95, pp: 10, eff: { flinch: 20 }, desc: "Its cup flips inside out and fires a sticky spore ball. May make the foe flinch." },
+  spine_puff:    { name: "Spine Puff",     type: "SPORE", cat: "P", pow: 75, acc: 100, pp: 15, eff: { stat: { target: "foe", def: -1, chance: 20 } }, desc: "Jabs with its spines, then puffs. May lower Defense." },
+  desert_wind:   { name: "Desert Wind",    type: "SPORE", cat: "S", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "foe", acc: -1, chance: 30 } }, desc: "A hot wind tears its scaly skin and blows dark spores into the foe. May lower accuracy." },
+  // ---- STINK ----
+  lattice_snare: { name: "Lattice Snare",  type: "STINK", cat: "P", pow: 85, acc: 100, pp: 10, eff: { stat: { target: "foe", spe: -1, chance: 30 } }, desc: "Traps the foe inside its red lattice cage. May lower Speed." },
+  octopus_grasp: { name: "Octopus Grasp",  type: "STINK", cat: "P", pow: 90, acc: 95, pp: 10, eff: { flinch: 20 }, desc: "Its red arms unfurl and wrap the foe. May make it flinch." },
+  // ---- TOXIN ----
+  phalloidin:    { name: "Phalloidin",     type: "TOXIN", cat: "S", pow: 100, acc: 90, pp: 5, eff: { status: "TOX", chance: 30 }, desc: "The death cap's toxins, strong enough to destroy a liver. May badly poison." },
+  panther_pounce:{ name: "Panther Pounce", type: "TOXIN", cat: "P", pow: 85, acc: 100, pp: 10, eff: { confuse: 20 }, desc: "Springs at the foe, spotted like a panther. May confuse." },
+  bitter_bite:   { name: "Bitter Bite",    type: "TOXIN", cat: "P", pow: 75, acc: 100, pp: 15, eff: { status: "PSN", chance: 30 }, desc: "So bitter and hot it burns. May poison." },
+  fire_coral:    { name: "Fire Coral",     type: "TOXIN", cat: "S", pow: 95, acc: 90, pp: 5, eff: { status: "DRY", chance: 30 }, desc: "Its toxins burn even through skin. May dry out the foe." },
+  // ---- GLOW ----
+  moonlight_gills:{ name: "Moonlight Gills", type: "GLOW", cat: "S", pow: 85, acc: 100, pp: 10, eff: { status: "SLP", chance: 20 }, desc: "Its gills glow like moonlight in the dark beech forest. May put the foe to sleep." },
+  heavens_light: { name: "Heaven's Light", type: "GLOW", cat: "S", pow: 100, acc: 90, pp: 5, desc: "A whole log of little mushrooms lights up at once, the light of heaven." },
+  // ---- SLIME ----
+  rail_network:  { name: "Rail Network",   type: "SLIME", cat: "S", pow: 90, acc: 100, pp: 10, desc: "Spreads into the shortest network linking every target, like the Tokyo rail map it once copied." },
+  // ---- LICHEN ----
+  space_survivor:{ name: "Space Survivor", type: "LICHEN", cat: "X", acc: null, pp: 10, eff: { stat: { target: "self", def: 1, spd: 2 } }, desc: "Goes dormant, tough enough to live through open space. Raises Defense and sharply raises Sp. Def." },
+
   // ---- quick attacks ----
   quick_sprout:{ name: "Quick Sprout", type: null, cat: "P", pow: 40, acc: 100, pp: 30, pri: 1, desc: "Sprouts up fast. Always strikes first." },
 };

@@ -231,6 +231,7 @@ MR.Screens = (() => {
     const cur = text(scene, 14, 0, "▶"), img = scene.add.image(344, 190, "__DEFAULT").setOrigin(0.5, 1).setScale(1.6), nm = text(scene, 228, 214, "", { color: COL.white, shadow: COL.darkShadow }), sci = text(scene, 228, 234, "", { font: "small", color: 0xc8e0c8 });
     const fnd = text(scene, 228, 248, "", { font: "small", color: 0xf0e0a0 });
     c.add([cur, img, nm, sci, fnd]);
+    const mk = scene.make.graphics({ add: false }); mk.fillStyle(0xffffff, 1).fillRoundedRect(222, 32, 244, 176, 6); img.setMask(mk.createGeometryMask()); c.once("destroy", () => mk.destroy());
     const ball = []; for (let r = 0; r < ROWS; r++) { const b = scene.add.image(190, 40 + r * 19, MR.Tex.ensure(scene, "items/wicker")).setVisible(false); ball.push(b); c.add(b); }
     const draw = () => {
       if (sel < top) top = sel; if (sel >= top + ROWS) top = sel - ROWS + 1;
@@ -260,6 +261,8 @@ MR.Screens = (() => {
       g.fillStyle(0xfbfbf6, 1).fillRoundedRect(8, 8, 464, 254, 8); g.fillStyle(0x9fd3a8, 1).fillRoundedRect(16, 16, 150, 136, 6);
       const st = s.stages[stage];
       const img = scene.add.image(91, 146, MR.Tex.ensure(scene, `species/${s.id}_${stage}_front`)).setOrigin(0.5, 1).setScale(1.3); if (!caught) img.setTint(0x303030); c.add(img);
+      // keep wide sprites (logs, brackets, leaf litter) inside the green picture frame
+      const mk = scene.make.graphics({ add: false }); mk.fillStyle(0xffffff, 1).fillRoundedRect(16, 16, 150, 136, 6); img.setMask(mk.createGeometryMask()); c.once("destroy", () => mk.destroy());
       c.add(text(scene, 176, 16, `No.${String(s.dexNo).padStart(3, "0")}  ${s.name}`)); c.add(text(scene, 176, 36, s.sci, { font: "small", color: 0x506050 }));
       st.types.forEach((t, k) => MR.UI.typeBadge(scene, 176 + k * 52, 50, t, c));
       c.add(text(scene, 176, 68, s.stages.length > 1 ? `Life stage ${stage + 1}/${s.stages.length}: ${st.name}` : st.name, { font: "small" }));
