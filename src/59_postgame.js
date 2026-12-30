@@ -1,5 +1,6 @@
 // After the Moon: the Biodome tape, Chornobyl and Pripyat, the Blue Mountains of Oregon, and the final double battle with
 // Professor Almond and the forager of the other gender in Memorial Park. Maps and species: 18_data_postgame.js.
+// Story order since Dec 30: Oregon gym -> the five expansion towns (59f) -> Reactor 4 (59e) -> the Battle Isles (59c) -> this finale.
 Object.assign(MR.BADGES, { badge_shield: "Shield", badge_rhizo: "Rhizomorph" });
 
 // The other forager: whoever the player didn't pick on the title screen.
@@ -180,7 +181,7 @@ Object.assign(MR.Scripts, {
     MR.Audio.play(w.map.music);
     if (res !== "win") { MR.healParty(); return MR.sayAll(["PROF. ALMOND: Ha! A good try. Partners take practice.", "PROF. ALMOND: I patched up your team. Come back when you're ready."]); }
     await MR.sayAll(["PROF. ALMOND: When I was young, I read Dr. Reyes's notes and dreamed of a world where people understood fungi. Now look at you two.",
-      "PROF. ALMOND: You've seen fungi feed forests, heal patients, start fires, clean water, shield astronauts, and help a hurt place slowly come back to life.",
+      "PROF. ALMOND: You've seen fungi feed forests, heal patients, start fires, clean water, shield astronauts, solve a pharaoh's curse, and help a hurt place slowly come back to life.",
       `${Pn}: And we only met because a fungus connected us. That's kind of perfect.`,
       "PROF. ALMOND: Never stop being curious. And never eat a wild mushroom unless an expert checks it!"]);
     MR.setFlag("finale_done");
@@ -205,13 +206,10 @@ Object.assign(MR.Scripts, {
       badge_shield: { prof: ["PROF. ALMOND: The Shield Badge! Dark fungi as a shield... the Biodome team would be thrilled.",
           "PROF. ALMOND: Something new just lit up on my network map. A huge signal under the Blue Mountains of eastern Oregon. Huge! The network should take you there now."],
         mom: ["MOM: Honey, were you really in Chornobyl? Did you eat anything you found?", "MOM: Not one mushroom? Good. ESPECIALLY there. Grandma says she's proud of you."] },
-      badge_rhizo: { prof: ["PROF. ALMOND: The Rhizomorph Badge! You've done it all.", "PROF. ALMOND: I can finally see the whole map. Every town you visited is on one network.",
-          "PROF. ALMOND: Meet me in Memorial Park, north of Johnston, by the war memorial. Where we first met. I'm bringing someone."],
-        mom: ["MOM: Oregon! How exciting! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."] },
+      // badge_rhizo's call lives in 59c_isles.js (it opens the Spore Gate now)
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
-    if (b === "badge_rhizo") MR.setFlag("finale_ready");
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!"); await MR.sayAll(c.prof);
     MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Mom."); await MR.sayAll(c.mom);
   };

@@ -90,18 +90,25 @@ for (const here of SAVES[4].nodes) {
   for (let k = 0; k < stops.length; k++) { const u = MR.Globe.keyStep(stops, MR.Globe.keyStep(stops, k, "down", -1).i, "up", -1).i; ok(u === k, `up undoes down at ${stops[k].id}`); }
 }
 
-// ---- expansion towns: dim until built AND the E.F. Radiotroph is caught ----
-load(SAVES[4]); MR.G.flags.ef_caught = false;
-const exp = MR.GLOBE_PINS.filter((p) => p.after === "ef_caught").map((p) => p.id);
+// ---- expansion towns: dim until built AND the Oregon gym is beaten (exp_open, the Dec 30 story order) ----
+load(SAVES[4]); MR.G.badges = MR.G.badges.filter((x) => x !== "badge_rhizo");
+const exp = MR.GLOBE_PINS.filter((p) => p.after === "exp_open").map((p) => p.id);
 ok(exp.length === 5 && exp.includes("egypt"), "five expansion pins, Valley of the Kings among them");
-ok(MR.globeStops("johnston").filter((s) => exp.includes(s.id)).every((s) => !s.open && !s.known), "expansion pins are dim ??? before the catch");
+ok(MR.globeStops("johnston").filter((s) => exp.includes(s.id)).every((s) => !s.open && !s.known), "expansion pins are dim ??? before the Rhizomorph Badge");
 // the built towns open through their node trees: the Valley once you've been through the Spore Gate, the rest badge by badge
-ok(!MR.globeStops("johnston").find((s) => s.id === "egypt").open, "the Valley waits for the catch");
-MR.setFlag("ef_caught"); MR.setFlag("eg_arrived");
+ok(!MR.globeStops("johnston").find((s) => s.id === "egypt").open, "the Valley waits for the Rhizomorph Badge");
+MR.G.badges.push("badge_rhizo"); MR.setFlag("eg_arrived");
 const eg = MR.globeStops("johnston").find((s) => s.id === "egypt"), egNode = MR.NODE_EXTRA.find((n) => n[0] === "egypt");
-ok(eg.open && eg.x === egNode[2] && eg.y === egNode[3], "after the catch and the Spore Gate, the Valley opens with its node tree's arrival spot");
+ok(eg.open && eg.x === egNode[2] && eg.y === egNode[3], "after the Rhizomorph Badge and the Spore Gate, the Valley opens with its node tree's arrival spot");
 ok(!MR.globeStops("johnston").find((s) => s.id === "tokyo").open, "an expansion town waits for its own unlock (Tokyo: the Paris badge)");
 ok(!MR.globeStops("johnston").find((s) => s.id === "transylvania").open, "Transylvania waits for the Koji Badge");
+// ---- the Battle Isles: shut until the E.F. Radiotroph is caught, even with every badge (an old save that already stood there keeps it) ----
+MR.G = MR.newGame("Test"); MR.G.badges = SAVES[4].badges.concat(["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]); MR.G.nodes = ["johnston", "oregon"];
+ok(!MR.globeStops("johnston").find((s) => s.id === "isle_toxic").open, "the Battle Isles stay shut with all eleven badges until the catch");
+MR.setFlag("ef_caught");
+ok(MR.globeStops("johnston").find((s) => s.id === "isle_toxic").open, "catching the E.F. Radiotroph opens the Battle Isles");
+MR.G.flags.ef_caught = false; MR.G.nodes.push("isle_toxic");
+ok(MR.globeStops("johnston").find((s) => s.id === "isle_toxic").open, "an old save that already reached the Battle Isles can still go back");
 
 console.log(fails ? `${fails} globe checks failed` : "globe: all checks passed");
 process.exit(fails ? 1 : 0);

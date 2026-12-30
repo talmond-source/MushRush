@@ -283,7 +283,7 @@ MR.BattleScene = class extends Phaser.Scene {
     if (!who.length) return;
     const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
     for (const i of who) {
-      const m = MR.G.party[i]; if (m.lvl >= 100) continue;
+      const m = MR.G.party[i]; if (m.lvl >= MR.maxLevel(m)) continue;
       await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);
       let left = each;
       while (left > 0) {
@@ -292,7 +292,7 @@ MR.BattleScene = class extends Phaser.Scene {
         m.xp += step; left -= step;
         if (i === B.meIdx) { const f1 = (m.xp - a) / (b - a); for (let k = 1; k <= 20; k++) { this.xpDisp = f0 + ((f1 - f0) * k) / 20; this.refreshInfo("p"); await MR.Wait.frame(); } this.xpDisp = undefined; }
         if (m.xp >= MR.xpForLevel(m.lvl + 1)) await this.levelUp(m, i);
-        if (m.lvl >= 100) break;
+        if (m.lvl >= MR.maxLevel(m)) break;
       }
     }
   }

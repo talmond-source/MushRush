@@ -276,7 +276,7 @@ MR.WorldScene = class extends Phaser.Scene {
       MR.Audio.sfx("rustle");
       const z = this.map.enc[t.enc];
       if (MR.G.party.length && !MR.DEBUG_NOENC && Math.random() < z.rate) {
-        const table = (MR.isNight() && z.night ? z.night : z.day).filter((w) => !w.flag || MR.flag(w.flag)), e = MR.wpick(table);   // some finds only appear after a flag (the expansion's new species: ef_caught)
+        const table = (MR.isNight() && z.night ? z.night : z.day).filter((w) => !w.flag || MR.flag(w.flag)), e = MR.wpick(table);   // some finds only appear after a flag (the expansion's new species: exp_open)
         return this.run(this.wildBattle(MR.makeMon(e.sp, MR.rint(e.min, e.max))));
       }
     }

@@ -1,9 +1,9 @@
-// The expansion after the E.F. Radiotroph (Tom, Dec 29): Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
+// The expansion (Tom, Dec 29), right after the Oregon gym since Dec 30: Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania.
 // Art: Tom's ChatGPT pictures from MushRush-expansion-art-prompts-Dec29.docx, cut by tools/import_expansion.py. The town maps follow
 // the layout guides drawn for those prompts tile for tile, so each map's rows below are that same layout.
 // Wild mushrooms and trainer teams use the expansion's own species (19d_data_expansion_species.js). Still placeholders: the
 // dialogue is a first draft. Gym puzzles: 19c_data_expansion_puzzles.js. Scripts: 59f_expansion.js.
-// Nothing here can be reached before the E.F. Radiotroph is caught (the Spore Gate in the BioLab, then the node trees).
+// Nothing here can be reached before the Rhizomorph Badge (exp_open: the Spore Gate in the BioLab, then the node trees).
 
 // ---------------- pieces ----------------
 (() => {
@@ -140,7 +140,7 @@
         "HARUKA: Koji comes from a wild mold that can make toxins. Over centuries of careful growing, our koji lost that ability. It's a tamed mold, like a dog is a tamed wolf!"] }] });
 
   // ======================= VALLEY OF THE KINGS, WINTER 1922 =======================
-  // The Spore Gate in the BioLab reads the old spores on the E.F. Radiotroph and opens a path to the day a royal tomb was first opened.
+  // The Spore Gate in the BioLab reads the ancient spores of the Humongous Fungus and opens a path to the day a royal tomb was first opened.
   // Everyone blames a pharaoh's curse when the crew falls sick. Dr. Samira Nour, the dig's doctor, wants proof of what's really in there.
   room("eg_dighouse", { name: "Dig House Infirmary", w: 15, h: 12, wall: 4, doors: [7], heal: { map: "eg_dighouse", x: 7, y: 8 }, out: ["egypt", 5, 6],
     props: [{ k: "camp_cot", x: 0, y: 5 }, { k: "camp_cot", x: 0, y: 7 }, { k: "camp_cot", x: 0, y: 9 }, { k: "wash_basin", x: 3, y: 4 }, { k: "medicine_chest", x: 6, y: 6 },
@@ -526,9 +526,9 @@
   }
 })();
 
-// The Spore Gate in the Rhode Island BioLab, once the E.F. Radiotroph is caught: the way to 1922
-MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 3, oy: 15, script: "spore_gate", showIf: "ef_caught" },
-  { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "ef_caught" });
+// The Spore Gate in the Rhode Island BioLab, once the Oregon gym is beaten (exp_open): the way to 1922
+MR.MAPS.lab.objects.push({ id: "lab_gate", x: 5, y: 3, sprite: "spore_gate", w: 3, oy: 15, script: "spore_gate", showIf: "exp_open" },
+  { id: "lab_gate1", x: 6, y: 3, sprite: null, script: "spore_gate", showIf: "exp_open" }, { id: "lab_gate2", x: 7, y: 3, sprite: null, script: "spore_gate", showIf: "exp_open" });
 
 // Node trees: [id, menu name, arrival x, arrival y, open?]. The Valley is 1922, but its old fig tree still joins the network.
 // Each new town opens with the badge before it, in the order Tom set: Valley, Alba, Paris, Tokyo, Transylvania.

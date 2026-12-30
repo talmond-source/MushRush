@@ -284,14 +284,14 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     if (!who.length) return;
     const each = share ? gain : Math.max(1, Math.floor(gain / who.length));
     for (const i of who) {
-      const m = MR.G.party[i]; if (m.lvl >= 100) continue;
+      const m = MR.G.party[i]; if (m.lvl >= MR.maxLevel(m)) continue;
       await this.say(`${MR.monName(m)} gained ${each} Exp. Points!`, 700);
       let left = each;
       while (left > 0) {
         const need = MR.xpForLevel(m.lvl + 1) - m.xp, step = Math.min(left, need);
         m.xp += step; left -= step;
         if (m.xp >= MR.xpForLevel(m.lvl + 1)) await this.levelUp(m, i);
-        if (m.lvl >= 100) break;
+        if (m.lvl >= MR.maxLevel(m)) break;
       }
     }
   }

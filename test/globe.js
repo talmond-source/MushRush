@@ -72,7 +72,7 @@ let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log("FAIL: " 
     await openGlobe();
     const walked = [];
     for (let k = 0; k < 14; k++) { walked.push(await pg.evaluate(() => MR.Globe.state.stops[MR.Globe.state.sel].id)); await pg.keyboard.press("ArrowDown"); await pg.waitForTimeout(120); }
-    ok(walked.join(" ") === "johnston qingyuan swamp boston alpine moon chernobyl oregon isle_toxic egypt alba paris tokyo transylvania", "down walks the list in story order: " + walked.join(" "));
+    ok(walked.join(" ") === "johnston qingyuan swamp boston alpine moon chernobyl oregon egypt alba paris tokyo transylvania isle_toxic", "down walks the list in story order: " + walked.join(" "));
     ok(await pg.evaluate(() => MR.Globe.state.stops[MR.Globe.state.sel].id) === "johnston", "and wraps back to the top");
     await pg.screenshot({ path: `${OUT}/${name}_list.png` });
     // drag spins it; a locked town won't travel; B / CANCEL close it

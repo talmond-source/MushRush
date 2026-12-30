@@ -1,5 +1,6 @@
 // Battle Isles scripts: the Triple Threat (Liana, Doc Lumen, Lit Lucy) and the champion, the forager of the other gender.
-// Maps and teams: 18b_data_isles.js. The six-badge phone call now sends you here; beating the champion opens the finale.
+// Maps and teams: 18b_data_isles.js. Since the Dec 30 story order, Professor Almond's call after you catch the E.F. Radiotroph
+// sends you here (59e_reactor.js islesCall); beating the champion opens the finale. The six-badge call now opens the Spore Gate.
 
 // stand-in art until the ChatGPT sprites exist (art/chars/tt_*.png)
 if (MR.ArtWorld && MR.ArtWorld.PAL) Object.assign(MR.ArtWorld.PAL, {
@@ -55,9 +56,9 @@ Object.assign(MR.Scripts, {
     if (MR.flag("beat_champion")) return MR.sayAll(["GUIDE: The new champion! Everybody's talking about you.", "GUIDE: Come back any time. These islands have some of the strongest wild mushrooms anywhere."]);
     if (!MR.flag("isle_met_guide")) {
       MR.setFlag("isle_met_guide");
-      return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with six badges can reach these islands.",
+      return MR.sayAll(["GUIDE: Welcome to the Battle Isles! Only foragers with all eleven badges can reach these islands.",
         "GUIDE: Each island belongs to one member of the Triple Threat: Liana, Doc Lumen and Lit Lucy. Beat one, and the bridge to the next island opens.",
-        `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a few days ago and beat everybody.`,
+        `GUIDE: Beat all three and you can face the champion. A young forager named ${P.name} showed up from the west a while back and beat everybody.`,
         "GUIDE: The kiosk by the pier heals your team and sells supplies. The wild mushrooms out here are tough, so it's a good place to train."]);
     }
     return MR.say("GUIDE: Liana's ring is right in the middle of this island. Heal at the kiosk first!");
@@ -117,22 +118,22 @@ Object.assign(MR.Scripts, {
 
 (() => {
   const S = MR.Scripts, afterBadge = S.afterBadge;
-  // the six-badge call now points to the Battle Isles; the champion's win sets finale_ready instead
+  // the six-badge call now points to the Spore Gate in the BioLab (the expansion); the Battle Isles call comes after the
+  // E.F. Radiotroph (59e_reactor.js), and the champion's win sets finale_ready
   S.afterBadge = async function (w, b) {
     if (b !== "badge_rhizo") return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!");
     await MR.sayAll(["PROF. ALMOND: The Rhizomorph Badge! That's all six.",
-      "PROF. ALMOND: I can finally see the whole network. Every town you visited is on it... and one node I've never reached. A chain of islands, far out at sea.",
-      "PROF. ALMOND: Foragers call them the Battle Isles. Three of the strongest trainers anywhere wait there, the Triple Threat, and a champion after them.",
-      "PROF. ALMOND: With six badges, any node tree will take you there. Go see how far you've come!"]);
+      "PROF. ALMOND: Dr. Calder sent me a sample from the Humongous Fungus. Parts of it have been growing for thousands of years, so its spores carry the oldest signals on the whole network.",
+      "PROF. ALMOND: I used them to build something new here at the BioLab. I call it the Spore Gate. Come and see it!"]);
     MR.Audio.sfx("select"); await MR.say("Your phone rings again. It's Mom.");
     await MR.sayAll(["MOM: Oregon! Did you eat anything you found?", "MOM: You found morels and DIDN'T eat them? Who raised you? ...Oh, right. Me. Good job, sweetie."]);
   };
   const objective = MR.objective;
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
-    if (!f("moon_done") || f("finale_done") || !B("badge_rhizo") || f("finale_ready")) return objective();
+    if (!f("isles_open") || f("finale_done") || f("beat_champion") || f("finale_ready")) return objective();
     if (!(MR.G.nodes || []).includes("isle_toxic")) return "Touch any node tree and travel the network to the Battle Isles.";
     if (!f("beat_lucy")) return "Beat Liana of the Triple Threat on Toxic Isle, the first of the Battle Isles.";
     if (!f("beat_lumen")) return "Cross the bridge north and beat Doc Lumen on Glow Isle.";

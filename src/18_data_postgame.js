@@ -43,12 +43,13 @@ MR.SPECIES.push(
       { name: "Humongous Fungus", types: ["PARASITE", "ROT"], base: [130, 110, 105, 85, 105, 60], art: { shape: "cluster", cap: "#9a6a3a" } },
     ],
     learn: [[1, "rhizomorph_lash"], [1, "hyphal_grip"], [20, "white_rot"], [30, "root_network"], [40, "heartrot"], [50, "host_takeover"], [58, "hyphae_hammer"], [64, "heartwood_crush"], [65, "mycorrhizal_menace"]] },
-  // Tom (Dec 16): the only mushroom over Lv. 100. It is met at Lv. 110 under Reactor 4 after the finale and stays at 110 for
-  // good (nothing gains levels past 100). Same moves and stats as Radiotroph; the level and a bigger sprite make it mightier.
+  // Tom (Dec 16, Dec 30): the only mushroom that can pass Lv. 100. It is met at Lv. 91 under Reactor 4 once all eleven badges
+  // are won (just above the last expansion leader), and it can keep growing to Lv. 110 (MR.LEVEL_CAP). Same moves and stats as
+  // Radiotroph; a bigger sprite and that higher cap make it mightier.
   // Wild battle rules: no bags, beat it to 0 HP and a cutscene catches it (59e_reactor.js). One-hit KO moves don't work on it.
   { id: "ef_radiotroph", name: "E.F. Radiotroph", sci: "Cladosporium sphaerospermum", catchRate: 3, xp: [400], time: "any", noOhko: true, battleScale: 1.3,
     habitat: "On the Elephant's Foot, in a basement corridor under Reactor 4 at Chornobyl.", season: "Year-round", edible: "inedible",
-    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot, the only mushroom past Lv. 100.",
+    dex: "In 1986, melted reactor fuel, sand, concrete and steel flowed into a corridor under Reactor 4 and hardened into the Elephant's Foot. Black fungi really did grow inside the ruined building. This one grew huge on the Foot. It is the only mushroom that can grow past Lv. 100, all the way to Lv. 110.",
     stages: [
       { name: "E.F. Radiotroph", types: ["MOLD", "GLOW"], base: [100, 90, 95, 115, 100, 80], art: { shape: "slime", cap: "#3a2c24" } },
     ],
@@ -307,9 +308,9 @@ Object.assign(MR.PROPS, {
         { x: 30, y: 20, text: "RED FOREST. These pines turned red-brown and died from radiation in 1986. Scientists found that dead leaves here rot slowly, because many of the fungi and bugs that break them down are missing." }] });
   }
 
-  // ================= THE POWER PLANT (after the finale) =================
-  // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you beat Professor Almond; inside, by the
-  // Elephant's Foot, waits the Lv. 110 E.F. Radiotroph. Scripts: 59e_reactor.js.
+  // ================= THE POWER PLANT (after all eleven badges) =================
+  // Reactor 4 sits at the east end of Pripyat's main avenue. Its door opens once you win the Wing Badge in Transylvania
+  // (reactor_open); inside, by the Elephant's Foot, waits the Lv. 91 E.F. Radiotroph. Scripts: 59e_reactor.js.
   room("pr_reactor", "m_core", { name: "Reactor 4: Lower Corridor", bg: "shells/pr_reactor", dark: 0.35, out: ["pr_plant", 16, 15],
     objects: [{ id: "ef_mon", x: 6, y: 5, sprite: "ef_overworld", w: 3, oy: 14, script: "ef_battle", hideIf: "ef_caught" },
       { id: "ef_mon_b", x: 7, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }, { id: "ef_mon_c", x: 8, y: 5, sprite: null, script: "ef_battle", hideIf: "ef_caught" }],
@@ -331,7 +332,7 @@ Object.assign(MR.PROPS, {
       triggers: [{ x: 16, y: 14, if: "!ef_briefed", script: "reactor_gate" }, { x: 17, y: 14, if: "!ef_briefed", script: "reactor_gate" },
         { x: 3, y: 18, if: "!seen_plant", script: "plant_reveal" }, { x: 3, y: 19, if: "!seen_plant", script: "plant_reveal" }],
       npcs: [{ id: "pl_guard", x: 18, y: 15, sprite: "ranger_boston", dir: "left", move: "still", script: "plant_guard" },
-        { id: "pl_bondar", x: 15, y: 16, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "finale_done" }],
+        { id: "pl_bondar", x: 15, y: 16, sprite: "fruit_tech", dir: "right", move: "still", script: "bondar_plant", showIf: "reactor_open" }],
       signs: [{ x: 6, y: 16, text: "A sign on the lamp post: CHORNOBYL NUCLEAR POWER PLANT, REACTOR 4. On 26 April 1986 at 1:23 AM, a safety test went wrong and the reactor exploded." },
         { x: 27, y: 17, text: "In 1986, workers built a concrete shelter over the broken reactor in about 200 days. Today a giant steel arch covers it. Here you see Reactor 4 the way the world first saw it, in 1986." }] });
   }

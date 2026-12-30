@@ -89,7 +89,7 @@ MR.Screens = (() => {
       g.fillStyle(0xfbfbf6, 1).fillRoundedRect(R, 30, 288, 232, 8);
       if (page === 0) {
         const nxt = MR.xpForLevel(m.lvl + 1) - m.xp;
-        const lines = [["Status", m.status ? MR.STATUS[m.status].long : "Healthy"], ["Exp. points", String(m.xp)], ["To next level", m.lvl >= 100 ? "-" : String(nxt)], ["Habitat", ""], ];
+        const lines = [["Status", m.status ? MR.STATUS[m.status].long : "Healthy"], ["Exp. points", String(m.xp)], ["To next level", m.lvl >= MR.maxLevel(m) ? "-" : String(nxt)], ["Habitat", ""], ];
         let y = 38; for (const [a, b] of lines.slice(0, 3)) { c.add(text(scene, R + 10, y, a)); c.add(text(scene, R + 278, y, b, { align: "right" })); y += 18; }
         c.add(text(scene, R + 10, y + 4, "FIELD NOTES", { color: 0x2f7a3a })); y += 24;
         for (const ln of MR.wrap(sp.dex, 266, (s) => MR.UI.measure(s))) { c.add(text(scene, R + 10, y, ln)); y += 17; }

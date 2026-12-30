@@ -12,6 +12,8 @@ A DS-era, Pokémon-style creature collector where every creature is a real New E
 | Qingyuan Mycelium Cellars | (three badges open the cellar) | Lan Ying, Balance Badge |
 | Cape Canaveral, then the Moon | four badges open the gate; last Fern battle; rocket; Dr. Reyes's film logs; the Radiotroph | ending, credits, Mushdex certificate |
 
+After the Moon (story order since Dec 30, 2026): Chornobyl (Shield Badge) and the Blue Mountains of Oregon (Rhizomorph Badge); then the Spore Gate in the BioLab opens five more towns, each with a gym: the Valley of the Kings in 1922, Alba, Paris, Tokyo and Transylvania (Lv. 68-89). With all eleven badges, Dr. Bondar calls you to Reactor 4 for the Lv. 91 E.F. Radiotroph, the only mushroom that can grow past Lv. 100 (to Lv. 110). Catching it opens the Battle Isles (Triple Threat and champion, Lv. 93-99), and the champion's win sends you to the Lv. 100 double battle with Professor Almond in Memorial Park, then the credits. `node test/story_order.test.js` plays that order through the real story scripts.
+
 75 species, 49 maps. Side stories: Fern's arc, Lan Ying's visits, the Moon signal, Dr. Reyes's notebook pages, leader rematches after the Moon. Autosave, with a native backup on iPhone. 45 painted maps plus the original trail/forest maps. `node test/play.js dev story` runs every quest script; `node test/play.js dev marisol` plays a real leader battle.
 
 ## Play
@@ -42,6 +44,7 @@ node test/pc.test.js            # Specimen Cabinet boxes: old saves keep every m
 node test/reach.test.js         # walks every map from a new save: every door, warp, person and object must be reachable
 node test/push.test.js          # Chornobyl shelter tray room: pushes every tray onto its hot spot with the real overworld code
 node test/exits.test.js         # walks out of (and back into) every Dec 25 themed room, mid-puzzle and solved too, with sprites that break like Phaser's once destroyed
+node test/story_order.test.js    # the post-Moon story order: Oregon gym, the five expansion towns, Reactor 4, the Battle Isles, then the finale
 node test/foe_heals.test.js     # wild and trainer mushrooms never have self-healing moves; caught ones get theirs back
 node test/skin_eyes.test.js     # every skin tone keeps the same eyes on both protagonists, clear of the skin
 node test/globe.test.js         # node-tree globe: land map, a pin per town, same unlocks as the old node menu, every pin reachable with the arrow keys

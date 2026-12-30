@@ -10,6 +10,9 @@ MR.stageForLevel = (sp, lvl) => {
   return st;
 };
 MR.xpForLevel = (lvl) => lvl * lvl * lvl;   // medium-fast curve
+// Level cap: 100 for every mushroom, except the E.F. Radiotroph, which can keep growing to 110 (Tom, Dec 30).
+MR.LEVEL_CAP = { ef_radiotroph: 110 };
+MR.maxLevel = (m) => MR.LEVEL_CAP[m && m.sp] || 100;
 MR.calcStats = (m) => {
   const sp = MR.SP[m.sp], b = sp.stages[m.stage].base, L = m.lvl, out = {};
   out.hp = Math.floor((2 * b[0] * L) / 100) + L + 10;
@@ -77,8 +80,20 @@ MR.newGame = (name) => ({
 MR.G = null;  // current game
 MR.seen = (spId) => { const d = MR.G.dex; d[spId] = Math.max(d[spId] || 0, 1); };
 MR.caught = (spId) => { MR.G.dex[spId] = 2; };
-MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.G.flags[f.slice(1)]; return !!MR.G.flags[f]; };
+// Virtual flags: worked out from the save each time instead of stored, so older saves follow story changes with no migration.
+// The story order (below) adds exp_open, reactor_open and isles_open. The story never stores these; a stored flag of the same
+// name also counts, so tests and the dev console can still switch one on by hand.
+MR.VFLAGS = MR.VFLAGS || {};
+MR.flag = (f) => { if (!f) return true; if (f[0] === "!") return !MR.flag(f.slice(1)); if (MR.VFLAGS[f] && MR.VFLAGS[f]()) return true; return !!MR.G.flags[f]; };
 MR.setFlag = (f, v = true) => { MR.G.flags[f] = v; };
+// The story order (Tom, Dec 30): Oregon gym -> the five expansion towns -> Reactor 4 and the E.F. Radiotroph -> the Battle Isles
+// -> the Memorial Park finale. Each step opens from the one before it. The legacy parts keep older saves (made when the order
+// was Battle Isles -> finale -> Reactor 4 -> expansion) from losing a place they had already reached.
+Object.assign(MR.VFLAGS, {
+  exp_open: () => MR.G.badges.includes("badge_rhizo"),                                              // Spore Gate, expansion pins, new wild finds
+  reactor_open: () => MR.G.badges.includes("badge_wing") || !!MR.G.flags.ef_briefed,                // Reactor 4's door and Dr. Bondar outside it
+  isles_open: () => !!MR.G.flags.ef_caught || (MR.G.nodes || []).includes("isle_toxic"),            // the Battle Isles node
+});
 MR.addItem = (id, n = 1) => { if (n < 0 && MR.isUnlimited && MR.isUnlimited(id)) return; MR.G.bag[id] = (MR.G.bag[id] || 0) + n; if (MR.G.bag[id] <= 0) delete MR.G.bag[id]; };
 MR.addMon = (m) => { if (MR.G.party.length < 6) { MR.G.party.push(m); return "party"; } MR.pcAdd(m); return "box"; };
 

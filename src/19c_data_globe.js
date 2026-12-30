@@ -28,13 +28,14 @@ MR.GLOBE_PINS = [
   { id: "alpine", lat: 46.78, lon: 10.84, place: "Ötztal Alps", badge: "badge_ember", portal: true, year: "c. 3300 BCE" },
   { id: "chernobyl", lat: 51.27, lon: 30.22, place: "Ukraine", badge: "badge_shield" },
   { id: "oregon", lat: 44.50, lon: -118.60, place: "Oregon, USA", badge: "badge_rhizo" },
+  // the expansion, right after the Oregon gym (locked until then; ids match the expansion's map ids)
+  { id: "egypt", name: "Valley of the Kings", lat: 25.74, lon: 32.60, place: "Luxor, Egypt", portal: true, year: "1922", after: "exp_open", badge: "badge_scarab" },
+  { id: "alba", name: "Alba", lat: 44.70, lon: 8.03, place: "Piedmont, Italy", after: "exp_open", badge: "badge_truffle" },
+  { id: "paris", name: "Paris", lat: 48.83, lon: 2.33, place: "France", after: "exp_open", badge: "badge_quarry" },
+  { id: "tokyo", name: "Tokyo", lat: 35.68, lon: 139.69, place: "Japan", after: "exp_open", badge: "badge_koji" },
+  { id: "transylvania", name: "Transylvania", lat: 45.52, lon: 25.37, place: "Romania", after: "exp_open", badge: "badge_wing" },
+  // the Battle Isles come after all eleven badges and the E.F. Radiotroph
   { id: "isle_toxic", lat: 30.0, lon: -45.0, place: "Atlantic Ocean", note: "The Triple Threat and the Champion" },
-  // the post-E.F. Radiotroph expansion (locked until then; ids match the expansion's map ids)
-  { id: "egypt", name: "Valley of the Kings", lat: 25.74, lon: 32.60, place: "Luxor, Egypt", portal: true, year: "1922", after: "ef_caught", badge: "badge_scarab" },
-  { id: "alba", name: "Alba", lat: 44.70, lon: 8.03, place: "Piedmont, Italy", after: "ef_caught", badge: "badge_truffle" },
-  { id: "paris", name: "Paris", lat: 48.83, lon: 2.33, place: "France", after: "ef_caught", badge: "badge_quarry" },
-  { id: "tokyo", name: "Tokyo", lat: 35.68, lon: 139.69, place: "Japan", after: "ef_caught", badge: "badge_koji" },
-  { id: "transylvania", name: "Transylvania", lat: 45.52, lon: 25.37, place: "Romania", after: "ef_caught", badge: "badge_wing" },
 ];
 // The Moon circles the globe. You can go back once you've flown there; you land where the rocket set down.
 MR.GLOBE_MOON = { id: "moon", name: "The Moon", place: "Cold War Biodome", x: 17, y: 20, face: "up", open: () => MR.flag("seen_moon"), launch: { lat: 28.46, lon: -80.53 } };

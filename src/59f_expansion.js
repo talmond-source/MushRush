@@ -4,10 +4,10 @@ if (MR.BADGE_INFO) Object.assign(MR.BADGE_INFO, { badge_scarab: ["Dr. Samira Nou
 Object.assign(MR.Scripts, {
   // ---------------- the Spore Gate: the BioLab to 1922 and back ----------------
   async spore_gate(w) {
-    if (!MR.flag("ef_caught")) return;
+    if (!MR.flag("exp_open")) return;
     if (!MR.flag("eg_gate_intro")) {
       MR.setFlag("eg_gate_intro");
-      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The E.F. Radiotroph carries spores so old that the network still remembers where they came from.",
+      await MR.sayAll(["PROF. ALMOND: My new Spore Gate! The Humongous Fungus has been growing for thousands of years. Its spores carry signals so old that the network still remembers where they came from.",
         "PROF. ALMOND: The gate follows them back to the winter of 1922, to the Valley of the Kings in Egypt. A royal tomb has just been opened there.",
         "PROF. ALMOND: People at the dig are getting sick, and everyone is whispering about a pharaoh's curse. I think the answer is something smaller. Much smaller.",
         "PROF. ALMOND: Step into the gate to go. When you want to come home, step back into the glowing ring where you land."]);
@@ -236,22 +236,23 @@ Object.assign(MR.Scripts.arrive, {
       badge_koji: ["PROF. ALMOND: The Koji Badge! That's four new badges. The network keeps growing...",
         "PROF. ALMOND: It just reached an old beech tree in Transylvania, in the Carpathian Mountains of Romania. Go take a look. And bring a flashlight!"],
       badge_wing: ["PROF. ALMOND: The Wing Badge! All five new badges. Dr. Lupu says you didn't wake a single bat.",
-        "PROF. ALMOND: A tomb curse, a truffle grove, quarry tunnels, a koji room and a bat cave. Fungi were behind every one. I'm so proud of you!"],
+        "PROF. ALMOND: A tomb curse, a truffle grove, quarry tunnels, a koji room and a bat cave. Fungi were behind every one. I'm so proud of you!",
+        "PROF. ALMOND: Oh! Dr. Bondar is trying to reach you from Chornobyl. She says it's urgent. I'll let you go!"],
     }, c = calls[b];
     if (!c) return afterBadge.apply(this, arguments);
     if (MR.flag("call_" + b)) return; MR.setFlag("call_" + b);
     MR.Audio.sfx("select"); await MR.say("Your phone rings. It's Professor Almond!"); await MR.sayAll(c);
+    if (b === "badge_wing") await S.reactorCall(w);   // all eleven badges: Dr. Bondar calls about the glow under Reactor 4
   };
   MR.objective = () => {
     const f = MR.flag, B = (b) => MR.G.badges.includes(b);
-    if (!f("ef_caught")) return objective();
+    if (!f("exp_open") || B("badge_wing")) return objective();
     if (!f("eg_arrived")) return "Professor Almond built something new in the Rhode Island BioLab. Go see the Spore Gate!";
     if (!f("eg_gym_open")) return f("eg_samira_met") ? "Find three clues in the royal tomb, then bring them to Dr. Nour at the dig house." : "In the Valley of the Kings, find Dr. Samira Nour at the dig house, in the northwest corner of the camp.";
     if (!B("badge_scarab")) return "Battle Dr. Nour in the Tomb Hall, on the south side of the dig camp. Turn the mirrors to let the sun in.";
     if (!B("badge_truffle")) return "Travel the network to Alba, Italy, and follow Tartufo the truffle dog through Nonna Rosa's grove.";
     if (!B("badge_quarry")) return "Travel the network to Paris and follow the black line through the old quarries to Bastien.";
     if (!B("badge_koji")) return "Travel the network to Tokyo and get the koji just right in Haruka's koji room.";
-    if (!B("badge_wing")) return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
-    return "The network is still growing. Professor Almond is listening for the next signal.";
+    return "Travel the network to Transylvania and tiptoe past the sleeping bats to Dr. Lupu's cave below the castle.";
   };
 })();

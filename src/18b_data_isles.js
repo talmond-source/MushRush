@@ -1,4 +1,4 @@
-// Battle Isles: MushRush's version of the Elite Four, after all six badges and before the Memorial Park finale.
+// Battle Isles: MushRush's version of the Elite Four, after all eleven badges and the E.F. Radiotroph, before the Memorial Park finale.
 // A chain of four islands joined by walking bridges, one for each member of the Triple Threat and one for the champion
 // (the forager of the other gender, MR.partner()). Scripts and story hooks: 59c_isles.js.
 // Outdoor maps draw with the tile set until art/ground/<id>.webp exists (painted in ChatGPT, approved by Tom).
@@ -57,8 +57,8 @@ Object.assign(MR.PROPS, {
     map: {
       heal: { map: "isle_toxic", x: 17, y: 10 },
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "green_parasol", min: 70, max: 74, w: 12 }, { sp: "stachybotrys", min: 70, max: 74, w: 10 }, { sp: "inky_cap", min: 70, max: 74, w: 10 }, { sp: "earthball", min: 70, max: 74, w: 10 }, { sp: "red_fly_agaric", min: 71, max: 75, w: 8 }],
-        night: [{ sp: "jack_o_lantern", min: 70, max: 74, w: 12 }, { sp: "ergot", min: 70, max: 74, w: 10 }, { sp: "sickener", min: 70, max: 74, w: 10 }, { sp: "brown_rollrim", min: 71, max: 75, w: 8 }] } },
+        day: [{ sp: "green_parasol", min: 89, max: 93, w: 12 }, { sp: "stachybotrys", min: 89, max: 93, w: 10 }, { sp: "inky_cap", min: 89, max: 93, w: 10 }, { sp: "earthball", min: 89, max: 93, w: 10 }, { sp: "red_fly_agaric", min: 90, max: 94, w: 8 }],
+        night: [{ sp: "jack_o_lantern", min: 89, max: 93, w: 12 }, { sp: "ergot", min: 89, max: 93, w: 10 }, { sp: "sickener", min: 89, max: 93, w: 10 }, { sp: "brown_rollrim", min: 90, max: 94, w: 8 }] } },
       props: [{ k: "node_tree", x: 4, y: 6 }, { k: "isle_kiosk", x: 15, y: 7 }, { k: "luchador_ring", x: 9, y: 11 },
         { k: "toxic_barrel", x: 8, y: 7 }, { k: "toxic_barrel", x: 15, y: 17 }, { k: "dock_post", x: 3, y: 12 }, { k: "dock_post", x: 20, y: 12 }],
       npcs: [{ id: "is_nurse", x: 17, y: 9, sprite: "ranger_swamp", dir: "down", move: "still", script: "heal" },
@@ -74,8 +74,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 9, 19, 13]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "honey_mushroom", min: 71, max: 75, w: 8 }, { sp: "bitter_oyster", min: 71, max: 75, w: 12 }, { sp: "giant_puffball", min: 71, max: 75, w: 10 }, { sp: "turkey_tail", min: 71, max: 75, w: 10 }],
-        night: [{ sp: "green_pepe", min: 71, max: 75, w: 14 }, { sp: "jack_o_lantern", min: 71, max: 75, w: 12 }, { sp: "bitter_oyster", min: 71, max: 75, w: 12 }, { sp: "honey_mushroom", min: 72, max: 76, w: 8 }] } },
+        day: [{ sp: "honey_mushroom", min: 90, max: 94, w: 8 }, { sp: "bitter_oyster", min: 90, max: 94, w: 12 }, { sp: "giant_puffball", min: 90, max: 94, w: 10 }, { sp: "turkey_tail", min: 90, max: 94, w: 10 }],
+        night: [{ sp: "green_pepe", min: 90, max: 94, w: 14 }, { sp: "jack_o_lantern", min: 90, max: 94, w: 12 }, { sp: "bitter_oyster", min: 90, max: 94, w: 12 }, { sp: "honey_mushroom", min: 91, max: 95, w: 8 }] } },
       props: [{ k: "glow_lab", x: 14, y: 14 }, { k: "glow_lamp", x: 10, y: 7 }, { k: "glow_lamp", x: 13, y: 7 }, { k: "glow_lamp", x: 6, y: 16 }, { k: "glow_fungus", x: 4, y: 15 }, { k: "glow_fungus", x: 18, y: 7 }],
       npcs: [{ id: "ig_lumen", x: 13, y: 8, sprite: "tt_lumen", dir: "down", move: "still", script: "isle_member", arg: "lumen", hideIf: "beat_lumen" },
         { id: "ig_lumen_post", x: 13, y: 8, sprite: "tt_lumen", dir: "down", move: "still", script: "isle_member_post", arg: "lumen", showIf: "beat_lumen" },
@@ -89,8 +89,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 13, 19, 16]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "burn_morel", min: 72, max: 76, w: 12 }, { sp: "charcoal_cup", min: 72, max: 76, w: 12 }, { sp: "chaga", min: 72, max: 76, w: 10 }, { sp: "tinder_conk", min: 72, max: 76, w: 10 }],
-        night: [{ sp: "charcoal_cup", min: 72, max: 76, w: 12 }, { sp: "chaga", min: 72, max: 76, w: 10 }, { sp: "birch_polypore", min: 72, max: 76, w: 10 }, { sp: "burn_morel", min: 72, max: 76, w: 10 }] } },
+        day: [{ sp: "burn_morel", min: 91, max: 95, w: 12 }, { sp: "charcoal_cup", min: 91, max: 95, w: 12 }, { sp: "chaga", min: 91, max: 95, w: 10 }, { sp: "tinder_conk", min: 91, max: 95, w: 10 }],
+        night: [{ sp: "charcoal_cup", min: 91, max: 95, w: 12 }, { sp: "chaga", min: 91, max: 95, w: 10 }, { sp: "birch_polypore", min: 91, max: 95, w: 10 }, { sp: "burn_morel", min: 91, max: 95, w: 10 }] } },
       props: [{ k: "amp_stack", x: 9, y: 7 }, { k: "amp_stack", x: 14, y: 7 }, { k: "lava_rock", x: 4, y: 15 }, { k: "lava_rock", x: 17, y: 9 }, { k: "lava_rock", x: 7, y: 17 }, { k: "burnt_snag", x: 18, y: 17 }],
       npcs: [{ id: "ie_litlucy", x: 13, y: 9, sprite: "tt_litlucy", dir: "down", move: "still", script: "isle_member", arg: "litlucy", hideIf: "beat_litlucy" },
         { id: "ie_litlucy_post", x: 13, y: 9, sprite: "tt_litlucy", dir: "down", move: "still", script: "isle_member_post", arg: "litlucy", showIf: "beat_litlucy" },
@@ -103,8 +103,8 @@ Object.assign(MR.PROPS, {
     grass: [[4, 9, 7, 13], [16, 9, 19, 13]],
     map: {
       enc: { litter: { rate: 0.12,
-        day: [{ sp: "titan_mushroom", min: 74, max: 78, w: 6 }, { sp: "artists_conk", min: 74, max: 78, w: 12 }, { sp: "lingzhi", min: 74, max: 78, w: 8 }, { sp: "giant_puffball", min: 74, max: 78, w: 12 }, { sp: "usnea", min: 74, max: 78, w: 10 }],
-        night: [{ sp: "artists_conk", min: 74, max: 78, w: 12 }, { sp: "dog_vomit_slime", min: 74, max: 78, w: 10 }, { sp: "british_soldiers", min: 74, max: 78, w: 10 }, { sp: "honey_mushroom", min: 75, max: 79, w: 8 }] } },
+        day: [{ sp: "titan_mushroom", min: 93, max: 97, w: 6 }, { sp: "artists_conk", min: 93, max: 97, w: 12 }, { sp: "lingzhi", min: 93, max: 97, w: 8 }, { sp: "giant_puffball", min: 93, max: 97, w: 12 }, { sp: "usnea", min: 93, max: 97, w: 10 }],
+        night: [{ sp: "artists_conk", min: 93, max: 97, w: 12 }, { sp: "dog_vomit_slime", min: 93, max: 97, w: 10 }, { sp: "british_soldiers", min: 93, max: 97, w: 10 }, { sp: "honey_mushroom", min: 94, max: 98, w: 8 }] } },
       props: [{ k: "prototaxites_big", x: 8, y: 6 }, { k: "prototaxites_big", x: 14, y: 6 }, { k: "prototaxites", x: 5, y: 8 }, { k: "prototaxites", x: 18, y: 8 },
         { k: "prototaxites", x: 4, y: 15 }, { k: "prototaxites", x: 19, y: 15 }, { k: "prototaxites", x: 8, y: 17 }, { k: "prototaxites", x: 15, y: 17 },
         { k: "cooksonia", x: 9, y: 14 }, { k: "cooksonia", x: 14, y: 14 }, { k: "cooksonia", x: 10, y: 16 }, { k: "cooksonia", x: 13, y: 16 }],
@@ -123,22 +123,24 @@ Object.assign(MR.PROPS, {
   }
 })();
 
-// The Triple Threat and the champion: six each, levels 74-88 (Tom raised them 10), before the level 100 finale.
+// The Triple Threat and the champion: levels 93-99 (Dec 30 story order), a few above the Lv. 91 E.F. Radiotroph and the
+// last expansion leader (Lv. 89), and just under the level 100 finale. Wild mushrooms here are Lv. 89-98.
 MR.ISLES = {
   // Liana the luchador (was Lucy until Dec 16). Her id, flag and art keys stay "lucy" so older saves still load.
   lucy: { name: "Liana", cls: "Triple Threat", sprite: "tt_lucy", flag: "beat_lucy", money: 7000, music: "gym",
-    team: [["ergot", 74], ["stachybotrys", 75], ["brown_rollrim", 76], ["green_parasol", 77], ["red_fly_agaric", 78], ["destroying_angel", 79]] },
+    team: [["ergot", 93], ["stachybotrys", 93], ["brown_rollrim", 94], ["green_parasol", 94], ["red_fly_agaric", 95], ["destroying_angel", 95]] },
   lumen: { name: "Doc Lumen", cls: "Triple Threat", sprite: "tt_lumen", flag: "beat_lumen", money: 7400, music: "gym",
-    team: [["green_pepe", 77], ["bitter_oyster", 78], ["witchs_butter", 78], ["jack_o_lantern", 79], ["honey_mushroom", 80], ["black_mold", 81]] },
+    team: [["green_pepe", 94], ["bitter_oyster", 94], ["witchs_butter", 95], ["jack_o_lantern", 95], ["honey_mushroom", 96], ["black_mold", 96]] },
   litlucy: { name: "Lit Lucy", cls: "Triple Threat", sprite: "tt_litlucy", flag: "beat_litlucy", money: 7800, music: "gym",
-    team: [["charcoal_cup", 80], ["scarlet_cup", 81], ["chaga", 82], ["burn_morel", 82], ["tinder_conk", 83], ["tinder_polypore", 84]] },
+    team: [["charcoal_cup", 95], ["scarlet_cup", 95], ["chaga", 96], ["burn_morel", 96], ["tinder_conk", 97], ["tinder_polypore", 97]] },
   // the champion ends with the starter that neither forager picked
   champion: { cls: "Champion", flag: "beat_champion", money: 12000, music: "final",
-    team: [["usnea", 84], ["giant_puffball", 85], ["american_caesars", 86], ["titan_mushroom", 86], ["humongous_fungus", 87]], aceLv: 88 },
+    team: [["usnea", 96], ["giant_puffball", 97], ["american_caesars", 97], ["titan_mushroom", 98], ["humongous_fungus", 98]], aceLv: 99 },
 };
 
 MR.BATTLE_BG_ALIAS = MR.BATTLE_BG_ALIAS || {};
 Object.assign(MR.BATTLE_BG_ALIAS, { isle_toxic: "cape", isle_glow: "cape", isle_ember: "cape", isle_proto: "cape" });
 
-// Node tree on the first island: [id, menu name, arrival x, arrival y, open?]
-MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 9, () => MR.G.badges.includes("badge_rhizo")]]);
+// Node tree on the first island: [id, menu name, arrival x, arrival y, open?]. Opens once the E.F. Radiotroph is caught
+// (isles_open, 59g_story_order.js).
+MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["isle_toxic", "Battle Isles", 5, 9, () => MR.flag("isles_open")]]);

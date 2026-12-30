@@ -1,4 +1,4 @@
-// The expansion's 77 new species (unlocked after the E.F. Radiotroph is caught): the five new towns' own fungi, new finds in
+// The expansion's 77 new species (unlocked with the Rhizomorph Badge, exp_open): the five new towns' own fungi, new finds in
 // Chornobyl and Oregon, eastern-US species and "wait, that's real?" species placed in the earlier towns (Tom's picks, Dec 29).
 // Battle sprites are painted in 31c_art_expansion.js; every new move has its own animation in 47_move_fx.js.
 // Where each one lives: MR.EXPANSION_ART (town) and the encounter tables in 18c_data_expansion.js / below for the earlier towns.
@@ -276,15 +276,15 @@
   );
   MR.SPECIES.forEach((s, i) => { s.dexNo = i + 1; MR.SP[s.id] = s; });
 
-  // ---- new finds in the earlier towns: they only turn up once the E.F. Radiotroph has been caught (MR.wildTable checks flag) ----
+  // ---- new finds in the earlier towns: they only turn up once the expansion opens after the Oregon gym (exp_open; the wild table checks flag) ----
   const add = (map, zone, list) => { const z = MR.MAPS[map] && MR.MAPS[map].enc && MR.MAPS[map].enc[zone]; if (!z) throw new Error("no encounter zone " + map + "." + zone);
-    for (const [sp, lo, w, when] of list) for (const t of when === "night" ? ["night"] : when === "day" ? ["day"] : ["day", "night"]) if (z[t]) z[t].push({ sp, min: lo, max: lo + 3, w, flag: "ef_caught" }); };
+    for (const [sp, lo, w, when] of list) for (const t of when === "night" ? ["night"] : when === "day" ? ["day"] : ["day", "night"]) if (z[t]) z[t].push({ sp, min: lo, max: lo + 3, w, flag: "exp_open" }); };
   add("trail1", "litter", [["two_colored_bolete", 60, 8, "day"], ["american_platterful", 60, 8], ["cicada_fungus", 61, 5, "day"], ["skin_yeast", 60, 5, "night"]]);
   add("hollow", "moss", [["coral_pink_merulius", 61, 8], ["american_platterful", 61, 6], ["two_colored_bolete", 61, 5, "day"]]);
   add("boston", "litter", [["ash_tree_bolete", 62, 8, "day"], ["mossy_maple", 62, 8], ["chestnut_blight", 63, 6], ["cyclosporine", 63, 5]]);
   add("boardwalk_trail", "litter", [["spotted_cort", 63, 8], ["golden_reishi", 63, 8, "day"], ["ant_garden", 64, 6]]);
   add("swamp", "litter", [["ant_garden", 63, 6], ["spotted_cort", 63, 6, "night"], ["golden_reishi", 63, 6, "day"]]);
-  add("isle_ember", "litter", [["termite_titan", 74, 6]]);
+  add("isle_ember", "litter", [["termite_titan", 93, 6]]);   // Battle Isles levels (Dec 30 story order)
   add("m_dome", "litter", [["space_lichen", 66, 8]]);
   add("chernobyl", "litter", [["crypto_yeast", 62, 8], ["black_yeast", 62, 8], ["slippery_jack", 62, 10], ["gypsy_mushroom", 62, 10], ["earth_tongue", 62, 8, "day"]]);
   add("pripyat", "litter", [["slippery_jack", 62, 8], ["gypsy_mushroom", 62, 8], ["black_yeast", 63, 6, "night"]]);
