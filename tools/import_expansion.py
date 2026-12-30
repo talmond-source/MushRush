@@ -157,12 +157,44 @@ def do_sheets():
         for (k, w), b in zip(items, boxes): save(scale_to(a.crop((b[1].start, b[0].start, b[1].stop, b[0].stop)), w), f"props/{k}.png")
         print("sheet", n, [k for k, _ in items])
 
+def figures12(im):
+    """The 12 people on a 3 x 4 walking sheet, each cut from the whole picture (not from an even grid, which ChatGPT doesn't
+    keep to): every blob goes to the grid cell its centre falls in, and only the biggest blob in each cell and the pieces
+    beside it (a bag, a cane) are kept, so a sliver of the next row's feet or head never comes along."""
+    a = remove_bg(im); al = ndimage.binary_opening(np.array(a)[..., 3] > 0, iterations=1)
+    lab, n = ndimage.label(al); sl = ndimage.find_objects(lab); sizes = ndimage.sum(al, lab, range(1, n + 1))
+    cw, ch = im.width / 3, im.height / 4; cellof = {}
+    for i, s in enumerate(sl):
+        cy, cx = (s[0].start + s[0].stop) / 2, (s[1].start + s[1].stop) / 2
+        cellof.setdefault((min(3, int(cy // ch)), min(2, int(cx // cw))), []).append(i)
+    out = []
+    for r in range(4):
+        row = []
+        for c in range(3):
+            ids = sorted(cellof.get((r, c), []), key=lambda i: -sizes[i]); main = ids[0]; m = sl[main]
+            keep = [main] + [i for i in ids[1:] if sizes[i] >= sizes[main] * 0.004 and sl[i][0].start >= m[0].start - 6 and sl[i][0].stop <= m[0].stop + 6
+                             and sl[i][1].stop >= m[1].start - 12 and sl[i][1].start <= m[1].stop + 12]
+            mask = np.isin(lab, [i + 1 for i in keep]); x = np.array(a); x[..., 3] = np.where(mask, 255, 0)
+            fig = Image.fromarray(x); row.append(fig.crop(fig.getbbox()))
+        out.append(row)
+    return out
+
+def walk_sheet(n, name, tall):
+    figs = figures12(Image.open(src(n)).convert("RGBA"))
+    IS.SCALE = tall / max(f.height for row in figs for f in row)
+    fr = [[IS.shrink(figs[r][c]) for c in range(3)] for r in range(4)]
+    for r in (0, 1): fr[r][2] = fr[r][1].transpose(Image.FLIP_LEFT_RIGHT)   # the same step twice: mirror it for the other foot
+    for r in (2, 3): fr[r][2] = fr[r][1]
+    if name in WALK_SWAPLR: fr[2], fr[3] = fr[3], fr[2]                      # game rows are down, up, left, right
+    sh = Image.new("RGBA", (IS.FW * 3, IS.FH * 4))
+    for r in range(4):
+        for c in range(3): sh.paste(fr[r][c], (c * IS.FW, r * IS.FH))
+    save(IS.quant(sh), f"chars/{name}.png"); print("walk", name, round(IS.SCALE, 3))
+
+WALK_SWAPLR = {"al_dog"}   # sheets drawn with the right-facing row above the left-facing one (filled in after looking at each sheet)
+
 def do_walk():
-    for n, (name, tall) in WALK.items():
-        g = IS.cells(Image.open(src(n)).convert("RGBA"), 3, 4)
-        hs = [remove_bg(c).getbbox() for row in g for c in row]; hs = [b[3] - b[1] for b in hs if b]
-        IS.SCALE = tall / max(hs)
-        IS.UP = os.path.dirname(src(n)) + "/"; IS.walk(os.path.basename(src(n)), name); print("walk", name, round(IS.SCALE, 3))
+    for n, (name, tall) in WALK.items(): walk_sheet(n, name, tall)
 
 def do_portraits():
     for n, name in DESIGN.items():
