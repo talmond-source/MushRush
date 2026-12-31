@@ -16791,7 +16791,7 @@ window.addEventListener("load", MR.start);
   var oe = console.error; console.error = function(){ log("console.error " + [].map.call(arguments, function(a){ return a && a.stack ? a.stack.split("\n").slice(0,3).join(" | ") : String(a); }).join(" ")); oe.apply(console, arguments); };
   if (!/auto/.test(location.hash)) return;
   // ---- the robot ----
-  var lead = name === "Ana", linkedCount = 0, hold = false, opened = false;
+  var lead = name === "Ana", linkedCount = 0, hold = false, opened = false, fights = 0;
   var key = function(code){ window.dispatchEvent(new KeyboardEvent("keydown", { code: code })); setTimeout(function(){ window.dispatchEvent(new KeyboardEvent("keyup", { code: code })); }, 60); };
   addEventListener("load", function(){
     var om = MR.UI.menu;
@@ -16804,7 +16804,8 @@ window.addEventListener("load", MR.start);
       else if (has("HELP") >= 0) { pick = lead && items.length > 2 ? 0 : null; }
       else if (has("LEAVE") >= 0) { pick = lead ? [0, 1, 2][Math.min(2, linkedCount++)] : null; }
       else if (has("CHECK IT") >= 0) pick = 0;
-      else if (has("FIGHT") >= 0) pick = 0;
+      else if (has("FIGHT") >= 0) { fights++; pick = lead && fights >= 4 ? 3 : 0; }
+      else if (o.cols === 2 && o.items.length === 4) { try { var sc = MR.game.scene.getScene("LinkBattle"), me = sc.B.party[sc.B.meIdx]; pick = Math.max(0, me.moves.findIndex(function(x){ return x.pp > 0; })); } catch (e) { pick = 0; } }
       else pick = 0;
       log("MENU [" + items.join(", ") + "] -> " + (pick === null ? "wait" : items[pick]));
       hold = pick === null; if (pick !== null) o = Object.assign({}, o, { start: pick });
