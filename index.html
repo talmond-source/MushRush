@@ -17688,13 +17688,14 @@ window.addEventListener("load", MR.start);
   window.addEventListener("error", function(e){ log("ERROR " + e.message + " @" + e.lineno); });
   var pre = document.createElement("pre"); pre.id = "hooklog"; pre.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;font:10px monospace;color:#0f0;background:rgba(0,0,0,.6);margin:0;z-index:99;pointer-events:none;" + (/log/.test(h) ? "" : "display:none");
   document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(pre); });
-  var start = { island: ["rn_town", 15, 18], crater: ["rn_crater", 3, 11], lobby: ["tw_lobby", 2, 6], single: ["tw_lobby", 2, 6], double: ["tw_lobby", 2, 6], station: ["rn_station", 7, 8] }[h.split("&")[0]] || ["rn_town", 15, 18];
+  var start = { tour: ["rn_town", 15, 18], island: ["rn_town", 15, 18], crater: ["rn_crater", 3, 11], lobby: ["tw_lobby", 2, 6], single: ["tw_lobby", 2, 6], double: ["tw_lobby", 2, 6], station: ["rn_station", 7, 8] }[h.split("&")[0]] || ["rn_town", 15, 18];
   var G = MR.newGame("Tom");
   ["got_dex","moon_done","ch_open","finale_ready","finale_intro","beat_champion","finale_done","ef_caught","ef_briefed","tower_call","mom_gift"].forEach(function(f){ G.flags[f] = true; });
   G.badges = ["badge_balance","badge_native","badge_helix","badge_ember","badge_shield","badge_rhizo","badge_scarab","badge_truffle","badge_quarry","badge_koji","badge_wing"];
   G.nodes = ["johnston","oregon","isle_toxic","rn_town"]; G.map = start[0]; G.x = start[1]; G.y = start[2]; G.face = "up"; G.starter = 0; G.money = 50000;
   MR.G = G; var mk = function(sp, l){ var m = MR.makeMon(sp, l); MR.caught(sp); return m; };
   G.party = [mk("ef_radiotroph", 104), mk("king_bolete", 88), mk("death_cap", 90), mk("lions_mane", 85), mk("chicken_woods", 86), mk("noble_polypore", 87)];
+  G.party.forEach(function(m){ m.offered = MR.missedSigMoves(m).concat(m.offered || []); });   // no move offers in the preview
   G.bag = { first_aid: 5, wicker: 10 }; G.tower = { bp: 40 };
   localStorage.setItem("mushrush_save_v1", JSON.stringify(G));
   var key = function(code){ ["keydown","keyup"].forEach(function(t, i){ setTimeout(function(){ window.dispatchEvent(new KeyboardEvent(t, { code: code, key: code, bubbles: true })); }, i * 60); }); };
@@ -17717,6 +17718,12 @@ window.addEventListener("load", MR.start);
       var ot = MR.Screens.team; MR.Screens.team = function(scene, o){ if (o && o.mode === "force") { var out = [o.active].concat(o.out || []); var i = MR.G.party.findIndex(function(m, k){ return m.hp > 0 && out.indexOf(k) < 0; }); log("TEAM force -> " + i); return Promise.resolve(i); } return ot.apply(this, arguments); };
       setInterval(function(){ if (performance.now() > 6000) key("KeyZ"); }, 350);
       setTimeout(function(){ if (MR.world) MR.Scripts.tw_reception(MR.world).then(function(){ log("RUN OVER: " + JSON.stringify(MR.G.tower)); }); }, 9000);
+    } else if (mode === "tour") {
+      // stops for screenshots, 7 s apart: [map, x, y, face]
+      var stops = [["rn_town", 9, 7, "up"], ["rn_town", 15, 13, "up"], ["rn_town", 24, 21, "up"], ["rn_town", 5, 12, "up"], ["rn_crater", 5, 12, "right"], ["rn_crater", 16, 19, "up"],
+        ["rn_station", 7, 8, "up"], ["rn_store", 5, 7, "up"], ["rn_house", 5, 7, "up"], ["tw_lobby", 9, 8, "up"], ["tw_single", 2, 7, "right"]], k = 0;
+      setTimeout(function(){ key("KeyZ"); }, 2500); setTimeout(function(){ key("KeyZ"); }, 3500);
+      setInterval(function(){ if (!MR.world || k >= stops.length) return; var s = stops[k++]; MR.world.loadMap(s[0], s[1], s[2], s[3]); log("STOP " + k + " " + s.join(",")); }, 7000);
     } else { setTimeout(function(){ key("KeyZ"); }, 2500); setTimeout(function(){ key("KeyZ"); }, 3500); }
     var osay = MR.UI.TextBox.prototype.say; MR.UI.TextBox.prototype.say = function(s){ log("SAY " + s); return osay.apply(this, arguments); };
   });
