@@ -374,7 +374,7 @@ MR.LinkUI = (() => {
       const r = await st.choose(btns, { cols: 3, start: i, cancel: true, abort: o.abort });
       if (r === -2) return "abort";
       if (r === -1 || btns[r] === back) return null;
-      if (btns[r] === readyB) return picks;
+      if (btns[r] === readyB) { if (picks.length === need) return picks; MR.Audio.sfx("bump"); continue; }
       i = r; const at = picks.indexOf(r);
       if (at >= 0) picks.splice(at, 1); else if (picks.length < need) picks.push(r); else MR.Audio.sfx("bump");
     }

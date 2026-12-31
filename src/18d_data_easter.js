@@ -93,7 +93,7 @@
   room("tw_single", { name: "Battle Tower: Single Battle Room", w: 12, h: 12, wall: 3, doors: [5, 6], music: "lab", out: ["tw_lobby", 9, 11] });
   room("tw_double", { name: "Battle Tower: Double Battle Room", w: 16, h: 12, wall: 3, doors: [7, 8], music: "lab", out: ["tw_lobby", 9, 11] });
   // where you and the other trainer stand in each battle room (the glowing marks on the painted court)
-  MR.TOWER_SPOTS = { tw_single: { me: [2, 7, "right"], foe: [9, 7, "left"] }, tw_double: { me: [3, 7, "right"], foe: [12, 7, "left"] } };
+  MR.TOWER_SPOTS = { tw_single: { me: [2, 7, "right"], foe: [9, 7, "left"] }, tw_double: { me: [2, 7, "right"], foe: [13, 7, "left"] } };
 
   // ---- Hanga Roa, the village ----
   {
@@ -113,7 +113,7 @@
         { k: "rn_lamp", x: 7, y: 11 }, { k: "lava_wall", x: 26, y: 18 }, { k: "rn_bench", x: 22, y: 10 }],
       warps: [door(5, 9, "rn_station"), door(6, 9, "rn_station"), door(25, 9, "rn_store"), door(26, 9, "rn_store"), door(5, 17, "rn_house"),
         door(23, 19, "tw_lobby"), door(24, 19, "tw_lobby"), door(25, 19, "tw_lobby"),
-        { x: 31, y: 12, to: "rn_crater", tx: 1, ty: 11, face: "right" }, { x: 31, y: 13, to: "rn_crater", tx: 1, ty: 12, face: "right" }],
+        { x: 31, y: 12, to: "rn_crater", tx: 1, ty: 10, face: "right" }, { x: 31, y: 13, to: "rn_crater", tx: 1, ty: 11, face: "right" }],
       objects: [0, 1, 2, 3].map((i) => ({ id: "rn_townnode" + i, x: 13 + i, y: 17, sprite: null, script: "node", arg: "rn_town" })),
       npcs: [{ id: "rn_ranger", x: 11, y: 6, sprite: "rn_ranger", dir: "down", move: "still", talk: ["RANGER: Iorana! Welcome to Rapa Nui. That's what the people here call this island.",
           "RANGER: The statues on the platform are moai. Our ancestors carved them, most of them from the stone of one volcano, Rano Raraku.",
@@ -129,22 +129,23 @@
 
   // ---- Rano Kau, the crater rim ----
   {
+    // rows read off the painting (its crater sits one row higher than the layout guide drew it)
     const R = layout(["################################", "################################", "##wwww....................www.##", "##wwww....................www.##",
-      "##wwww.::::::::::::::::::.www.##", "##.....::::::::::::::::::.www.##", "##..RR.::RRRRRRRRRRRRRR::.www.##", "##..RR.::RRRRRRRRRRRRRR::.www.##",
-      "##.....::RR~~~~~~~~~~RR::.....##", "##.....::RR~~~~~~~~~~RR::.....##", "##.....::RR~~~~~~~~~~RR::.....##", ":::::::::RR~~~~~~~~~~RR::..RR.##",
-      ":::::::::RR~~~~~~~~~~RR::..RR.##", "##.....::RR~~~~~~~~~~RR::.....##", "##.....::RR~~~~~~~~~~RR::.....##", "##wwww.::RR~~~~~~~~~~RR::.www.##",
-      "##wwww.::RRRRRRRRRRRRRR::.www.##", "##wwww.::RRRRRRRRRRRRRR::.www.##", "##wwww.::::::::::::::::::.www.##", "##wwww.::::::::::::::::::.www.##",
-      "##.........wwwwwwwwww.........##", "##.........wwwwwwwwww.........##", "################################", "################################"]);
-    put(R, [[5, 10]], "S");
+      "##wwww.::::::::::::::::::.www.##", "##.....::::::::::::::::::.www.##", "##..RR.::RRRRRRRRRRRRRR::.www.##", "##..RR.::RR~~~~~~~~~~RR::.www.##",
+      "##.....::RR~~~~~~~~~~RR::.....##", "##.....::RR~~~~~~~~~~RR::.....##", ":::::::::RR~~~~~~~~~~RR::..RR.##", ":::::::::RR~~~~~~~~~~RR::..RR.##",
+      "##.....::RR~~~~~~~~~~RR::.....##", "##.....::RR~~~~~~~~~~RR::.....##", "##wwww.::RR~~~~~~~~~~RR::.www.##", "##wwww.::RRRRRRRRRRRRRR::.www.##",
+      "##wwww.::RRRRRRRRRRRRRR::.www.##", "##wwww.::::::::::::::::::.www.##", "##wwww.::::::::::::::::::.www.##", "##.........wwwwwwwwww.........##",
+      "##.........wwwwwwwwww.........##", "##............................##", "################################", "################################"]);
+    put(R, [[5, 9]], "S");
     MR.MAPS.rn_crater = town({ id: "rn_crater", name: "Rano Kau Crater", music: "route", bg: "ground/rn_crater", rows: R, heal: { map: "rn_station", x: 7, y: 8 },
       tuft: "rn_grass_tuft", tuftAlt: ["rn_flower_tuft"], enc: enc(95, WILD_DAY, WILD_NIGHT, 0.12),
       props: [{ k: "eucalyptus", x: 27, y: 9 }, { k: "lava_wall", x: 2, y: 13 }],
-      warps: [{ x: 0, y: 11, to: "rn_town", tx: 30, ty: 12, face: "left" }, { x: 0, y: 12, to: "rn_town", tx: 30, ty: 13, face: "left" }],
+      warps: [{ x: 0, y: 10, to: "rn_town", tx: 30, ty: 12, face: "left" }, { x: 0, y: 11, to: "rn_town", tx: 30, ty: 13, face: "left" }],
       npcs: [{ id: "rnc_t1", x: 6, y: 8, sprite: "tw_surfer", dir: "right", move: "still", trainer: T("Nalu", "Surfer", [["giant_puffball", 96], ["space_lichen", 97]],
           "The waves are flat today, so I came up to see the crater lake. Battle?", "Wiped out. Even up here!") },
         { id: "rnc_t2", x: 25, y: 14, sprite: "tw_ace_m", dir: "left", move: "still", trainer: T("Tane", "Ace Forager", [["horse_mushroom", 97], ["shaggy_mane", 97], ["green_parasol", 98]],
           "I'm warming up for the tower. You'll do nicely!", "Okay. I need more warming up.") }],
-      signs: [{ x: 5, y: 10, text: "RANO KAU. An old volcano with a rain-fed lake inside its crater, covered in floating mats of totora reeds. Stay on the trail: the inner walls are steep." }] });
+      signs: [{ x: 5, y: 9, text: "RANO KAU. An old volcano with a rain-fed lake inside its crater, covered in floating mats of totora reeds. Stay on the trail: the inner walls are steep." }] });
   }
 
   // a sign on furniture can be read from any side of it; painted ground gets a wooden board on each sign tile
