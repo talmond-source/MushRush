@@ -15,7 +15,7 @@ MR.Battle = (() => {
       party: opts.party, meIdx: Math.max(0, opts.party.findIndex((m) => m.hp > 0)),
       weather: null, vol: { p: newVol(), f: newVol() }, participants: new Set(), runTries: 0, turn: 0, over: null,
     };
-    (opts.foeTeam || []).forEach(MR.noFoeHeals);   // foes never heal themselves (20_state.js)
+    if (opts.kind !== "link") (opts.foeTeam || []).forEach(MR.noFoeHeals);   // foes never heal themselves (20_state.js); a friend's mushrooms over the link keep their moves
     B.participants.add(B.meIdx);
     return B;
   }
@@ -24,7 +24,7 @@ MR.Battle = (() => {
   const mon = (B, side) => (side === "p" ? B.party[B.meIdx] : side === "f" ? B.foeTeam[B.foeIdx] : side === "p2" ? B.party[B.meIdx2] : B.foeTeam2[B.foeIdx2]);
   const other = (side) => (side[0] === "p" ? "f" : "p");
   const tgtOf = (B, side) => (B._tgt && B._tgt[side]) || other(side);
-  const label = (B, side) => (side[0] === "p" ? MR.monName(mon(B, side)) : (B.kind === "wild" ? "the wild " : "the foe's ") + MR.monName(mon(B, side)));
+  const label = (B, side) => (side[0] === "p" ? MR.monName(mon(B, side)) : (B.kind === "wild" ? "the wild " : B.kind === "link" ? MR.poss(B.foeName || "Your friend") + " " : "the foe's ") + MR.monName(mon(B, side)));
   const Label = (B, side) => MR.cap(label(B, side));  // sentence-start form
 
   function effSpeed(B, side) {
@@ -143,7 +143,7 @@ MR.Battle = (() => {
     // accuracy
     // Wild and trainer mushrooms hit only half as often as their move's accuracy (MR.BAL.foeAcc): MushRush is a
     // learning game first, so battles stay forgiving. This also applies to the foe's never-miss moves.
-    const accMul = side[0] === "f" ? MR.BAL.foeAcc : 1;
+    const accMul = side[0] === "f" && B.kind !== "link" ? MR.BAL.foeAcc : 1;   // link battles (22_link.js): two players, no handicap
     if (targetsFoe && (mv.acc || accMul < 1)) {
       const st = MR.clamp(va.st.acc - B.vol[tside].st.eva, -6, 6);
       if (Math.random() * 100 >= (mv.acc || 100) * accMul * ACCSTAGE(st)) { ev.push({ t: "miss", side }); ev.push({ t: "msg", s: `${MR.poss(Label(B, side))} attack missed!` }); return; }
@@ -166,7 +166,7 @@ MR.Battle = (() => {
         if (r.crit) ev.push({ t: "msg", s: "A critical hit!" });
       }
       if (last && last.eff > 1) ev.push({ t: "msg", s: "It's super effective!" });
-      if (last && last.eff > 1 && side[0] === "p" && mv.type && MR.G) {
+      if (last && last.eff > 1 && side[0] === "p" && mv.type && MR.G && B.kind !== "link") {
         MR.G.stamps = MR.G.stamps || [];
         if (!MR.G.stamps.includes(mv.type)) { MR.G.stamps.push(mv.type); ev.push({ t: "msg", s: `FIELD NOTES: New ${MR.TYPES[mv.type].name} stamp! (${MR.G.stamps.length}/${Object.keys(MR.TYPES).length})` }); }
       }
@@ -230,9 +230,10 @@ MR.Battle = (() => {
     const pa = Object.assign({ side: "p" }, pAct), fa = Object.assign({ side: "f" }, fAct);
     const pp = pri(pa), fp = pri(fa);
     if (pp !== fp) return pp > fp ? [pa, fa] : [fa, pa];
-    if (pa.type !== "move") return [pa, fa];
+    if (pa.type !== "move") return B.link && !B.link.host ? [fa, pa] : [pa, fa];
     const ps = effSpeed(B, "p"), fs = effSpeed(B, "f");
     if (ps !== fs) return ps > fs ? [pa, fa] : [fa, pa];
+    if (B.link) return (Math.random() < 0.5) === B.link.host ? [pa, fa] : [fa, pa];   // link battles: the same roll means the same side on both devices
     return Math.random() < 0.5 ? [pa, fa] : [fa, pa];
   }
 

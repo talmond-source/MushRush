@@ -438,6 +438,7 @@ MR.WorldScene = class extends Phaser.Scene {
     while (true) {
       const items = ["OBJECTIVE"];
       if (MR.flag("got_dex")) items.push("MUSHDEX"); if (MR.G.party.length) items.push("TEAM");
+      if (MR.LinkUI && MR.LinkUI.shown()) items.push("NEARBY");   // trade and battle a friend in the same room (60_link_ui.js); iPhone/iPad app only
       items.push("BAG", MR.G.name.toUpperCase(), "SAVE", "OPTIONS", "EXIT");
       const i = await MR.UI.menu(MR.ui, { items, x: MR.W - 110, y: 4, w: 106, start });
       if (i < 0 || items[i] === "EXIT") return;
@@ -445,6 +446,7 @@ MR.WorldScene = class extends Phaser.Scene {
       if (ch === "OBJECTIVE") { await MR.say(MR.objective()); return; }
       else if (ch === "MUSHDEX") await MR.Screens.dex(MR.ui);
       else if (ch === "TEAM") await MR.Screens.team(MR.ui, { mode: "view" });
+      else if (ch === "NEARBY") { await MR.LinkUI.open(this); return; }
       else if (ch === "BAG") await MR.Screens.bag(MR.ui);
       else if (ch === "SAVE") { if (await MR.ask("Would you like to save the game?")) { const ok = MR.save(); MR.Audio.sfx("save"); await MR.say(ok ? `${MR.G.name} saved the game.` : "Saving failed. Storage may be full or blocked."); } return; }
       else if (ch === "OPTIONS") await MR.Screens.options(MR.ui);

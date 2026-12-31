@@ -72,6 +72,13 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>MushRush looks for nearby iPhones and iPads so you can trade mushrooms and battle a friend in the same room. Nothing is sent anywhere else.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_mushrush._tcp</string>
+		<string>_mushrush._udp</string>
+	</array>
 	<key>GCSupportsControllerUserInteraction</key>
 	<true/>
 </dict>

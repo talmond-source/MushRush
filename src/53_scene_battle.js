@@ -4,7 +4,7 @@ MR.BattleScene = class extends Phaser.Scene {
   init(data) { this.opts = data.opts; this.done = data.done; }
   create() {
     const o = this.opts;
-    this.B = MR.Battle.create({ kind: o.kind, foeTeam: o.foeTeam, trainer: o.trainer, party: MR.G.party });
+    this.B = o.B || MR.Battle.create({ kind: o.kind, foeTeam: o.foeTeam, trainer: o.trainer, party: MR.G.party });   // link battles bring their own (22_link.js)
     this.FOE = { x: 352, y: 134 }; this.ME = { x: 124, y: 212 };   // your mushroom stands just above the text box, so it is never hidden behind it
     this.OY = MR.H - MR.BH; this.cameras.main.setScroll(0, -this.OY);   // tall screens: the stage sits at the bottom, extra sky above
     if (o.bgArt && this.textures.exists(o.bgArt)) this.drawArtBackground(o.bgArt); else this.drawBackground(o.bg);

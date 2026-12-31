@@ -166,8 +166,9 @@ const SAVE_KEY = "mushrush_save_v1";
 MR.native = () => { const C = globalThis.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.nativePromise ? C : null; };
 MR.nativeCall = (plugin, method, opts) => { const C = MR.native(); if (!C) return Promise.resolve(null);
   try { return C.nativePromise(plugin, method, opts || {}).catch(() => null); } catch (e) { return Promise.resolve(null); } };
+// During a link battle MR.G.party holds the battle copies (60_link_ui.js); the save always keeps the real team.
 MR.save = () => {
-  try { const s = JSON.stringify(MR.G); localStorage.setItem(SAVE_KEY, s); MR.nativeCall("Preferences", "set", { key: SAVE_KEY, value: s }); return true; } catch (e) { return false; }
+  try { const s = JSON.stringify(MR.Link && MR.Link.realParty ? Object.assign({}, MR.G, { party: MR.Link.realParty }) : MR.G); localStorage.setItem(SAVE_KEY, s); MR.nativeCall("Preferences", "set", { key: SAVE_KEY, value: s }); return true; } catch (e) { return false; }
 };
 // Autosave: after map changes, battles and badges, and when the app goes to the background. Only once a game is
 // actually being played (the World scene turns it on), so looking at OPTIONS on the title screen never overwrites a save.
