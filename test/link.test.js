@@ -109,55 +109,72 @@ const sig = (m) => `${m.sp}/${m.stage}/${m.lvl}/${m.moves.map((x) => x.id).join(
     ok(r2.result === "bad" && A.G.party[0].sp === "tinder_polypore" && B.G.party[0].sp === "fly_agaric", "a legendary sent anyway is refused by the other side");
   }
 
-  // ---- link battles ----
+  // ---- link battles: singles (bring 3) and doubles (bring 4) ----
   const teams = [
-    [["king_bolete", 40], ["fly_agaric", 35], ["chanterelle", 45], ["tinder_polypore", 50]],
-    [["humongous_fungus", 60], ["ef_radiotroph", 105], ["chanterelle", 20]],
+    [["king_bolete", 40], ["fly_agaric", 35], ["chanterelle", 45], ["tinder_polypore", 50], ["fly_agaric", 20]],
+    [["humongous_fungus", 60], ["ef_radiotroph", 105], ["chanterelle", 20], ["king_bolete", 33]],
   ];
   let battles = 0, rounds = 0, wins = 0;
-  for (let n = 0; n < 60; n++) {
+  for (let n = 0; n < 80; n++) {
+    const format = n % 2 ? "double" : "single", F = { single: 3, double: 4 }[format];
     const A = player("Ana", teams[n % 2]), B = player("Ben", teams[(n + 1) % 2]);
     const [sa, sb] = link(A, B, { latency: n % 3 });
     await Promise.all([sa.hello(), sb.hello()]);
-    const [EA, EB] = await Promise.all([A.Link.battleSetup(sa, "b" + n), B.Link.battleSetup(sb, "b" + n)]);
-    ok(EA && EB, "battle set up on both");
+    const pick = (MR) => { const idx = MR.G.party.map((m, i) => i).sort(() => Math.random() - 0.5); return idx.slice(0, MR.Link.pickCount(format, idx.length)); };
+    const pa = pick(A), pb = pick(B);
+    const [EA, EB] = await Promise.all([A.Link.battleSetup(sa, "b" + n, format, pa), B.Link.battleSetup(sb, "b" + n, format, pb)]);
+    ok(EA && EB, `battle ${n} set up on both`);
     if (!EA || !EB) continue;
-    ok(A.G.party[0].lvl === teams[n % 2][0][1], "the real team keeps its level");
-    if (n === 7) EB.B.foeTeam[0].hp = 1;   // something goes wrong on the guest's side: the host's copy fixes it
+    ok(EA.team("p").length === Math.min(F, teams[n % 2].length) && EA.team("p")[0].sp === A.G.party[pa[0]].sp, `battle ${n}: the picked team, in the picked order`);
+    ok(EA.team("p").every((m) => m.lvl === 100), `battle ${n}: everyone at Lv 100`);
+    if (format === "double") ok(EA.mon("p2") && EA.mon("f2") && EA.mon("p") !== EA.mon("p2"), `battle ${n}: two out on each side`);
+    if (n === 7) EB.B.foeTeam[0].hp = 1;   // something goes wrong on one side: the host's copy fixes it
+    let gaveUp = false;
     const choose = (E) => {
-      if (!E.needs("p")) return { type: "none" };
-      const t = E.team("p"), c = E.cur("p");
-      const sw = t.map((m, i) => i).filter((i) => i !== c && t[i].hp > 0);
-      if (E.phase === "rep") return { type: "switch", i: sw[Math.floor(Math.random() * sw.length)] };
-      if (sw.length && Math.random() < 0.12) return { type: "switch", i: sw[0] };
-      if (n === 11 && E.round >= 3 && E === EA) return { type: "forfeit" };
-      const mv = E.mon("p").moves.map((m, i) => i).filter((i) => E.mon("p").moves[i].pp > 0);
-      return mv.length ? { type: "move", idx: mv[Math.floor(Math.random() * mv.length)] } : { type: "move", idx: "struggle" };
+      const need = E.needs("p"), taken = [];
+      if (n === 11 && E.round >= 3 && E === EA && E.phase === "turn") { gaveUp = true; return [{ type: "forfeit" }]; }
+      return need.map((s) => {
+        const sw = E.bench("p").filter((i) => !taken.includes(i));
+        if (E.phase === "rep" || (sw.length && Math.random() < 0.12)) { const i = sw[Math.floor(Math.random() * sw.length)]; taken.push(i); return { type: "switch", i }; }
+        const m = E.mon(s), mv = m.moves.map((x, i) => i).filter((i) => m.moves[i].pp > 0);
+        return mv.length ? { type: "move", idx: mv[Math.floor(Math.random() * mv.length)], target: Math.random() < 0.5 ? 0 : 1 } : { type: "move", idx: "struggle", target: 0 };
+      });
     };
-    let same = true;
-    while (!EA.over && !EB.over && EA.round < 400) {
-      const [ea, eb] = await Promise.all([A.Link.round(sa, EA, choose(EA)), B.Link.round(sb, EB, choose(EB))]);
+    let same = true, legal = true;
+    while (!EA.over && !EB.over && EA.round < 500) {
+      const ca = choose(EA), cb = choose(EB);
+      if (!EA.legal("p", ca) || !EB.legal("p", cb)) legal = false;
+      const [ea, eb] = await Promise.all([A.Link.round(sa, EA, ca), B.Link.round(sb, EB, cb)]);
       if (!ea || !eb) { ok(false, "a battle round was lost"); break; }
       rounds++;
       if (EA.hash() !== EB.hash()) { same = false; break; }
-      const dmgA = ea.filter((e) => e.t === "dmg").length, dmgB = eb.filter((e) => e.t === "dmg").length;
-      if (dmgA !== dmgB) { same = false; break; }
+      if (ea.filter((e) => e.t === "dmg").length !== eb.filter((e) => e.t === "dmg").length) { same = false; break; }
     }
-    ok(same, `battle ${n}: both devices saw the same battle`);
+    ok(legal, `battle ${n}: the test's choices were all legal`);
+    ok(same, `battle ${n} (${format}): both devices saw the same battle`);
     const mirror = { win: "lose", lose: "win", draw: "draw" };
     ok(EA.over && mirror[EA.over] === EB.over, `battle ${n}: results match (${EA.over} / ${EB.over})`);
-    if (n === 7) ok(EA.resyncs + EB.resyncs === 1, "a guest that got out of step was put back in step");
-    if (n === 11) ok(EA.over === "lose" && EB.over === "win", "giving up loses");
+    if (n === 7) ok(EA.resyncs + EB.resyncs === 1, "a device that got out of step was put back in step");
+    if (n === 11) ok(gaveUp && EA.over === "lose" && EB.over === "win", "giving up loses");
     ok(A.G.party.every((m, i) => m.lvl === teams[n % 2][i][1] && m.hp === m.stats.hp), "the real team is untouched");
     battles++; if (EA.over === "win") wins++;
   }
-  ok(wins > 3 && wins < battles - 3, `both sides can win (${wins}/${battles})`);
+  ok(wins > 5 && wins < battles - 5, `both sides can win (${wins}/${battles})`);
+  // the format rules the battle tower will use too
+  {
+    const MR = player("Ana", [["king_bolete", 30], ["fly_agaric", 20]]);
+    ok(MR.Link.pickCount("single", 6) === 3 && MR.Link.pickCount("double", 6) === 4 && MR.Link.pickCount("double", 2) === 2, "bring 3 in singles, 4 in doubles");
+    ok(MR.Link.canPlay("double", 2) && !MR.Link.canPlay("double", 1) && MR.Link.canPlay("single", 1), "doubles need two mushrooms");
+    const t = MR.Link.formatTeam([MR.G.party[1], MR.G.party[0]], "single");
+    ok(t && t[0].sp === "fly_agaric" && t.every((m) => m.lvl === 100), "formatTeam keeps the order and sets Lv 100");
+    ok(!MR.Link.formatTeam([MR.G.party[0]], "double"), "doubles with one mushroom is refused");
+  }
 
   // the battle messages name the other player
   {
     const MR = player("Ana", [["king_bolete", 30]]);
     const E = MR.Link.engine({ mine: MR.Link.battleTeam([MR.Link.pack(MR.G.party[0])], 100), theirs: MR.Link.battleTeam([MR.Link.pack(MR.G.party[0])], 100), host: true, seed: 5, foeName: "Ben" });
-    const ev = E.resolve({ type: "move", idx: 0 }, { type: "move", idx: 0 });
+    const ev = E.resolve([{ type: "move", idx: 0 }], [{ type: "move", idx: 0 }]);
     ok(ev.some((e) => e.t === "msg" && /^Ben's /.test(e.s)) && !ev.some((e) => e.t === "msg" && /foe/.test(e.s)), "messages say Ben's mushroom, not the foe's");
   }
   // link battles never use the foe accuracy handicap or swap out a friend's healing moves

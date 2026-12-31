@@ -3,15 +3,18 @@
 // animation, level-ups and evolution, and the battle rules in 21_battle_logic.js, which know the slots "p2" and "f2".
 // opts: { kind: "trainer", double: true, foeTeam, foeTeam2, trainer: {name, cls, sprite, money, after}, trainer2: {name, sprite} }
 MR.DoubleBattleScene = class extends MR.BattleScene {
-  constructor() { super("Battle2"); }
+  constructor(key) { super(key || "Battle2"); }
   create() {
     const o = this.opts, party = MR.G.party;
-    this.B = MR.Battle.create({ kind: "trainer", foeTeam: o.foeTeam, trainer: o.trainer, party });
-    const B = this.B;
-    B.foeTeam2 = o.foeTeam2; B.foeTeam2.forEach(MR.noFoeHeals); B.foeIdx2 = 0;
-    const second = party.findIndex((m, i) => m.hp > 0 && i !== B.meIdx);
-    B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
-    B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
+    if (o.B) this.B = o.B;   // a link battle in doubles (22_link.js) brings its own, already set up
+    else {
+      this.B = MR.Battle.create({ kind: "trainer", foeTeam: o.foeTeam, trainer: o.trainer, party });
+      const B = this.B;
+      B.foeTeam2 = o.foeTeam2; B.foeTeam2.forEach(MR.noFoeHeals); B.foeIdx2 = 0;
+      const second = party.findIndex((m, i) => m.hp > 0 && i !== B.meIdx);
+      B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
+      B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
+    }
     // where each mushroom stands: the painted backdrops have one dirt pad per side, so the pair shares it
     this.POS = { f: { x: 296, y: 136 }, f2: { x: 420, y: 126 }, p: { x: 96, y: 212 }, p2: { x: 224, y: 214 } };   // above the text box
     this.FOE = this.POS.f; this.ME = this.POS.p;

@@ -117,10 +117,10 @@ MR.Link = (() => {
     async hello() {
       const G = MR.G; G.linkId = G.linkId || nonce();
       this.nonce = nonce();
-      this.send({ t: "hello", v: PROTO, game: MR.VERSION, name: clean(G.name, 12) || "Forager", id: G.linkId, nonce: this.nonce });
+      this.send({ t: "hello", v: PROTO, game: MR.VERSION, name: clean(G.name, 12) || "Forager", id: G.linkId, nonce: this.nonce, look: G.look === "f" ? "f" : "m", skin: (G.skin | 0), party: partyInfo() });
       const h = await this.next("hello", 15000);
       if (!h) return this.closed ? "lost" : "timeout";
-      this.peer = { name: clean(h.name, 12) || "Forager", id: clean(h.id, 40), game: clean(h.game, 12), v: h.v, nonce: String(h.nonce) };
+      this.peer = { name: clean(h.name, 12) || "Forager", id: clean(h.id, 40), game: clean(h.game, 12), v: h.v, nonce: String(h.nonce), look: h.look === "f" ? "f" : "m", skin: MR.clamp(h.skin | 0, 0, 5), party: cleanParty(h.party) };
       if (h.v !== PROTO) return "version";
       this.host = this.nonce > String(h.nonce);
       const mine = (G.linkPending || []).filter((p) => p.peer === this.peer.id).map((p) => p.id);
@@ -159,6 +159,10 @@ MR.Link = (() => {
     inject(o) { this.q.push(o); this._pump(); }
   }
 
+  // what the other player sees of your team on the linked screen: species and life stage, nothing else
+  const partyInfo = () => MR.G.party.map((m) => [m.sp, m.stage]);
+  const cleanParty = (p) => (Array.isArray(p) ? p.slice(0, 6).filter((x) => Array.isArray(x) && MR.SP[x[0]] && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < MR.SP[x[0]].stages.length) : []);
+
   // ---------- trades ----------
   // G.linkPending: [{id, peer, give (uid), get (packed mushroom), at}]   G.linkDone: the last 20 finished trades {id, peer}
   function tradeId(hostOffer, guestOffer, k) { return "T" + hash(JSON.stringify([hostOffer, guestOffer, k])); }
@@ -182,7 +186,7 @@ MR.Link = (() => {
   // Why this mushroom can't be offered, or null if it can.
   function cantTrade(m) {
     if (!m) return "Choose a mushroom.";
-    if (!RULES.tradeLegendaries && isLegend(m.sp)) return `${MR.monName(m)} is too rare to trade.`;
+    if (!RULES.tradeLegendaries && isLegend(m.sp)) return `${MR.monName(m)} is a legendary mushroom, and legendaries can't be traded.`;
     if (pendingUids().has(m.uid)) return `${MR.monName(m)} is still part of a trade that got cut off. Link up with that friend again to finish it.`;
     return null;
   }
@@ -214,70 +218,151 @@ MR.Link = (() => {
     if (!a) return { result: "lost" };   // the trade stays written down and is settled next time these two link up
     if (a.t === "tcancel" || a.id !== id) { dropTrade(id); MR.save(); return { result: "theycancel" }; }
     const fresh = G.dex[theirs.sp] !== 2, got = finishTrade(id); MR.save();
+    S.send({ t: "party", party: partyInfo() });
     return { result: "done", got, gave: mine, fresh };
   }
 
   // ---------- battles ----------
+  // Battle formats (Tom, Dec 31), shared with the battle tower: singles = bring 3, one out at a time;
+  // doubles = bring 4, two out at a time. Every mushroom fights at RULES.level (Lv 100) and is healed first.
+  const FORMATS = { single: { id: "single", name: "SINGLE", pick: 3, active: 1 }, double: { id: "double", name: "DOUBLE", pick: 4, active: 2 } };
+  // how many mushrooms a team brings in this format (fewer if the team is smaller); doubles need at least two
+  const pickCount = (fmt, n) => Math.min(FORMATS[fmt].pick, n);
+  const canPlay = (fmt, n) => n >= FORMATS[fmt].active;
+  // a picked team, in the order chosen (the first one or two lead), as battle copies at the format's level
+  function formatTeam(mons, fmt, level = RULES.level) {
+    const F = FORMATS[fmt]; if (!F || !Array.isArray(mons) || mons.length < F.active || mons.length > F.pick) return null;
+    return battleTeam(mons.map((m) => (m.stats ? pack(m) : m)), level);
+  }
+
+  // A link battle as the rules see it, from this device's side: "p"/"p2" are this player's, "f"/"f2" the other's.
+  // Choices are lists, one per slot that needs one: {type:"move", idx, target (0 or 1: which of the other player's
+  // slots)}, {type:"switch", i}, {type:"none"} or {type:"forfeit"}.
   function engine(o) {
+    const F = FORMATS[o.format || "single"], dbl = F.active === 2;
     const B = MR.Battle.create({ kind: "link", foeTeam: o.theirs, party: o.mine });
     B.foeName = o.foeName || "Your friend"; B.link = { host: !!o.host };
-    B.slots = o.host ? ["p", "f"] : ["f", "p"];   // end-of-turn effects run host first on both devices
-    const E = { B, host: !!o.host, rng: rng(o.seed), round: 0, phase: "turn", over: null, resyncs: 0 };
-    const team = (s) => (s === "p" ? B.party : B.foeTeam), cur = (s) => (s === "p" ? B.meIdx : B.foeIdx), mon = (s) => team(s)[cur(s)];
-    const H = o.host ? "p" : "f", Gs = o.host ? "f" : "p", toHG = (s) => (s === H ? "h" : s === Gs ? "g" : s), fromHG = (s) => (s === "h" ? H : s === "g" ? Gs : s);
-    E.team = team; E.mon = mon; E.cur = cur;
-    E.needs = (s) => { if (E.over) return false; if (E.phase === "turn") return true; return mon(s).hp <= 0 && team(s).some((m) => m.hp > 0); };
-    E.legal = (s, a) => {
-      if (!a || typeof a !== "object") return false;
-      if (!E.needs(s)) return a.type === "none";
-      const t = team(s), c = cur(s), okSwitch = Number.isInteger(a.i) && t[a.i] && t[a.i].hp > 0 && a.i !== c;
-      if (E.phase === "rep") return a.type === "switch" && !!okSwitch;
-      if (a.type === "forfeit") return true;
-      if (a.type === "switch") return !!okSwitch;
-      if (a.type === "move") { const m = mon(s); if (a.idx === "struggle") return !m.moves.some((x) => x.pp > 0); return Number.isInteger(a.idx) && !!m.moves[a.idx] && m.moves[a.idx].pp > 0; }
-      return false;
+    B.meIdx = 0; B.foeIdx = 0;
+    if (dbl) { B.foeTeam2 = B.foeTeam; B.meIdx2 = 1; B.foeIdx2 = 1; B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol(); B.participants.add(1); }
+    const E = { B, format: F.id, double: dbl, host: !!o.host, rng: rng(o.seed), round: 0, phase: "turn", over: null, resyncs: 0 };
+    const MINE = dbl ? ["p", "p2"] : ["p"], THEIRS = dbl ? ["f", "f2"] : ["f"];
+    const slotsOf = (pl) => (pl === "p" ? MINE : THEIRS), playerOf = (s) => s[0];
+    const team = (s) => (s[0] === "p" ? B.party : B.foeTeam);
+    const cur = (s) => ({ p: B.meIdx, p2: B.meIdx2, f: B.foeIdx, f2: B.foeIdx2 })[s];
+    const mon = (s) => team(s)[cur(s)];
+    const alive = (s) => { const m = mon(s); return !!(m && m.hp > 0); };
+    const active = (pl) => slotsOf(pl).map(cur);
+    const bench = (pl) => team(pl).map((m, i) => i).filter((i) => team(pl)[i].hp > 0 && !active(pl).includes(i));
+    // host's slots and guest's slots, interleaved (host 1, guest 1, host 2, guest 2): the order both devices use
+    const H = o.host ? "p" : "f", G = o.host ? "f" : "p";
+    const CANON = (dbl ? [H, G, H + "2", G + "2"] : [H, G]);
+    B.slots = CANON.slice();
+    const toHG = (s) => (s[0] === H ? "h" : "g") + s.slice(1), fromHG = (s) => (s[0] === "h" ? H : G) + s.slice(1);
+    Object.assign(E, { team, cur, mon, alive, bench, slots: slotsOf });
+    // which of a player's slots need a choice this round
+    E.needs = (pl) => {
+      if (E.over) return [];
+      if (E.phase === "turn") return slotsOf(pl).filter(alive);
+      const down = slotsOf(pl).filter((s) => !alive(s));
+      return down.slice(0, bench(pl).length);
     };
-    E.fallback = (s) => {
-      if (!E.needs(s)) return { type: "none" };
-      if (E.phase === "rep") return { type: "switch", i: team(s).findIndex((m) => m.hp > 0) };
-      const m = mon(s), i = m.moves.findIndex((x) => x.pp > 0); return i >= 0 ? { type: "move", idx: i } : { type: "move", idx: "struggle" };
+    const okAct = (pl, list) => {
+      const need = E.needs(pl);
+      if (!Array.isArray(list)) return false;
+      if (E.phase === "turn" && list.length === 1 && list[0] && list[0].type === "forfeit") return true;
+      if (list.length !== need.length) return false;
+      const taken = [];
+      return need.every((s, k) => {
+        const a = list[k]; if (!a || typeof a !== "object") return false;
+        if (a.type === "switch") {
+          const ok = Number.isInteger(a.i) && team(s)[a.i] && team(s)[a.i].hp > 0 && !active(pl).includes(a.i) && !taken.includes(a.i);
+          taken.push(a.i); return ok;
+        }
+        if (E.phase === "rep") return false;
+        if (a.type !== "move") return false;
+        if (dbl && !(a.target === 0 || a.target === 1)) return false;
+        const m = mon(s); if (a.idx === "struggle") return !m.moves.some((x) => x.pp > 0);
+        return Number.isInteger(a.idx) && !!m.moves[a.idx] && m.moves[a.idx].pp > 0;
+      });
     };
-    // plays one round on this device; mine/theirs are this player's and the other player's choices
+    E.legal = okAct;
+    E.fallback = (pl) => {
+      const taken = [];
+      return E.needs(pl).map((s) => {
+        if (E.phase === "rep") { const i = bench(pl).find((x) => !taken.includes(x)); taken.push(i); return { type: "switch", i }; }
+        const m = mon(s), i = m.moves.findIndex((x) => x.pp > 0);
+        return i >= 0 ? { type: "move", idx: i, target: 0 } : { type: "move", idx: "struggle", target: 0 };
+      });
+    };
+    // plays one round on this device; mine/theirs are each player's list of choices
     E.resolve = (mine, theirs) => {
       if (E.over) return [];
-      mine = E.legal("p", mine) ? mine : E.fallback("p"); theirs = E.legal("f", theirs) ? theirs : E.fallback("f");
-      const ev = [], order = E.host ? [["p", mine], ["f", theirs]] : [["f", theirs], ["p", mine]];
-      E.round++;
+      mine = okAct("p", mine) ? mine : E.fallback("p"); theirs = okAct("f", theirs) ? theirs : E.fallback("f");
+      const act = {}; E.needs("p").forEach((s, k) => (act[s] = mine[k])); E.needs("f").forEach((s, k) => (act[s] = theirs[k]));
+      const ff = (list) => list.length === 1 && list[0].type === "forfeit";
+      const ev = []; E.round++;
       withRng(E.rng, () => {
-        if (E.phase === "turn") {
-          const ff = order.filter(([, a]) => a.type === "forfeit").map(([s]) => s);
-          if (ff.length) { E.over = ff.length === 2 ? "draw" : ff[0] === "p" ? "lose" : "win"; ff.forEach((s) => ev.push({ t: "forfeit", side: s })); return; }
+        if (E.phase === "turn" && (ff(mine) || ff(theirs))) {
+          E.over = ff(mine) && ff(theirs) ? "draw" : ff(mine) ? "lose" : "win";
+          if (ff(mine)) ev.push({ t: "forfeit", side: "p" }); if (ff(theirs)) ev.push({ t: "forfeit", side: "f" });
+          return;
         }
-        for (const [s, a] of order) if (a.type === "switch") { MR.Battle.switchIn(B, s, a.i); ev.push({ t: "switch", side: s, i: a.i, hp: mon(s).hp }); }
-        if (E.phase === "turn") {
-          const mv = (a) => (a.type === "move" ? { type: "move", idx: a.idx } : { type: "none" });
-          for (const e of MR.Battle.runTurn(B, mv(mine), mv(theirs))) ev.push(e);
+        for (const s of CANON) { const a = act[s]; if (a && a.type === "switch") { MR.Battle.switchIn(B, s, a.i); ev.push({ t: "switch", side: s, i: a.i, hp: mon(s).hp }); } }
+        if (E.phase !== "turn") return;
+        if (!dbl) {
+          const mv = (a) => (a && a.type === "move" ? { type: "move", idx: a.idx } : { type: "none" });
+          for (const e of MR.Battle.runTurn(B, mv(act.p), mv(act.f))) ev.push(e);
+          return;
         }
+        // doubles: everyone's move in speed order (same order on both devices)
+        B.turn++; B.slots = CANON.filter((s) => mon(s));
+        for (const s of B.slots) B.vol[s].protect = false;
+        const moves = CANON.filter((s) => act[s] && act[s].type === "move" && alive(s)).map((s) => ({ side: s, a: act[s] }));
+        for (const x of moves) { x.r = Math.random(); x.p = x.a.idx === "struggle" ? 0 : MR.MOVES[mon(x.side).moves[x.a.idx].id].pri; x.s = MR.Battle.effSpeed(B, x.side); }
+        moves.sort((a, b) => b.p - a.p || b.s - a.s || a.r - b.r);
+        B._acted = new Set(); B._first = moves.length ? moves[0].side : CANON[0];
+        const anyLeft = (pl) => slotsOf(pl).some(alive);
+        for (const x of moves) {
+          if (alive(x.side)) {
+            const opp = x.side[0] === "p" ? THEIRS : MINE, live = opp.filter(alive);
+            let t = opp[x.a.target] || opp[0]; if (!alive(t)) t = live[0] || opp[0];
+            B._tgt = { [x.side]: t };
+            const from = ev.length;
+            MR.Battle.useMove(B, x.side, x.a.idx, ev);
+            for (let j = from; j < ev.length; j++) if (ev[j].t === "use") ev[j].target = t;
+          }
+          B._acted.add(x.side);
+          if (!anyLeft("p") || !anyLeft("f")) break;
+        }
+        B._tgt = null; B._acted = null;
+        for (const s of B.slots) B.vol[s].flinch = false;
+        MR.Battle.endOfTurn(B, ev);
       });
       if (!E.over) {
-        const out = (s) => !team(s).some((m) => m.hp > 0);
+        const out = (pl) => !team(pl).some((m) => m.hp > 0);
         if (out("p") && out("f")) E.over = "draw"; else if (out("p")) E.over = "lose"; else if (out("f")) E.over = "win";
-        else E.phase = mon("p").hp <= 0 || mon("f").hp <= 0 ? "rep" : "turn";
+        else { E.phase = "rep"; if (!E.needs("p").length && !E.needs("f").length) E.phase = "turn"; }
       }
       return ev;
     };
     // the battle state, written from the host's side so both devices write the same thing
     const monState = (m) => ({ lvl: m.lvl, stage: m.stage, stats: m.stats, hp: m.hp, status: m.status || null, sleep: m.sleep || 0, moves: m.moves.map((x) => [x.id, x.pp]) });
     const volState = (v) => Object.assign({}, v, { leechBy: v.leechBy ? toHG(v.leechBy) : null });
-    E.snapshot = () => ({ turn: B.turn, round: E.round, phase: E.phase, weather: B.weather ? Object.assign({}, B.weather) : null, rng: E.rng.state(), first: B._first ? toHG(B._first) : null,
-      h: { team: team(H).map(monState), cur: cur(H), vol: volState(B.vol[H]) }, g: { team: team(Gs).map(monState), cur: cur(Gs), vol: volState(B.vol[Gs]) } });
+    E.snapshot = () => {
+      const S = { turn: B.turn, round: E.round, phase: E.phase, weather: B.weather ? Object.assign({}, B.weather) : null, rng: E.rng.state(), first: B._first ? toHG(B._first) : null,
+        h: { team: team(H).map(monState) }, g: { team: team(G).map(monState) }, slot: {}, vol: {} };
+      for (const s of CANON) { S.slot[toHG(s)] = cur(s); S.vol[toHG(s)] = volState(B.vol[s]); }
+      return S;
+    };
     E.hash = () => hash(JSON.stringify(E.snapshot()));
     E.apply = (S) => {
-      for (const [k, s] of [["h", H], ["g", Gs]]) {
-        const src = S[k], t = team(s);
-        src.team.forEach((ms, i) => { const m = t[i]; if (!m) return; Object.assign(m, { lvl: ms.lvl, stage: ms.stage, stats: Object.assign({}, ms.stats), hp: ms.hp, status: ms.status, sleep: ms.sleep }); m.moves = ms.moves.map(([id, pp]) => ({ id, pp })); });
-        if (s === "p") B.meIdx = src.cur; else B.foeIdx = src.cur;
-        B.vol[s] = Object.assign(MR.Battle.newVol(), src.vol, { st: Object.assign({}, src.vol.st), leechBy: src.vol.leechBy ? fromHG(src.vol.leechBy) : undefined });
+      for (const [k, pl] of [["h", H], ["g", G]]) {
+        const t = team(pl);
+        S[k].team.forEach((ms, i) => { const m = t[i]; if (!m) return; Object.assign(m, { lvl: ms.lvl, stage: ms.stage, stats: Object.assign({}, ms.stats), hp: ms.hp, status: ms.status, sleep: ms.sleep }); m.moves = ms.moves.map(([id, pp]) => ({ id, pp })); });
+      }
+      for (const [hg, idx] of Object.entries(S.slot)) {
+        const s = fromHG(hg); ({ p: () => (B.meIdx = idx), p2: () => (B.meIdx2 = idx), f: () => (B.foeIdx = idx), f2: () => (B.foeIdx2 = idx) })[s]();
+        const v = S.vol[hg]; B.vol[s] = Object.assign(MR.Battle.newVol(), v, { st: Object.assign({}, v.st), leechBy: v.leechBy ? fromHG(v.leechBy) : undefined });
       }
       B.turn = S.turn; E.round = S.round; E.phase = S.phase; B.weather = S.weather ? Object.assign({}, S.weather) : null; E.rng.set(S.rng); B._first = S.first ? fromHG(S.first) : undefined;
       E.resyncs++;
@@ -285,24 +370,25 @@ MR.Link = (() => {
     return E;
   }
 
-  // Sets up a link battle: both send their teams, the host sends the seed. Returns the engine, or null.
-  async function battleSetup(S, k) {
-    const G = MR.G;
-    const mineP = G.party.map(pack), seed = S.host ? Math.floor(Math.random() * 2 ** 32) : 0;
-    S.send(Object.assign({ t: "team", k, team: mineP }, S.host ? { seed, level: RULES.level } : {}));
-    const o = await S.next((x) => x.t === "team" && x.k === k, 20000);
-    if (!o) return null;
+  // Sets up a link battle once both players have picked their teams (party indices, in order). The host sends the seed.
+  // Returns the engine, or null.
+  async function battleSetup(S, k, format, picks) {
+    const G = MR.G, F = FORMATS[format]; if (!F) return null;
+    const mineP = picks.map((i) => pack(G.party[i])), seed = S.host ? Math.floor(Math.random() * 2 ** 32) : 0;
+    S.send(Object.assign({ t: "team", k, team: mineP, format }, S.host ? { seed, level: RULES.level } : {}));
+    const o = await S.next((x) => (x.t === "team" || x.t === "bcancel") && x.k === k, 120000);
+    if (!o || o.t === "bcancel" || o.format !== format) return null;
     const level = S.host ? RULES.level : o.level, sd = S.host ? seed : o.seed >>> 0;
-    const mine = battleTeam(mineP, level), theirs = battleTeam(o.team, level);
+    const mine = formatTeam(mineP, format, level), theirs = formatTeam(o.team, format, level);
     if (!mine || !theirs) return null;
     for (const m of theirs) MR.seen(m.sp);
-    return engine({ mine, theirs, host: S.host, seed: sd, foeName: S.peer.name });
+    return engine({ mine, theirs, host: S.host, seed: sd, foeName: S.peer.name, format });
   }
-  // One round over the link: send this player's choice, get both back from the host, play it. Events, or null if the link dropped.
-  async function round(S, E, act) {
+  // One round over the link: send this player's choices, get both back from the host, play it. Events, or null if the link dropped.
+  async function round(S, E, acts) {
     const n = E.round + 1;
     if (!E.host) {
-      S.send({ t: "gact", n, act, h: E.hash() });
+      S.send({ t: "gact", n, act: acts, h: E.hash() });
       const m = await S.next((x) => x.t === "bturn" && x.n === n);
       if (!m) return null;
       if (m.snap) E.apply(m.snap);
@@ -311,8 +397,8 @@ MR.Link = (() => {
     const m = await S.next((x) => x.t === "gact" && x.n === n);
     if (!m) return null;
     const snap = m.h !== E.hash() ? E.snapshot() : undefined;
-    S.send({ t: "bturn", n, acts: { h: act, g: m.act }, snap });
-    return E.resolve(act, m.act);
+    S.send({ t: "bturn", n, acts: { h: acts, g: m.act }, snap });
+    return E.resolve(acts, m.act);
   }
 
   // ---------- the native connection (iPhone/iPad app) ----------
@@ -383,5 +469,5 @@ MR.Link = (() => {
   // the connection this device can use: the app's, or two browser tabs in dev builds; null on the student website
   const nearby = () => (Nearby.available() ? Nearby : Local.available() ? Local : null);
 
-  return { nearby, Local, PROTO, RULES, rng, withRng, hash, pack, unpack, battleTeam, fakePair, Session, trade, cantTrade, finishTrade, dropTrade, isLegend, engine, battleSetup, round, Nearby, clean };
+  return { nearby, Local, PROTO, RULES, FORMATS, pickCount, canPlay, formatTeam, cleanParty, partyInfo, rng, withRng, hash, pack, unpack, battleTeam, fakePair, Session, trade, cantTrade, finishTrade, dropTrade, isLegend, engine, battleSetup, round, Nearby, clean };
 })();
