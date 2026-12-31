@@ -37,7 +37,7 @@ function info(id) {
 const NODE_DESTS = MR.nodeTowns().map((t) => [t.id, t.x, t.y]).concat([["moon", MR.GLOBE_MOON.x, MR.GLOBE_MOON.y]]);
 const qa = MR.MAPS.q_arena.rows, qy = qa.findIndex((r) => r.includes("E"));
 const SCRIPT_TP = { node: NODE_DESTS, cellar_door: [["q_arena", qa[qy].indexOf("E"), qy - 1]], launch: [["moon", 17, 20]], commander_moon: [["cape", 17, 7]],
-  spore_gate: [["egypt", 10, 8]], tk_ferry: [["tk_glow", 2, 11]], tr_tour: [["tr_castle", 8, 11]] };   // the expansion: the BioLab's Spore Gate to 1922, the Tokyo ferry, the castle tour
+  spore_gate: [["egypt", 10, 8]], tw_reception: [["tw_single", 2, 7], ["tw_double", 3, 7]], tk_ferry: [["tk_glow", 2, 11]], tr_tour: [["tr_castle", 8, 11]] };   // the expansion: the BioLab's Spore Gate to 1922, the Tokyo ferry, the castle tour
 
 // ---------- walk the whole game ----------
 const key = (id, x, y) => id + ":" + x + ":" + y;

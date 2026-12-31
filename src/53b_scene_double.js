@@ -10,7 +10,8 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     else {
       this.B = MR.Battle.create({ kind: "trainer", foeTeam: o.foeTeam, trainer: o.trainer, party });
       const B = this.B;
-      B.foeTeam2 = o.foeTeam2; B.foeTeam2.forEach(MR.noFoeHeals); B.foeIdx2 = 0;
+      // o.solo: one trainer sends out two at a time from one team (the Battle Tower's DOUBLE, bring 4)
+      if (o.solo) { B.foeTeam2 = B.foeTeam; B.foeIdx2 = 1; } else { B.foeTeam2 = o.foeTeam2; B.foeTeam2.forEach(MR.noFoeHeals); B.foeIdx2 = 0; }
       const second = party.findIndex((m, i) => m.hp > 0 && i !== B.meIdx);
       B.meIdx2 = second >= 0 ? second : null; if (second >= 0) B.participants.add(second);
       B.vol.p2 = MR.Battle.newVol(); B.vol.f2 = MR.Battle.newVol();
@@ -48,7 +49,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
   baseOf(spr) { const k = Object.keys(this.spr).find((s) => this.spr[s] === spr); return this.POS[k || "p"]; }
   swayOf(spr) { const k = Object.keys(this.spr).find((s) => this.spr[s] === spr); return this.sway[k]; }
   teamOf(side) { return side === "f2" ? this.B.foeTeam2 : this.B.foeTeam; }
-  trainerOf(side) { return side === "f2" ? this.opts.trainer2 : this.opts.trainer; }
+  trainerOf(side) { return side === "f2" && !this.opts.solo ? this.opts.trainer2 : this.opts.trainer; }
   // ---------- info boxes: four small ones ----------
   makeInfo(side) {
     const P = side[0] === "p", two = side.length > 1, x = P ? 300 : 6, y = P ? (two ? 160 : 124) : (two ? 44 : 4), w = 174, h = 36;   // your second box ends above the move info window
@@ -88,6 +89,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
   // ---------- main flow ----------
   async flow() {
     const B = this.B, o = this.opts;
+    if (o.solo) return this.soloFlow();
     const t1 = this.add.image(560, this.POS.f.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "prof"))).setOrigin(0.5, 1).setDepth(25);
     const t2 = this.add.image(620, this.POS.f2.y, MR.Tex.ensure(this, "trainers/" + (o.trainer2.sprite || "rival"))).setOrigin(0.5, 1).setDepth(24);
     const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 2, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
@@ -101,6 +103,28 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     await this.say(`${o.trainer.name} sent out ${MR.monName(B.foeTeam[0])}! ${o.trainer2.name} sent out ${MR.monName(B.foeTeam2[0])}!`, 600);
     await Promise.all([this.sendOut("f"), this.sendOut("f2")]);
     this.foeRows = [MR.PartyRow.attach(this, B.foeTeam, 190, 22, "f", { r: 5, gap: 12 }), MR.PartyRow.attach(this, B.foeTeam2, 190, 62, "f2", { r: 5, gap: 12 })]; this.foeRows.forEach((r) => r.show());
+    const n2 = B.meIdx2 !== null ? MR.monName(MR.G.party[B.meIdx2]) : null;
+    await this.say(n2 ? `Go! ${MR.monName(this.slotMon("p"))} and ${n2}!` : `Go! ${MR.monName(this.slotMon("p"))}!`, 400);
+    await MR.tween(this, { targets: back, x: -90, duration: 350 }); back.destroy();
+    await Promise.all([this.sendOut("p"), n2 ? this.sendOut("p2") : null]);
+    let result = null;
+    while (!result) result = await this.turn();
+    await this.finish(result);
+  }
+  // one trainer, two of their mushrooms out at once (the Battle Tower's DOUBLE)
+  async soloFlow() {
+    const B = this.B, o = this.opts;
+    const t1 = this.add.image(560, this.POS.f.y, MR.Tex.ensure(this, "trainers/" + (o.trainer.sprite || "camper"))).setOrigin(0.5, 1).setDepth(25);
+    const bk = MR.Tex.ensure(this, "trainers/player_back"), back = this.add.image(-80, this.POS.p.y + 2, bk).setOrigin(0.5, 1).setDepth(28).setScale(MR.ASSETS[bk] ? 1 : 1.2);
+    this.trainerImgs = [t1];
+    await MR.fade(0, 200);
+    await Promise.all([MR.tween(this, { targets: t1, x: (this.POS.f.x + this.POS.f2.x) / 2, duration: 700, ease: "Quad.out" }), MR.tween(this, { targets: back, x: this.POS.p.x + 40, duration: 700, ease: "Quad.out" })]);
+    await this.say(`${o.trainer.cls} ${o.trainer.name} would like to battle!`, 0);
+    await this.say("It's a DOUBLE BATTLE! Two mushrooms on each side.", 0);
+    await MR.tween(this, { targets: t1, x: 620, duration: 400 });
+    await this.say(`${o.trainer.cls} ${o.trainer.name} sent out ${MR.monName(B.foeTeam[0])} and ${MR.monName(B.foeTeam[1])}!`, 600);
+    await Promise.all([this.sendOut("f"), this.sendOut("f2")]);
+    this.foeRows = [MR.PartyRow.attach(this, B.foeTeam, 190, 22, "f", { r: 5, gap: 12 })]; this.foeRows.forEach((r) => r.show());
     const n2 = B.meIdx2 !== null ? MR.monName(MR.G.party[B.meIdx2]) : null;
     await this.say(n2 ? `Go! ${MR.monName(this.slotMon("p"))} and ${n2}!` : `Go! ${MR.monName(this.slotMon("p"))}!`, 400);
     await MR.tween(this, { targets: back, x: -90, duration: 350 }); back.destroy();
@@ -133,6 +157,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
         return { type: "move", idx: mi, target };
       }
       if (cmd === 1) {
+        if (this.opts.noBag) { await this.say(this.opts.noBag, 0); continue; }   // the Battle Tower: no items
         this.tb.hide(); const r = await MR.Screens.bag(MR.ui, { battle: true }); this.tb.show();
         if (r === -1 || !r) continue;
         const it = MR.ITEMS[r.item];
@@ -282,6 +307,7 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     return null;
   }
   async giveExp(foe) {
+    if (this.opts.noExp) return;
     const B = this.B, gain = MR.Battle.xpGain(B, foe), share = MR.expShareOn();
     const who = share ? MR.G.party.map((m, i) => i).filter((i) => MR.G.party[i].hp > 0) : [...B.participants].filter((i) => MR.G.party[i] && MR.G.party[i].hp > 0);
     if (!who.length) return;
@@ -311,17 +337,18 @@ MR.DoubleBattleScene = class extends MR.BattleScene {
     if (result === "win") {
       MR.Audio.play("victory");
       const [t1, t2] = this.trainerImgs || [];
-      if (t1) { t1.setX(600); t2.setX(640); await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 10, duration: 500 }), MR.tween(this, { targets: t2, x: this.POS.f2.x + 6, duration: 560 })]); }
-      await this.say(`You defeated ${o.trainer.cls} ${o.trainer.name} and ${o.trainer2.name}!`, 0);
+      if (t1 && !t2) { t1.setX(620); await MR.tween(this, { targets: t1, x: (this.POS.f.x + this.POS.f2.x) / 2, duration: 500 }); }
+      else if (t1) { t1.setX(600); t2.setX(640); await Promise.all([MR.tween(this, { targets: t1, x: this.POS.f.x - 10, duration: 500 }), MR.tween(this, { targets: t2, x: this.POS.f2.x + 6, duration: 560 })]); }
+      await this.say(o.solo ? `You defeated ${o.trainer.cls} ${o.trainer.name}!` : `You defeated ${o.trainer.cls} ${o.trainer.name} and ${o.trainer2.name}!`, 0);
       for (const l of o.trainer.after || []) await this.say(`${o.trainer.name.toUpperCase()}: ${l}`, 0);
-      for (const l of o.trainer2.after || []) await this.say(`${o.trainer2.name.toUpperCase()}: ${l}`, 0);
-      MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0);
+      if (!o.solo) for (const l of o.trainer2.after || []) await this.say(`${o.trainer2.name.toUpperCase()}: ${l}`, 0);
+      if (!o.noMoney) { MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0); }
     }
     if (result === "lose" && o.noBlackout) result = "lost-ok";
     if (result !== "lose") await this.evolutions();
     await MR.fade(1, 300);
     MR.G.party.forEach((m) => { if (m.status === "FRZ") m.status = null; });
-    [...this.B.foeTeam, ...this.B.foeTeam2].forEach((m) => delete m._expGiven);
+    [...new Set([...this.B.foeTeam, ...this.B.foeTeam2])].forEach((m) => delete m._expGiven);
     const done = this.done; this.scene.stop(); this.scene.wake("World");
     await MR.fade(0, 300);
     done(result);

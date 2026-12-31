@@ -36,6 +36,8 @@ MR.GLOBE_PINS = [
   { id: "transylvania", name: "Transylvania", lat: 45.52, lon: 25.37, place: "Romania", after: "exp_open", badge: "badge_wing" },
   // the Battle Isles come after all eleven badges and the E.F. Radiotroph
   { id: "isle_toxic", lat: 30.0, lon: -45.0, place: "Atlantic Ocean", note: "The Triple Threat and the Champion" },
+  // Rapa Nui (Easter Island) and the Battle Tower, after the Memorial Park finale (18d_data_easter.js)
+  { id: "rn_town", name: "Rapa Nui", lat: -27.15, lon: -109.43, place: "Easter Island, Chile", after: "finale_done", note: "The Battle Tower" },
 ];
 // The Moon circles the globe. You can go back once you've flown there; you land where the rocket set down.
 MR.GLOBE_MOON = { id: "moon", name: "The Moon", place: "Cold War Biodome", x: 17, y: 20, face: "up", open: () => MR.flag("seen_moon"), launch: { lat: 28.46, lon: -80.53 } };

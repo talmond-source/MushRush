@@ -165,13 +165,36 @@ FACES.update({
     230: ["tr_nurse", "tr_batresearcher", "tr_shopkeeper", "tr_grandma"],
     231: ["tr_ranger", "tr_batbiologist", "tr_batcounter", "tr_caver"],
     232: ["tr_shepherd", "tr_forager", "tr_woodcutter"]})
+# Dec 31: Easter Island (Rapa Nui) and the Battle Tower, prompts 233-277 (MushRush-easter-island-tower-art-prompts-Dec31.docx)
+GROUND.update({233: "rn_town", 234: "rn_crater"})
+SHELLS.update({240: ("rn_station", 15, 12), 241: ("rn_store", 12, 9), 242: ("rn_house", 12, 9), 243: ("tw_lobby", 18, 13), 244: ("tw_single", 12, 12), 245: ("tw_double", 16, 12)})
+SHEETS.update({
+  235: [("b_rnstation", 6), ("b_rnstore", 6), ("b_rnhouse", 5), ("b_twtower", 7)],
+  236: [("rn_toromiro", 4), ("rn_ahu", 9), ("rn_boat", 3), ("rn_horse", 2)],
+  237: [("coco_palm", 2), ("banana_plant", 1), ("hibiscus", 1), ("rn_grass_tuft", 1), ("rn_flower_tuft", 1), ("lava_wall", 2), ("rn_lamp", 1), ("rn_bench", 2), ("eucalyptus", 2)],
+  238: [("rn_heal_counter", 3), ("rapamycin_case", 2), ("rn_painting", 2), ("rn_counter", 3), ("rn_shelf", 3), ("rn_fishing", 2), ("rn_table", 3), ("rn_ukulele", 1), ("rn_sofa", 3)],
+  239: [("tw_desk", 4), ("tw_prize_counter", 4), ("tw_lift", 2), ("tw_lift_open", 2), ("tw_trophies", 2), ("tw_screen", 3), ("tw_fern", 1), ("tw_bench", 3), ("tw_circle", 2), ("tw_banner", 1)],
+})
+WALK.update({247: ("tw_master", 50), 249: ("tw_receptionist", 50), 251: ("tw_clerk", 50), 253: ("rn_ranger", 50), 255: ("rn_fisher", 50), 257: ("rn_nurse", 50),
+             259: ("tw_ace_m", 50), 261: ("tw_ace_f", 50), 263: ("tw_professor", 50), 265: ("tw_researcher", 50), 267: ("tw_chef", 52), 269: ("tw_caver", 50),
+             271: ("tw_surfer", 50), 273: ("tw_captain", 50)})
+DESIGN.update({246: "tw_master", 248: "tw_receptionist", 250: "tw_clerk", 252: "rn_ranger", 254: "rn_fisher", 256: "rn_nurse", 258: "tw_ace_m", 260: "tw_ace_f",
+               262: "tw_professor", 264: "tw_researcher", 266: "tw_chef", 268: "tw_caver", 270: "tw_surfer", 272: "tw_captain"})
+FACES.update({274: ["tw_master", "tw_receptionist", "tw_clerk", "rn_ranger"]})
 BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena", 123: "tr_forest", 124: "tr_arena"}
+BATTLE.update({275: "tw_single", 276: "tw_double", 277: "rn_crater"})
 BADGES = {125: ["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]}   # 32 x 32 each, for the Forager License
 
 # ---------------- importers ----------------
+# pixels copied across a painted map after cutting (32 px per tile): (x0, y0, x1, y1) -> (to x, to y). Hanga Roa's road runs on east
+# to Rano Kau (the painting stopped it at the hills).
+GROUND_COPY = {"rn_town": [((832, 366, 928, 432), (928, 366))]}
+
 def do_ground():
     for n, name in GROUND.items():
-        save(frame(Image.open(src(n))).resize((32 * 32, 24 * 32), Image.LANCZOS), f"ground/{name}.webp", True); print("ground", name)
+        im = frame(Image.open(src(n))).resize((32 * 32, 24 * 32), Image.LANCZOS)
+        for box, to in GROUND_COPY.get(name, []): im.paste(im.crop(box), to)
+        save(im, f"ground/{name}.webp", True); print("ground", name)
 
 def do_shells():
     for n, (name, w, h) in SHELLS.items():
@@ -283,7 +306,10 @@ def do_badges():
 
 if __name__ == "__main__":
     lo = int(os.environ.get("EXP_FROM", 0))   # EXP_FROM=103: only pictures from that number on (e.g. one new town)
+    hi = int(os.environ.get("EXP_TO", 9999))   # EXP_TO=277: up to that number
     for D in (GROUND, SHELLS, SHEETS, WALK, DESIGN, FACES, BATTLE, BADGES):
-        for n in [n for n in D if n < lo]: del D[n]
+        for n in [n for n in D if n < lo or n > hi]: del D[n]
+        if os.environ.get("EXP_SKIP_MISSING"):   # pictures not saved yet (a ChatGPT run still going) are left for later
+            for n in [n for n in D if not glob.glob(os.path.join(SRC, f"{n:03d}_*.png"))]: print("not yet:", n); del D[n]
     kinds = sys.argv[1:] or ["ground", "shells", "sheets", "walk", "portraits", "faces", "battle", "badges"]
     for k in kinds: globals()["do_" + k]()

@@ -102,7 +102,7 @@ const sig = (m) => `${m.sp}/${m.stage}/${m.lvl}/${m.moves.map((x) => x.id).join(
   {
     const A = player("Ana", [["tinder_polypore", 50], ["king_bolete", 20]]);
     ok(A.Link.cantTrade(A.G.party[0]) && !A.Link.cantTrade(A.G.party[1]), "a legendary can't be offered, an ordinary mushroom can");
-    for (const sp of ["tinder_polypore", "humongous_fungus", "ef_radiotroph"]) ok(A.Link.isLegend(sp), sp + " counts as legendary");
+    for (const sp of ["tinder_polypore", "black_mold", "humongous_fungus", "ef_radiotroph"]) ok(A.Link.isLegend(sp), sp + " counts as legendary");
     const B = player("Ben", [["fly_agaric", 25]]);
     const [sa, sb] = link(A, B); await Promise.all([sa.hello(), sb.hello()]);
     const [r1, r2] = await Promise.all([A.Link.trade(sa, { pick: async () => 0, confirm: async () => true }, "L1"), B.Link.trade(sb, { pick: async () => 0, confirm: async () => true }, "L1")]);

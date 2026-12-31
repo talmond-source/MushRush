@@ -136,6 +136,7 @@ MR.BattleScene = class extends Phaser.Scene {
         if (me.moves[mi].pp <= 0) { await this.say("There's no PP left for this move!", 0); continue; }
         pAct = { type: "move", idx: mi };
       } else if (cmd === 1) {
+        if (this.opts.noBag) { await this.say(this.opts.noBag, 0); continue; }   // the Battle Tower: no items
         this.tb.hide(); const r = await MR.Screens.bag(MR.ui, { battle: true }); this.tb.show();
         if (r === -1 || !r) continue;
         const it = MR.ITEMS[r.item];
@@ -277,6 +278,7 @@ MR.BattleScene = class extends Phaser.Scene {
     return null;
   }
   async giveExp(foe) {
+    if (this.opts.noExp) return;   // the Battle Tower's copies at Lv. 100 (59h_tower.js)
     const B = this.B, gain = MR.Battle.xpGain(B, foe), share = MR.expShareOn();
     // Exp. Share on: every healthy party member gets the FULL amount (not split). Off: split among the mushrooms that fought.
     const who = share ? MR.G.party.map((m, i) => i).filter((i) => MR.G.party[i].hp > 0) : [...B.participants].filter((i) => MR.G.party[i] && MR.G.party[i].hp > 0);
@@ -372,7 +374,7 @@ MR.BattleScene = class extends Phaser.Scene {
         if (trainerImg) { trainerImg.setX(560); await MR.tween(this, { targets: trainerImg, x: this.FOE.x, duration: 500 }); }
         await this.say(`You defeated ${o.trainer.cls} ${o.trainer.name}!`, 0);
         for (const l of o.trainer.after || []) await this.say(/^[A-Z][A-Z .'\-]*: /.test(l) ? l : `${o.trainer.name.toUpperCase()}: ${l}`, 0);   // lines that already name their speaker keep it once
-        MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0);
+        if (!o.noMoney) { MR.G.money += o.trainer.money || 0; await this.say(`${MR.G.name} got $${o.trainer.money || 0} for winning!`, 0); }
       }
     }
     if (result === "lose" && (o.noBlackout || (o.trainer && o.trainer.noBlackout))) result = "lost-ok";

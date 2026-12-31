@@ -32,7 +32,7 @@ MR.Link = (() => {
 
   // ---------- mushrooms over the link ----------
   const clean = (s, n) => String(s == null ? "" : s).replace(/[^\x20-\x7E]/g, "").trim().slice(0, n);
-  const isLegend = (sp) => !!(MR.SP[sp] && (MR.SP[sp].legendary || ["tinder_polypore", "radiotroph", "humongous_fungus", "ef_radiotroph"].includes(sp)));
+  const isLegend = (sp) => !!(MR.SP[sp] && (MR.SP[sp].legendary || ["tinder_polypore", "black_mold", "humongous_fungus", "ef_radiotroph"].includes(sp)));
   function pack(m) {
     const o = { sp: m.sp, stage: m.stage, lvl: m.lvl, xp: m.xp, moves: m.moves.map((mv) => ({ id: mv.id, pp: mv.pp })) };
     if (m.nick) o.nick = m.nick;

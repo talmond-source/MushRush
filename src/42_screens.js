@@ -130,7 +130,7 @@ MR.Screens = (() => {
   }
 
   // ---------------- BAG ----------------
-  const POCKETS = [{ name: "ITEMS", kinds: ["heal", "status", "revive", "key"] }, { name: "CATCH", kinds: ["catch"] }];
+  const POCKETS = [{ name: "ITEMS", kinds: ["heal", "status", "revive", "level", "key"] }, { name: "CATCH", kinds: ["catch"] }];
   async function bag(scene, o = {}) {
     let pocket = o.pocket ?? (bag.last || 0), sel = 0, result = null;
     while (result === null) {
@@ -154,7 +154,7 @@ MR.Screens = (() => {
       sel = ch; const id = ids[ch], it = MR.ITEMS[id];
       if (o.battle) {
         if (it.kind === "catch") { result = { item: id }; break; }
-        if (it.kind === "key") { const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say("This isn't the time to use that!"); tb.destroy(); continue; }
+        if (it.kind === "key" || it.kind === "level") { const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say("This isn't the time to use that!"); tb.destroy(); continue; }
         const tgt = await team(scene, { mode: "item" }); if (tgt < 0) continue;
         const r = useItemOn(id, MR.G.party[tgt]); if (r.ok) { result = { item: id, target: tgt, msg: r.msg }; break; }
         const tb = new MR.UI.TextBox(scene, { depth: D + 20 }); await tb.say(r.msg); tb.destroy(); continue;
@@ -200,9 +200,10 @@ MR.Screens = (() => {
   }
   function useItemOn(id, m) {
     const it = MR.ITEMS[id], nm = MR.monName(m);
-    if (it.kind === "revive") { if (m.hp > 0) return { ok: false, msg: "It won't have any effect." }; m.hp = Math.max(1, Math.floor(m.stats.hp * it.frac)); m.status = null; return { ok: true, msg: `${nm} soaked up the water and revived!` }; }
+    if (it.kind === "revive") { if (m.hp > 0) return { ok: false, msg: "It won't have any effect." }; m.hp = Math.max(1, Math.floor(m.stats.hp * it.frac)); m.status = null; return { ok: true, msg: id === "mycelium_mat" ? `Threads of mycelium wove into ${nm}. It's back to full HP!` : `${nm} soaked up the water and revived!` }; }
     if (m.hp <= 0) return { ok: false, msg: `${nm} has wilted. Only a Rain Drop can help it.` };
     if (it.kind === "heal") { if (m.hp >= m.stats.hp) return { ok: false, msg: "It won't have any effect." }; const before = m.hp; m.hp = Math.min(m.stats.hp, m.hp + it.amount); return { ok: true, msg: `${nm}'s HP was restored by ${m.hp - before} points.` }; }
+    if (it.kind === "level") return MR.growthMedium(m);   // Growth Medium (23_tower.js), a Battle Tower prize
     if (it.kind === "status") { if (!m.status || !it.cures.includes(m.status)) return { ok: false, msg: "It won't have any effect." }; m.status = null; return { ok: true, msg: `${nm} is cured!` }; }
     return { ok: false, msg: "You can't use that here." };
   }
