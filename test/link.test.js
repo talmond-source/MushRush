@@ -98,6 +98,17 @@ const sig = (m) => `${m.sp}/${m.stage}/${m.lvl}/${m.moves.map((x) => x.id).join(
     ok(total === 2, `drop ${drop}: still exactly two mushrooms between them (${total})`);
   }
 
+  // ---- legendaries can't be traded (Tom, Dec 31) ----
+  {
+    const A = player("Ana", [["tinder_polypore", 50], ["king_bolete", 20]]);
+    ok(A.Link.cantTrade(A.G.party[0]) && !A.Link.cantTrade(A.G.party[1]), "a legendary can't be offered, an ordinary mushroom can");
+    for (const sp of ["tinder_polypore", "humongous_fungus", "ef_radiotroph"]) ok(A.Link.isLegend(sp), sp + " counts as legendary");
+    const B = player("Ben", [["fly_agaric", 25]]);
+    const [sa, sb] = link(A, B); await Promise.all([sa.hello(), sb.hello()]);
+    const [r1, r2] = await Promise.all([A.Link.trade(sa, { pick: async () => 0, confirm: async () => true }, "L1"), B.Link.trade(sb, { pick: async () => 0, confirm: async () => true }, "L1")]);
+    ok(r2.result === "bad" && A.G.party[0].sp === "tinder_polypore" && B.G.party[0].sp === "fly_agaric", "a legendary sent anyway is refused by the other side");
+  }
+
   // ---- link battles ----
   const teams = [
     [["king_bolete", 40], ["fly_agaric", 35], ["chanterelle", 45], ["tinder_polypore", 50]],

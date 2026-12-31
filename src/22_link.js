@@ -15,8 +15,8 @@
 //    Link battles never change the save: each side fights with copies of the teams, healed and (by default) set to Lv 100.
 MR.Link = (() => {
   const PROTO = 1;
-  // Tom's choices (asked Dec 30; these are the suggested defaults until he says otherwise)
-  const RULES = { level: 100, tradeLegendaries: true };
+  // Tom's rules: legendaries can't be traded (Dec 31). Link battles at Lv 100 like the planned battle tower.
+  const RULES = { level: 100, tradeLegendaries: false };
 
   // ---------- seeded random numbers ----------
   function rng(seed) {
