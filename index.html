@@ -16749,21 +16749,25 @@ window.addEventListener("load", MR.start);
 
 })();</script>
 <script>
-// PREVIEW ONLY (nearby-preview branch, never merge). #duo shows two copies of the game side by side (Ana and Ben), each
-// with its own save in memory; they link over the dev two-tab connection. #link=Name runs one copy.
+// PREVIEW ONLY (nearby-preview branch, never merge). #duo: two copies of the game side by side (Ana and Ben), each with
+// its own save in memory, linked over the dev two-tab connection. #duo&auto: a test robot presses the buttons in both,
+// Ana leads (NEARBY, link, trade, battle), Ben answers, and both logs show under the games.
 (function(){
   if (/#duo/.test(location.hash)) {
     MR.start = function(){};
+    var auto = /auto/.test(location.hash);
     addEventListener("load", function(){
       var base = location.href.split("#")[0];
       document.body.innerHTML = "";
-      document.body.style.cssText = "margin:0;background:#111;display:flex;flex-wrap:wrap;gap:6px;color:#fff;font:14px sans-serif";
+      document.body.style.cssText = "margin:0;background:#111;display:flex;flex-wrap:wrap;gap:6px;color:#fff;font:12px monospace";
       ["Ana","Ben"].forEach(function(n){
-        var box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;align-items:center";
+        var box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;align-items:center;width:700px";
         var b = document.createElement("button"); b.textContent = "Focus " + n; b.id = "focus" + n;
-        var f = document.createElement("iframe"); f.src = base + "#link=" + n; f.id = "frame" + n; f.style.cssText = "width:700px;height:760px;border:0";
-        b.onclick = function(){ f.contentWindow.focus(); b.textContent = "Focus " + n + " (focused)"; document.querySelectorAll("button").forEach(function(o){ if (o !== b) o.textContent = o.id.replace("focus","Focus "); }); };
-        box.appendChild(b); box.appendChild(f); document.body.appendChild(box);
+        var f = document.createElement("iframe"); f.src = base + "#link=" + n + (auto ? "&auto" : ""); f.id = "frame" + n; f.style.cssText = "width:700px;height:520px;border:0";
+        var log = document.createElement("pre"); log.id = "log" + n; log.style.cssText = "width:690px;height:230px;overflow:auto;margin:0;white-space:pre-wrap;background:#222";
+        b.onclick = function(){ f.contentWindow.focus(); };
+        box.appendChild(b); box.appendChild(f); box.appendChild(log); document.body.appendChild(box);
+        setInterval(function(){ try { var L = f.contentWindow.__log; if (L) { log.textContent = L.slice(-40).join("\n"); } } catch (e) {} }, 500);
       });
     });
     return;
@@ -16776,8 +16780,41 @@ window.addEventListener("load", MR.start);
   var teams = { Ana: [["king_bolete", 30], ["fly_agaric", 28], ["chanterelle", 25]], Ben: [["humongous_fungus", 60], ["chanterelle", 30]] };
   var G = MR.newGame(name); G.flags.got_dex = true; G.flags.link_intro = !/intro/.test(location.hash); MR.G = G;
   (teams[name] || teams.Ana).forEach(function(t){ var x = MR.makeMon(t[0], t[1]); G.party.push(x); MR.caught(t[0]); });
-  G.opts.fastAnim = true; G.opts.sound = false;
+  G.opts.fastAnim = true; G.opts.sound = false; G.opts.textSpeed = 2;
   store.setItem("mushrush_save_v1", JSON.stringify(G)); MR.G = null;
+  var L = window.__log = []; var log = function(s){ L.push(((performance.now()/1000)|0) + "s " + s); };
+  window.addEventListener("error", function(e){ log("ERROR " + e.message + " @" + (e.filename||"").slice(-20) + ":" + e.lineno); });
+  window.addEventListener("unhandledrejection", function(e){ log("REJECT " + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+  var oe = console.error; console.error = function(){ log("console.error " + [].map.call(arguments, function(a){ return a && a.stack ? a.stack.split("\n").slice(0,3).join(" | ") : String(a); }).join(" ")); oe.apply(console, arguments); };
+  if (!/auto/.test(location.hash)) return;
+  // ---- the robot ----
+  var lead = name === "Ana", linkedCount = 0, hold = false;
+  var key = function(code){ window.dispatchEvent(new KeyboardEvent("keydown", { code: code })); setTimeout(function(){ window.dispatchEvent(new KeyboardEvent("keyup", { code: code })); }, 60); };
+  addEventListener("load", function(){
+    var om = MR.UI.menu;
+    MR.UI.menu = function(scene, o){
+      var items = o.items.map(function(it){ return typeof it === "string" ? it : it.label; });
+      var pick = null, has = function(s){ return items.indexOf(s); };
+      if (has("CONTINUE") >= 0) pick = has("CONTINUE");
+      else if (has("NEARBY") >= 0) pick = has("NEARBY");
+      else if (has("YES") >= 0) pick = 0;
+      else if (has("HELP") >= 0) { pick = lead && items.length > 2 ? 0 : null; }
+      else if (has("LEAVE") >= 0) { pick = lead ? [0, 1, 2][Math.min(2, linkedCount++)] : null; }
+      else if (has("CHECK IT") >= 0) pick = 0;
+      else if (has("FIGHT") >= 0) pick = 0;
+      else pick = 0;
+      log("MENU [" + items.join(", ") + "] -> " + (pick === null ? "wait" : items[pick]));
+      hold = pick === null; if (pick !== null) o = Object.assign({}, o, { start: pick });
+      return om.call(this, scene, o).then(function(r){ hold = false; log("  chose " + r); return r; });
+    };
+    var ot = MR.UI.TextBox.prototype.say;
+    MR.UI.TextBox.prototype.say = function(s, o){ log("SAY " + s); return ot.apply(this, arguments); };
+    var oteam = MR.Screens.team; MR.Screens.team = function(scene, o){ log("TEAM " + (o && o.mode) + " " + (o && o.prompt || "")); return oteam.apply(this, arguments); };
+    setTimeout(function(){ key("KeyZ"); }, 2500);
+    setTimeout(function(){ key("KeyZ"); }, 3500);
+    setTimeout(function(){ key("Enter"); }, 7000);
+    setInterval(function(){ if (!hold && performance.now() > 8000) key("KeyZ"); }, 450);
+  });
 })();
 </script></body>
 </html>
