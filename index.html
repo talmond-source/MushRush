@@ -17133,7 +17133,7 @@ window.addEventListener("load", MR.start);
 (function(){
   if (/#duo/.test(location.hash)) {
     MR.start = function(){};
-    var auto = /auto/.test(location.hash);
+    var auto = /auto/.test(location.hash), stopM = /stop=(\w+)/.exec(location.hash);
     addEventListener("load", function(){
       var base = location.href.split("#")[0];
       document.body.innerHTML = "";
@@ -17141,7 +17141,7 @@ window.addEventListener("load", MR.start);
       ["Ana","Ben"].forEach(function(n){
         var box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;align-items:center;width:700px";
         var b = document.createElement("button"); b.textContent = "Focus " + n; b.id = "focus" + n;
-        var f = document.createElement("iframe"); f.src = base + "?p=" + n + "#link=" + n + (auto ? "&auto" : ""); f.id = "frame" + n; f.style.cssText = "width:700px;height:520px;border:0";
+        var f = document.createElement("iframe"); f.src = base + "?p=" + n + "#link=" + n + (auto ? "&auto" : "") + (n === "Ana" && stopM ? "&stop=" + stopM[1] : ""); f.id = "frame" + n; f.style.cssText = "width:700px;height:520px;border:0";
         var log = document.createElement("pre"); log.id = "log" + n; log.style.cssText = "width:690px;height:230px;overflow:auto;margin:0;white-space:pre-wrap;background:#222";
         b.onclick = function(){ f.contentWindow.focus(); };
         box.appendChild(b); box.appendChild(f); box.appendChild(log); document.body.appendChild(box);
@@ -17166,12 +17166,20 @@ window.addEventListener("load", MR.start);
   var oe = console.error; console.error = function(){ log("console.error " + [].map.call(arguments, function(a){ return a && a.stack ? a.stack.split("\n").slice(0,3).join(" | ") : String(a); }).join(" ")); oe.apply(console, arguments); };
   if (!/auto/.test(location.hash)) return;
   // ---- the robot ----
+  var stopAt = (/stop=(\w+)/.exec(location.hash) || [])[1], frozen = false;
+  var freeze = function(why){ frozen = true; hold = true; log('FROZEN at ' + why); };
   var lead = name === "Ana", linked = 0, hold = false, opened = false, fights = 0, picked = 0;
   var key = function(code){ window.dispatchEvent(new KeyboardEvent("keydown", { code: code })); setTimeout(function(){ window.dispatchEvent(new KeyboardEvent("keyup", { code: code })); }, 60); };
   addEventListener("load", function(){
     MR.LinkUI.robot = {
       choose: function(labels, status){
         var pick = null, has = function(x){ return labels.indexOf(x); };
+        if (frozen) return null;
+        if (stopAt === "lobby" && has("HELP") >= 0 && labels.length > 2) { freeze("lobby"); return null; }
+        if (stopAt === "linked" && has("LEAVE") >= 0) { freeze("linked"); return null; }
+        if (stopAt === "confirm" && has("CHECK IT") >= 0) { freeze("confirm"); return null; }
+        if (stopAt === "pick" && has("READY") >= 0 && picked >= 2) { freeze("pick"); return null; }
+        if (stopAt === "pick" && has("LEAVE") >= 0 && linked === 1) { linked = 2; }
         if (has("READY") >= 0) { var m = /choose (\d)/.exec(status), need = m ? +m[1] : 3; pick = picked < need ? picked++ : has("READY"); if (pick === has("READY")) picked = 0; }
         else if (has("HELP") >= 0) pick = lead && labels.length > 2 ? 0 : null;
         else if (has("LEAVE") >= 0) { pick = lead ? [0, 3, 2, 1][Math.min(3, linked++)] : null; fights = 0; }
@@ -17180,12 +17188,13 @@ window.addEventListener("load", MR.start);
         log("STAGE [" + labels.join(", ") + "] -> " + (pick === null ? "wait" : labels[pick]) + "   | " + status);
         hold = true; return pick;
       },
-      done: function(v){ hold = false; log("  stage chose " + v); },
+      done: function(v){ if (!frozen) hold = false; log("  stage chose " + v); },
     };
     var om = MR.UI.menu;
     MR.UI.menu = function(scene, o){
       var items = o.items.map(function(it){ return typeof it === "string" ? it : it.label; });
       var pick = 0, has = function(s){ return items.indexOf(s); };
+      if (stopAt === "fight" && has("FIGHT") >= 0 && MR.game.scene.getScene("LinkBattle2").sys.isActive()) { freeze("fight"); return om.call(this, scene, o); }
       if (has("CONTINUE") >= 0) pick = has("CONTINUE");
       else if (has("NEARBY") >= 0) { pick = has("NEARBY"); opened = true; }
       else if (has("FIGHT") >= 0) { fights++; pick = lead && fights >= 4 ? 3 : 0; }
@@ -17196,13 +17205,15 @@ window.addEventListener("load", MR.start);
     };
     var ot = MR.UI.TextBox.prototype.say;
     MR.UI.TextBox.prototype.say = function(s, o){ log("SAY " + s); return ot.apply(this, arguments); };
+    var oss = MR.LinkUI.Stage.prototype.setStatus;
+    MR.LinkUI.Stage.prototype.setStatus = function(t){ if (stopAt === "jar" && /^Sending/.test(t || "")) setTimeout(function(){ MR.ui.tweens.timeScale = 0; MR.ui.time.timeScale = 0; freeze("jar"); }, 2550); return oss.apply(this, arguments); };
     var os = MR.LinkUI.Stage.prototype.say;
     MR.LinkUI.Stage.prototype.say = function(s){ log("STAGE SAY " + s); return os.apply(this, arguments); };
     var oteam = MR.Screens.team; MR.Screens.team = function(scene, o){ log("TEAM " + (o && o.mode) + " " + (o && o.prompt || "")); return oteam.apply(this, arguments); };
     setTimeout(function(){ key("KeyZ"); }, 2500);
     setTimeout(function(){ key("KeyZ"); }, 3500);
     setInterval(function(){ if (!opened && MR.G && MR.world && !hold) key("Enter"); }, 2500);
-    setInterval(function(){ if (!hold && performance.now() > 8000) key("KeyZ"); }, 450);
+    setInterval(function(){ if (!hold && !frozen && performance.now() > 8000) key("KeyZ"); }, 450);
   });
 })();
 </script></body>
