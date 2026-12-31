@@ -16749,20 +16749,35 @@ window.addEventListener("load", MR.start);
 
 })();</script>
 <script>
-// PREVIEW ONLY (nearby-preview branch, never merge): #link=Ana or #link=Ben starts a test save in this tab, and the two tabs
-// link over the dev two-tab connection.
+// PREVIEW ONLY (nearby-preview branch, never merge). #duo shows two copies of the game side by side (Ana and Ben), each
+// with its own save in memory; they link over the dev two-tab connection. #link=Name runs one copy.
 (function(){
+  if (/#duo/.test(location.hash)) {
+    MR.start = function(){};
+    addEventListener("load", function(){
+      var base = location.href.split("#")[0];
+      document.body.innerHTML = "";
+      document.body.style.cssText = "margin:0;background:#111;display:flex;flex-wrap:wrap;gap:6px;color:#fff;font:14px sans-serif";
+      ["Ana","Ben"].forEach(function(n){
+        var box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;align-items:center";
+        var b = document.createElement("button"); b.textContent = "Focus " + n; b.id = "focus" + n;
+        var f = document.createElement("iframe"); f.src = base + "#link=" + n; f.id = "frame" + n; f.style.cssText = "width:700px;height:760px;border:0";
+        b.onclick = function(){ f.contentWindow.focus(); b.textContent = "Focus " + n + " (focused)"; document.querySelectorAll("button").forEach(function(o){ if (o !== b) o.textContent = o.id.replace("focus","Focus "); }); };
+        box.appendChild(b); box.appendChild(f); document.body.appendChild(box);
+      });
+    });
+    return;
+  }
   var m = /#link=(\w+)/.exec(location.hash); if (!m) return;
-  var name = m[1];
-  try { Object.defineProperty(window, "localStorage", { get: function(){ return sessionStorage; }, configurable: true }); } catch (e) {}
+  var name = m[1], mem = {};
+  var store = { getItem: function(k){ return k in mem ? mem[k] : null; }, setItem: function(k, v){ mem[k] = String(v); }, removeItem: function(k){ delete mem[k]; } };
+  try { Object.defineProperty(window, "localStorage", { get: function(){ return store; }, configurable: true }); } catch (e) {}
   MR.LINK_LOCAL = true;
   var teams = { Ana: [["king_bolete", 30], ["fly_agaric", 28], ["chanterelle", 25]], Ben: [["humongous_fungus", 60], ["chanterelle", 30]] };
-  if (!sessionStorage.getItem("mushrush_save_v1")) {
-    var G = MR.newGame(name); G.flags.got_dex = true; G.flags.link_intro = !/intro/.test(location.hash); MR.G = G;
-    (teams[name] || teams.Ana).forEach(function(t){ var x = MR.makeMon(t[0], t[1]); G.party.push(x); MR.caught(t[0]); });
-    G.opts.textSpeed = 3; G.opts.fastAnim = true; G.opts.sound = false;
-    sessionStorage.setItem("mushrush_save_v1", JSON.stringify(G)); MR.G = null;
-  }
+  var G = MR.newGame(name); G.flags.got_dex = true; G.flags.link_intro = !/intro/.test(location.hash); MR.G = G;
+  (teams[name] || teams.Ana).forEach(function(t){ var x = MR.makeMon(t[0], t[1]); G.party.push(x); MR.caught(t[0]); });
+  G.opts.fastAnim = true; G.opts.sound = false;
+  store.setItem("mushrush_save_v1", JSON.stringify(G)); MR.G = null;
 })();
 </script></body>
 </html>
