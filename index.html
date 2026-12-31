@@ -16791,7 +16791,7 @@ window.addEventListener("load", MR.start);
   var oe = console.error; console.error = function(){ log("console.error " + [].map.call(arguments, function(a){ return a && a.stack ? a.stack.split("\n").slice(0,3).join(" | ") : String(a); }).join(" ")); oe.apply(console, arguments); };
   if (!/auto/.test(location.hash)) return;
   // ---- the robot ----
-  var lead = name === "Ana", linkedCount = 0, hold = false;
+  var lead = name === "Ana", linkedCount = 0, hold = false, opened = false;
   var key = function(code){ window.dispatchEvent(new KeyboardEvent("keydown", { code: code })); setTimeout(function(){ window.dispatchEvent(new KeyboardEvent("keyup", { code: code })); }, 60); };
   addEventListener("load", function(){
     var om = MR.UI.menu;
@@ -16799,7 +16799,7 @@ window.addEventListener("load", MR.start);
       var items = o.items.map(function(it){ return typeof it === "string" ? it : it.label; });
       var pick = null, has = function(s){ return items.indexOf(s); };
       if (has("CONTINUE") >= 0) pick = has("CONTINUE");
-      else if (has("NEARBY") >= 0) pick = has("NEARBY");
+      else if (has("NEARBY") >= 0) { pick = has("NEARBY"); opened = true; }
       else if (has("YES") >= 0) pick = 0;
       else if (has("HELP") >= 0) { pick = lead && items.length > 2 ? 0 : null; }
       else if (has("LEAVE") >= 0) { pick = lead ? [0, 1, 2][Math.min(2, linkedCount++)] : null; }
@@ -16815,7 +16815,7 @@ window.addEventListener("load", MR.start);
     var oteam = MR.Screens.team; MR.Screens.team = function(scene, o){ log("TEAM " + (o && o.mode) + " " + (o && o.prompt || "")); return oteam.apply(this, arguments); };
     setTimeout(function(){ key("KeyZ"); }, 2500);
     setTimeout(function(){ key("KeyZ"); }, 3500);
-    setTimeout(function(){ key("Enter"); }, 7000);
+    setInterval(function(){ if (!opened && MR.G && MR.world && !hold) key("Enter"); }, 2500);
     setInterval(function(){ if (!hold && performance.now() > 8000) key("KeyZ"); }, 450);
   });
 })();
