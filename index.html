@@ -16763,7 +16763,7 @@ window.addEventListener("load", MR.start);
       ["Ana","Ben"].forEach(function(n){
         var box = document.createElement("div"); box.style.cssText = "display:flex;flex-direction:column;align-items:center;width:700px";
         var b = document.createElement("button"); b.textContent = "Focus " + n; b.id = "focus" + n;
-        var f = document.createElement("iframe"); f.src = base + "#link=" + n + (auto ? "&auto" : ""); f.id = "frame" + n; f.style.cssText = "width:700px;height:520px;border:0";
+        var f = document.createElement("iframe"); f.src = base + "?p=" + n + "#link=" + n + (auto ? "&auto" : ""); f.id = "frame" + n; f.style.cssText = "width:700px;height:520px;border:0";
         var log = document.createElement("pre"); log.id = "log" + n; log.style.cssText = "width:690px;height:230px;overflow:auto;margin:0;white-space:pre-wrap;background:#222";
         b.onclick = function(){ f.contentWindow.focus(); };
         box.appendChild(b); box.appendChild(f); box.appendChild(log); document.body.appendChild(box);
