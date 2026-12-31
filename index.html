@@ -17718,7 +17718,8 @@ window.addEventListener("load", MR.start);
       MR.LinkUI.robot = { choose: function(labels, status){ var r = labels.indexOf("READY"); var need = mode === "double" ? 4 : 3; var p = n < need ? n++ : r; log("STAGE -> " + p + " | " + status); return p; }, done: function(){} };
       var ot = MR.Screens.team; MR.Screens.team = function(scene, o){ if (o && o.mode === "force") { var out = [o.active].concat(o.out || []); var i = MR.G.party.findIndex(function(m, k){ return m.hp > 0 && out.indexOf(k) < 0; }); log("TEAM force -> " + i); return Promise.resolve(i); } return ot.apply(this, arguments); };
       setInterval(function(){ if (performance.now() > 6000) key("KeyZ"); }, 350);
-      setTimeout(function(){ if (MR.world) MR.Scripts.tw_reception(MR.world).then(function(){ log("RUN OVER: " + JSON.stringify(MR.G.tower)); }); }, 9000);
+      // Z in the lobby talks to the receptionist (you start facing the desk)
+      setInterval(function(){ if (MR.G && MR.G.tower) { var t = MR.G.tower; var s2 = "BP " + t.bp + " run " + (t.run ? t.run.wins : "-") + " best " + JSON.stringify(t.best); if (s2 !== window._last) { window._last = s2; log("TOWER " + s2); } } }, 1000);
     } else if (mode === "tour") {
       // stops for screenshots, 7 s apart: [map, x, y, face]
       var stops = [["rn_town", 9, 7, "up"], ["rn_town", 15, 13, "up"], ["rn_town", 24, 21, "up"], ["rn_town", 5, 12, "up"], ["rn_crater", 5, 12, "right"], ["rn_crater", 16, 19, "up"],
