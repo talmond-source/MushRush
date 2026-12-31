@@ -5726,6 +5726,9 @@ MR.Link = (() => {
     constructor(tr, me) {
       this.tr = tr; this.me = me; this.q = []; this.waiters = []; this.closed = false; this.peer = null; this.host = false; this.n = { req: 0 };
       tr.onMessage = (s) => this._in(s); tr.onClose = () => this._close();
+      // messages that came in before this Session existed (the other device can say hello first)
+      for (const s of (tr.inbox || []).splice(0)) this._in(s);
+      if (tr.open === false) this._close();
     }
     send(o) { if (!this.closed) try { this.tr.send(JSON.stringify(o)); } catch (e) { this._close(); } }
     _in(s) { let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || typeof o.t !== "string") return; if (o.t === "bye") { this._close(); return; } this.q.push(o); this._pump(); }
@@ -5967,11 +5970,11 @@ MR.Link = (() => {
       else if (d.type === "lost") this.peers.delete(d.key);
       else if (d.type === "invite") this.invites.push({ key: d.key, name: clean(d.name, 12) || "Forager" });
       else if (d.type === "connected") {
-        const tr = { open: true, key: d.key, name: clean(d.name, 12) || "Forager", onMessage: null, onClose: null,
+        const tr = { open: true, key: d.key, name: clean(d.name, 12) || "Forager", onMessage: null, onClose: null, inbox: [],
           send: (s) => MR.nativeCall("Nearby", "send", { data: s }), close: () => { tr.open = false; MR.nativeCall("Nearby", "disconnect", {}); } };
         this.link = tr;
       } else if (d.type === "disconnected") { const tr = this.link; if (tr && (!d.key || d.key === tr.key)) { this.link = null; tr.open = false; if (tr.onClose) tr.onClose(); } else this.dropped = d.key; }
-      else if (d.type === "data") { const tr = this.link; if (tr && tr.onMessage) tr.onMessage(d.data); }
+      else if (d.type === "data") { const tr = this.link; if (tr) { if (tr.onMessage) tr.onMessage(d.data); else tr.inbox.push(d.data); } }
       else if (d.type === "error") this.error = String(d.message || "Nearby play couldn't start.");
       this.changed++;
     },
@@ -6005,11 +6008,11 @@ MR.Link = (() => {
       if (d.type === "here") { this.seen.set(d.from, Date.now()); if (!this.peers.has(d.from)) { this.peers.set(d.from, { key: d.from, name: clean(d.name, 12) || "Forager" }); this.changed++; } }
       else if (d.type === "invite" && !this.link) { this.invites.push({ key: d.from, name: clean(d.name, 12) || "Forager" }); this.changed++; }
       else if (d.type === "answer") { if (d.accept && !this.link) this._open(d.from, d.name); else { this.dropped = d.from; this.changed++; } }
-      else if (d.type === "data" && this.link && this.link.key === d.from) { if (this.link.onMessage) this.link.onMessage(d.data); }
+      else if (d.type === "data" && this.link && this.link.key === d.from) { if (this.link.onMessage) this.link.onMessage(d.data); else this.link.inbox.push(d.data); }
       else if (d.type === "bye" && this.link && this.link.key === d.from) { const tr = this.link; this.link = null; tr.open = false; if (tr.onClose) tr.onClose(); this.changed++; }
     },
     _open(key, name) {
-      const tr = { open: true, key, name: clean(name, 12) || "Forager", onMessage: null, onClose: null,
+      const tr = { open: true, key, name: clean(name, 12) || "Forager", onMessage: null, onClose: null, inbox: [],
         send: (s) => this._post({ type: "data", to: key, data: s }),
         close: () => { if (!tr.open) return; tr.open = false; this._post({ type: "bye", to: key }); if (this.link === tr) this.link = null; setTimeout(() => tr.onClose && tr.onClose(), 0); } };
       this.link = tr; this.changed++;
