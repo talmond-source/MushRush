@@ -173,8 +173,10 @@ const sig = (m) => `${m.sp}/${m.stage}/${m.lvl}/${m.moves.map((x) => x.id).join(
     const inv = NB.invites.shift(); ok(inv.name === "Ana", "the invitation says it's from Ana");
     await NB.answer(inv.key, true);
     ok(await until(() => NA.link && NB.link), "both are linked");
-    const sa = new A.Link.Session(NA.link, {}), sb = new B.Link.Session(NB.link, {});
-    const h = await Promise.all([sa.hello(), sb.hello()]);
+    const sb = new B.Link.Session(NB.link, {}), hb = sb.hello();
+    await new Promise((r) => setTimeout(r, 150));   // Ben says hello before Ana's side is ready
+    const sa = new A.Link.Session(NA.link, {});
+    const h = await Promise.all([sa.hello(), hb]);
     ok(h[0] === "ok" && h[1] === "ok", "hello over the two-tab link");
     const ui = { pick: async () => 0, confirm: async () => true };
     const r = await Promise.all([A.Link.trade(sa, ui, "x1"), B.Link.trade(sb, ui, "x1")]);

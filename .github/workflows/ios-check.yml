@@ -1,0 +1,35 @@
+# Checks that the iPhone/iPad app still compiles on a work branch, before anything goes to main. Builds for the simulator
+# with no signing and uploads nothing (TestFlight builds come only from main, in ios.yml). Preview branches are skipped.
+name: iPhone app check
+on:
+  push:
+    branches-ignore: [main, "*-preview"]
+    paths: ["mobile/**", "src/**", ".github/workflows/ios-check.yml"]
+concurrency: { group: ios-check-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  compile:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Game tests
+        run: for f in test/*.test.js; do echo "== $f"; node "$f" > /tmp/t.log 2>&1 || { tail -40 /tmp/t.log; exit 1; }; done
+      - name: Build the game
+        run: |
+          npm ci
+          python3 tools/build.py app
+      - name: Bundle the game into the app
+        working-directory: mobile
+        run: |
+          X=$(ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          npm install --no-audit --no-fund
+          node prepare-web.js
+          npx cap sync ios
+      - name: Compile (simulator, unsigned)
+        run: |
+          xcodebuild build -project mobile/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+          echo "::notice::The iPhone app compiles."

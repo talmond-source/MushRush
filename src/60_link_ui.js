@@ -74,7 +74,7 @@ MR.LinkUI = {
     MR.Audio.sfx("save");
     if (S.settled && S.settled.length) await MR.say(`A trade with ${name} that got cut off last time is finished now!`);
     while (true) {
-      if (S.closed) { await MR.say(`The link to ${name} was lost.`); return; }
+      if (S.closed) { await MR.say(S.bye ? `${name} said goodbye.` : `The link to ${name} was lost.`); return; }
       const inc = S.incoming(); if (inc) { await this.incoming(world, S, inc); continue; }
       await MR.say(`Linked with ${name}! What would you like to do?`, { keep: true });
       const i = await MR.UI.menu(MR.ui, { items: ["TRADE", "BATTLE", "LEAVE"], x: MR.W - 100, y: 4, w: 96, abort: () => S.closed || S.peek("req") });
@@ -167,7 +167,7 @@ MR.LinkBattleScene = class extends MR.BattleScene {
     const back = this.add.image(-80, this.ME.y + 2, MR.Tex.ensure(this, "trainers/player_back")).setOrigin(0.5, 1).setDepth(28);
     await MR.fade(0, 200);
     await MR.tween(this, { targets: back, x: this.ME.x, duration: 700, ease: "Quad.out" });
-    await this.say(`${name} wants to battle!`, 0);
+    await this.say(`Link battle with ${name}!`, 0);
     await this.say(`${name} sent out ${MR.monName(MR.Battle.mon(B, "f"))}!`, 500);
     await this.sendOut("f");
     this.foeRow = MR.PartyRow.attach(this, B.foeTeam, 20, 62, "f"); this.foeRow.show();
@@ -234,7 +234,7 @@ MR.LinkBattleScene = class extends MR.BattleScene {
     if (result === "win") { MR.Audio.play("victory"); await this.say(`You beat ${name}!`, 0); }
     else if (result === "lose") await this.say(`${name} won the battle! Good game!`, 0);
     else if (result === "draw") await this.say("Both teams wilted at once. It's a draw!", 0);
-    else await this.say(`The link to ${name} was lost. The battle is over.`, 0);
+    else await this.say(this.opts.S.bye ? `${name} left. The battle is over.` : `The link to ${name} was lost. The battle is over.`, 0);
     await this.say("Your team is back to how it was before the battle.", 0);
     await MR.fade(1, 300);
     const done = this.done; this.scene.stop(); this.scene.wake("World");
