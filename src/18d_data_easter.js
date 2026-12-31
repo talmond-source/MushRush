@@ -83,7 +83,7 @@
     props: [{ k: "tw_desk", x: 1, y: 5 }, { k: "tw_prize_counter", x: 13, y: 5 }, { k: "tw_lift", x: 8, y: 3 }, { k: "tw_screen", x: 4, y: 3 },
       { k: "tw_trophies", x: 16, y: 8 }, { k: "tw_bench", x: 1, y: 9 }, { k: "tw_fern", x: 0, y: 8 }, { k: "tw_fern", x: 17, y: 11 }, { k: "tw_banner", x: 7, y: 4 }, { k: "tw_banner", x: 10, y: 4 }],
     npcs: [{ id: "tw_reception", x: 2, y: 4, sprite: "tw_receptionist", dir: "down", move: "still", script: "tw_reception" },
-      { id: "tw_prizes", x: 14, y: 4, sprite: "tw_clerk", dir: "down", move: "still", script: "tw_prizes" },
+      { id: "tw_prizes", x: 12, y: 4, sprite: "tw_clerk", dir: "down", move: "still", script: "tw_prizes" },
       { id: "tw_fan1", x: 12, y: 9, sprite: "tw_surfer", dir: "left", move: "still", talk: ["I lost on battle six. Six! My Jelly team never saw that Ember mushroom coming.", "Bring a mix of types. You never know who's waiting upstairs."] },
       { id: "tw_fan2", x: 5, y: 10, sprite: "tw_professor", dir: "right", move: "still", talk: ["In the tower, every mushroom is set to level 100. Yours and theirs.", "So it's not about who trained longest. It's about who knows their fungi best."] }],
     // the wall screen shows your records; the lift only goes up with the receptionist

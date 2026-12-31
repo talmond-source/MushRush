@@ -257,12 +257,14 @@ def walk_sheet(n, name, tall):
     for r in (0, 1): fr[r][2] = fr[r][1].transpose(Image.FLIP_LEFT_RIGHT)   # the same step twice: mirror it for the other foot
     for r in (2, 3): fr[r][2] = fr[r][1]
     if name in WALK_SWAPLR: fr[2], fr[3] = fr[3], fr[2]                      # game rows are down, up, left, right
+    if name in WALK_LEFT_FROM_RIGHT: fr[2] = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in fr[3]]   # left row drawn facing both ways
     sh = Image.new("RGBA", (IS.FW * 3, IS.FH * 4))
     for r in range(4):
         for c in range(3): sh.paste(fr[r][c], (c * IS.FW, r * IS.FH))
     save(IS.quant(sh), f"chars/{name}.png"); print("walk", name, round(IS.SCALE, 3))
 
-WALK_SWAPLR = {"al_dog"}   # sheets drawn with the right-facing row above the left-facing one (filled in after looking at each sheet)
+WALK_SWAPLR = {"al_dog"}
+WALK_LEFT_FROM_RIGHT = {"tw_caver", "tw_captain"}   # their left-facing row mixed directions: use the right-facing row, mirrored   # sheets drawn with the right-facing row above the left-facing one (filled in after looking at each sheet)
 
 def do_walk():
     for n, (name, tall) in WALK.items(): walk_sheet(n, name, tall)
