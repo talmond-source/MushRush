@@ -5827,7 +5827,7 @@ MR.Link = (() => {
   // Why this mushroom can't be offered, or null if it can.
   function cantTrade(m) {
     if (!m) return "Choose a mushroom.";
-    if (!RULES.tradeLegendaries && isLegend(m.sp)) return `${MR.monName(m)} is too rare to trade.`;
+    if (!RULES.tradeLegendaries && isLegend(m.sp)) return `${MR.monName(m)} is a legendary mushroom, and legendaries can't be traded.`;
     if (pendingUids().has(m.uid)) return `${MR.monName(m)} is still part of a trade that got cut off. Link up with that friend again to finish it.`;
     return null;
   }
@@ -17155,7 +17155,7 @@ window.addEventListener("load", MR.start);
   var store = { getItem: function(k){ return k in mem ? mem[k] : null; }, setItem: function(k, v){ mem[k] = String(v); }, removeItem: function(k){ delete mem[k]; } };
   try { Object.defineProperty(window, "localStorage", { get: function(){ return store; }, configurable: true }); } catch (e) {}
   MR.LINK_LOCAL = true;
-  var teams = { Ana: [["king_bolete", 30], ["fly_agaric", 28], ["chanterelle", 25]], Ben: [["humongous_fungus", 60], ["chanterelle", 30]] };
+  var teams = { Ana: [["king_bolete", 30], ["fly_agaric", 28], ["chanterelle", 25]], Ben: [["chanterelle", 30], ["humongous_fungus", 60], ["king_bolete", 33]] };
   var G = MR.newGame(name); G.flags.got_dex = true; G.flags.link_intro = !/intro/.test(location.hash); MR.G = G;
   (teams[name] || teams.Ana).forEach(function(t){ var x = MR.makeMon(t[0], t[1]); G.party.push(x); MR.caught(t[0]); });
   G.opts.fastAnim = true; G.opts.sound = false; G.opts.textSpeed = 2;
