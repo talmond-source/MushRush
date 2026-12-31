@@ -5,7 +5,9 @@ on:
   push:
     branches-ignore: [main, "*-preview"]
     paths: ["mobile/**", "src/**", ".github/workflows/ios-check.yml"]
-concurrency: { group: ios-check-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   compile:
     runs-on: xcode-27
