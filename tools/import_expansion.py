@@ -151,6 +151,20 @@ DESIGN.update({
     186: "tk_grandpa", 188: "tk_townguide", 190: "tk_farmer", 192: "tk_kojimaker", 194: "tk_nighthiker",
     196: "tk_ranger", 198: "tr_nurse", 200: "tr_batresearcher", 202: "tr_shopkeeper", 204: "tr_grandma",
     206: "tr_ranger", 208: "tr_batbiologist", 210: "tr_batcounter", 212: "tr_caver", 214: "tr_shepherd", 216: "tr_forager", 218: "tr_woodcutter"})
+FACES.update({
+    220: ["eg_digger", "eg_archaeologist", "eg_photographer_f", "eg_photographer_m"],
+    221: ["eg_cameldriver", "eg_botanist", "eg_merchant", "eg_grandma"],
+    222: ["al_nurse", "al_hiker", "al_curator", "al_guide"],
+    223: ["al_hunter_m", "al_hunter_f", "al_mycologist", "al_hazelfarmer"],
+    224: ["pa_nurse", "pa_student", "pa_scientist", "pa_resident"],
+    225: ["pa_kid", "pa_cheesemaker", "pa_microbiologist", "pa_grower"],
+    226: ["pa_cataphile_m", "pa_cataphile_f", "pa_quarryguide"],
+    227: ["tk_nurse", "tk_traveler", "tk_brewer", "tk_grandpa"],
+    228: ["tk_townguide", "tk_farmer", "tk_kojimaker", "tk_nighthiker"],
+    229: ["tk_ranger"],
+    230: ["tr_nurse", "tr_batresearcher", "tr_shopkeeper", "tr_grandma"],
+    231: ["tr_ranger", "tr_batbiologist", "tr_batcounter", "tr_caver"],
+    232: ["tr_shepherd", "tr_forager", "tr_woodcutter"]})
 BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena", 123: "tr_forest", 124: "tr_arena"}
 BADGES = {125: ["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]}   # 32 x 32 each, for the Forager License
 
@@ -240,10 +254,15 @@ def do_faces():
         a = remove_bg_strong(Image.open(src(n)).convert("RGBA")); al = np.array(a)[..., 3] > 0
         lab, k = ndimage.label(ndimage.binary_dilation(al, iterations=2))
         boxes = sorted([b for b in ndimage.find_objects(lab) if (b[0].stop - b[0].start) > al.shape[0] * 0.3], key=lambda b: b[1].start)
-        if len(boxes) != len(names): print(f"!! faces {n}: found {len(boxes)}, expected {len(names)}")
+        if len(boxes) != len(names):   # portraits that touch: cut the row into equal columns, each trimmed to what's in it
+            print(f"faces {n}: found {len(boxes)} blobs, cutting {len(names)} equal columns")
+            cw = al.shape[1] / len(names); boxes = []
+            for i in range(len(names)):
+                c0, c1 = int(i * cw), int((i + 1) * cw); ys, xs = np.nonzero(al[:, c0:c1])
+                boxes.append((slice(ys.min(), ys.max() + 1), slice(c0 + xs.min(), c0 + xs.max() + 1)))
         for name, b in zip(names, boxes):
             y0, y1, x0, x1 = b[0].start, b[0].stop, b[1].start, b[1].stop; side = max(x1 - x0, y1 - y0); cx = (x0 + x1) // 2
-            c = Image.new("RGBA", (side, side)); c.paste(a.crop((x0, y0, x1, y1)), (side // 2 - (cx - x0), side - (y1 - y0)))
+            c = Image.new("RGBA", (side, side)); fc = defringe(a.crop((x0, y0, x1, y1)), 4); c.paste(fc, (side // 2 - (cx - x0), side - (y1 - y0)), fc)
             save(c.resize((96, 96), Image.LANCZOS), f"faces/{name}.png")
         print("faces", names)
 
