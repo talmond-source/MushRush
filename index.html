@@ -17687,6 +17687,7 @@ window.addEventListener("load", MR.start);
   var h = location.hash.slice(1); if (!h) return;
   var LOG = window.LOG = []; var log = function(s){ LOG.push(s); if (LOG.length > 400) LOG.shift(); var p = document.getElementById("hooklog"); if (p) p.textContent = LOG.slice(-14).join("\n"); };
   window.addEventListener("error", function(e){ log("ERROR " + e.message + " @" + e.lineno); });
+  var oce = console.error; console.error = function(e){ log("CONSOLE.ERROR " + (e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : e)); return oce.apply(console, arguments); };
   var pre = document.createElement("pre"); pre.id = "hooklog"; pre.style.cssText = "position:fixed;left:0;bottom:0;max-width:60%;font:10px monospace;color:#0f0;background:rgba(0,0,0,.6);margin:0;z-index:99;pointer-events:none;" + (/log/.test(h) ? "" : "display:none");
   document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(pre); });
   var start = { tour: ["rn_town", 15, 18], island: ["rn_town", 15, 18], crater: ["rn_crater", 3, 11], lobby: ["tw_lobby", 2, 6], single: ["tw_lobby", 2, 6], double: ["tw_lobby", 2, 6], station: ["rn_station", 7, 8] }[h.split("&")[0]] || ["rn_town", 15, 18];
@@ -17715,7 +17716,7 @@ window.addEventListener("load", MR.start);
     };
     if (robot) {
       var n = 0;
-      MR.LinkUI.robot = { choose: function(labels, status){ var r = labels.indexOf("READY"); var need = mode === "double" ? 4 : 3; var p = n < need ? n++ : r; log("STAGE -> " + p + " | " + status); return p; }, done: function(){} };
+      MR.LinkUI.robot = { choose: function(labels, status){ var r = labels.indexOf("READY"); var need = mode === "double" ? 4 : 3; var p = n < need ? n++ : (n = 0, r); log("STAGE -> " + p + " | " + status); return p; }, done: function(){} };
       var ot = MR.Screens.team; MR.Screens.team = function(scene, o){ if (o && o.mode === "force") { var out = [o.active].concat(o.out || []); var i = MR.G.party.findIndex(function(m, k){ return m.hp > 0 && out.indexOf(k) < 0; }); log("TEAM force -> " + i); return Promise.resolve(i); } return ot.apply(this, arguments); };
       setInterval(function(){ if (performance.now() > 6000) key("KeyZ"); }, 350);
       // Z in the lobby talks to the receptionist (you start facing the desk)
