@@ -17145,7 +17145,7 @@ window.addEventListener("load", MR.start);
         var log = document.createElement("pre"); log.id = "log" + n; log.style.cssText = "width:690px;height:230px;overflow:auto;margin:0;white-space:pre-wrap;background:#222";
         b.onclick = function(){ f.contentWindow.focus(); };
         box.appendChild(b); box.appendChild(f); box.appendChild(log); document.body.appendChild(box);
-        setInterval(function(){ try { var L = f.contentWindow.__log; if (L) { log.textContent = L.slice(-40).join("\n"); } } catch (e) {} }, 500);
+        if (stopM) log.style.display = "none"; else setInterval(function(){ try { var L = f.contentWindow.__log; if (L) { var t = L.slice(-40).join("\n"); if (t !== log.textContent) log.textContent = t; } } catch (e) {} }, 500);
       });
     });
     return;
