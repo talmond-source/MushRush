@@ -140,7 +140,7 @@ WALK.update({
     183: ("tk_traveler", 50), 185: ("tk_brewer", 50), 187: ("tk_grandpa", 48), 189: ("tk_townguide", 50),
     191: ("tk_farmer", 50), 193: ("tk_kojimaker", 50), 195: ("tk_nighthiker", 50), 197: ("tk_ranger", 50),
     199: ("tr_nurse", 50), 201: ("tr_batresearcher", 50), 203: ("tr_shopkeeper", 50), 205: ("tr_grandma", 46),
-    207: ("tr_ranger", 50), 209: ("tr_batbiologist", 50)})
+    207: ("tr_ranger", 50), 209: ("tr_batbiologist", 50), 211: ("tr_batcounter", 50), 213: ("tr_caver", 50), 215: ("tr_shepherd", 50), 217: ("tr_forager", 50), 219: ("tr_woodcutter", 50)})
 DESIGN.update({
     126: "eg_digger", 128: "eg_archaeologist", 130: "eg_photographer_f", 132: "eg_photographer_m", 134: "eg_cameldriver",
     136: "eg_botanist", 138: "eg_merchant", 140: "eg_grandma", 142: "al_nurse", 144: "al_hiker",
@@ -150,7 +150,7 @@ DESIGN.update({
     176: "pa_cataphile_f", 178: "pa_quarryguide", 180: "tk_nurse", 182: "tk_traveler", 184: "tk_brewer",
     186: "tk_grandpa", 188: "tk_townguide", 190: "tk_farmer", 192: "tk_kojimaker", 194: "tk_nighthiker",
     196: "tk_ranger", 198: "tr_nurse", 200: "tr_batresearcher", 202: "tr_shopkeeper", 204: "tr_grandma",
-    206: "tr_ranger", 208: "tr_batbiologist"})
+    206: "tr_ranger", 208: "tr_batbiologist", 210: "tr_batcounter", 212: "tr_caver", 214: "tr_shepherd", 216: "tr_forager", 218: "tr_woodcutter"})
 BATTLE = {29: "eg_wadi", 30: "eg_tomb", 31: "eg_arena", 57: "al_woods", 58: "al_arena", 79: "pa_quarry", 80: "pa_arena", 101: "tk_glow", 102: "tk_arena", 123: "tr_forest", 124: "tr_arena"}
 BADGES = {125: ["badge_scarab", "badge_truffle", "badge_quarry", "badge_koji", "badge_wing"]}   # 32 x 32 each, for the Forager License
 
