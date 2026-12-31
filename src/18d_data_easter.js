@@ -165,7 +165,7 @@
 MR.NODE_EXTRA = (MR.NODE_EXTRA || []).concat([["rn_town", "Rapa Nui", 15, 18, () => MR.flag("finale_done")]]);
 MR.BATTLE_BG_ALIAS = MR.BATTLE_BG_ALIAS || {};
 // painted battle backdrops (prompts 275-277). Until a picture is cut, its place borrows one that exists (BG_STANDIN).
-const BG_STANDIN = { rn_crater: "cape", tw_single: "lab", tw_double: "lab" };
+const BG_STANDIN = {};
 Object.assign(MR.BATTLE_BG_ALIAS, { rn_town: BG_STANDIN.rn_crater || "rn_crater", rn_station: BG_STANDIN.rn_crater || "rn_crater", rn_store: BG_STANDIN.rn_crater || "rn_crater",
   rn_house: BG_STANDIN.rn_crater || "rn_crater", rn_crater: BG_STANDIN.rn_crater || "rn_crater", tw_lobby: BG_STANDIN.tw_single || "tw_single",
   tw_single: BG_STANDIN.tw_single || "tw_single", tw_double: BG_STANDIN.tw_double || "tw_double" });
